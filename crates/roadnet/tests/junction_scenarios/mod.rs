@@ -3,11 +3,11 @@
 //! junction plan).
 #![allow(dead_code)]
 
-use openmapper_roadnet::geom::{self, V2};
-use openmapper_roadnet::input::{Input, Point, Region};
-use openmapper_roadnet::section::{Markings, Median, Section, Side, Surface};
-use openmapper_roadnet::streets::{Merge, Ring, SNode, Sidewalk, Street, StreetNet};
-use openmapper_roadnet::topo::Kind;
+use tramo_roadnet::geom::{self, V2};
+use tramo_roadnet::input::{Input, Point, Region};
+use tramo_roadnet::section::{Markings, Median, Section, Side, Surface};
+use tramo_roadnet::streets::{Merge, Ring, SNode, Sidewalk, Street, StreetNet};
+use tramo_roadnet::topo::Kind;
 
 /// A network being made: nodes by point, streets between them.
 #[derive(Default)]
@@ -28,13 +28,13 @@ pub fn out(p: V2, h: f64, d: f64) -> V2 {
 
 /// The usual section of a kind (2+2 lanes on main roads, 1+1 on streets, a yard's drive).
 pub fn section_of(kind: Kind) -> Section {
-    let side = |sidewalk: f64, verge: f64| Side { shoulder: 0.0, kerb: 0.15, verge, verge_surface: Surface::Grass, sidewalk, sidewalk_surface: Surface::PavingStones };
+    let side = |sidewalk: f64, verge: f64| Side { shoulder: 0.0, kerb: 0.15, verge, verge_surface: Surface::Grass, sidewalk, sidewalk_surface: Surface::PavingStones, ..Default::default() };
     let (lanes, w, sw, verge) = match kind.class() {
         0 => (2, 3.5, 3.5, 1.5),
         1 => (1, 3.25, 2.25, 0.0),
         _ => (1, 2.75, 0.0, 0.0),
     };
-    Section { lanes_fwd: lanes, lanes_back: lanes, lane_width: w, median: Median::None, median_width: 0.0, sides: [side(sw, verge), side(sw, verge)], surface: Surface::Asphalt, markings: Markings::default(), style: format!("{kind:?}") }
+    Section { lanes_fwd: lanes, lanes_back: lanes, lane_width: w, median: Median::None, median_width: 0.0, sides: [side(sw, verge), side(sw, verge)], bus: [0; 2], surface: Surface::Asphalt, markings: Markings::default(), style: format!("{kind:?}") }
 }
 
 impl Net {
@@ -72,6 +72,8 @@ impl Net {
             lanes: None,
             width: None,
             sidewalk: [Sidewalk::Unknown; 2],
+            kerbside: Default::default(),
+            bus: [0; 2],
             ring: None,
             layer: 0,
             bridge: false,

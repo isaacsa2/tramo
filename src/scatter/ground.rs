@@ -210,7 +210,7 @@ mod tests {
     use omsi_map::MapSpline;
 
     fn assets() -> Assets {
-        Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"))
+        Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"))
     }
 
     #[test]

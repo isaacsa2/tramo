@@ -455,9 +455,9 @@ fn arrow_marks(out: &mut Vec<Tri>, a: &super::Arm, t: f64, x: f64, bits: u8, lef
 
 /// The triangles as an object's model: one mesh, a material for each picture. `asphalt`: the
 /// roadway's picture. Gives the model and the pictures to copy beside it (source, name).
-pub fn model(tris: &[Tri], asphalt: Option<&Path>) -> (openmapper_mesh::Model, Vec<(PathBuf, String)>) {
-    let mut mesh = openmapper_mesh::Mesh::default();
-    let mut materials: Vec<openmapper_mesh::Material> = Vec::new();
+pub fn model(tris: &[Tri], asphalt: Option<&Path>) -> (tramo_mesh::Model, Vec<(PathBuf, String)>) {
+    let mut mesh = tramo_mesh::Mesh::default();
+    let mut materials: Vec<tramo_mesh::Material> = Vec::new();
     let mut files: Vec<(PathBuf, String)> = Vec::new();
     let mut by_key: HashMap<String, u32> = HashMap::new();
     let mut material = |key: String, file: Option<PathBuf>, colour: [f32; 4]| -> u32 {
@@ -483,7 +483,7 @@ pub fn model(tris: &[Tri], asphalt: Option<&Path>) -> (openmapper_mesh::Model, V
             files.push((f.clone(), name.clone()));
             Some(name)
         });
-        materials.push(openmapper_mesh::Material { name: key.clone(), color: colour, texture, ..Default::default() });
+        materials.push(tramo_mesh::Material { name: key.clone(), color: colour, texture, ..Default::default() });
         let m = materials.len() as u32 - 1;
         by_key.insert(key, m);
         m
@@ -505,7 +505,7 @@ pub fn model(tris: &[Tri], asphalt: Option<&Path>) -> (openmapper_mesh::Model, V
         let v: Vec<u32> = t.p.iter().map(|p| mesh.add_vertex(Vec3::new(p.x as f32, p.y as f32, p.z as f32))).collect();
         mesh.add_face(v, t.uv.iter().map(|u| Vec2::new(u.x as f32, u.y as f32)).collect(), m);
     }
-    let model = openmapper_mesh::Model { parts: vec![openmapper_mesh::Part::new("junction", mesh)], materials };
+    let model = tramo_mesh::Model { parts: vec![tramo_mesh::Part::new("junction", mesh)], materials };
     (model, files)
 }
 

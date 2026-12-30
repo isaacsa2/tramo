@@ -411,7 +411,7 @@ pub fn bay_texts(text: &str, pside: f64, depth: f64) -> Option<Texts> {
 /// The invisible path spline of the bay's bus lane: one street lane on its middle line, the
 /// spline's way, at height `y`, `width` wide.
 pub fn lane_text(y: f32, width: f32) -> String {
-    format!("File created with openMapper\n\n[friendlyname]\nBus bay lane\n\n[onlyeditor]\n\n[path]\n0\n0\n{}\n{}\n0\n", num(y), num(width))
+    format!("File created with Tramo\n\n[friendlyname]\nBus bay lane\n\n[onlyeditor]\n\n[path]\n0\n0\n{}\n{}\n0\n", num(y), num(width))
 }
 
 /// A road's path rules (by the number of their path) on the stretch, which lost the paths

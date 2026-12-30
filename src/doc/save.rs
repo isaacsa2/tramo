@@ -35,7 +35,7 @@ fn num(v: f64) -> String {
 }
 
 pub(crate) fn header() -> String {
-    format!("File created with openMapper {}\n\n", env!("CARGO_PKG_VERSION"))
+    format!("File created with Tramo {}\n\n", env!("CARGO_PKG_VERSION"))
 }
 
 /// Which revisions a save copied, so the window can forget a change only when nothing
@@ -777,13 +777,13 @@ mod tests {
     use super::*;
 
     /// A measurement, not a check: how long a whole big map's save takes, the part on the
-    /// window's thread (the copy) and the writing (`OPENMAPPER_BIG_MAP=<a map folder, copied
+    /// window's thread (the copy) and the writing (`TRAMO_BIG_MAP=<a map folder, copied
     /// first> cargo test --release what_a_big_maps_save_costs -- --ignored --nocapture`).
     #[test]
     #[ignore]
     fn what_a_big_maps_save_costs() {
-        let Some(map) = std::env::var_os("OPENMAPPER_BIG_MAP").map(std::path::PathBuf::from) else {
-            eprintln!("OPENMAPPER_BIG_MAP not set: skipped");
+        let Some(map) = std::env::var_os("TRAMO_BIG_MAP").map(std::path::PathBuf::from) else {
+            eprintln!("TRAMO_BIG_MAP not set: skipped");
             return;
         };
         let roots = crate::install::Roots { omsi: map.join("no-omsi"), content: map.parent().and_then(|p| p.parent()).map(|p| p.to_path_buf()).unwrap_or_default() };

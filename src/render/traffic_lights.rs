@@ -125,7 +125,7 @@ mod tests {
 
     #[test]
     fn a_last_phase_of_no_seconds_lasts_to_the_cycle_s_end() {
-        // (as openMapper's own junctions write it: red-yellow, green, yellow, then 0 s of red)
+        // (as Tramo's own junctions write it: red-yellow, green, yellow, then 0 s of red)
         let p = phases(&[(3, 2.0), (6, 20.0), (9, 3.0), (0, 0.0)]);
         assert_eq!(state_at(&p, Some(48.0), 24.9), 9);
         assert_eq!(state_at(&p, Some(48.0), 25.0), 0);

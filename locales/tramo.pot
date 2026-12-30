@@ -1142,7 +1142,7 @@ msgstr ""
 msgid "no .terrain file: flat"
 msgstr ""
 
-#: src/check.rs src/ui/editor_view.rs src/ui_edit.rs
+#: src/check.rs src/ui/editor_view.rs src/ui_edit.rs src/ui_weight.rs
 msgid "objects"
 msgstr ""
 
@@ -1906,7 +1906,7 @@ msgstr ""
 msgid "What can be done to what is selected"
 msgstr ""
 
-#: src/ctx_menu/draw.rs src/import3d/dialog.rs src/ui_find.rs
+#: src/ctx_menu/draw.rs src/import3d/dialog.rs src/ui_find.rs src/ui_weight.rs
 msgid "Object"
 msgstr ""
 
@@ -1958,7 +1958,7 @@ msgstr ""
 msgid "Nothing found"
 msgstr ""
 
-#: src/ctx_menu/draw.rs src/ctx_menu/items.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_find.rs src/ui_geo.rs
+#: src/ctx_menu/draw.rs src/ctx_menu/items.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_find.rs src/ui_geo.rs src/ui_weight.rs
 msgid "Tile"
 msgstr ""
 
@@ -4759,7 +4759,7 @@ msgid "Where in the content folder's Sceneryobjects the object goes"
 msgstr ""
 
 #: src/import3d/dialog.rs
-msgid "Back to openMapper\\Imported"
+msgid "Back to Tramo\\Imported"
 msgstr ""
 
 #: src/import3d/dialog.rs
@@ -4774,7 +4774,7 @@ msgstr ""
 msgid "Its meshes are its collision mesh too, and it stands fixed: for walls, kiosks, barriers. Off for what vehicles pass through or over (signs high up, decals)."
 msgstr ""
 
-#: src/import3d/dialog.rs src/ui/right_panel.rs src/ui_assets.rs src/ui_retexture.rs src/ui_shape.rs src/ui_spline/look.rs
+#: src/import3d/dialog.rs src/ui/right_panel.rs src/ui_assets.rs src/ui_retexture.rs src/ui_shape.rs src/ui_spline/look.rs src/ui_weight.rs
 msgid "Textures"
 msgstr ""
 
@@ -5472,6 +5472,66 @@ msgstr ""
 
 #: src/mapgen/furniture.rs
 msgid "bicycle stands"
+msgstr ""
+
+#: src/mapgen/furniture.rs
+msgid "picnic tables"
+msgstr ""
+
+#: src/mapgen/furniture.rs
+msgid "telephone boxes"
+msgstr ""
+
+#: src/mapgen/furniture.rs
+msgid "advertising pillars"
+msgstr ""
+
+#: src/mapgen/furniture.rs
+msgid "billboards"
+msgstr ""
+
+#: src/mapgen/furniture.rs
+msgid "waste containers"
+msgstr ""
+
+#: src/mapgen/furniture.rs
+msgid "planters"
+msgstr ""
+
+#: src/mapgen/furniture.rs
+msgid "street cabinets"
+msgstr ""
+
+#: src/mapgen/furniture.rs
+msgid "vending machines"
+msgstr ""
+
+#: src/mapgen/furniture.rs
+msgid "statues"
+msgstr ""
+
+#: src/mapgen/furniture.rs
+msgid "flagpoles"
+msgstr ""
+
+#: src/mapgen/furniture.rs
+msgid "charging points"
+msgstr ""
+
+#: src/mapgen/furniture.rs
+msgid "clocks"
+msgstr ""
+
+#: src/mapgen/furniture.rs
+msgid "shelters"
+msgstr ""
+
+#: src/mapgen/furniture.rs
+msgid "fountains"
+msgstr ""
+
+#: src/mapgen/furniture.rs
+msgid "parked cars"
 msgstr ""
 
 #: src/mapgen/ground.rs
@@ -7002,7 +7062,7 @@ msgid "Auto (the best the system has)"
 msgstr ""
 
 #: src/ui/dialogs.rs
-msgid "Takes effect after a restart. If the chosen API cannot start, Tramo falls back to Auto. OPENMAPPER_BACKEND=dx12 sets it for one run."
+msgid "Takes effect after a restart. If the chosen API cannot start, Tramo falls back to Auto. TRAMO_BACKEND=dx12 sets it for one run."
 msgstr ""
 
 #: src/ui/dialogs.rs
@@ -7493,6 +7553,10 @@ msgid "Saved views…"
 msgstr ""
 
 #: src/ui/editor_view.rs src/ui_palette.rs
+msgid "Weight of the map…"
+msgstr ""
+
+#: src/ui/editor_view.rs src/ui_palette.rs
 msgid "Go to selection"
 msgstr ""
 
@@ -7621,7 +7685,7 @@ msgid "A big or very detailed map is lighter with fewer tiles: the others load a
 msgstr ""
 
 #: src/ui/editor_view.rs
-msgid "DirectX 12 is the usual choice on Windows; if the chosen API cannot start, Tramo falls back to the automatic one. Takes effect after a restart (OPENMAPPER_BACKEND=dx12 for one run)."
+msgid "DirectX 12 is the usual choice on Windows; if the chosen API cannot start, Tramo falls back to the automatic one. Takes effect after a restart (TRAMO_BACKEND=dx12 for one run)."
 msgstr ""
 
 #: src/ui/editor_view.rs
@@ -7910,7 +7974,7 @@ msgstr ""
 msgid "Chosen:"
 msgstr ""
 
-#: src/ui/left_panel.rs
+#: src/ui/left_panel.rs src/ui_weight.rs
 msgid "On the map"
 msgstr ""
 
@@ -8584,7 +8648,7 @@ msgstr ""
 msgid "Distance between two copies; 0: one object only"
 msgstr ""
 
-#: src/ui/right_panel.rs src/ui_mesh.rs
+#: src/ui/right_panel.rs src/ui_mesh.rs src/ui_weight.rs
 msgid "Count"
 msgstr ""
 
@@ -8664,7 +8728,7 @@ msgstr ""
 msgid "Model"
 msgstr ""
 
-#: src/ui/right_panel.rs
+#: src/ui/right_panel.rs src/ui_weight.rs
 msgid "Triangles"
 msgstr ""
 
@@ -8676,7 +8740,7 @@ msgstr ""
 msgid "Part"
 msgstr ""
 
-#: src/ui/right_panel.rs src/ui_shape.rs
+#: src/ui/right_panel.rs src/ui_shape.rs src/ui_weight.rs
 msgid "triangles"
 msgstr ""
 
@@ -9350,7 +9414,7 @@ msgid "Move to Tramo's bin"
 msgstr ""
 
 #: src/ui/welcome.rs
-msgid "Its folder goes into openMapper\\bin in the content folder, from where it can be put back by hand"
+msgid "Its folder goes into Tramo\\bin in the content folder, from where it can be put back by hand"
 msgstr ""
 
 #: src/ui/welcome.rs
@@ -9482,7 +9546,7 @@ msgid "Delete the asset?"
 msgstr ""
 
 #: src/ui_assets.rs
-msgid "Its folder goes into Tramo's bin in the content folder (openMapper\\bin), from where it can be put back by hand. Maps that use it show it missing."
+msgid "Its folder goes into Tramo's bin in the content folder (Tramo\\bin), from where it can be put back by hand. Maps that use it show it missing."
 msgstr ""
 
 #: src/ui_calendar.rs
@@ -12993,7 +13057,7 @@ msgstr ""
 msgid "Nothing on the map has this IDCode."
 msgstr ""
 
-#: src/ui_find.rs
+#: src/ui_find.rs src/ui_weight.rs
 msgid "kinds"
 msgstr ""
 
@@ -20906,7 +20970,7 @@ msgid "Delete preset"
 msgstr ""
 
 #: src/ui_toolbox.rs
-msgid "goes to Tramo's bin (content/openMapper/bin/presets), where it can be taken back from."
+msgid "goes to Tramo's bin (content/Tramo/bin/presets), where it can be taken back from."
 msgstr ""
 
 #: src/ui_toolbox.rs
@@ -22711,6 +22775,38 @@ msgstr ""
 
 #: src/ui_views.rs
 msgid "Take the view now instead"
+msgstr ""
+
+#: src/ui_weight.rs
+msgid "Weight of the map"
+msgstr ""
+
+#: src/ui_weight.rs
+msgid "What the game has to draw most of: many of one heavy model cost more than one of each. A lighter model or fewer of them near each other help the frame rate."
+msgstr ""
+
+#: src/ui_weight.rs
+msgid "Reading the models…"
+msgstr ""
+
+#: src/ui_weight.rs
+msgid "By object"
+msgstr ""
+
+#: src/ui_weight.rs
+msgid "By tile"
+msgstr ""
+
+#: src/ui_weight.rs
+msgid "Count again"
+msgstr ""
+
+#: src/ui_weight.rs
+msgid "Look at it"
+msgstr ""
+
+#: src/ui_weight.rs
+msgid "Look at one of them"
 msgstr ""
 
 #: src/ui_xform.rs

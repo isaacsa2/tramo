@@ -2,7 +2,7 @@
 //! out, a chat.
 
 use egui::{Color32, RichText};
-use openmapper_collab::Role;
+use tramo_collab::Role;
 
 use crate::collab::{Collab, TunnelState, MIN_PASSWORD};
 use crate::editor::Editor;
@@ -40,7 +40,7 @@ pub fn window(ctx: &egui::Context, c: &mut Collab, ed: &mut Editor) {
 fn start(ui: &mut egui::Ui, c: &mut Collab, ed: &mut Editor) {
     if let Some(doc) = ed.doc.as_mut() {
         if ui.button(icons::labelled(Icon::Backup, tr("Recover a conflicting edit…"))).clicked() {
-            if let Some(path) = crate::dialogs::FileDialog::new().set_directory(doc.dir.join("openMapper").join("conflicts")).add_filter("openMapper recovery", &["json"]).pick_file() {
+            if let Some(path) = crate::dialogs::FileDialog::new().set_directory(crate::own::dir(&doc.dir).join("conflicts")).add_filter("Tramo recovery", &["json"]).pick_file() {
                 match crate::collab::recovery::restore(&path, doc, &mut ed.history) {
                     Ok(()) => {
                         ed.selected = None;

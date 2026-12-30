@@ -1,7 +1,7 @@
-//! The interface of openMapper's own objects: the shapes to start from, and (in the
+//! The interface of Tramo's own objects: the shapes to start from, and (in the
 //! properties) their parts, modifiers, materials and lamps.
 
-use openmapper_mesh::primitives::{Primitive, ALL};
+use tramo_mesh::primitives::{Primitive, ALL};
 
 use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
@@ -114,7 +114,7 @@ pub enum MeshAction {
     NewPicture(crate::makers::Settings),
     NewLight(crate::makers::Settings),
     NewSound(crate::makers::Settings),
-    /// The selected roads and splines made an openMapper object of their shape (in place of
+    /// The selected roads and splines made a Tramo object of their shape (in place of
     /// them with `true`), to edit as a mesh.
     SplinesToObject(bool),
     /// A polygon: click its corners on the map, or fill the outline the selected splines make.
@@ -126,9 +126,9 @@ use crate::editable::{Lamp, Light, LightKind, When};
 use crate::editor::Editor;
 use crate::meshedit::{Session, Sizing};
 use egui::{Color32, RichText};
-use openmapper_mesh::edit::{self, Delete, MergeAt, SelectMode};
-use openmapper_mesh::modifiers::{CastShape, DeformMode, Modifier};
-use openmapper_mesh::{Axis, Material, Stacked};
+use tramo_mesh::edit::{self, Delete, MergeAt, SelectMode};
+use tramo_mesh::modifiers::{CastShape, DeformMode, Modifier};
+use tramo_mesh::{Axis, Material, Stacked};
 use crate::theme::pal;
 
 
@@ -314,7 +314,7 @@ fn modifier_ui(ui: &mut egui::Ui, id: usize, m: &mut Modifier, parts: &[String])
         Modifier::Boolean { op, operand } => {
             let mut changed = false;
             ui.horizontal(|ui| {
-                use openmapper_mesh::csg::BoolOp;
+                use tramo_mesh::csg::BoolOp;
                 for (o, label) in [(BoolOp::Difference, tr("Difference")), (BoolOp::Union, tr("Union")), (BoolOp::Intersection, tr("Intersection"))] {
                     changed |= ui.selectable_value(op, o, label).changed();
                 }
@@ -344,7 +344,7 @@ fn modifier_ui(ui: &mut egui::Ui, id: usize, m: &mut Modifier, parts: &[String])
 
 // ------------------------------------------------------------------------- the panels
 
-/// The properties of an openMapper object (the selected one): its parts, modifiers,
+/// The properties of a Tramo object (the selected one): its parts, modifiers,
 /// materials, lamps, baking and export.
 pub fn object_panel(ui: &mut egui::Ui, ed: &mut Editor, bake: &mut BakeChoice, actions: &mut Vec<Action>) {
     let users = ed.mesh.as_ref().map(|m| crate::meshops::users(ed, &m.rel)).unwrap_or(0);
@@ -455,7 +455,7 @@ pub fn object_panel(ui: &mut egui::Ui, ed: &mut Editor, bake: &mut BakeChoice, a
                             f.smooth = true;
                         }
                     }
-                    let mut part = openmapper_mesh::Part::new(&m.src.model.free_name(p.name()), mesh);
+                    let mut part = tramo_mesh::Part::new(&m.src.model.free_name(p.name()), mesh);
                     part.primitive = Some(p);
                     m.src.model.parts.push(part);
                     m.part = m.src.model.parts.len() - 1;
@@ -541,16 +541,16 @@ pub fn object_panel(ui: &mut egui::Ui, ed: &mut Editor, bake: &mut BakeChoice, a
                 let operand_parts = names.clone();
                 let snapshot = m.src.model.clone();
                 let operand = |name: &str| snapshot.parts.iter().find(|p| p.name.eq_ignore_ascii_case(name)).map(|p| p.mesh.clone());
-                let ctx = openmapper_mesh::modifiers::Context { operand: &operand, ground: None };
+                let ctx = tramo_mesh::modifiers::Context { operand: &operand, ground: None };
                 let _ = operand_parts;
                 let part = &mut m.src.model.parts[pi];
                 // (the ones above it are applied with it: what it worked on)
                 let mut mesh = part.mesh.clone();
                 let above: Vec<Stacked> = part.modifiers.drain(..k).collect();
                 for s in above.iter().filter(|s| s.on) {
-                    mesh = openmapper_mesh::modifiers::apply(&mesh, &s.modifier, &ctx);
+                    mesh = tramo_mesh::modifiers::apply(&mesh, &s.modifier, &ctx);
                 }
-                part.mesh = openmapper_mesh::modifiers::apply(&mesh, &st.modifier, &ctx);
+                part.mesh = tramo_mesh::modifiers::apply(&mesh, &st.modifier, &ctx);
                 part.primitive = None;
             }
             2 => part.modifiers.swap(k, k + 1),
@@ -883,7 +883,7 @@ fn primitive_ui(ui: &mut egui::Ui, p: &mut Primitive) -> Option<egui::Response> 
     rs.into_iter().reduce(|a, b| a.union(b))
 }
 
-/// For an object that is not openMapper's: what can be done to it as a mesh.
+/// For an object that is not Tramo's: what can be done to it as a mesh.
 pub fn plain_object_panel(ui: &mut egui::Ui, parts: usize, actions: &mut Vec<Action>) {
     heading(ui, tr("Mesh"));
     ui.horizontal_wrapped(|ui| {
@@ -1217,12 +1217,12 @@ pub fn edit_panel(ui: &mut egui::Ui, ed: &mut Editor, uv_open: &mut bool, pics: 
 
     egui::CollapsingHeader::new(icons::heading(Icon::Texture, tr("UV map"))).id_salt("tab uv").default_open(false).show(ui, |ui| {
     ui.horizontal_wrapped(|ui| {
-        use openmapper_mesh::uv::Unwrap;
+        use tramo_mesh::uv::Unwrap;
         let faces: Vec<usize> = m.sel.faces.iter().copied().collect();
         let unwrap = |m: &mut Session, how: Unwrap| {
             let f = faces.clone();
             m.apply(move |mesh, _, _| {
-                openmapper_mesh::uv::unwrap(mesh, &f, how, 0.01);
+                tramo_mesh::uv::unwrap(mesh, &f, how, 0.01);
                 None
             });
         };

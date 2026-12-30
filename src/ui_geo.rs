@@ -947,7 +947,7 @@ impl GeoUi {
 
     // -------------------------------------------------------------- OMSI's own photos
 
-    /// The aerial photos OMSI's own editor lays on the ground for this map, which openMapper
+    /// The aerial photos OMSI's own editor lays on the ground for this map, which Tramo
     /// has never read: one picture a tile, so they are taken as they are.
     fn aerial_ui(&mut self, ui: &mut egui::Ui, ed: &mut Editor) {
         if self.dir.is_none() {
@@ -1978,7 +1978,7 @@ impl GeoUi {
         }
     }
 
-    /// `OPENMAPPER_GEO=lat,lon[,load][,hide][,picture=<file>[,turn=<deg>]][,aerial[=<folder>]]`
+    /// `TRAMO_GEO=lat,lon[,load][,hide][,picture=<file>[,turn=<deg>]][,aerial[=<folder>]]`
     /// (checks without a person at the screen): the map placed with its orange tile there, the
     /// window open (unless `hide`), with `load` imagery and heights loaded for every tile, with
     /// `picture` that file laid over all tiles, with `aerial` OMSI's own photos of the map taken

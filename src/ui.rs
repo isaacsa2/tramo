@@ -57,7 +57,7 @@ pub enum Action {
     ScriptObject { lua: bool },
     /// A junction piece (its file) put onto the free end of a road: tile, id, far end or start.
     JunctionAtEnd(crate::doc::TileKey, i64, bool, String),
-    /// Something done to openMapper's own objects (edit mode, join, booleans, export...).
+    /// Something done to Tramo's own objects (edit mode, join, booleans, export...).
     Mesh(crate::ui_mesh::MeshAction),
     Shape(crate::ui_shape::ShapeAction),
     Play,
@@ -87,13 +87,13 @@ pub enum Action {
     PlaceAsset(String),
     /// Show an asset's file in the system's file manager.
     RevealAsset(String),
-    /// Move an asset of the content folder into openMapper's bin.
+    /// Move an asset of the content folder into Tramo's bin.
     DeleteAsset(String),
     /// Welcome list: a map's folder shown in the file manager (its global.cfg).
     RevealMap(PathBuf),
     /// Welcome list: a copy of a map made in the content folder under a new name.
     CopyMap(PathBuf),
-    /// Welcome list: a content folder map moved into openMapper's bin.
+    /// Welcome list: a content folder map moved into Tramo's bin.
     BinMap(PathBuf),
     /// The Road types window (road maker, junction styles).
     RoadTypes,
@@ -138,7 +138,7 @@ pub enum Action {
     DetachLanes,
     /// Objects and splines of the tiles chosen with the Tiles tool, written as one OBJ.
     ExportTiles,
-    /// The Logic tool's AI paths drawn as rail lanes, from the openMapper spline made for it.
+    /// The Logic tool's AI paths drawn as rail lanes, from the Tramo spline made for it.
     RailPathType,
     /// The relief of the whole map taken away, roads and paths laid on the flat ground.
     FlattenTerrain,
@@ -155,7 +155,7 @@ pub enum Action {
     SetCamTune(crate::camera::Tuning),
     SetGraphicsApi(crate::gpu::Api),
     SetOmsiControls(bool),
-    /// The set of keys to start from (openMapper's, OMSI 2's editor's or Blender's).
+    /// The set of keys to start from (Tramo's, OMSI 2's editor's or Blender's).
     SetKeySet(crate::controls::Preset),
     SetTileStreaming(bool),
     /// How many tiles the streaming window holds (it is switched on too).
@@ -272,7 +272,7 @@ pub struct UiState {
     pub search: String,
     /// The plan view: looking straight down, north up, the tilt and the turn held.
     pub view_2d: bool,
-    /// What a bake of an openMapper object makes; whether booleans keep their cutters; the
+    /// What a bake of a Tramo object makes; whether booleans keep their cutters; the
     /// UV editor open; the lamps of a signal head to make.
     pub bake: crate::ui_mesh::BakeChoice,
     pub keep_cutters: bool,
@@ -286,6 +286,8 @@ pub struct UiState {
     pub scale_uniform: bool,
     /// Saved views (View menu, Ctrl+1…9).
     pub views: crate::ui_views::Views,
+    /// What makes the map heavy (Map menu).
+    pub weight: crate::ui_weight::Weight,
     /// Search for a command (Ctrl+K).
     pub palette: crate::ui_palette::Palette,
     /// Map > Tiles from another map.
@@ -391,6 +393,7 @@ impl Default for UiState {
             makers: Default::default(),
             scale_uniform: true,
             views: Default::default(),
+            weight: Default::default(),
             palette: Default::default(),
             merge: Default::default(),
             plan: Default::default(),

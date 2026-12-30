@@ -17,7 +17,7 @@ impl Server {
             let dir = self.ed.doc.as_ref().ok_or("no map")?.dir.clone();
             let mut g = crate::geo::GeoFile::load(&dir);
             g.anchor = Some(crate::geo::Anchor::new([0, 0], lat, lon));
-            std::fs::create_dir_all(dir.join("openMapper")).map_err(|e| e.to_string())?;
+            std::fs::create_dir_all(crate::own::dir(&dir)).map_err(|e| e.to_string())?;
             g.save(&dir).map_err(|e| e.to_string())?;
         }
         let georef = self.georef().ok_or("the map is not placed on the Earth: give `lat` and `lon`")?;
@@ -35,7 +35,7 @@ impl Server {
         opt.bus_lines = a.strings("bus_lines");
         // the catalogue, read as the window reads it
         let mut reader = crate::mapgen::catalogue::Reader::default();
-        reader.start(&self.lib, &self.roots.omsi);
+        reader.start(&self.lib, &self.roots.omsi, crate::mapgen::names::Lang::at(&georef, (clip.0 + clip.1) * 0.5));
         let start = Instant::now();
         while !reader.poll(&mut self.assets) && start.elapsed() < Duration::from_secs(180) {
             std::thread::sleep(Duration::from_millis(10));

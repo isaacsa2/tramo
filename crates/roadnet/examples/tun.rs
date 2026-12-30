@@ -1,5 +1,5 @@
-use openmapper_roadnet::{fixture, design, Options};
-use openmapper_roadnet::junction::EndAt;
+use tramo_roadnet::{fixture, design, Options};
+use tramo_roadnet::junction::EndAt;
 fn main() {
     for n in ["evry","mkad","spandau","milton","moscow"] {
         let input = fixture::load(n, 450.0).unwrap();

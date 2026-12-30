@@ -76,7 +76,7 @@ pub fn export(doc: &Document, path: &Path) -> anyhow::Result<(u32, u32, Range)> 
     let img = image::ImageBuffer::<image::Luma<u16>, Vec<u16>>::from_raw(w as u32, h as u32, px).expect("size");
     img.save_with_format(path, image::ImageFormat::Png)?;
     let note = format!(
-        "openMapper height map of {}\nlowest {}\nhighest {}\nmetres per pixel {}\ntiles {} {} to {} {}\n",
+        "Tramo height map of {}\nlowest {}\nhighest {}\nmetres per pixel {}\ntiles {} {} to {} {}\n",
         doc.global.friendly_name, range.lowest, range.highest, cell, lo.0, lo.1, hi.0, hi.1
     );
     crate::doc::safe::write_atomic(&sidecar(path), note.as_bytes())?;
@@ -296,7 +296,7 @@ mod tests {
             }
         }
         let before: Vec<Vec<f32>> = doc.tiles.values().map(|t| t.terrain.heights.clone()).collect();
-        let dir = std::env::temp_dir().join(format!("openmapper-heightmap-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-heightmap-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let png = dir.join("h.png");
         let (w, h, range) = export(&doc, &png).unwrap();

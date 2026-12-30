@@ -6,8 +6,8 @@
 
 use glam::{DVec3, Mat4, Vec3};
 use omsi_map::MapObject;
-use openmapper_mesh::csg::BoolOp;
-use openmapper_mesh::{Mesh, Model, Part};
+use tramo_mesh::csg::BoolOp;
+use tramo_mesh::{Mesh, Model, Part};
 
 use crate::doc::{tile_of, tile_origin, Sel, TileKey};
 use crate::editable::{self, Source};
@@ -119,7 +119,7 @@ fn delete_object(ed: &mut Editor, k: TileKey, id: i64) {
     doc.delete_object(k, id);
 }
 
-/// The selected object's editable source: the file it has when it is an openMapper object
+/// The selected object's editable source: the file it has when it is a Tramo object
 /// already, or a copy of its type made beside the map's own objects. The map object keeps the
 /// file it had: [`point_at`] is what hands it the copy, so a Tab pressed by mistake can be
 /// taken back with [`discard_copy`] and leave neither a copy nor a changed map.
@@ -137,7 +137,7 @@ pub fn copy_for_edit(ed: &mut Editor, roots: &Roots, lib: &Library, sel: Sel) ->
     Ok(rel)
 }
 
-/// The map object pointed at `rel`, one of openMapper's own (one undo step).
+/// The map object pointed at `rel`, one of Tramo's own (one undo step).
 pub fn point_at(ed: &mut Editor, sel: Sel, rel: &str) {
     let Sel::Object(k, id) = sel else { return };
     ed.history.begin(tr("Make editable"));
@@ -154,7 +154,7 @@ pub fn discard_copy(roots: &Roots, rel: &str) {
     crate::hot::own_change();
 }
 
-/// The selected object made an openMapper object of its own (a copy of its type): what its
+/// The selected object made a Tramo object of its own (a copy of its type): what its
 /// mesh, materials and lamps are can then be edited. Its file, or the new one.
 pub fn make_editable(ed: &mut Editor, roots: &Roots, lib: &Library, sel: Sel) -> anyhow::Result<String> {
     let was = placed(ed, lib, sel).map(|p| p.obj.file);
@@ -259,7 +259,7 @@ pub fn separate_parts(ed: &mut Editor, roots: &Roots, lib: &Library, sel: Sel) -
 
 
 /// The materials a mesh uses, and where each of the model's went.
-fn used_materials(model: &Model, mesh: &Mesh) -> (Vec<openmapper_mesh::Material>, Vec<u32>) {
+fn used_materials(model: &Model, mesh: &Mesh) -> (Vec<tramo_mesh::Material>, Vec<u32>) {
     let mut remap = vec![0u32; model.materials.len().max(1)];
     let mut out = Vec::new();
     for (i, m) in model.materials.iter().enumerate() {
@@ -269,7 +269,7 @@ fn used_materials(model: &Model, mesh: &Mesh) -> (Vec<openmapper_mesh::Material>
         }
     }
     if out.is_empty() {
-        out.push(openmapper_mesh::Material::default());
+        out.push(tramo_mesh::Material::default());
     }
     (out, remap)
 }
@@ -342,15 +342,15 @@ pub fn boolean(ed: &mut Editor, roots: &Roots, lib: &Library, op: Bool, keep: bo
         let mut one = Mesh::default();
         one.append(&m, offset);
         // (several cutters: one after the other, so each counts whole)
-        cutter = if cutter.is_empty() { one } else { openmapper_mesh::csg::boolean(&cutter, &one, BoolOp::Union) };
+        cutter = if cutter.is_empty() { one } else { tramo_mesh::csg::boolean(&cutter, &one, BoolOp::Union) };
     }
     let base = whole(&src_a);
     let (result, inside) = match op {
-        Bool::Union => (openmapper_mesh::csg::boolean(&base, &cutter, BoolOp::Union), None),
-        Bool::Difference => (openmapper_mesh::csg::boolean(&base, &cutter, BoolOp::Difference), None),
-        Bool::Intersection => (openmapper_mesh::csg::boolean(&base, &cutter, BoolOp::Intersection), None),
+        Bool::Union => (tramo_mesh::csg::boolean(&base, &cutter, BoolOp::Union), None),
+        Bool::Difference => (tramo_mesh::csg::boolean(&base, &cutter, BoolOp::Difference), None),
+        Bool::Intersection => (tramo_mesh::csg::boolean(&base, &cutter, BoolOp::Intersection), None),
         Bool::Slice => {
-            let (out, inn) = openmapper_mesh::csg::slice(&base, &cutter);
+            let (out, inn) = tramo_mesh::csg::slice(&base, &cutter);
             (out, Some(inn))
         }
     };
@@ -397,11 +397,11 @@ mod tests {
         (dir.clone(), Roots { omsi: dir.join("omsi"), content: dir.join("content") })
     }
 
-    /// An object of the installation: its `.sco` and its meshes, and no openMapper source
+    /// An object of the installation: its `.sco` and its meshes, and no Tramo source
     /// beside it.
     fn an_installed_object(roots: &Roots) -> String {
         let rel = "Sceneryobjects\\Test\\Lamp\\Lamp.sco".to_string();
-        let src = crate::editable::primitive_source(openmapper_mesh::primitives::Primitive::Cube { size: Vec3::splat(1.0) });
+        let src = crate::editable::primitive_source(tramo_mesh::primitives::Primitive::Cube { size: Vec3::splat(1.0) });
         crate::editable::save(roots, &rel, &src).unwrap();
         let (dir, _) = crate::editable::folder_of(roots, &rel);
         for e in std::fs::read_dir(&dir).unwrap().flatten() {
@@ -413,7 +413,7 @@ mod tests {
         rel
     }
 
-    /// A Tab on an object that is not openMapper's reads a copy of its own, but the map object
+    /// A Tab on an object that is not Tramo's reads a copy of its own, but the map object
     /// keeps the file it had: taken back, nothing is left and nothing has to be undone.
     #[test]
     fn a_copy_for_reading_a_mesh_leaves_the_map_alone_until_it_is_wanted() {

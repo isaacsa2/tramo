@@ -1,9 +1,9 @@
 [package]
-name = "openmapper-collab"
+name = "tramo-collab"
 version = "0.1.0"
 edition = "2021"
 license = "AGPL-3.0-only"
-description = "openMapper's multiplayer editing: one editor hosts a map, others join over TCP and edit it together"
+description = "Tramo's multiplayer editing: one editor hosts a map, others join over TCP and edit it together"
 publish = false
 
 [dependencies]

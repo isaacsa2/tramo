@@ -89,7 +89,7 @@ fn chain_of_segs(file: &str, segs: &[Seg], road: &RoadLine, mirror: bool, lift: 
     }).collect()
 }
 
-/// The folder under `Splines\openMapper` a bay's types on the road type `rel` go into: the
+/// The folder under `Splines\Tramo` a bay's types on the road type `rel` go into: the
 /// folders it lies in under `Splines`, joined (`Splines\Marcel\x.sli`: `Marcel`), in ASCII.
 fn pack_folder(rel: &str) -> String {
     let parts: Vec<&str> = rel.split(['\\', '/']).filter(|p| !p.is_empty()).collect();
@@ -99,9 +99,9 @@ fn pack_folder(rel: &str) -> String {
     if name.is_empty() { "Splines".into() } else { name }
 }
 
-/// Write `text` as `Splines\openMapper\<name>.sli` unless it is there already as it is.
+/// Write `text` as `Splines\Tramo\<name>.sli` unless it is there already as it is.
 fn write_type(content: &std::path::Path, sub: &str, name: &str, text: &str) -> Result<String, String> {
-    let mut dir = content.join("Splines").join("openMapper");
+    let mut dir = content.join("Splines").join("Tramo");
     if !sub.is_empty() {
         dir = dir.join(sub);
     }
@@ -112,7 +112,7 @@ fn write_type(content: &std::path::Path, sub: &str, name: &str, text: &str) -> R
         crate::hot::own_change();
         crate::doc::safe::write_atomic(&path, &bytes).map_err(|e| e.to_string())?;
     }
-    Ok(if sub.is_empty() { format!("Splines\\openMapper\\{name}.sli") } else { format!("Splines\\openMapper\\{sub}\\{name}.sli") })
+    Ok(if sub.is_empty() { format!("Splines\\Tramo\\{name}.sli") } else { format!("Splines\\Tramo\\{sub}\\{name}.sli") })
 }
 
 impl Editor {
@@ -133,7 +133,7 @@ impl Editor {
             // pictures alike, and with one shared folder a bay's footway took another pack's
             // `str_side1.bmp`, grass, that was there first)
             let sub = pack_folder(main_rel);
-            let tex_dir = content.join("Splines").join("openMapper").join(&sub).join("texture");
+            let tex_dir = content.join("Splines").join("Tramo").join(&sub).join("texture");
             std::fs::create_dir_all(&tex_dir).map_err(|e| e.to_string())?;
             for m in &main.materials {
                 if let Some(tex) = &m.texture {

@@ -108,6 +108,11 @@ Nothing is ever snapped, searched for nearby, cut back or bent afterwards.
   the seed, so one named street keeps one look along its length, and neighbouring streets vary.
 * Streets meeting end to end with the same name and kind get the same section (no width jumps
   along a street); a change of lanes keeps the style.
+* **Kerbside lanes**: `parking:*` and `cycleway:*` tags (and the region's habit) give parking lanes
+  with painted bays (parallel, diagonal, perpendicular), cycle lanes and bus lanes
+  (`busway`, `lanes:bus`, `bus:lanes`). A width tagged in OSM is the whole roadway's, kerb to kerb.
+* **Latin America** has styles of its own (fourteen, for Brazil): avenues with a planted central
+  strip, streets with cars parked along both kerbs, stone setts, dirt roads.
 * Markings: by class and region (centre dashed/solid/double, lane dashed, edge lines on main
   roads; none on service/living/track or `lane_markings=no`; yellow centre in NorthAmerica).
 
@@ -194,6 +199,8 @@ circles.
   within 10 m of a junction, not on a lamp (≥ 4 m apart).
 * OSM furniture (bench, bin, post box, hydrant, bollard, bicycle stand) snapped off the
   roadway onto the sidewalk or verge, facing its street.
+* **Parked cars** (`parked_cars`) stand in the bays as they are painted, clear of junctions,
+  zebras, stops and driveways.
 * `Keepout::of_design`: every street's full band (with sidewalks), every junction outline,
   every path's band. `sow` uses a Poisson-disk pattern (no grids, no clumps), deterministic.
 * Nothing ever stands on a roadway or a path.

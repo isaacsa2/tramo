@@ -223,7 +223,7 @@ fn heights_meet_on_shared_edges() {
 
 #[test]
 fn sidecar_round_trip() {
-    let dir = std::env::temp_dir().join(format!("openmapper-geo-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("tramo-geo-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let mut f = GeoFile { anchor: Some(Anchor { rotation: 3.5, ..spandau() }), source: sources::ESRI.into(), zoom: 19, ..Default::default() };
     f.tile_mut((2, -1)).opacity = 0.4;
@@ -242,8 +242,8 @@ fn sidecar_round_trip() {
     // the imagery stays out of an export unless asked for
     let mut files = std::collections::BTreeMap::new();
     files.insert("maps/x/global.cfg".to_string(), dir.join("global.cfg"));
-    files.insert("maps/x/openMapper/imagery/tile_0_0.jpg".to_string(), imagery_path(&dir, (0, 0)));
-    files.insert("maps/x/openMapper/geo.json".to_string(), GeoFile::path(&dir));
+    files.insert("maps/x/Tramo/imagery/tile_0_0.jpg".to_string(), imagery_path(&dir, (0, 0)));
+    files.insert("maps/x/Tramo/geo.json".to_string(), GeoFile::path(&dir));
     export_filter(&dir, &mut files);
     assert_eq!(files.len(), 2);
     let _ = std::fs::remove_dir_all(&dir);

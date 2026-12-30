@@ -85,7 +85,7 @@ impl Updater {
     /// Whether this run looks for updates by itself: not a development build, not a
     /// scripted run.
     fn automatic() -> bool {
-        std::env::var_os("OPENMAPPER_SHOT").is_none() && std::env::var_os("OPENMAPPER_NO_UPDATE").is_none() && (!cfg!(debug_assertions) || std::env::var_os("OPENMAPPER_UPDATE_CHECK").is_some())
+        std::env::var_os("TRAMO_SHOT").is_none() && std::env::var_os("TRAMO_NO_UPDATE").is_none() && (!cfg!(debug_assertions) || std::env::var_os("TRAMO_UPDATE_CHECK").is_some())
     }
 
     fn check(&mut self) {

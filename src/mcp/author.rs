@@ -53,7 +53,7 @@ impl Server {
     }
 
     /// `road_type`: a road type of one's own (road maker): lanes, widths, footways, kerb,
-    /// median, textures and painted lines. Written to `Splines\openMapper\<name>.sli`.
+    /// median, textures and painted lines. Written to `Splines\Tramo\<name>.sli`.
     pub fn road_type_make(&mut self, a: Args) -> Done {
         let mut spec_v = a.get("spec").cloned().ok_or("`spec` is needed: {name, lanes_fwd, lanes_back, lane_width, median, median_raised, footway, footway_right, left_hand, kerb, pocket, roadway_tex, footway_tex, footway_right_tex, median_tex, marked, markings: [{x, style, color, width, dash, gap}]}")?;
         // (textures: names found in the content folder or the installation)
@@ -83,7 +83,7 @@ impl Server {
             }
             None => self.ed.note_made_type(&rel, &spec),
         }
-        self.assets.forget_spline(&rel, &self.roots.content.join("Splines").join("openMapper"));
+        self.assets.forget_spline(&rel, &self.roots.content.join("Splines").join("Tramo"));
         let root = self.roots.content.clone();
         self.lib.add_file(&root, &root.join(rel.replace('\\', "/")), crate::library::Kind::Spline);
         self.wait_spline(&rel)?;

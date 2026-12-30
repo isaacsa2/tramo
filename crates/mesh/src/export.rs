@@ -20,7 +20,7 @@ use crate::{edge_key, Material, Mesh, TriMesh};
 const SMOOTH_ANGLE: f32 = 60.0;
 
 /// The maker the files name.
-const MAKER: &str = "openMapper";
+const MAKER: &str = "Tramo";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Format {
@@ -1892,7 +1892,7 @@ mod tests {
 
     /// A fresh folder for a test's files.
     fn folder(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("openmapper-mesh-export-{}-{name}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("tramo-mesh-export-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).unwrap();
         d
@@ -2020,7 +2020,7 @@ mod tests {
             assert!(path.with_file_name(uri).is_file());
         }
         let text = fs::read_to_string(&path).unwrap();
-        assert!(text.contains("\"generator\": \"openMapper\""));
+        assert!(text.contains("\"generator\": \"Tramo\""));
     }
 
     #[test]

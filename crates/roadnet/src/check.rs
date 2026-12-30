@@ -902,8 +902,10 @@ fn props(d: &Design, ix: &Index, out: &mut Vec<Issue>) {
             bad("not a number".into(), out);
             continue;
         }
+        // (a parked car stands on its own street's roadway: in the parking lane there, no other's)
+        let own = pr.street.filter(|_| pr.kind == PropKind::Car).map(|q| q.0);
         ix.roadways_at(pr.at, DEPTH, usize::MAX, &mut hits);
-        if let Some(&(bi, _)) = hits.iter().find(|(bi, _)| ix.bands[*bi].level == 0) {
+        if let Some(&(bi, _)) = hits.iter().find(|(bi, _)| ix.bands[*bi].level == 0 && Some(ix.bands[*bi].street) != own) {
             let s = ix.bands[bi].street;
             bad(format!("on street {s} (w{})'s roadway", way_of(d, s)), out);
             continue;
@@ -930,6 +932,16 @@ fn props(d: &Design, ix: &Index, out: &mut Vec<Issue>) {
         }
         let (along, off) = geom::project(&b.pts, pr.at);
         let st = &d.streets[bi];
+        if pr.kind == PropKind::Car {
+            let side = usize::from(off >= 0.0);
+            let sd = &st.section.sides[side];
+            let kerb = st.section.kerb_offset(side);
+            let from = kerb - sd.shoulder + sd.bike;
+            if sd.parking <= 0.0 || off.abs() < from || off.abs() > from + sd.parking {
+                bad(format!("{:.1} m from street {si}'s axis, off its parking lane", off.abs()), out);
+            }
+            continue;
+        }
         let reach = st.section.half_width(if off < 0.0 { 0 } else { 1 }) + 5.0;
         if off.abs() > reach {
             bad(format!("{:.1} m from street {si}'s axis (> {reach:.1})", off.abs()), out);
@@ -964,7 +976,7 @@ pub(crate) mod synth {
 
     /// A cross-section: lanes, lane width, sidewalks and verges both sides.
     pub fn section(fwd: u8, back: u8, lane: f64, sidewalk: f64, verge: f64) -> Section {
-        let side = Side { shoulder: 0.0, kerb: 0.15, verge, verge_surface: Surface::Grass, sidewalk, sidewalk_surface: Surface::PavingStones };
+        let side = Side { shoulder: 0.0, kerb: 0.15, verge, verge_surface: Surface::Grass, sidewalk, sidewalk_surface: Surface::PavingStones, ..Default::default() };
         Section {
             lanes_fwd: fwd,
             lanes_back: back,
@@ -972,6 +984,7 @@ pub(crate) mod synth {
             median: Median::None,
             median_width: 0.0,
             sides: [side, side],
+            bus: [0; 2],
             surface: Surface::Asphalt,
             markings: Markings { centre: if back > 0 && fwd > 0 { Line::Dashed } else { Line::None }, lanes: Line::Dashed, edges: Line::None, yellow_centre: false },
             style: "synth".into(),
@@ -1091,6 +1104,8 @@ pub(crate) mod synth {
                 lanes: None,
                 width: None,
                 sidewalk: [Sidewalk::Unknown; 2],
+                kerbside: Default::default(),
+                bus: [0; 2],
                 ring: None,
                 layer: 0,
                 bridge: false,

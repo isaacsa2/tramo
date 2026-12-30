@@ -1,10 +1,10 @@
-//! openMapper's own objects: scenery objects whose meshes can be edited in the view (vertices,
+//! Tramo's own objects: scenery objects whose meshes can be edited in the view (vertices,
 //! edges, faces), cut and joined with booleans, given modifiers, materials, UV maps, lamps and
-//! signal lights. What they are made of is kept beside the `.sco` as `<name>.openmapper.json`;
+//! signal lights. What they are made of is kept beside the `.sco` as `<name>.tramo.json`;
 //! the `.sco` and its `.x` meshes are written from it after every change, so OMSI 2 and
 //! openOMSI read them like any other object.
 //!
-//! They live in `Sceneryobjects\openMapper\<map folder>\<name>\` of the content folder. Any
+//! They live in `Sceneryobjects\Tramo\<map folder>\<name>\` of the content folder. Any
 //! other object (from the installation, a mod, an import) becomes one by a copy of it.
 
 use std::collections::HashMap;
@@ -12,13 +12,13 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use glam::{DMat4, DVec3, Mat4, Vec2, Vec3};
-use openmapper_mesh::{Face, Material, Mesh, Model, Part};
+use tramo_mesh::{Face, Material, Mesh, Model, Part};
 use serde::{Deserialize, Serialize};
 
 use crate::i18n::tr;
 use crate::install::Roots;
 
-const SUFFIX: &str = ".openmapper.json";
+const SUFFIX: &str = ".tramo.json";
 
 /// When a light shines.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -134,7 +134,7 @@ pub struct PartVar {
     pub value: f32,
 }
 
-/// Everything an openMapper object is made of.
+/// Everything a Tramo object is made of.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Source {
     pub name: String,
@@ -151,7 +151,7 @@ pub struct Source {
     /// Buses and cars collide with it (its meshes are its collision mesh too).
     #[serde(default)]
     pub collision: bool,
-    /// Lines of the `.sco` openMapper does not make itself, kept from the object it was
+    /// Lines of the `.sco` Tramo does not make itself, kept from the object it was
     /// made from (paths, helpers, scripts...).
     #[serde(default)]
     pub extra: String,
@@ -169,10 +169,13 @@ pub fn folder_of(roots: &Roots, rel: &str) -> (PathBuf, String) {
 
 fn json_of(roots: &Roots, rel: &str) -> PathBuf {
     let (dir, stem) = folder_of(roots, rel);
-    dir.join(format!("{stem}{SUFFIX}"))
+    let new = dir.join(format!("{stem}{SUFFIX}"));
+    let old = dir.join(format!("{stem}{}", crate::own::before(SUFFIX)));
+    // (written under the old name, it is read there until it is saved again)
+    if !new.is_file() && old.is_file() { old } else { new }
 }
 
-/// Whether `rel` is an openMapper object (its source is beside it).
+/// Whether `rel` is a Tramo object (its source is beside it).
 pub fn is_editable(roots: &Roots, rel: &str) -> bool {
     json_of(roots, rel).is_file()
 }
@@ -196,9 +199,9 @@ pub fn safe_name(name: &str) -> String {
 pub fn new_rel(roots: &Roots, map: &str, name: &str) -> String {
     let base = safe_name(name);
     let map = safe_name(map);
-    let taken = |n: &str| omsi_cfg::resolve_path(&roots.content, &format!("Sceneryobjects\\openMapper\\{map}\\{n}")).exists();
-    let n = openmapper_mesh::free_name(&base, taken).replace('.', "_");
-    format!("Sceneryobjects\\openMapper\\{map}\\{n}\\{n}.sco")
+    let taken = |n: &str| omsi_cfg::resolve_path(&roots.content, &format!("Sceneryobjects\\Tramo\\{map}\\{n}")).exists();
+    let n = tramo_mesh::free_name(&base, taken).replace('.', "_");
+    format!("Sceneryobjects\\Tramo\\{map}\\{n}\\{n}.sco")
 }
 
 /// Write the object: its source, a `.x` for each part (modifiers applied), the `.sco`.
@@ -213,8 +216,9 @@ pub fn save_on(roots: &Roots, rel: &str, src: &Source, ground: Option<&dyn Fn(gl
     std::fs::create_dir_all(dir.join("model"))?;
     std::fs::create_dir_all(dir.join("texture"))?;
     std::fs::write(dir.join(format!("{stem}{SUFFIX}")), serde_json::to_string_pretty(src)?)?;
+    let _ = std::fs::remove_file(dir.join(format!("{stem}{}", crate::own::before(SUFFIX))));
     let mut sco = String::new();
-    let _ = write!(sco, "[friendlyname]\n{}\n\n[groups]\n1\nopenMapper\n\n", if src.name.trim().is_empty() { &stem } else { src.name.trim() });
+    let _ = write!(sco, "[friendlyname]\n{}\n\n[groups]\n1\nTramo\n\n", if src.name.trim().is_empty() { &stem } else { src.name.trim() });
     if src.abs_height {
         sco.push_str("[absheight]\n\n");
     }
@@ -239,7 +243,7 @@ pub fn save_on(roots: &Roots, rel: &str, src: &Source, ground: Option<&dyn Fn(gl
         }
         let part = &src.model.parts[*i];
         let file = format!("{stem}_{}.x", safe_name(&part.name));
-        let (x, used) = openmapper_mesh::export::to_x(mesh, &src.model.materials);
+        let (x, used) = tramo_mesh::export::to_x(mesh, &src.model.materials);
         std::fs::write(dir.join("model").join(&file), x)?;
         let _ = write!(sco, "[mesh]\n{file}\n\n");
         if let Some(v) = src.part_vars.iter().find(|v| v.part == part.name) {
@@ -288,7 +292,7 @@ pub fn save_on(roots: &Roots, rel: &str, src: &Source, ground: Option<&dyn Fn(gl
     }
     if src.collision && !collision.is_empty() {
         let file = format!("{stem}_collision.x");
-        let (x, _) = openmapper_mesh::export::to_x(&collision, &src.model.materials);
+        let (x, _) = tramo_mesh::export::to_x(&collision, &src.model.materials);
         std::fs::write(dir.join("model").join(&file), x)?;
         let _ = write!(sco, "[collision_mesh]\n{file}\n\n");
         // (Omsi.exe gives the collision mesh to the vehicles of a `[fixed]` object only: any
@@ -347,7 +351,7 @@ fn write_glow(sco: &mut String, l: &Light) {
 /// to (0..2 red, 3..5 red and yellow, 6..8 green, 9..11 yellow, as OMSI 2's own heads).
 fn write_signal_script(dir: &Path, sig: &Signal) -> anyhow::Result<()> {
     std::fs::create_dir_all(dir.join("script"))?;
-    let mut osc = String::from("' A signal head made in openMapper: its lamps follow the phase\n' of the crossing it is linked to.\n\n{frame}\n\t(L.L.TrafficLightPhase) s0\n");
+    let mut osc = String::from("' A signal head made in Tramo: its lamps follow the phase\n' of the crossing it is linked to.\n\n{frame}\n\t(L.L.TrafficLightPhase) s0\n");
     let mut vars = String::new();
     for lamp in [Lamp::Red, Lamp::Yellow, Lamp::Green] {
         if !sig.lamps.contains(&lamp) {
@@ -380,7 +384,7 @@ fn swap(v: Vec3) -> Vec3 {
 pub fn part_from_mesh(m: &omsi_o3d::Mesh, name: &str, material_offset: u32) -> Part {
     let mut mesh = Mesh::default();
     let pos: Vec<Vec3> = m.vertices.iter().map(|v| swap(v.position)).collect();
-    let map = openmapper_mesh::weld_map(&pos, 1e-5);
+    let map = tramo_mesh::weld_map(&pos, 1e-5);
     let mut first_of = vec![u32::MAX; pos.len()];
     for (i, p) in pos.iter().enumerate() {
         let root = map[i] as usize;
@@ -413,7 +417,7 @@ pub fn part_from_mesh(m: &omsi_o3d::Mesh, name: &str, material_offset: u32) -> P
     Part::new(name, mesh)
 }
 
-/// Materials of a mesh file as openMapper's: colours, textures, and the `.sco`'s settings
+/// Materials of a mesh file as Tramo's: colours, textures, and the `.sco`'s settings
 /// for them (transparency, night maps) by texture and use.
 fn materials_of(m: &omsi_o3d::Mesh, defs: &[omsi_model::MaterialDef]) -> Vec<Material> {
     let mut seen: HashMap<String, i32> = HashMap::new();
@@ -448,7 +452,7 @@ pub fn sco_path(roots: &Roots, rel: &str) -> Option<PathBuf> {
     [omsi_cfg::resolve_path(&roots.content, rel), omsi_cfg::resolve_path(&roots.omsi, rel)].into_iter().find(|p| p.is_file())
 }
 
-/// Any object as an openMapper object's source: its meshes (the nearest level of detail),
+/// Any object as a Tramo object's source: its meshes (the nearest level of detail),
 /// their materials, and the rest of its `.sco` kept as it was. The files it uses (textures,
 /// scripts) are copied into `dir`, where the new object will be.
 pub fn source_of(roots: &Roots, rel: &str, dir: &Path) -> anyhow::Result<Source> {
@@ -509,7 +513,7 @@ pub fn source_of(roots: &Roots, rel: &str, dir: &Path) -> anyhow::Result<Source>
     Ok(out)
 }
 
-/// The `.sco`'s lines that are not about its meshes and their materials (those openMapper
+/// The `.sco`'s lines that are not about its meshes and their materials (those Tramo
 /// writes itself): lights, paths, helpers, scripts. Files they name (scripts, collision
 /// meshes) are copied into `dir`.
 fn kept_lines(text: &str, from: &Path, dir: &Path) -> String {
@@ -652,7 +656,7 @@ pub fn merge_into(into_src: &mut Source, into: DMat4, other: &Source, from: DMat
     names
 }
 
-/// A copy of an openMapper object scaled along its own axes by `f` (its meshes, lamps and
+/// A copy of a Tramo object scaled along its own axes by `f` (its meshes, lamps and
 /// the rest of its files), beside it; the copy's file.
 pub fn scaled_copy(roots: &Roots, rel: &str, f: DVec3) -> anyhow::Result<String> {
     let mut src = load(roots, rel).ok_or_else(|| anyhow::anyhow!("{rel}: {}", tr("cannot read the object")))?;
@@ -677,7 +681,7 @@ pub fn scaled_copy(roots: &Roots, rel: &str, f: DVec3) -> anyhow::Result<String>
 }
 
 /// A new object of one primitive shape, with one plain material.
-pub fn primitive_source(p: openmapper_mesh::primitives::Primitive) -> Source {
+pub fn primitive_source(p: tramo_mesh::primitives::Primitive) -> Source {
     let mut mesh = p.build();
     if p.round() {
         for f in &mut mesh.faces {
@@ -704,11 +708,11 @@ mod tests {
     #[test]
     fn a_primitive_is_written_as_an_object_openomsi_reads_and_read_back() {
         let (dir, roots) = roots("prim");
-        let mut src = primitive_source(openmapper_mesh::primitives::Primitive::Cube { size: Vec3::new(2.0, 1.0, 3.0) });
+        let mut src = primitive_source(tramo_mesh::primitives::Primitive::Cube { size: Vec3::new(2.0, 1.0, 3.0) });
         src.lights.push(Light::default());
         src.lights.push(Light { kind: LightKind::Ground, ..Default::default() });
         let rel = new_rel(&roots, "My Map", "Cube");
-        assert_eq!(rel, "Sceneryobjects\\openMapper\\My_Map\\Cube\\Cube.sco");
+        assert_eq!(rel, "Sceneryobjects\\Tramo\\My_Map\\Cube\\Cube.sco");
         save(&roots, &rel, &src).unwrap();
         assert!(is_editable(&roots, &rel));
         assert_eq!(load(&roots, &rel).unwrap(), src);
@@ -722,7 +726,7 @@ mod tests {
         let hi = m.vertices.iter().map(|v| v.position.y).fold(f32::MIN, f32::max);
         assert!((hi - 3.0).abs() < 1e-5);
         // the next one gets a name of its own
-        assert_eq!(new_rel(&roots, "My Map", "Cube"), "Sceneryobjects\\openMapper\\My_Map\\Cube_001\\Cube_001.sco");
+        assert_eq!(new_rel(&roots, "My Map", "Cube"), "Sceneryobjects\\Tramo\\My_Map\\Cube_001\\Cube_001.sco");
         // and any object becomes one: read back from its own files
         let back = source_of(&roots, &rel, &dir.join("copy")).unwrap();
         assert_eq!(back.model.parts.len(), 1);
@@ -735,7 +739,7 @@ mod tests {
     #[test]
     fn a_solid_object_is_fixed_and_its_collision_mesh_reads_back() {
         let (dir, roots) = roots("solid");
-        let mut src = primitive_source(openmapper_mesh::primitives::Primitive::Cube { size: Vec3::new(2.0, 1.0, 3.0) });
+        let mut src = primitive_source(tramo_mesh::primitives::Primitive::Cube { size: Vec3::new(2.0, 1.0, 3.0) });
         src.collision = true;
         let rel = new_rel(&roots, "My Map", "untitled");
         save(&roots, &rel, &src).unwrap();
@@ -762,8 +766,8 @@ mod tests {
 
     #[test]
     fn a_mesh_file_comes_back_as_one_closed_surface_facing_out() {
-        let cube = openmapper_mesh::primitives::Primitive::Cube { size: Vec3::ONE }.build();
-        let (x, _) = openmapper_mesh::export::to_x(&cube, &[Material::default()]);
+        let cube = tramo_mesh::primitives::Primitive::Cube { size: Vec3::ONE }.build();
+        let (x, _) = tramo_mesh::export::to_x(&cube, &[Material::default()]);
         let m = omsi_o3d::xfile::parse_x(x.as_bytes()).unwrap();
         let p = part_from_mesh(&m, "Cube", 0);
         assert!(p.mesh.is_closed());
@@ -776,8 +780,8 @@ mod tests {
 
     #[test]
     fn a_part_merged_into_another_object_lands_where_it_stood() {
-        let mut a = primitive_source(openmapper_mesh::primitives::Primitive::Cube { size: Vec3::ONE });
-        let b = primitive_source(openmapper_mesh::primitives::Primitive::Cube { size: Vec3::ONE });
+        let mut a = primitive_source(tramo_mesh::primitives::Primitive::Cube { size: Vec3::ONE });
+        let b = primitive_source(tramo_mesh::primitives::Primitive::Cube { size: Vec3::ONE });
         // b stands 10 m east of a, which is turned to face east (heading 90)
         let pa = placement(DVec3::new(0.0, 0.0, 0.0), [90.0, 0.0, 0.0]);
         let pb = placement(DVec3::new(10.0, 0.0, 0.0), [0.0, 0.0, 0.0]);

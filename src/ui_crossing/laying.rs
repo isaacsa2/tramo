@@ -3,7 +3,7 @@
 
 use super::*;
 
-/// Whether an object of the map is one the crossing editor can open: one of openMapper's own
+/// Whether an object of the map is one the crossing editor can open: one of Tramo's own
 /// junctions, or an object of the catalogue that has `[path]`s of its own.
 ///
 /// The catalogue files every signal head and every light program under Junctions as well (they

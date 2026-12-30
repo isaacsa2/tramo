@@ -156,7 +156,7 @@ pub(crate) fn section(ed: &mut SplineEditor, ui: &mut egui::Ui, roots: Option<&R
     }
     if ui.button(icons::labelled(Icon::Add, tr("Put it in"))).on_hover_text(tr("Put the lane into the cross-section (Ctrl+Z takes it back)")).clicked() {
         let spec = s.clone();
-        let dir = std::env::temp_dir().join("openmapper-lane-pictures");
+        let dir = std::env::temp_dir().join("tramo-lane-pictures");
         let sli = ed.path.clone();
         let mut error = None;
         let files = &mut ed.files;

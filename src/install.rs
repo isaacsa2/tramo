@@ -1,6 +1,6 @@
 //! Where OMSI 2 and openOMSI live on this computer.
 //!
-//! openMapper reads the original installation (it ships no content of its own) and writes
+//! Tramo reads the original installation (it ships no content of its own) and writes
 //! maps and imported assets into openOMSI's content folder, which the game reads before the
 //! installation. The original folder is never written to.
 
@@ -285,9 +285,9 @@ impl Prefs {
     }
 
     pub fn load() -> Prefs {
-        // (the first start takes over openMapper's settings, where it was used before)
+        // (the first start takes over the settings under the old name)
         let mut p: Prefs = std::fs::read_to_string(Self::path())
-            .or_else(|_| std::fs::read_to_string(openomsi_data_dir().join("openmapper.json")))
+            .or_else(|_| std::fs::read_to_string(openomsi_data_dir().join(crate::own::before("tramo.json"))))
             .ok()
             .and_then(|s| serde_json::from_str(&s).ok())
             .unwrap_or_default();
@@ -299,7 +299,7 @@ impl Prefs {
     pub fn save(&self) {
         // a screenshot run (checks without a person at the screen) leaves the settings of
         // whoever uses Tramo alone: its maps are not theirs to see among the recent ones
-        if std::env::var_os("OPENMAPPER_SHOT").is_some() {
+        if std::env::var_os("TRAMO_SHOT").is_some() {
             return;
         }
         let _ = std::fs::create_dir_all(openomsi_data_dir());
@@ -367,7 +367,7 @@ pub fn is_omsi_root(p: &Path) -> bool {
     p.is_dir() && omsi_cfg::missing_original_essentials(p).is_empty()
 }
 
-/// The OMSI 2 folder: the one chosen in openMapper, the one openOMSI's launcher uses, or
+/// The OMSI 2 folder: the one chosen in Tramo, the one openOMSI's launcher uses, or
 /// one found in the usual places (Steam libraries, next to the program).
 pub fn find_omsi_root(prefs: &Prefs) -> Option<PathBuf> {
     let mut first: Vec<PathBuf> = Vec::new();
@@ -421,12 +421,12 @@ pub fn omsi2_exe(root: &Path) -> Option<PathBuf> {
     std::fs::read_dir(root).ok()?.flatten().map(|e| e.path()).find(|p| p.is_file() && p.file_name().map(|f| f.to_string_lossy().eq_ignore_ascii_case("omsi.exe")).unwrap_or(false))
 }
 
-/// The openOMSI game to test maps with: of every copy found (beside openMapper, the one
+/// The openOMSI game to test maps with: of every copy found (beside Tramo, the one
 /// openOMSI's launcher names and the program beside it, the macOS app), the newest build -
 /// an old app left in /Applications must not win over the current one.
 pub fn find_game() -> Option<PathBuf> {
     // (only today's name, as openOMSI's launcher takes it: on Windows `omsi.exe` is also
-    // OMSI 2's own program, whatever its case, and a launcher or openMapper kept in the OMSI 2
+    // OMSI 2's own program, whatever its case, and a launcher or Tramo kept in the OMSI 2
     // folder had a test drive start that instead of openOMSI, #184)
     let names: &[&str] = if cfg!(windows) { &["openomsi.exe"] } else { &["openomsi"] };
     let mut dirs: Vec<PathBuf> = Vec::new();
@@ -503,7 +503,7 @@ impl Roots {
 pub struct MapEntry {
     pub name: String,
     pub cfg: PathBuf,
-    /// Made or copied by openMapper / installed as a mod (in the content folder).
+    /// Made or copied by Tramo / installed as a mod (in the content folder).
     pub in_content: bool,
 }
 

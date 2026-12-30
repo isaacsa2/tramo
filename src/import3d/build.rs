@@ -1,11 +1,11 @@
-//! A read file and the options made into an openMapper object: its parts in the map's frame
+//! A read file and the options made into a Tramo object: its parts in the map's frame
 //! (x east, y north, z up, metres), its materials, and the textures to write. Quick enough to
 //! run again on every change of an option (the preview shows what comes out).
 
 use std::borrow::Cow;
 
 use glam::{Mat3, Mat4, Vec2, Vec3};
-use openmapper_mesh::{Face, Material, Mesh, Model, Part};
+use tramo_mesh::{Face, Material, Mesh, Model, Part};
 
 use super::options::{AlphaMode, Grouping, Normals, Options, Pivot, PictureMode, Unit};
 use super::scene::{Kind, Mat, Piece, Scene, Texture, Up};
@@ -93,7 +93,7 @@ pub fn build(scene: &Scene, o: &Options, overrides: &[AlphaMode]) -> Built {
         let mirrored = m3.determinant() < 0.0;
         let nmat = m3.inverse().transpose();
         let pw: Vec<Vec3> = piece.positions.iter().map(|p| m.transform_point3(*p)).collect();
-        let roots = openmapper_mesh::weld_map(&pw, 1e-5);
+        let roots = tramo_mesh::weld_map(&pw, 1e-5);
         let separate = outs.len();
         for (ti, t) in piece.tris.iter().enumerate() {
             let mat = (piece.tri_mat.get(ti).copied().unwrap_or(0) as usize).min(mats.len() - 1);
@@ -259,7 +259,7 @@ impl Planner<'_> {
         let (ext, size) = textures::plan(t, self.o);
         let stem = stem.unwrap_or_else(|| crate::editable::safe_name(&t.stem));
         let taken = |n: &str| self.out.iter().any(|x| x.name.rsplit_once('.').map(|(s, _)| s.eq_ignore_ascii_case(n)).unwrap_or(false));
-        let stem = openmapper_mesh::free_name(&stem, taken).replace('.', "_");
+        let stem = tramo_mesh::free_name(&stem, taken).replace('.', "_");
         let name = format!("{stem}.{ext}");
         self.out.push(TexOut { name: name.clone(), tex: t.clone(), size, alpha, siblings });
         name

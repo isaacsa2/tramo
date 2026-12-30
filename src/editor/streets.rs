@@ -846,7 +846,7 @@ impl Editor {
                         spec.markings.clear();
                         spec.name.push_str("_unmarked");
                     }
-                    let rel = format!("Splines\\openMapper\\{}.sli", spec.file_stem());
+                    let rel = spec.rel(content);
                     if !made_types.contains(&rel) {
                         match spec.write(content) {
                             Ok(r) => {
@@ -964,7 +964,7 @@ impl Editor {
                         let mut spec = crate::street_model::road_spec(s, asph, pave);
                         spec.name.push_str("_zebra");
                         spec.markings = zebra_lines(&spec);
-                        let file = format!("Splines\\openMapper\\{}.sli", spec.file_stem());
+                        let file = spec.rel(content);
                         if !made_types.contains(&file) {
                             match spec.write(content) {
                                 Ok(name) => { made_types.insert(name); }
@@ -1462,7 +1462,7 @@ impl Editor {
             let rel = match (&types.make, &self.content_dir) {
                 (Some((asph, pave)), Some(content)) => {
                     let spec = crate::street_model::road_spec(&st, asph, pave);
-                    let rel = format!("Splines\\openMapper\\{}.sli", spec.file_stem());
+                    let rel = spec.rel(content);
                     if !made_types.contains(&rel) {
                         if let Ok(r) = spec.write(content) {
                             made_types.insert(r.clone());

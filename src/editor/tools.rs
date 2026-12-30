@@ -200,7 +200,7 @@ impl Editor {
         }
         // (cut a metre inside the ring's centre line, so each road still crosses it there)
         let (_, cut) = crate::roundabout::clear_inside(doc, &inside, centre.truncate(), r - 1.0);
-        // openMapper's junctions inside go with the roads they joined
+        // Tramo's junctions inside go with the roads they joined
         crate::roundabout::remove_junctions_inside(doc, centre.truncate(), r - 1.0);
         for k in made.iter().map(|m| m.0).collect::<Vec<_>>() {
             doc.tiles.get_mut(&k).map(|t| t.touch_content());

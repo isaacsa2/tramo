@@ -1,6 +1,6 @@
 //! Downloads: map tiles through a disk cache (never fetched twice), Google's sessions, place
 //! search. Everything here blocks and runs on background threads; a few requests at a time,
-//! each with openMapper's own User-Agent.
+//! each with Tramo's own User-Agent.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -48,12 +48,13 @@ impl Drop for Slot {
     }
 }
 
-/// Where downloaded tiles are kept: `~/.openomsi/cache/openmapper/tiles/<source>/z/x/y`.
+/// Where downloaded tiles are kept: `~/.openomsi/cache/tramo/tiles/<source>/z/x/y`.
 pub fn cache_root() -> PathBuf {
-    if let Some(d) = std::env::var_os("OPENMAPPER_TILE_CACHE") {
+    if let Some(d) = std::env::var_os("TRAMO_TILE_CACHE") {
         return PathBuf::from(d);
     }
-    crate::install::openomsi_data_dir().join("cache").join("openmapper").join("tiles")
+    let cache = crate::install::openomsi_data_dir().join("cache");
+    crate::own::take_over(&cache.join("tramo"), &cache.join(crate::own::before("tramo"))).join("tiles")
 }
 
 /// A tile as the server gave it.

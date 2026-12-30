@@ -34,6 +34,7 @@ use crate::geom::{self, Bbox, Frame, Grid, V2};
 use crate::input::Input;
 use crate::junction::EndAt;
 use crate::section::Median;
+use crate::streets::Bays;
 use crate::topo::Kind;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -46,6 +47,26 @@ pub enum PropKind {
     Hydrant,
     PostBox,
     BikeStand,
+    PicnicTable,
+    PhoneBox,
+    /// A round advertising pillar.
+    AdPillar,
+    /// A billboard or a poster case.
+    AdBoard,
+    /// Bottle banks, big waste containers.
+    Container,
+    Planter,
+    /// A grey cabinet of the power, telephone or post company.
+    Cabinet,
+    Vending,
+    Statue,
+    Flagpole,
+    Charger,
+    Clock,
+    Shelter,
+    Fountain,
+    /// A car parked in a street's parking lane: its heading is the car's own.
+    Car,
 }
 
 /// Something to put on the map.
@@ -478,15 +499,41 @@ impl Clear {
 
 /// OSM's furniture kinds.
 fn furniture_kind(p: &crate::input::Point) -> Option<(PropKind, &'static str)> {
-    Some(match (p.tag("amenity"), p.tag("emergency"), p.tag("barrier"), p.tag("leisure")) {
-        ("bench", ..) => (PropKind::Bench, "bench"),
-        (.., "picnic_table") => (PropKind::Bench, "picnic_table"),
-        ("waste_basket", ..) => (PropKind::Bin, "waste_basket"),
-        ("post_box", ..) => (PropKind::PostBox, "post_box"),
-        ("bicycle_parking", ..) => (PropKind::BikeStand, "bicycle_parking"),
-        (_, "fire_hydrant", ..) => (PropKind::Hydrant, "fire_hydrant"),
-        (_, _, "bollard", _) => (PropKind::Bollard, "bollard"),
-        _ => return None,
+    use PropKind::*;
+    let amenity = match p.tag("amenity") {
+        "bench" => Some((Bench, "bench")),
+        "waste_basket" => Some((Bin, "waste_basket")),
+        "post_box" => Some((PostBox, "post_box")),
+        "bicycle_parking" => Some((BikeStand, "bicycle_parking")),
+        "telephone" => Some((PhoneBox, "telephone")),
+        // (a yard with staff and a gate is no container at the kerb)
+        "recycling" if p.tag("recycling_type") != "centre" => Some((Container, "recycling")),
+        "waste_disposal" => Some((Container, "waste_disposal")),
+        // (a ticket or drinks machine; one hung on a wall has no foot of its own)
+        "vending_machine" | "parcel_locker" if p.tag("support") != "wall" && p.tag("indoor") != "yes" => Some((Vending, "vending_machine")),
+        "charging_station" => Some((Charger, "charging_station")),
+        "clock" if matches!(p.tag("support"), "" | "pole") => Some((Clock, "clock")),
+        "shelter" => Some((Shelter, "shelter")),
+        "fountain" => Some((Fountain, "fountain")),
+        _ => None,
+    };
+    if amenity.is_some() {
+        return amenity;
+    }
+    Some(match p.tag("man_made") {
+        "street_cabinet" => (Cabinet, "street_cabinet"),
+        "planter" => (Planter, "planter"),
+        "flagpole" => (Flagpole, "flagpole"),
+        _ => match (p.tag("advertising"), p.tag("emergency"), p.tag("barrier"), p.tag("leisure")) {
+            ("column", ..) => (AdPillar, "column"),
+            ("billboard" | "poster_box", ..) => (AdBoard, "billboard"),
+            (_, "fire_hydrant", ..) => (Hydrant, "fire_hydrant"),
+            (_, _, "bollard", _) => (Bollard, "bollard"),
+            (_, _, _, "picnic_table") => (PicnicTable, "picnic_table"),
+            // (a memorial plaque or a stone set in the pavement is nothing that stands)
+            _ if matches!(p.tag("memorial"), "statue" | "bust" | "obelisk" | "stele" | "stone") || matches!(p.tag("artwork_type"), "statue" | "sculpture" | "bust") || p.tag("historic") == "monument" => (Statue, "statue"),
+            _ => return None,
+        },
     })
 }
 
@@ -498,9 +545,14 @@ fn furniture_offset(r: &Run, side: usize, kind: PropKind) -> f64 {
     match kind {
         PropKind::Lamp => r.lamp_offset(side),
         // seats and stands at the back of the sidewalk (out of the walkers' way), facing the road
-        PropKind::Bench | PropKind::BikeStand if sd.sidewalk >= 1.8 => k + out - 0.7,
-        PropKind::Bench | PropKind::BikeStand if out > 0.0 => k + out + 0.7,
-        PropKind::Bench | PropKind::BikeStand => k + 1.5,
+        PropKind::Bench | PropKind::BikeStand | PropKind::Cabinet | PropKind::Vending if sd.sidewalk >= 1.8 => k + out - 0.7,
+        // big things clear of the walkers: behind the sidewalk
+        PropKind::PicnicTable | PropKind::Statue | PropKind::Shelter | PropKind::Container | PropKind::AdBoard | PropKind::Fountain => k + out + 1.5,
+        PropKind::Bench | PropKind::BikeStand | PropKind::Cabinet | PropKind::Vending if out > 0.0 => k + out + 0.7,
+        PropKind::Bench | PropKind::BikeStand | PropKind::Cabinet | PropKind::Vending => k + 1.5,
+        // things a metre across, where they leave a way past
+        PropKind::AdPillar | PropKind::PhoneBox | PropKind::Planter if out >= 2.5 => k + 0.9,
+        PropKind::AdPillar | PropKind::PhoneBox | PropKind::Planter => k + out + 0.9,
         // hydrants in the middle of a verge, else by the kerb
         PropKind::Hydrant if sd.verge >= 1.0 => k + sd.verge * 0.5,
         PropKind::Bollard => k + 0.35,
@@ -683,6 +735,7 @@ pub fn street_props(design: &Design, input: &Input) -> Vec<Prop> {
             out.props.push(prop);
         }
     }
+    parked_cars(&runs, &clear, input, &begun(design), &mut out.props);
     for w in input.ways.iter().filter(|w| w.tag("natural") == "tree_row" && w.pts.len() >= 2) {
         let l = geom::length(&w.pts);
         let n = (l / 9.0).round().max(1.0) as usize;
@@ -787,6 +840,87 @@ pub fn street_props(design: &Design, input: &Input) -> Vec<Prop> {
         }
     }
     out.props
+}
+
+/// How far along the kerb a painted bay runs (m).
+pub fn bay_step(b: Bays) -> f64 {
+    match b {
+        Bays::Parallel => 5.5,
+        Bays::Diagonal => 3.3,
+        Bays::Perpendicular => 2.75,
+    }
+}
+
+/// How many of the bays have a car.
+const PARKED: f64 = 0.35;
+/// No parked car nearer a junction than this (m).
+const PARKED_CLEAR: f64 = 8.0;
+
+/// How far along its paint each laid street begins (by street): a street running on into the
+/// next of the same cross-section carries its bays on.
+fn begun(design: &Design) -> std::collections::HashMap<usize, f64> {
+    let by: std::collections::HashMap<usize, &DStreet> = design.streets.iter().map(|s| (s.street, s)).collect();
+    let mut out = std::collections::HashMap::new();
+    for st in &design.streets {
+        let (mut at, mut from) = (st, 0.0);
+        for _ in 0..64 {
+            let EndAt::Joined { street, at_end: true } = at.ends[0] else { break };
+            let Some(before) = by.get(&street).filter(|b| b.section == at.section && b.street != st.street) else { break };
+            from += before.segs.iter().map(|g| g.length).sum::<f64>();
+            at = before;
+        }
+        out.insert(st.street, from);
+    }
+    out
+}
+
+/// Cars in some of the bays of the streets' parking lanes, each in the middle of its bay as
+/// painted (the bays counted from where the street's paint begins).
+fn parked_cars(runs: &[Run], clear: &[Clear], input: &Input, begun: &std::collections::HashMap<usize, f64>, out: &mut Vec<Prop>) {
+    let left_hand = input.left_hand || input.region == crate::input::Region::British;
+    for (r, clear) in runs.iter().zip(clear) {
+        if !r.ground {
+            continue;
+        }
+        for side in 0..2 {
+            let sd = &r.st.section.sides[side];
+            if sd.parking <= 0.0 {
+                continue;
+            }
+            let step = bay_step(sd.bays);
+            let off = r.kerb(side) - sd.shoulder + sd.bike + sd.parking * 0.5;
+            let (lo, hi) = (r.clear(false, PARKED_CLEAR, 1.0), r.len - r.clear(true, PARKED_CLEAR, 1.0));
+            // (cars at the kerb stand the way their side drives; on a one-way street both do)
+            let with = r.oneway || (side == 1) != left_hand;
+            // (the first bay's place: the paint may have begun in the street before)
+            let first = -(begun.get(&r.street).copied().unwrap_or(0.0) % step);
+            for k in 0..=(r.len / step) as usize + 1 {
+                let s = first + (k as f64 + 0.5) * step;
+                if s - step * 0.5 < lo || s + step * 0.5 > hi || clear.lamp_blocked(s, Some(side)) {
+                    continue;
+                }
+                if geom::hash01(r.street as i64 * 2 + side as i64, k as i64, input.seed ^ 0xCA5) >= PARKED {
+                    continue;
+                }
+                let (at, to_road) = r.place(s, side, off);
+                if input.clip.min.x <= input.clip.max.x && !input.clip.contains(at) {
+                    continue;
+                }
+                let along = r.frame(s).heading + if with { 0.0 } else { 180.0 };
+                // (nose to the kerb where the bays stand to it; slanting ones turned halfway)
+                let kerbward = to_road + 180.0;
+                let heading = match sd.bays {
+                    Bays::Parallel => along,
+                    Bays::Perpendicular => kerbward,
+                    Bays::Diagonal => {
+                        let turn = geom::norm_deg(kerbward - along + 180.0) - 180.0;
+                        along + turn * 0.5
+                    }
+                };
+                out.push(Prop { kind: PropKind::Car, at, heading: geom::norm_deg(heading), street: Some((r.street, s)), mapped: false, scale: 1.0, hint: String::new() });
+            }
+        }
+    }
 }
 
 fn leaf_hint(leaf: &str) -> &'static str {

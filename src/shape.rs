@@ -8,11 +8,11 @@
 //! every point of it is laid on the road, object or ground under it (`shape_fit`), the shape
 //! cut finer so that it follows a curved, banked road between its vertices too.
 //!
-//! A shape is an openMapper object (`editable`): its vertices are kept in its source beside the
+//! A shape is a Tramo object (`editable`): its vertices are kept in its source beside the
 //! `.sco`, its mesh made from them again after every change, so it can be edited again later.
 
 use glam::{DVec2, Vec2, Vec3};
-use openmapper_mesh::{Material, Mesh, Model, Part};
+use tramo_mesh::{Material, Mesh, Model, Part};
 use serde::{Deserialize, Serialize};
 use spade::{ConstrainedDelaunayTriangulation, Point2, Triangulation};
 

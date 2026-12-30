@@ -94,9 +94,9 @@ pub struct Drive {
 /// How soon after the start an end counts as the game failing to start.
 const EARLY_END: std::time::Duration = std::time::Duration::from_secs(20);
 
-/// The file a test drive's output is written to (`~/.openomsi/openmapper-drive.log`).
+/// The file a test drive's output is written to (`~/.openomsi/tramo-drive.log`).
 pub fn log_path() -> PathBuf {
-    crate::install::openomsi_data_dir().join("openmapper-drive.log")
+    crate::install::openomsi_data_dir().join("tramo-drive.log")
 }
 
 /// The last lines of a log, for a message.
@@ -362,6 +362,12 @@ fn child_dir(root: &Path, name: &str) -> Option<PathBuf> {
     std::fs::read_dir(root).ok()?.flatten().map(|e| e.path()).find(|p| p.is_dir() && p.file_name().map(|f| f.to_string_lossy().eq_ignore_ascii_case(name)).unwrap_or(false))
 }
 
+/// Where the bus starts, in one word: a place west or south of the map's origin begins with a
+/// minus sign, which as a word of its own the game takes for an option and ends.
+fn spawn_at(p: glam::DVec2, heading: f64) -> String {
+    format!("--spawn={:.2},{:.2},{:.1}", p.x, p.y, heading.rem_euclid(360.0))
+}
+
 /// openOMSI's arguments for a drive. `cam` is the point looked at and the camera's heading
 /// (degrees clockwise from north, the vehicle's too); `eye` the camera's place and tilt for
 /// the free view.
@@ -377,7 +383,7 @@ pub fn args(req: &Request, doc: &Document, target: glam::DVec2, yaw: f64, view: 
             a.push("--on-foot".into());
         }
         match req.spawn {
-            Spawn::Camera => a.extend(["--spawn".into(), format!("{:.2},{:.2},{:.1}", target.x, target.y, yaw.rem_euclid(360.0))]),
+            Spawn::Camera => a.push(spawn_at(target, yaw)),
             Spawn::Start(i) => a.extend(["--entry".into(), i.to_string()]),
             Spawn::Stop(id) => {
                 if let Some((k, o)) = crate::selection::object_by_id(doc, id) {
@@ -393,7 +399,7 @@ pub fn args(req: &Request, doc: &Document, target: glam::DVec2, yaw: f64, view: 
                     let h = heading.to_radians();
                     let right = glam::DVec2::new(h.cos(), -h.sin());
                     let at = at + right * side * 3.0;
-                    a.extend(["--spawn".into(), format!("{:.2},{:.2},{:.1}", at.x, at.y, heading.rem_euclid(360.0))]);
+                    a.push(spawn_at(at, heading));
                 }
             }
             Spawn::View => {}
@@ -411,4 +417,14 @@ pub fn args(req: &Request, doc: &Document, target: glam::DVec2, yaw: f64, view: 
         a.push("--passengers".into());
     }
     a
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_place_west_of_the_origin_is_no_option() {
+        assert_eq!(spawn_at(glam::DVec2::new(-69.6, 55.42), -16.7), "--spawn=-69.60,55.42,343.3");
+    }
 }

@@ -433,7 +433,7 @@ mod tests {
         let mut lib = Library::default();
         lib.assets.push(Asset { kind: Kind::Spline, rel: "Splines\\road.sli".into(), name: "road".into(), dir: String::new(), category: Category::Roads, haystack: String::new(), from_content: false, is_bus_stop: false, is_entry_point: false, is_car_park: false, abs_height: false, lamp: false, light_head: false, light_program: false, helpers: Vec::new(), paths: 0, half_width: 0.0, lanes: (0, 0, 0), spline_paths: Vec::new() });
         lib.reindex_for_tests();
-        let dir = std::env::temp_dir().join("openmapper-street-check-none");
+        let dir = std::env::temp_dir().join("tramo-street-check-none");
         let mut assets = Assets::new(dir.clone(), dir);
         let found: Vec<StreetIssue> = check(&doc, &lib, &mut assets, None).into_iter().filter(|i| i.kind == "link_kink").collect();
         assert_eq!(found.len(), 1, "one joint: {found:?}");
@@ -458,7 +458,7 @@ mod tests {
         let mut lib = Library::default();
         lib.assets.push(Asset { kind: Kind::Spline, rel: "Splines\\road.sli".into(), name: "road".into(), dir: String::new(), category: Category::Roads, haystack: String::new(), from_content: false, is_bus_stop: false, is_entry_point: false, is_car_park: false, abs_height: false, lamp: false, light_head: false, light_program: false, helpers: Vec::new(), paths: 0, half_width: 0.0, lanes: (0, 0, 0), spline_paths: Vec::new() });
         lib.reindex_for_tests();
-        let dir = std::env::temp_dir().join("openmapper-street-check-none");
+        let dir = std::env::temp_dir().join("tramo-street-check-none");
         let mut assets = Assets::new(dir.clone(), dir);
         let found: Vec<Vec<i64>> = check(&doc, &lib, &mut assets, None).into_iter().filter(|i| i.kind == "ends_unjoined").map(|i| i.ids).collect();
         assert_eq!(found, vec![vec![1, 2]], "{found:?}");
@@ -477,7 +477,7 @@ mod tests {
         let mut lib = Library::default();
         lib.assets.push(Asset { kind: Kind::Spline, rel: "Splines\\road.sli".into(), name: "road".into(), dir: String::new(), category: Category::Roads, haystack: String::new(), from_content: false, is_bus_stop: false, is_entry_point: false, is_car_park: false, abs_height: false, lamp: false, light_head: false, light_program: false, helpers: Vec::new(), paths: 0, half_width: 0.0, lanes: (0, 0, 0), spline_paths: Vec::new() });
         lib.reindex_for_tests();
-        let dir = std::env::temp_dir().join("openmapper-street-check-none");
+        let dir = std::env::temp_dir().join("tramo-street-check-none");
         let mut assets = Assets::new(dir.clone(), dir);
         let found: Vec<StreetIssue> = check(&doc, &lib, &mut assets, None).into_iter().filter(|i| i.kind == "link_kink").collect();
         assert_eq!(found.len(), 1, "one joint: {found:?}");

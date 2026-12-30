@@ -1,11 +1,11 @@
 //! The map's files as they are on disk now, against the map open in the editor: what another
-//! program (OMSI 2's editor, a tool of its own) changed since openMapper read or saved them,
+//! program (OMSI 2's editor, a tool of its own) changed since Tramo read or saved them,
 //! read in again where nothing here waits to be saved.
 //!
-//! A map of the installation that openMapper saved lives on as its copy in the content folder
+//! A map of the installation that Tramo saved lives on as its copy in the content folder
 //! (the installation's own is never written). OMSI 2's editor keeps working on the
 //! installation's, so the copy remembers how the installation's looked when it was taken
-//! (`openMapper/twin.json`) and what changed there since can be brought over.
+//! (`Tramo/twin.json`) and what changed there since can be brought over.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -23,7 +23,7 @@ pub struct Stamp {
 }
 
 /// The sub-folders whose files are the map's (the others are chrono scenarios, backups,
-/// openMapper's own).
+/// Tramo's own).
 const FOLDERS: [&str; 3] = ["ttdata", "car_use", "texture/map"];
 
 /// Whether a file directly in the map folder is one of the map's.
@@ -258,7 +258,7 @@ pub fn twin_of(roots: &crate::install::Roots, map_dir: &Path) -> Option<PathBuf>
 }
 
 /// The copy in the content folder of an installation's map (`cfg` its global.cfg), when
-/// openMapper made one: that copy is the map openMapper edits.
+/// Tramo made one: that copy is the map Tramo edits.
 pub fn copy_of(roots: &crate::install::Roots, cfg: &Path) -> Option<PathBuf> {
     let dir = cfg.parent()?;
     if dir.starts_with(&roots.content) {
@@ -270,7 +270,7 @@ pub fn copy_of(roots: &crate::install::Roots, cfg: &Path) -> Option<PathBuf> {
 }
 
 fn twin_file(copy: &Path) -> PathBuf {
-    copy.join("openMapper").join("twin.json")
+    crate::own::dir(copy).join("twin.json")
 }
 
 /// How the installation's map looked when its copy last took it in.
@@ -424,7 +424,7 @@ mod tests {
         // (an installation beside the content folder, not in it)
         roots.omsi = roots.content.with_extension("omsi");
         let _ = std::fs::remove_dir_all(&roots.omsi);
-        // the installation's map, and openMapper's copy of it
+        // the installation's map, and Tramo's copy of it
         std::fs::create_dir_all(roots.omsi.join("maps")).unwrap();
         let mut doc = sample_map(&roots);
         doc.dir = roots.omsi.join("maps").join("Roundtrip");

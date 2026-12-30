@@ -1,5 +1,5 @@
 //! What was made from a road type's shape and does not follow it when the type is changed:
-//! openMapper's junction plates (their asphalt, kerbs and paths were made for its old widths)
+//! Tramo's junction plates (their asphalt, kerbs and paths were made for its old widths)
 //! and the road types of bus bays cut into it.
 
 use super::*;
@@ -8,7 +8,7 @@ use super::*;
 const REACH: f64 = 30.0;
 
 impl Editor {
-    /// openMapper's junction plates a road of type `rel` comes into: a free end of it within
+    /// Tramo's junction plates a road of type `rel` comes into: a free end of it within
     /// 30 m of the plate's middle, facing it.
     pub fn junctions_of_type(&self, rel: &str) -> Vec<i64> {
         let Some(doc) = self.doc.as_ref() else { return Vec::new() };
@@ -76,22 +76,22 @@ mod tests {
         let t = doc.tiles.get_mut(&(0, 0)).unwrap();
         // two roads of the type end 6 m short of a plate at (100, 100), one of another type ends
         // at a second plate; a third plate has nothing of the type
-        t.tile.splines.push(MapSpline { file: "Splines\\openMapper\\Avenue.sli".into(), id: 1, pos: [100.0, 44.0, 0.0], length: 50.0, ..Default::default() });
-        t.tile.splines.push(MapSpline { file: "splines\\openmapper\\avenue.sli".into(), id: 2, pos: [100.0, 106.0, 0.0], length: 50.0, ..Default::default() });
+        t.tile.splines.push(MapSpline { file: "Splines\\Tramo\\Avenue.sli".into(), id: 1, pos: [100.0, 44.0, 0.0], length: 50.0, ..Default::default() });
+        t.tile.splines.push(MapSpline { file: "splines\\tramo\\avenue.sli".into(), id: 2, pos: [100.0, 106.0, 0.0], length: 50.0, ..Default::default() });
         t.tile.splines.push(MapSpline { file: "Splines\\other.sli".into(), id: 3, pos: [300.0, 44.0, 0.0], length: 50.0, ..Default::default() });
         for (id, x) in [(10, 100.0), (11, 300.0), (12, 500.0)] {
-            t.tile.objects.push(MapObject { file: format!("Sceneryobjects\\openMapper\\map\\junction_{id}.sco"), id, pos: [x, 100.0, 0.0], ..Default::default() });
+            t.tile.objects.push(MapObject { file: format!("Sceneryobjects\\Tramo\\map\\junction_{id}.sco"), id, pos: [x, 100.0, 0.0], ..Default::default() });
         }
         let mut ed = Editor::default();
         ed.open(doc);
-        assert_eq!(ed.junctions_of_type("Splines\\openMapper\\Avenue.sli"), vec![10]);
-        assert_eq!(ed.remake_junctions_of_type("Splines\\openMapper\\Avenue.sli"), 1);
+        assert_eq!(ed.junctions_of_type("Splines\\Tramo\\Avenue.sli"), vec![10]);
+        assert_eq!(ed.remake_junctions_of_type("Splines\\Tramo\\Avenue.sli"), 1);
         assert_eq!(ed.pending_rebuild, vec![10]);
         assert!(ed.junctions_of_type("Splines\\Nothing.sli").is_empty());
         // the bays' road types made from it are made anew
-        ed.bay_types.insert("splines\\openmapper\\avenue.sli|1|3.00".into(), Err("x".into()));
+        ed.bay_types.insert("splines\\tramo\\avenue.sli|1|3.00".into(), Err("x".into()));
         ed.bay_types.insert("splines\\other.sli|1|3.00".into(), Err("x".into()));
-        ed.forget_bay_types("Splines\\openMapper\\Avenue.sli");
+        ed.forget_bay_types("Splines\\Tramo\\Avenue.sli");
         assert_eq!(ed.bay_types.len(), 1);
     }
 }

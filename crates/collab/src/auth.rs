@@ -33,7 +33,7 @@ pub fn derive(password: &str, salt: &str, work: u32) -> Key {
 
 /// The answer to `nonce` under `key`.
 pub fn proof(key: &Key, nonce: &str) -> String {
-    let mut m = b"openMapper multiplayer\0".to_vec();
+    let mut m = b"Tramo multiplayer\0".to_vec();
     m.extend_from_slice(nonce.as_bytes());
     hex(&hmac(&key.0, &m))
 }

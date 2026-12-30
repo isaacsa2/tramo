@@ -53,12 +53,12 @@ impl Ground {
     /// Words in a ground texture's file name that make it this kind.
     pub fn words(self) -> &'static [&'static str] {
         match self {
-            Ground::Field => &["acker", "feld", "field", "farm", "soil", "erde", "dirt"],
-            Ground::Grass => &["grass", "gras", "wiese", "rasen", "lawn", "meadow"],
-            Ground::Forest => &["waldboden", "forest", "wald", "laub", "moos", "moss", "leaves", "nadel"],
-            Ground::Sand => &["sand", "strand", "beach"],
-            Ground::Paving => &["gehweg", "pavement", "sidewalk", "pflaster", "footpath", "bstein", "trottoir", "бетон"],
-            Ground::Gravel => &["schotter", "kies", "gravel", "splitt", "ballast"],
+            Ground::Field => &["acker", "feld", "field", "farm", "soil", "erde", "dirt", "terra", "barro", "tierra", "грунт", "земля"],
+            Ground::Grass => &["grass", "gras", "wiese", "rasen", "lawn", "meadow", "grama", "gramado", "capim", "relva", "cesped", "césped", "herbe", "prato", "trawa", "trava", "трав"],
+            Ground::Forest => &["waldboden", "forest", "wald", "laub", "moos", "moss", "leaves", "nadel", "floresta", "mata_", "bosque", "folhas", "лес"],
+            Ground::Sand => &["sand", "strand", "beach", "areia", "arena", "praia", "песок"],
+            Ground::Paving => &["gehweg", "pavement", "sidewalk", "pflaster", "footpath", "bstein", "trottoir", "бетон", "calçada", "calcada", "calcad", "passeio", "bloquete", "intertravado", "paralelep", "piso_", "acera", "chodnik", "chodník", "marciapiede", "тротуар", "плитк", "paving"],
+            Ground::Gravel => &["schotter", "kies", "gravel", "splitt", "ballast", "brita", "cascalho", "grava", "gravier", "ghiaia", "zwir", "sterk", "щеб", "гравий"],
         }
     }
 

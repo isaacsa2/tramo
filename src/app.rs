@@ -75,7 +75,7 @@ struct Fingers {
     last: bool,
     /// A finger's mouse events are being handed on (not for the interface: it has the touch).
     feeding: bool,
-    /// OPENMAPPER_FINGERS: how far that file was read.
+    /// TRAMO_FINGERS: how far that file was read.
     script: usize,
 }
 
@@ -115,13 +115,13 @@ pub struct App {
     /// again by themselves.
     hot: Option<crate::hot::Watcher>,
     ed: Editor,
-    /// Whether the selected object's type is openMapper's own (asked once per type).
+    /// Whether the selected object's type is Tramo's own (asked once per type).
     mesh_known: Option<(String, bool)>,
-    /// OPENMAPPER_EDIT, done once the selected object's source is open.
+    /// TRAMO_EDIT, done once the selected object's source is open.
     hook_edit: Option<String>,
     /// The tilt and heading the camera had before the plan view took over.
     pre_2d: Option<(f64, f64)>,
-    /// A cursor held on the ground for a picture (OPENMAPPER_KNIFE), whatever the mouse does.
+    /// A cursor held on the ground for a picture (TRAMO_KNIFE), whatever the mouse does.
     pinned_cursor: Option<DVec3>,
     cam: Camera,
     /// The place the loaded window of tiles was last centred on (tile streaming on). It follows
@@ -139,6 +139,8 @@ pub struct App {
     ui: UiState,
     mouse: Mouse,
     keys: Keys,
+    /// How long the window rested before this frame, on purpose.
+    rested: std::time::Duration,
     last: Instant,
     swatches: HashMap<String, egui::TextureHandle>,
     drive: crate::drive::Drive,
@@ -159,7 +161,7 @@ pub struct App {
     frames: u64,
     /// Something was loaded since memory was last given back to the system.
     mem_kept: bool,
-    /// `OPENMAPPER_SHOT=file.png`: save the window's picture after that many frames and end.
+    /// `TRAMO_SHOT=file.png`: save the window's picture after that many frames and end.
     shot: Option<(PathBuf, u64)>,
     autosave: crate::doc::autosave::Timer,
     /// Ctrl+S writing the map on its own thread: the view keeps drawing until it finishes.
@@ -270,8 +272,8 @@ fn cull_nearby(items: Vec<(DVec3, crate::crossing_edit::Joint)>, own: usize, cen
 impl App {
     pub fn new(open: Option<PathBuf>) -> App {
         let prefs = Prefs::load();
-        // (OPENMAPPER_LANG=en|ru: checks of either language without a person at the screen)
-        i18n::set(i18n::from_code(&std::env::var("OPENMAPPER_LANG").unwrap_or_else(|_| prefs.language.clone())));
+        // (TRAMO_LANG=en|ru: checks of either language without a person at the screen)
+        i18n::set(i18n::from_code(&std::env::var("TRAMO_LANG").unwrap_or_else(|_| prefs.language.clone())));
         let mut app = App {
             gfx: None,
             prefs,
@@ -296,6 +298,7 @@ impl App {
             mouse: Mouse::default(),
             keys: Keys::default(),
             last: Instant::now(),
+            rested: std::time::Duration::ZERO,
             swatches: HashMap::new(),
             drive: Default::default(),
             texture_files: Vec::new(),
@@ -338,7 +341,7 @@ impl App {
             snapshot: false,
             snapshot_done: false,
             unguarded: false,
-            shot: std::env::var_os("OPENMAPPER_SHOT").map(|p| (PathBuf::from(p), std::env::var("OPENMAPPER_SHOT_FRAMES").ok().and_then(|n| n.parse().ok()).unwrap_or(90))),
+            shot: std::env::var_os("TRAMO_SHOT").map(|p| (PathBuf::from(p), std::env::var("TRAMO_SHOT_FRAMES").ok().and_then(|n| n.parse().ok()).unwrap_or(90))),
             autosave: Default::default(),
             save_flight: None,
             recover: None,
@@ -346,13 +349,13 @@ impl App {
         };
         crate::logging::stage("looking for OMSI 2 and the content");
         app.setup_roots();
-        // OPENMAPPER_NEWMAP: the New map dialog open at the start (checks without a person at the screen)
-        if std::env::var_os("OPENMAPPER_NEWMAP").is_some() {
+        // TRAMO_NEWMAP: the New map dialog open at the start (checks without a person at the screen)
+        if std::env::var_os("TRAMO_NEWMAP").is_some() {
             app.ui.new_map = Some(Default::default());
         }
-        // OPENMAPPER_TIME="5,12.5": the view's clock running at 5x from 12:30 (checks of the
-        // speeds without a person at the screen, as OPENMAPPER_SHOT is)
-        if let Some(v) = std::env::var_os("OPENMAPPER_TIME") {
+        // TRAMO_TIME="5,12.5": the view's clock running at 5x from 12:30 (checks of the
+        // speeds without a person at the screen, as TRAMO_SHOT is)
+        if let Some(v) = std::env::var_os("TRAMO_TIME") {
             let s = v.to_string_lossy();
             let mut parts = s.split(',');
             let speed = parts.next().and_then(|p| p.trim().parse::<f32>().ok());
@@ -365,29 +368,29 @@ impl App {
                 app.ui.time_flows = true;
             }
         }
-        // OPENMAPPER_SPLINE=<file.sli>: the spline editor open on it (checks without a person
+        // TRAMO_SPLINE=<file.sli>: the spline editor open on it (checks without a person
         // at the screen)
-        if let Some(p) = std::env::var_os("OPENMAPPER_SPLINE") {
+        if let Some(p) = std::env::var_os("TRAMO_SPLINE") {
             app.spline_ed.open_path(std::path::Path::new(&p));
         }
-        // OPENMAPPER_SPLINE_LIST=1: the spline editor's list of splines (its Open…) open
-        if std::env::var_os("OPENMAPPER_SPLINE_LIST").is_some() {
+        // TRAMO_SPLINE_LIST=1: the spline editor's list of splines (its Open…) open
+        if std::env::var_os("TRAMO_SPLINE_LIST").is_some() {
             app.spline_ed.show_picker(app.roots.as_ref());
         }
-        // OPENMAPPER_MULTIPLAYER: File > Multiplayer open at the start
+        // TRAMO_MULTIPLAYER: File > Multiplayer open at the start
         app.ed.apply_snap_settings(app.prefs.snap);
         app.ui.quick = app.prefs.quick.clone();
-        // OPENMAPPER_QUICK=1: the top bar's Customize window open (checks without a person)
-        app.ui.quick_edit.open = std::env::var_os("OPENMAPPER_QUICK").is_some();
+        // TRAMO_QUICK=1: the top bar's Customize window open (checks without a person)
+        app.ui.quick_edit.open = std::env::var_os("TRAMO_QUICK").is_some();
         app.ed.apply_plant_settings(&app.prefs.plant);
-        app.collab.open = std::env::var_os("OPENMAPPER_MULTIPLAYER").is_some();
-        // OPENMAPPER_HELP=1: Help > Controls open (checks of the keys without a person at the
-        // screen); OPENMAPPER_KEYS=mapper|omsi|blender: that set of keys (and OMSI 2's mouse)
-        if let Ok(k) = std::env::var("OPENMAPPER_KEYS") {
+        app.collab.open = std::env::var_os("TRAMO_MULTIPLAYER").is_some();
+        // TRAMO_HELP=1: Help > Controls open (checks of the keys without a person at the
+        // screen); TRAMO_KEYS=mapper|omsi|blender: that set of keys (and OMSI 2's mouse)
+        if let Ok(k) = std::env::var("TRAMO_KEYS") {
             app.prefs.omsi_controls = k == "omsi";
             app.prefs.keys_set = k;
         }
-        if std::env::var_os("OPENMAPPER_HELP").is_some() {
+        if std::env::var_os("TRAMO_HELP").is_some() {
             app.ui.help_open = true;
             app.ui.settings_tab = 3;
         }
@@ -421,7 +424,7 @@ impl App {
         self.ed.asphalt = crate::junction::asphalt_texture(&roots.omsi);
         // (a picture taken by a script, or a check of the spline editor, offers no autosave: it
         // would cover the view, and is left for the person to answer next time)
-        self.recover = if std::env::var_os("OPENMAPPER_SHOT").is_some() || std::env::var_os("OPENMAPPER_SPLINE").is_some() { None } else { crate::doc::autosave::pending(&roots.content) };
+        self.recover = if std::env::var_os("TRAMO_SHOT").is_some() || std::env::var_os("TRAMO_SPLINE").is_some() { None } else { crate::doc::autosave::pending(&roots.content) };
         if let Some(g) = &mut self.gfx {
             g.renderer.roots = vec![roots.content.clone(), roots.omsi.clone()];
         }
@@ -431,7 +434,7 @@ impl App {
     }
 
     fn init_gfx(&mut self, el: &ActiveEventLoop) -> anyhow::Result<()> {
-        let mut attrs = Window::default_attributes().with_title("Tramo").with_inner_size(winit::dpi::LogicalSize::new(std::env::var("OPENMAPPER_WIDTH").ok().and_then(|w| w.parse().ok()).unwrap_or(1440.0), std::env::var("OPENMAPPER_HEIGHT").ok().and_then(|h| h.parse().ok()).unwrap_or(900.0))).with_min_inner_size(winit::dpi::LogicalSize::new(360.0, 360.0)).with_window_icon(winit::window::Icon::from_rgba(crate::icon::rgba(64), 64, 64).ok());
+        let mut attrs = Window::default_attributes().with_title("Tramo").with_inner_size(winit::dpi::LogicalSize::new(std::env::var("TRAMO_WIDTH").ok().and_then(|w| w.parse().ok()).unwrap_or(1440.0), std::env::var("TRAMO_HEIGHT").ok().and_then(|h| h.parse().ok()).unwrap_or(900.0))).with_min_inner_size(winit::dpi::LogicalSize::new(360.0, 360.0)).with_window_icon(winit::window::Icon::from_rgba(crate::icon::rgba(64), 64, 64).ok());
         // (a screenshot run stays on top: a window under another gets no frames to take)
         if self.shot.is_some() {
             attrs = attrs.with_window_level(winit::window::WindowLevel::AlwaysOnTop).with_active(false);
@@ -451,17 +454,17 @@ impl App {
         }
         let egui_ctx = egui::Context::default();
         // (not for a picture of the window: it must not depend on how the last run left it)
-        if std::env::var_os("OPENMAPPER_SHOT").is_none() {
+        if std::env::var_os("TRAMO_SHOT").is_none() {
             install::load_ui_memory(&egui_ctx);
         }
         ui::style(&egui_ctx);
-        // OPENMAPPER_THEME=dark|light|system: that theme for this run (checks of both)
-        crate::theme::Choice::from_code(&std::env::var("OPENMAPPER_THEME").unwrap_or_else(|_| self.prefs.theme.clone())).apply(&egui_ctx);
+        // TRAMO_THEME=dark|light|system: that theme for this run (checks of both)
+        crate::theme::Choice::from_code(&std::env::var("TRAMO_THEME").unwrap_or_else(|_| self.prefs.theme.clone())).apply(&egui_ctx);
         if self.prefs.ui_scale > 0.0 {
             egui_ctx.set_zoom_factor(self.prefs.ui_scale.clamp(0.5, 2.0));
         }
-        // OPENMAPPER_UI_SCALE=<factor>: the interface this size (a long panel whole in a check)
-        if let Some(z) = std::env::var("OPENMAPPER_UI_SCALE").ok().and_then(|z| z.parse::<f32>().ok()) {
+        // TRAMO_UI_SCALE=<factor>: the interface this size (a long panel whole in a check)
+        if let Some(z) = std::env::var("TRAMO_UI_SCALE").ok().and_then(|z| z.parse::<f32>().ok()) {
             egui_ctx.set_zoom_factor(z.clamp(0.5, 2.0));
         }
         let egui_state = egui_winit::State::new(egui_ctx.clone(), egui::ViewportId::ROOT, &window, Some(window.scale_factor() as f32), window.theme(), Some(gpu.device.limits().max_texture_dimension_2d as usize));
@@ -471,9 +474,9 @@ impl App {
         if let Some(p) = self.open_at_start.take() {
             self.open_map(&p);
         }
-        // OPENMAPPER_TOOL=traffic: that tool on at the start, once the map is open (checks of
+        // TRAMO_TOOL=traffic: that tool on at the start, once the map is open (checks of
         // its panel and its view without a person at the screen)
-        if let Ok(t) = std::env::var("OPENMAPPER_TOOL") {
+        if let Ok(t) = std::env::var("TRAMO_TOOL") {
             if let Some(t) = Tool::ALL.into_iter().find(|x| format!("{x:?}").eq_ignore_ascii_case(t.trim())) {
                 self.ed.set_tool(t);
             }
@@ -1039,6 +1042,7 @@ impl ApplicationHandler for App {
         let checks = self.shot.is_some() || crate::render::profile::enabled();
         let now = self.what_goes_on();
         let rest = if checks { std::time::Duration::ZERO } else { crate::pace::rest(&now) };
+        self.rested = rest;
         if self.last.elapsed() >= rest {
             if let Some(g) = &self.gfx {
                 g.window.request_redraw();
@@ -1069,7 +1073,7 @@ impl ApplicationHandler for App {
             crate::doc::autosave::clear(&r.content);
         }
         self.prefs.save();
-        if let (Some(g), None) = (&self.gfx, std::env::var_os("OPENMAPPER_SHOT")) {
+        if let (Some(g), None) = (&self.gfx, std::env::var_os("TRAMO_SHOT")) {
             install::save_ui_memory(&g.egui_ctx);
         }
     }
@@ -1144,11 +1148,11 @@ fn copy_map(roots: &Roots, cfg: &Path) -> anyhow::Result<PathBuf> {
     Ok(doc.dir.join("global.cfg"))
 }
 
-/// A content folder map's folder moved into `openMapper\bin\maps` (never the installation's).
+/// A content folder map's folder moved into `Tramo\bin\maps` (never the installation's).
 fn bin_map(content: &Path, cfg: &Path) -> anyhow::Result<()> {
     let dir = cfg.parent().ok_or_else(|| anyhow::anyhow!("no folder"))?;
     anyhow::ensure!(dir.starts_with(content.join("maps")) && dir.is_dir(), "{}", tr("Only maps of the content folder can be moved"));
-    let bin = content.join("openMapper").join("bin").join("maps");
+    let bin = crate::own::dir(content).join("bin").join("maps");
     std::fs::create_dir_all(&bin)?;
     let name = dir.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
     let to = (1..).map(|i| if i == 1 { bin.join(&name) } else { bin.join(format!("{name} {i}")) }).find(|p| !p.exists()).unwrap();
@@ -1156,12 +1160,12 @@ fn bin_map(content: &Path, cfg: &Path) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Move a content folder asset's file into `openMapper\bin` (same place below it), so it
+/// Move a content folder asset's file into `Tramo\bin` (same place below it), so it
 /// can be put back by hand. Only ever the content folder's own files.
 fn bin_asset(content: &Path, rel: &str) -> anyhow::Result<()> {
     let p = omsi_cfg::resolve_path(content, rel);
     anyhow::ensure!(p.starts_with(content) && p.is_file(), "{}", tr("Only assets of the content folder can be deleted"));
-    let to = content.join("openMapper").join("bin").join(p.strip_prefix(content)?);
+    let to = crate::own::dir(content).join("bin").join(p.strip_prefix(content)?);
     std::fs::create_dir_all(to.parent().unwrap())?;
     std::fs::rename(&p, &to)?;
     Ok(())

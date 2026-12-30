@@ -141,7 +141,7 @@ pub struct El<T> {
     pub v: T,
     src: Option<Src<T>>,
     /// A comment a new block is written with, the line before it ("Bike lane:"): what the
-    /// part is, for people and for openMapper reading the file again.
+    /// part is, for people and for Tramo reading the file again.
     note: Option<String>,
 }
 
@@ -483,7 +483,7 @@ impl Sli {
         out.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)).then(a.2.cmp(&b.2)));
         let mut lines: Vec<String> = Vec::new();
         if self.blocks == 0 && self.tail.is_empty() {
-            lines.push("File made with openMapper's spline editor".to_string());
+            lines.push("File made with Tramo's spline editor".to_string());
             lines.push(String::new());
         }
         for (_, _, _, l) in out {

@@ -3,11 +3,11 @@
 
 use std::collections::BTreeMap;
 
-use openmapper_roadnet::check::{self, IssueKind};
-use openmapper_roadnet::section::{self, OUTSIDE_CAP};
-use openmapper_roadnet::streets::Sidewalk;
-use openmapper_roadnet::topo::Kind;
-use openmapper_roadnet::{design, fixture, streets, topo, Options};
+use tramo_roadnet::check::{self, IssueKind};
+use tramo_roadnet::section::{self, OUTSIDE_CAP};
+use tramo_roadnet::streets::Sidewalk;
+use tramo_roadnet::topo::Kind;
+use tramo_roadnet::{design, fixture, streets, topo, Options};
 
 #[test]
 fn sections_of_the_extracts() {
@@ -40,7 +40,9 @@ fn sections_of_the_extracts() {
                 && matches!(s.kind, Kind::Residential | Kind::Service | Kind::LivingStreet | Kind::Busway | Kind::Unclassified)
             {
                 assert_eq!((sec.lanes_fwd, sec.lanes_back), (1, 0), "{name}: {s:?}");
-                assert!(sec.roadway_width() <= 6.5, "{name}: one-way {:?} {:.1} m", s.kind, sec.roadway_width());
+                // (besides what OSM maps at its kerbs)
+                let lanes: f64 = sec.roadway_width() - sec.sides.iter().zip(&s.kerbside).map(|(d, k)| d.bike + if k.parking.is_some() { d.parking } else { 0.0 }).sum::<f64>();
+                assert!(lanes <= 6.5, "{name}: one-way {:?} {lanes:.1} m", s.kind);
             }
             if s.kind == Kind::Busway && s.oneway && s.lanes.is_none() && s.width.is_none() {
                 assert!(sec.roadway_width() <= 4.6, "{name}: one-way busway {:.1} m", sec.roadway_width());

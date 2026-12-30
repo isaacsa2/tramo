@@ -5,12 +5,12 @@
 //! ```text
 //! plugins/map_<folder>/
 //!   openomsi-plugin.toml   the plugin's details and permissions (for an .oop)
-//!   main.lua               made by openMapper: starts the scripts in order, on this map only
-//!   openmapper/map.lua     made by openMapper: `map.on`, `map.every`... for this map
+//!   main.lua               made by Tramo: starts the scripts in order, on this map only
+//!   tramo/map.lua     made by Tramo: `map.on`, `map.every`... for this map
 //!   scripts/*.lua          the map's scripts: each starts when the map is played
 //!   modules/**/*.lua       code the scripts share: require("modules.name")
 //!   data/                  files the scripts read
-//!   .openmapper.json       the scripts' order and which are switched off
+//!   .tramo.json       the scripts' order and which are switched off
 //! ```
 //!
 //! One script failing to start leaves the others running, as separate scripts in an engine's
@@ -27,10 +27,10 @@ use crate::i18n::tr;
 
 pub const SCRIPTS: &str = "scripts";
 pub const MODULES: &str = "modules";
-const SETTINGS: &str = ".openmapper.json";
+const SETTINGS: &str = ".tramo.json";
 const MANIFEST: &str = "openomsi-plugin.toml";
-/// The line that tells openMapper's own files from the author's.
-const MADE: &str = "-- Made by openMapper";
+/// The line that tells Tramo's own files from the author's.
+const MADE: &str = "-- Made by Tramo";
 
 /// What a file of the project is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -39,7 +39,7 @@ pub enum Kind {
     Script,
     /// `modules/**/*.lua`: required by the scripts.
     Module,
-    /// openMapper's own (`main.lua`, `openmapper/`): written again on every save.
+    /// Tramo's own (`main.lua`, `tramo/`): written again on every save.
     Made,
     /// The plugin's details.
     Manifest,
@@ -137,7 +137,7 @@ impl Project {
     }
 
     fn settings(&self) -> Settings {
-        read(&self.dir.join(SETTINGS)).and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
+        read(&crate::own::take_over(&self.dir.join(SETTINGS), &self.dir.join(crate::own::before(SETTINGS)))).and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
     }
 
     fn save_settings(&self, s: &Settings) -> anyhow::Result<()> {
@@ -164,7 +164,7 @@ impl Project {
                 let rel = p.strip_prefix(&self.dir).unwrap_or(&p).to_string_lossy().replace('\\', "/");
                 let kind = if rel == MANIFEST {
                     Kind::Manifest
-                } else if rel == "main.lua" || rel.starts_with("openmapper/") {
+                } else if rel == "main.lua" || crate::own::renamed(&rel).starts_with("tramo/") {
                     Kind::Made
                 } else if rel.ends_with(".lua") && rel.starts_with("scripts/") && !rel["scripts/".len()..].contains('/') {
                     Kind::Script
@@ -189,12 +189,12 @@ impl Project {
         self.files().into_iter().filter(|f| f.kind == Kind::Script).collect()
     }
 
-    /// Make the folder a project: the map's old one-file script (openMapper 0.1.24 and
+    /// Make the folder a project: the map's old one-file script (Tramo 0.1.24 and
     /// before: `main.lua` with a header) becomes `scripts/main.lua`, reading `on` and `every`
     /// as it did. Nothing happens to a project already made.
     pub fn create(&self, friendly: &str) -> anyhow::Result<()> {
         let main = self.dir.join("main.lua");
-        if let Some(old) = read(&main).filter(|t| !t.starts_with(MADE)) {
+        if let Some(old) = read(&main).filter(|t| !t.starts_with(MADE) && !t.starts_with(&crate::own::before(MADE))) {
             const MARK: &str = "-- ===== your script below =====";
             let body = match old.find(MARK) {
                 Some(i) => old[i + MARK.len()..].trim_start_matches('\n').to_string(),
@@ -211,9 +211,14 @@ impl Project {
         self.write_made(friendly)
     }
 
-    /// openMapper's own files, from the scripts as they are now.
+    /// Tramo's own files, from the scripts as they are now.
     pub fn write_made(&self, friendly: &str) -> anyhow::Result<()> {
-        write(&self.path("openmapper/map.lua"), &map_module(&self.map_folder, friendly))?;
+        write(&self.path("tramo/map.lua"), &map_module(&self.map_folder, friendly))?;
+        // (scripts written before 0.6 require the module by its old name)
+        let old = self.path(&crate::own::before("tramo/map.lua"));
+        if old.is_file() {
+            write(&old, &format!("{MADE}: the module's name of before.\nreturn require(\"tramo.map\")\n"))?;
+        }
         let names: Vec<String> = self.scripts().into_iter().filter(|f| f.on).map(|f| f.require_name()).collect();
         write(&self.dir.join("main.lua"), &loader(friendly, &names))
     }
@@ -271,10 +276,10 @@ impl Project {
         Ok(new_rel)
     }
 
-    /// A file taken out of the project: into the content folder's `openMapper\bin`, as the
+    /// A file taken out of the project: into the content folder's `Tramo\bin`, as the
     /// catalogue deletes, so nothing is lost by a slip.
     pub fn delete(&self, content: &Path, rel: &str, friendly: &str) -> anyhow::Result<()> {
-        let bin = content.join("openMapper").join("bin").join("scripts").join(plugin_name(&self.map_folder));
+        let bin = crate::own::dir(content).join("bin").join("scripts").join(plugin_name(&self.map_folder));
         let to = bin.join(rel.replace('/', std::path::MAIN_SEPARATOR_STR));
         if let Some(d) = to.parent() {
             std::fs::create_dir_all(d)?;
@@ -318,7 +323,7 @@ impl Project {
     }
 }
 
-/// `openmapper/map.lua`: what a script of this map calls instead of `omsi.on` and the like,
+/// `tramo/map.lua`: what a script of this map calls instead of `omsi.on` and the like,
 /// so it hears only what happens while this map is played.
 fn map_module(map_folder: &str, friendly: &str) -> String {
     let mut s = String::new();
@@ -367,7 +372,7 @@ fn loader(friendly: &str, scripts: &[String]) -> String {
     let mut s = String::new();
     let _ = writeln!(s, "{MADE} (Map > Scripts) for the map {}: it starts the map's scripts.", friendly.replace(['\r', '\n'], " "));
     let _ = writeln!(s, "-- Written again on every save: write in scripts/ and modules/, not here.");
-    let _ = writeln!(s, "map = require(\"openmapper.map\")");
+    let _ = writeln!(s, "map = require(\"tramo.map\")");
     let _ = writeln!(s, "for _, name in ipairs({{ {} }}) do", scripts.iter().map(|n| lua_string(n)).collect::<Vec<_>>().join(", "));
     let _ = writeln!(s, "  local ok, err = pcall(require, name)");
     let _ = writeln!(s, "  if not ok then omsi.error(\"script \" .. name .. \" did not start: \" .. tostring(err)) end");
@@ -381,9 +386,9 @@ fn manifest(map_folder: &str, friendly: &str) -> String {
     let id: String = plugin_name(map_folder).chars().map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '_' }).collect();
     let toml_string = |s: &str| format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""));
     format!(
-        "# openOMSI plugin project of the map {friendly}, made by openMapper.\n\
+        "# openOMSI plugin project of the map {friendly}, made by Tramo.\n\
          [plugin]\n\
-         id = \"org.openmapper.{id}\"\n\
+         id = \"org.tramo.{id}\"\n\
          name = {}\n\
          version = \"0.1.0\"\n\
          kind = \"lua\"\n\
@@ -465,7 +470,7 @@ mod tests {
         assert!(p.read_file("main.lua").unwrap().contains("\"scripts.renamed\""));
         p.delete(&content, &r, "T").unwrap();
         assert!(!p.path(&r).exists());
-        assert!(content.join("openMapper/bin/scripts/map_t/scripts/renamed.lua").is_file());
+        assert!(content.join("Tramo/bin/scripts/map_t/scripts/renamed.lua").is_file());
         assert!(p.read_file("main.lua").unwrap().contains("ipairs({  })"));
     }
 
@@ -483,7 +488,7 @@ mod tests {
         }
         assert!(full_moon::parse(OBJECT_TEMPLATE).is_ok());
         let m = oopc::manifest::Manifest::load(&p.dir).unwrap();
-        assert_eq!(m.plugin.id, "org.openmapper.map____x_");
+        assert_eq!(m.plugin.id, "org.tramo.map____x_");
         m.to_header().validate().unwrap();
     }
 }

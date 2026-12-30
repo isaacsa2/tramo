@@ -110,7 +110,7 @@ impl CalendarWindow {
         }
         let Some(doc) = ed.doc.as_mut() else { return };
         if self.year == 0 {
-            if std::env::var("OPENMAPPER_CALENDAR_TAB").as_deref() == Ok("holidays") {
+            if std::env::var("TRAMO_CALENDAR_TAB").as_deref() == Ok("holidays") {
                 self.tab = Tab::Holidays;
             }
             let y = doc.global.years.0;

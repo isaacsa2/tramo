@@ -31,13 +31,13 @@ pub struct Wire {
     pub spacing: f64,
     /// Unevenness of the contact wire (m).
     pub roughness: f64,
-    /// `[trolley_net]` lines openMapper does not edit (the arcs' rules), kept as they are.
+    /// `[trolley_net]` lines Tramo does not edit (the arcs' rules), kept as they are.
     pub net_extra: Vec<String>,
     pub sections: Vec<Section>,
     pub spans: Vec<Span>,
     pub switches: Vec<Switch>,
     pub insulators: Vec<Insulator>,
-    /// Blocks openMapper does not edit (`[trolley_sounds]`…), kept as they are.
+    /// Blocks Tramo does not edit (`[trolley_sounds]`…), kept as they are.
     pub other: Vec<String>,
     /// The kit (`trolley_kit`) its wire, masts, frogs and insulators are made from, as
     /// `map:<name>` or `shared:<name>` (a comment line the game skips).
@@ -75,7 +75,7 @@ pub struct Span {
     pub spacing: Option<f64>,
     /// The centre line of the pair, world coordinates (x east, y north, z the wires' height).
     pub points: Vec<DVec3>,
-    /// The IDCodes of the wire splines and masts openMapper laid on the map for it (kept in
+    /// The IDCodes of the wire splines and masts Tramo laid on the map for it (kept in
     /// the file as a comment the game skips): they go when the span goes.
     pub laid: Vec<i64>,
     /// The road piece it was laid over (a comment line): laid again over it when its wire set
@@ -196,20 +196,20 @@ fn nums(l: &str) -> Vec<f64> {
     l.split_whitespace().skip(1).filter_map(|w| w.parse::<f64>().ok()).collect()
 }
 
-/// The comment line of a span naming what openMapper laid for it.
-const LAID: &str = "// openmapper laid";
+/// The comment line of a span naming what Tramo laid for it.
+const LAID: &str = "// tramo laid";
 /// The comment line of the net naming the kit its wire is shown with.
-const KIT: &str = "// openmapper kit";
+const KIT: &str = "// tramo kit";
 /// The comment line of the net naming the frogs and insulators put from the kit.
-const MARKS: &str = "// openmapper marks";
+const MARKS: &str = "// tramo marks";
 /// The comment line of a span naming the road piece it was laid over.
-const ROAD: &str = "// openmapper road";
+const ROAD: &str = "// tramo road";
 
 /// `trolley.txt` read (what it does not know kept as it is).
 pub fn parse(text: &str) -> Wire {
     let mut w = Wire::default();
     let mut block = String::new();
-    // (a block openMapper does not edit, as written: its header and lines)
+    // (a block Tramo does not edit, as written: its header and lines)
     let mut raw: Option<Vec<String>> = None;
     let mut ins: Option<Insulator> = None;
     let flush = |w: &mut Wire, raw: &mut Option<Vec<String>>, ins: &mut Option<Insulator>| {
@@ -220,6 +220,9 @@ pub fn parse(text: &str) -> Wire {
             w.insulators.push(i);
         }
     };
+    // (the comment lines as they were called before)
+    let old = crate::own::before("// tramo");
+    let text = if text.contains(&old) { std::borrow::Cow::Owned(text.replace(&old, "// tramo")) } else { text.into() };
     for line in text.lines() {
         if let (Some(ids), "trolley_net") = (line.trim().strip_prefix(MARKS), block.as_str()) {
             w.marks.extend(ids.split_whitespace().filter_map(|x| x.parse::<i64>().ok()));
@@ -351,7 +354,7 @@ fn point(p: DVec3) -> String {
 
 /// The wire as `trolley.txt`.
 pub fn text(w: &Wire) -> String {
-    let mut s = String::from("// openMapper: the map's overhead wire for openOMSI's trolleybuses (OMSI 2 ignores it)\n\n");
+    let mut s = String::from("// Tramo: the map's overhead wire for openOMSI's trolleybuses (OMSI 2 ignores it)\n\n");
     s += &format!("[trolley_net]\nvoltage {}\nspacing {}\nroughness {}\n", num(w.voltage), num(w.spacing), w.roughness);
     if let Some(k) = &w.kit {
         s += &format!("{KIT} {k}\n");

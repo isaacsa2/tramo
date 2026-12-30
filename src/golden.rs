@@ -1,4 +1,4 @@
-//! What openMapper writes, pinned byte for byte: a sample map's tiles, ground, painting and
+//! What Tramo writes, pinned byte for byte: a sample map's tiles, ground, painting and
 //! global.cfg, a road made in the road maker, a junction's object and the timetable's files.
 //! Changes of structure must leave these as they are; a change meant to alter a file updates its
 //! hash here, on purpose. The program's version in the files' headers is left out.
@@ -71,14 +71,14 @@ fn the_sample_map_is_written_byte_for_byte() {
         "the sample map",
         &first,
         &[
-            ("global.cfg", "18eb8ebd4d95d0f1"),
+            ("global.cfg", "3389fb705493f1c3"),
             ("texture/map/tile_0_0.map.1.dds", "59d8931ec70c68be"),
-            ("tile_0_-1.map", "80fb9b50d77f43a8"),
+            ("tile_0_-1.map", "cb0969bfdce0cd36"),
             ("tile_0_-1.map.terrain", "5d35d8d8f007fd6a"),
-            ("tile_0_0.map", "c514e61f87160d21"),
+            ("tile_0_0.map", "1234cfa500152d78"),
             ("tile_0_0.map.terrain", "583e455ee83ee853"),
             ("tile_0_0.map.water", "7948646de6d99b40"),
-            ("tile_1_0.map", "22ff3fd7ab29d096"),
+            ("tile_1_0.map", "f066ca19f06c0031"),
             ("tile_1_0.map.terrain", "5d35d8d8f007fd6a"),
         ],
     );
@@ -108,9 +108,9 @@ fn a_made_road_is_written_byte_for_byte() {
         "a made road",
         &files,
         &[
-            ("Splines/openMapper/Main_street_4.sli", "d61ce30870140af0"),
-            ("Splines/openMapper/texture/asph.png", "65b243dd7ba46bc0"),
-            ("Splines/openMapper/texture/side.png", "224dc68a2c96b5fc"),
+            ("Splines/Tramo/Main_street_4.sli", "8ee74e1d8653195e"),
+            ("Splines/Tramo/texture/asph.png", "65b243dd7ba46bc0"),
+            ("Splines/Tramo/texture/side.png", "224dc68a2c96b5fc"),
         ],
     );
     let _ = std::fs::remove_dir_all(&dir);
@@ -157,8 +157,8 @@ fn a_junction_object_is_written_byte_for_byte() {
         "a junction",
         &a,
         &[
-            ("openMapper/golden/junction_ea74fc751985d6a9.sco", "298071f51aa414bf"),
-            ("openMapper/golden/model/junction_ea74fc751985d6a9.x", "e0f4faaa0b3eb311"),
+            ("Tramo/golden/junction_f4f6fd6248228b7d.sco", "6932d330bb3b95e6"),
+            ("Tramo/golden/model/junction_f4f6fd6248228b7d.x", "e0f4faaa0b3eb311"),
         ],
     );
 }
@@ -197,11 +197,11 @@ fn the_timetable_files_are_written_byte_for_byte() {
         "the timetable",
         &files,
         &[
-            ("34.ttl", "f7edb8646fcea9a8"),
-            ("34_Rathaus.ttp", "e779b1b0ea054a71"),
-            ("34_Rathaus.ttr", "ed10f65b6fe5c49d"),
-            ("Busstops.cfg", "1cbc0f66e9303ea1"),
-            ("StnLinks.cfg", "f43ad22e076b3096"),
+            ("34.ttl", "796f0c6280de7b88"),
+            ("34_Rathaus.ttp", "32cb4ba5fec556e6"),
+            ("34_Rathaus.ttr", "0ac47ab92db05ec5"),
+            ("Busstops.cfg", "9860392bae9021d1"),
+            ("StnLinks.cfg", "f884889a128def21"),
         ],
     );
 }

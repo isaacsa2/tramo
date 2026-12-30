@@ -11,9 +11,9 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use openmapper_roadnet::check::{self, IssueKind};
-use openmapper_roadnet::geom::{Bbox, V2};
-use openmapper_roadnet::{fixture, svg, Design, Options};
+use tramo_roadnet::check::{self, IssueKind};
+use tramo_roadnet::geom::{Bbox, V2};
+use tramo_roadnet::{fixture, svg, Design, Options};
 
 /// The kinds that must never happen on real data (tighten by adding kinds here).
 const NEVER: &[IssueKind] = &[IssueKind::BrokenAxis, IssueKind::OffArm, IssueKind::Overlap, IssueKind::JunctionsOverlap, IssueKind::PathOnRoad, IssueKind::Wobble];
@@ -62,7 +62,7 @@ fn real_extracts_design_cleanly() {
         let quiet = std::panic::take_hook();
         std::panic::set_hook(Box::new(|_| {}));
         let t0 = Instant::now();
-        let r = catch_unwind(AssertUnwindSafe(|| openmapper_roadnet::design(&input, &Options::default())));
+        let r = catch_unwind(AssertUnwindSafe(|| tramo_roadnet::design(&input, &Options::default())));
         let t_design = t0.elapsed().as_secs_f64();
         std::panic::set_hook(quiet);
         let mut d = match r {

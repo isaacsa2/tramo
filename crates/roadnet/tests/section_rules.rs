@@ -2,13 +2,13 @@
 
 use std::collections::BTreeSet;
 
-use openmapper_roadnet::geom::V2;
-use openmapper_roadnet::input::{Region, Tags};
-use openmapper_roadnet::section::{self, lane_range, min_roadway, style_catalogue, style_named, Line, Median, Section, StyleClass};
-use openmapper_roadnet::streets::{Ring, Sidewalk, Street, StreetNet};
-use openmapper_roadnet::topo::Kind;
+use tramo_roadnet::geom::V2;
+use tramo_roadnet::input::{Region, Tags};
+use tramo_roadnet::section::{self, lane_range, min_roadway, style_catalogue, style_named, Line, Median, Section, StyleClass};
+use tramo_roadnet::streets::{Ring, Sidewalk, Street, StreetNet};
+use tramo_roadnet::topo::Kind;
 
-const REGIONS: [Region; 6] = [Region::PostSoviet, Region::CentralEurope, Region::SouthernEurope, Region::British, Region::NorthAmerica, Region::Generic];
+const REGIONS: [Region; 7] = [Region::LatinAmerica, Region::PostSoviet, Region::CentralEurope, Region::SouthernEurope, Region::British, Region::NorthAmerica, Region::Generic];
 const ROADS: [Kind; 11] = [
     Kind::Motorway,
     Kind::Trunk,
@@ -42,6 +42,8 @@ fn street(kind: Kind, name: &str, way: i64) -> Street {
         lanes: None,
         width: None,
         sidewalk: [Sidewalk::Unknown; 2],
+        kerbside: Default::default(),
+        bus: [0; 2],
         ring: None,
         layer: 0,
         bridge: false,
@@ -206,7 +208,7 @@ fn deterministic() {
     // Via `sections` too.
     let streets: Vec<Street> = (0..30).map(|i| at(street(ROADS[i % ROADS.len()], &format!("S{}", i % 7), i as i64), i as f64 * 200.0, 0.0)).collect();
     let net = net_of(streets);
-    let input = openmapper_roadnet::Input { region: Region::CentralEurope, seed: 5, ..Default::default() };
+    let input = tramo_roadnet::Input { region: Region::CentralEurope, seed: 5, ..Default::default() };
     let a = section::sections(&net, &input);
     let b = section::sections(&net, &input);
     assert_eq!(a, b);
@@ -230,7 +232,7 @@ fn one_name_one_section() {
                 pieces.push(s);
             }
             let net = net_of(pieces);
-            let input = openmapper_roadnet::Input { region, seed, ..Default::default() };
+            let input = tramo_roadnet::Input { region, seed, ..Default::default() };
             let secs = section::sections(&net, &input);
             for s in &secs[1..] {
                 assert_eq!(s, &secs[0], "{region:?}");
@@ -385,7 +387,7 @@ fn markings_by_class_and_region() {
             s.lanes = Some((1, 1));
             let sec = one(s, region, 0);
             assert_ne!(sec.markings.centre, Line::None, "{region:?}");
-            assert_eq!(sec.markings.yellow_centre, region == Region::NorthAmerica);
+            assert_eq!(sec.markings.yellow_centre, matches!(region, Region::NorthAmerica | Region::LatinAmerica));
             assert_eq!(sec.markings.lanes, Line::None);
             let mut s = street(Kind::Primary, &format!("Wide {i}"), i);
             s.lanes = Some((3, 3));
@@ -489,7 +491,7 @@ fn squeeze_parts_side_by_side_streets() {
         let mut b = at(street(Kind::Tertiary, "Right", 2), 14.0, 0.0);
         b.axis.reverse();
         let net = net_of(vec![a.clone(), b.clone()]);
-        let input = openmapper_roadnet::Input { region, seed: 3, ..Default::default() };
+        let input = tramo_roadnet::Input { region, seed: 3, ..Default::default() };
         let (secs, _) = section::sections_noted(&net, &input);
         let alone_a = one(a.clone(), region, 3);
         let alone_b = one(b.clone(), region, 3);

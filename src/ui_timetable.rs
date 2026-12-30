@@ -147,7 +147,7 @@ impl TimetableUi {
         TimetableUi { fill_from: (6, 0), fill_to: (20, 0), layover: 5, ..Default::default() }
     }
 
-    /// Open the window on a line (`OPENMAPPER_TIMETABLE`, for checks; empty: the first).
+    /// Open the window on a line (`TRAMO_TIMETABLE`, for checks; empty: the first).
     pub fn open_at(&mut self, line: &str) {
         self.open = true;
         let (l, tab) = line.split_once(':').unwrap_or((line, ""));
@@ -156,7 +156,7 @@ impl TimetableUi {
         self.holidays_open = tab == "holidays";
     }
 
-    /// The demo map's line (`OPENMAPPER_DEMO` with `OPENMAPPER_TIMETABLE`): stops on both
+    /// The demo map's line (`TRAMO_DEMO` with `TRAMO_TIMETABLE`): stops on both
     /// sides of its roads, a line there and back through the junction, a tour.
     pub fn demo(&mut self, ed: &mut Editor, roots: Option<&Roots>) {
         let Some(doc) = ed.doc.as_mut() else { return };
@@ -1348,8 +1348,8 @@ impl TimetableUi {
     }
 }
 
-/// The name of the depot group openMapper adds.
-const DEPOT: &str = "openMapper";
+/// The name of the depot group Tramo adds.
+const DEPOT: &str = "Tramo";
 
 /// A depot for a map without one, and the tours without buses take theirs from it. Its
 /// buses get the map's own depot file, made from the lines, where there are trips (else

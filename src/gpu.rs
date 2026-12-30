@@ -70,7 +70,7 @@ pub struct Gpu {
     pub max_samples: u32,
 }
 
-/// The graphics API the editor asks for (View > Graphics API; `OPENMAPPER_BACKEND` says it
+/// The graphics API the editor asks for (View > Graphics API; `TRAMO_BACKEND` says it
 /// for one run). Anything but `Auto` is tried first; if it cannot open a device, the
 /// automatic ways below follow, so a choice the system cannot do never keeps the editor shut.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -150,14 +150,14 @@ fn attempts(api: Api) -> Vec<(wgpu::Backends, bool)> {
 
 impl Gpu {
     pub fn new(window: Arc<Window>, api: Api) -> anyhow::Result<Gpu> {
-        // OPENMAPPER_BACKEND=dx12|vulkan|metal|gl: this run only, over the setting
-        let api = std::env::var("OPENMAPPER_BACKEND").ok().map(|c| Api::of(&c)).unwrap_or(api);
+        // TRAMO_BACKEND=dx12|vulkan|metal|gl: this run only, over the setting
+        let api = std::env::var("TRAMO_BACKEND").ok().map(|c| Api::of(&c)).unwrap_or(api);
         #[cfg(not(windows))]
         let attempts = attempts(api);
         #[cfg(windows)]
         let (attempts, mut startup) = {
             let path = crate::install::openomsi_data_dir().join("graphics-startup");
-            let record = if std::env::var_os("OPENMAPPER_BACKEND").is_none() { startup::Record::open(&path) } else { None };
+            let record = if std::env::var_os("TRAMO_BACKEND").is_none() { startup::Record::open(&path) } else { None };
             (startup::order(api, record.as_ref()), record)
         };
         let mut found = None;
@@ -192,7 +192,7 @@ impl Gpu {
                         continue;
                     }
                     match pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
-                        label: Some("openMapper"),
+                        label: Some("Tramo"),
                         required_features: adapter.features() & wgpu::Features::TEXTURE_COMPRESSION_BC,
                         required_limits: wgpu::Limits::downlevel_defaults().using_resolution(adapter.limits()),
                         // (big maps: blocks are not set aside beyond what is used)
@@ -278,7 +278,7 @@ impl Gpu {
     /// A device with no window: the 3D view drawn into a picture of `w` × `h` (the MCP
     /// `shot`, which works with the screen locked or no screen at all).
     pub fn headless(w: u32, h: u32, samples: u32) -> anyhow::Result<Gpu> {
-        let api = std::env::var("OPENMAPPER_BACKEND").ok().map(|c| Api::of(&c)).unwrap_or(Api::Auto);
+        let api = std::env::var("TRAMO_BACKEND").ok().map(|c| Api::of(&c)).unwrap_or(Api::Auto);
         let mut last = anyhow::anyhow!("no graphics adapter");
         for (backends, fallback) in attempts(api) {
             let mut descriptor = wgpu::InstanceDescriptor::new_without_display_handle();
@@ -292,7 +292,7 @@ impl Gpu {
                 }
             };
             let (device, queue) = match pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
-                label: Some("openMapper (no window)"),
+                label: Some("Tramo (no window)"),
                 required_features: adapter.features() & wgpu::Features::TEXTURE_COMPRESSION_BC,
                 required_limits: wgpu::Limits::downlevel_defaults().using_resolution(adapter.limits()),
                 memory_hints: wgpu::MemoryHints::MemoryUsage,

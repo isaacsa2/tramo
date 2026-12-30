@@ -290,7 +290,7 @@ fn logic_controls(ui: &mut egui::Ui, ed: &mut Editor, lib: &Library, actions: &m
                         ed.set_path_type(a.rel.clone());
                     }
                 }
-                // (a rail lane of the catalogue, else the one openMapper writes)
+                // (a rail lane of the catalogue, else the one Tramo writes)
                 let rail = lib.assets.iter().find(|a| a.category == Category::Technical && a.lanes == (0, 0, a.lanes.2) && a.lanes.2 > 0);
                 let on = ed.path_type.as_deref().is_some_and(|p| rail.is_some_and(|a| p.eq_ignore_ascii_case(&a.rel)));
                 if ui.add(egui::Button::new(icons::labelled(Icon::Route, tr("Trains"))).selected(on).min_size(Vec2::new(90.0, 28.0))).on_hover_text(tr("An invisible rail lane for the AI's trains: it joins the rail lanes of tracks and points where they end")).clicked() {

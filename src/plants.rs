@@ -260,7 +260,7 @@ mod tests {
     use crate::selection::tests::flat_map;
 
     fn assets() -> Assets {
-        Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"))
+        Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"))
     }
 
     /// Sow `ticks` ticks of `tries` at `c` with these options; how many were put.

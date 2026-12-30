@@ -1,4 +1,4 @@
-//! openMapper's road network designer.
+//! Tramo's road network designer.
 //!
 //! OpenStreetMap draws a network for navigation, not road geometry. This crate reads its ways
 //! as evidence and designs the roads a road designer would draw from them, stage by stage:

@@ -44,7 +44,7 @@ Compress-Archive -Path $dir -DestinationPath $zip
 Write-Output $zip
 if (Get-Command makensis -ErrorAction SilentlyContinue) {
     $setup = Join-Path $out "$name-setup.exe"
-    $env:OPENMAPPER_VERSION = $version
+    $env:TRAMO_VERSION = $version
     sh tools/make-installer.sh $dir $setup
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     Write-Output $setup

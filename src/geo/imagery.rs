@@ -268,7 +268,7 @@ pub fn build(geo: &Georef, k: TileKey, ts: f64, z: u8, size: u32, fetch: Fetch, 
 /// Write a picture as JPEG (under a temporary name first).
 pub fn save_jpeg(img: &RgbImage, path: &std::path::Path) -> Result<(), Error> {
     std::fs::create_dir_all(path.parent().unwrap()).map_err(|e| e.to_string())?;
-    let tmp = path.with_extension("jpg.openmapper-new");
+    let tmp = path.with_extension("jpg.tramo-new");
     let f = std::fs::File::create(&tmp).map_err(|e| e.to_string())?;
     let mut w = std::io::BufWriter::new(f);
     image::codecs::jpeg::JpegEncoder::new_with_quality(&mut w, 90).encode_image(img).map_err(|e| e.to_string())?;

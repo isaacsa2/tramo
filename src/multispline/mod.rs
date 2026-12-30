@@ -148,7 +148,7 @@ impl Layout {
     }
 }
 
-/// The layouts kept by name (`openMapper\spline_sets.json` of the content folder).
+/// The layouts kept by name (`Tramo\spline_sets.json` of the content folder).
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Saved {
     #[serde(default)]
@@ -157,7 +157,7 @@ pub struct Saved {
 
 impl Saved {
     fn path(content: &Path) -> PathBuf {
-        content.join("openMapper").join("spline_sets.json")
+        crate::own::dir(content).join("spline_sets.json")
     }
 
     pub fn load(content: &Path) -> Saved {

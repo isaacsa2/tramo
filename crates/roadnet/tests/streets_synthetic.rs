@@ -1,9 +1,9 @@
 //! Stages A and B on small made-up inputs: each rule of the contract on its own case.
 
-use openmapper_roadnet::geom::{self, Bbox, V2};
-use openmapper_roadnet::input::{Input, Point, Tags, Way};
-use openmapper_roadnet::streets::{self, Sidewalk};
-use openmapper_roadnet::topo::{self, Kind};
+use tramo_roadnet::geom::{self, Bbox, V2};
+use tramo_roadnet::input::{Input, Point, Tags, Way};
+use tramo_roadnet::streets::{self, Sidewalk};
+use tramo_roadnet::topo::{self, Kind};
 
 fn tags(kv: &[(&str, &str)]) -> Tags {
     kv.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()

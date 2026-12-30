@@ -5,7 +5,7 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use openmapper_collab::Part;
+use tramo_collab::Part;
 use serde::{Deserialize, Serialize};
 
 use crate::doc::Document;
@@ -20,7 +20,7 @@ struct SavedPart {
 }
 
 pub fn keep(doc: &Document, parts: &[Part]) -> anyhow::Result<PathBuf> {
-    let dir = doc.dir.join("openMapper").join("conflicts");
+    let dir = crate::own::dir(&doc.dir).join("conflicts");
     std::fs::create_dir_all(&dir)?;
     let saved: Vec<SavedPart> = parts.iter().map(|&part| SavedPart { part, data: super::sync::bytes_of(doc, part) }).collect();
     let bytes = serde_json::to_vec(&saved)?;
@@ -97,7 +97,7 @@ mod tests {
     #[test]
     fn conflicting_parts_keep_their_actual_bytes_and_deletions() {
         let mut doc = crate::selection::tests::flat_map(1);
-        doc.dir = std::env::temp_dir().join(format!("openmapper-recovery-{}", std::process::id()));
+        doc.dir = std::env::temp_dir().join(format!("tramo-recovery-{}", std::process::id()));
         doc.tiles.get_mut(&(0, 0)).unwrap().terrain.heights[0] = 42.0;
         let path = keep(&doc, &[Part::Tile(0, 0), Part::Tile(9, 9)]).unwrap();
         let saved: Vec<SavedPart> = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();

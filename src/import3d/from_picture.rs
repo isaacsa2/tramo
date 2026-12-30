@@ -5,7 +5,7 @@
 use std::path::Path;
 
 use glam::{Vec2, Vec3};
-use openmapper_mesh::{Face, Mesh};
+use tramo_mesh::{Face, Mesh};
 
 use super::options::{PictureMode, PictureOptions};
 use super::scene::{Kind, Mat, Piece, Scene, Texture};

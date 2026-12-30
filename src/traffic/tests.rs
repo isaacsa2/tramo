@@ -9,7 +9,7 @@ fn omsi_root() -> Option<std::path::PathBuf> {
 }
 
 fn scratch(name: &str) -> std::path::PathBuf {
-    let d = std::env::temp_dir().join(format!("openmapper-traffic-{name}-{}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("tramo-traffic-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(&d).unwrap();
     d
@@ -138,7 +138,7 @@ fn depot_lines() {
 #[test]
 fn the_catalogue_finds_the_installations_vehicles() {
     let Some(root) = omsi_root() else { return };
-    let c = catalogue::Catalogue::scan(&[std::env::temp_dir().join("openmapper-no-content"), root]);
+    let c = catalogue::Catalogue::scan(&[std::env::temp_dir().join("tramo-no-content"), root]);
     eprintln!("{} vehicles, {} parked, {} people", c.vehicles.len(), c.parked.len(), c.humans.len());
     assert!(c.vehicles.len() > 50 && c.parked.len() > 3 && c.humans.len() > 5);
     let golf = c.vehicles.iter().find(|v| v.rel.eq_ignore_ascii_case("Vehicles\\VW_Golf_2\\AI_VW_Golf_2.bus")).unwrap();

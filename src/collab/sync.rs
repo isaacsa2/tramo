@@ -11,7 +11,7 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use openmapper_collab::{Msg, Part, State, Why};
+use tramo_collab::{Msg, Part, State, Why};
 
 use super::codec;
 use super::merge::{self, Sides};

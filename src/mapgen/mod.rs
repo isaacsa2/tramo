@@ -8,6 +8,7 @@ pub mod catalogue;
 pub mod furniture;
 pub mod green;
 pub mod ground;
+pub mod names;
 pub mod osm;
 pub mod roads;
 

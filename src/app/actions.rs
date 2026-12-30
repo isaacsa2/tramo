@@ -17,7 +17,7 @@ impl App {
         crate::logging::busy("opening the map");
         // (what other programs wrote since is read: openOMSI's listings of folders start afresh)
         omsi_cfg::content_changed();
-        // an installation's map that openMapper saved is edited as its copy in the content
+        // an installation's map that Tramo saved is edited as its copy in the content
         // folder; what OMSI 2's editor changed in the installation's since is offered then
         let copy = crate::doc::sync::copy_of(roots, cfg);
         if copy.is_some() {
@@ -47,7 +47,7 @@ impl App {
     /// Once, the first time a map is opened with this version: load the map 100 tiles at a
     /// time, as OMSI 2's editor does, or all of it (the default).
     pub(super) fn ask_tile_streaming(&mut self) {
-        if self.prefs.tile_streaming.is_some() || self.shot.is_some() || std::env::var_os("OPENMAPPER_SHOT").is_some() {
+        if self.prefs.tile_streaming.is_some() || self.shot.is_some() || std::env::var_os("TRAMO_SHOT").is_some() {
             return;
         }
         // (a phone has no memory to spare)
@@ -67,7 +67,7 @@ impl App {
 
     pub(super) fn after_open(&mut self, mut doc: Document) {
         self.remember_view();
-        // (scaled copies of a name OMSI 2 does not read, made by an earlier openMapper)
+        // (scaled copies of a name OMSI 2 does not read, made by an earlier Tramo)
         if let Some(roots) = &self.roots {
             crate::scaled::renew_old_copies(roots, &mut doc);
         }
@@ -118,8 +118,8 @@ impl App {
         self.stream_at = None;
         self.stream_set = None;
         self.ask_tile_streaming();
-        // OPENMAPPER_CAM=x,y,distance,yaw,pitch (checks without a person at the screen)
-        if let Some(v) = std::env::var("OPENMAPPER_CAM").ok().map(|c| c.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 5) {
+        // TRAMO_CAM=x,y,distance,yaw,pitch (checks without a person at the screen)
+        if let Some(v) = std::env::var("TRAMO_CAM").ok().map(|c| c.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 5) {
             let h = self.ed.doc.as_ref().map(|d| d.ground(DVec2::new(v[0], v[1]))).unwrap_or(0.0);
             self.cam.jump_to(DVec3::new(v[0], v[1], h), v[2]);
             self.cam.yaw = v[3];
@@ -129,9 +129,9 @@ impl App {
             self.stream_set = None;
             self.ask_tile_streaming();
         }
-        // OPENMAPPER_SELECT=x,y[,spline|chain]: the object (or the spline starting) nearest there
+        // TRAMO_SELECT=x,y[,spline|chain]: the object (or the spline starting) nearest there
         // selected (checks of its properties)
-        let select = std::env::var("OPENMAPPER_SELECT").unwrap_or_default();
+        let select = std::env::var("TRAMO_SELECT").unwrap_or_default();
         if let (Some(v), Some(doc)) = (Some(select.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 2), self.ed.doc.as_ref()) {
             let at = DVec2::new(v[0], v[1]);
             let near = |k: crate::doc::TileKey, p: [f64; 3]| (crate::doc::tile_origin(k) + DVec2::new(p[0], p[1]) - at).length();
@@ -148,9 +148,9 @@ impl App {
                 }
             }
         }
-        // OPENMAPPER_JUNCTION_END=start|end: the first junction piece that fits the road
-        // OPENMAPPER_SELECT selected put onto its start or its far end
-        if let (Ok(which), Some(Sel::Spline(k, id))) = (std::env::var("OPENMAPPER_JUNCTION_END"), self.ed.selected) {
+        // TRAMO_JUNCTION_END=start|end: the first junction piece that fits the road
+        // TRAMO_SELECT selected put onto its start or its far end
+        if let (Ok(which), Some(Sel::Spline(k, id))) = (std::env::var("TRAMO_JUNCTION_END"), self.ed.selected) {
             while self.lib.scanning {
                 self.lib.poll();
                 std::thread::sleep(std::time::Duration::from_millis(20));
@@ -161,16 +161,16 @@ impl App {
                 log::info!("junction end: {piece}: {:?}", self.ed.junction_at_end(assets, &self.lib, k, id, which == "end", &piece));
             }
         }
-        // OPENMAPPER_SHAPE=<n>,x,y: shape n of `primitives::ALL` put there as an object of its
-        // own and selected; OPENMAPPER_EDIT=vertex|edge|face[,all][,<op>]: its mesh edited
+        // TRAMO_SHAPE=<n>,x,y: shape n of `primitives::ALL` put there as an object of its
+        // own and selected; TRAMO_EDIT=vertex|edge|face[,all][,<op>]: its mesh edited
         // (`signal` or `lamp` in place of n: a signal head or a street lamp; several split by
         // `;` are all selected, the first in the properties)
         let mut placed = Vec::new();
-        for shape in std::env::var("OPENMAPPER_SHAPE").unwrap_or_default().split(';').filter(|s| !s.is_empty()) {
+        for shape in std::env::var("TRAMO_SHAPE").unwrap_or_default().split(';').filter(|s| !s.is_empty()) {
             let made = match shape.split(',').next().unwrap_or("") {
                 "signal" => Some(crate::signal_maker::signal_head(&[])),
                 "lamp" => Some(crate::signal_maker::street_lamp()),
-                n => n.parse::<usize>().ok().and_then(|i| openmapper_mesh::primitives::ALL.get(i).copied()).map(crate::editable::primitive_source),
+                n => n.parse::<usize>().ok().and_then(|i| tramo_mesh::primitives::ALL.get(i).copied()).map(crate::editable::primitive_source),
             };
             let v: Vec<f64> = shape.split(',').skip(1).filter_map(|x| x.trim().parse::<f64>().ok()).collect();
             let (Some(src), true, Some(roots)) = (made, v.len() >= 2, self.roots.clone()) else { continue };
@@ -184,9 +184,9 @@ impl App {
         if !placed.is_empty() {
             self.ed.set_selection(placed);
         }
-        // OPENMAPPER_MESHOP=union|difference|intersection|slice|join|separate: done to the
-        // selection (after OPENMAPPER_SHAPE)
-        if let (Ok(op), Some(roots)) = (std::env::var("OPENMAPPER_MESHOP"), self.roots.clone()) {
+        // TRAMO_MESHOP=union|difference|intersection|slice|join|separate: done to the
+        // selection (after TRAMO_SHAPE)
+        if let (Ok(op), Some(roots)) = (std::env::var("TRAMO_MESHOP"), self.roots.clone()) {
             use crate::meshops::Bool;
             let r = match op.as_str() {
                 "join" => crate::meshops::join(&mut self.ed, &roots, &self.lib).map(|_| ()),
@@ -205,17 +205,17 @@ impl App {
                 log::warn!("mesh op {op}: {e}");
             }
         }
-        self.hook_edit = std::env::var("OPENMAPPER_EDIT").ok();
-        // OPENMAPPER_UV=1: the UV editor open (on what OPENMAPPER_SHAPE and OPENMAPPER_EDIT made)
-        if std::env::var_os("OPENMAPPER_UV").is_some() {
+        self.hook_edit = std::env::var("TRAMO_EDIT").ok();
+        // TRAMO_UV=1: the UV editor open (on what TRAMO_SHAPE and TRAMO_EDIT made)
+        if std::env::var_os("TRAMO_UV").is_some() {
             self.ui.uv_open = true;
         }
-        // OPENMAPPER_ASSETS=1: the assets panel open
-        if std::env::var_os("OPENMAPPER_ASSETS").is_some() {
+        // TRAMO_ASSETS=1: the assets panel open
+        if std::env::var_os("TRAMO_ASSETS").is_some() {
             self.ui.assets.open = true;
         }
-        // OPENMAPPER_XFORM=move|rotate|scale: the Select tool's handles shown on the selection
-        if let Ok(x) = std::env::var("OPENMAPPER_XFORM") {
+        // TRAMO_XFORM=move|rotate|scale: the Select tool's handles shown on the selection
+        if let Ok(x) = std::env::var("TRAMO_XFORM") {
             use crate::editor::Xform;
             self.ed.xform = match x.as_str() {
                 "move" => Xform::Move,
@@ -230,21 +230,21 @@ impl App {
                 }
             }
         }
-        // OPENMAPPER_JOIN_NEXT=<n>: the spline OPENMAPPER_SELECT selected joined with the next
-        // piece n times; OPENMAPPER_CUT=x,y: the road there cut in two
-        if let Some(n) = std::env::var("OPENMAPPER_JOIN_NEXT").ok().and_then(|v| v.parse::<usize>().ok()) {
+        // TRAMO_JOIN_NEXT=<n>: the spline TRAMO_SELECT selected joined with the next
+        // piece n times; TRAMO_CUT=x,y: the road there cut in two
+        if let Some(n) = std::env::var("TRAMO_JOIN_NEXT").ok().and_then(|v| v.parse::<usize>().ok()) {
             if let Some(Sel::Spline(k, id)) = self.ed.selected {
                 for _ in 0..n {
                     self.ed.join_with_next(k, id);
                 }
             }
         }
-        if let Some(v) = std::env::var("OPENMAPPER_CUT").ok().map(|c| c.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 2) {
+        if let Some(v) = std::env::var("TRAMO_CUT").ok().map(|c| c.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 2) {
             self.ed.cut_road_at(DVec2::new(v[0], v[1]));
         }
-        // OPENMAPPER_PAINT_ALONG=<layer>,<width>[,under]: that layer painted along what
-        // OPENMAPPER_SELECT selected
-        if let Ok(a) = std::env::var("OPENMAPPER_PAINT_ALONG") {
+        // TRAMO_PAINT_ALONG=<layer>,<width>[,under]: that layer painted along what
+        // TRAMO_SELECT selected
+        if let Ok(a) = std::env::var("TRAMO_PAINT_ALONG") {
             let v: Vec<&str> = a.split(',').collect();
             if let (Some(l), Some(w)) = (v.first().and_then(|x| x.parse().ok()), v.get(1).and_then(|x| x.parse().ok())) {
                 // (the catalogue read first: the roads' widths come from it)
@@ -257,9 +257,9 @@ impl App {
                 log::info!("painted along: {n} texels");
             }
         }
-        // OPENMAPPER_STOP=x,y[,one]: a bus stop placed there with the Game logic tool (on both
+        // TRAMO_STOP=x,y[,one]: a bus stop placed there with the Game logic tool (on both
         // sides unless `one`)
-        if let Some(v) = std::env::var("OPENMAPPER_STOP").ok().map(|a| a.split(',').map(str::to_string).collect::<Vec<_>>()) {
+        if let Some(v) = std::env::var("TRAMO_STOP").ok().map(|a| a.split(',').map(str::to_string).collect::<Vec<_>>()) {
             while self.lib.scanning {
                 self.lib.poll();
                 std::thread::sleep(std::time::Duration::from_millis(20));
@@ -284,20 +284,20 @@ impl App {
                 self.ed.hover_point(assets, &self.lib, DVec3::new(x, y, z));
             }
         }
-        // OPENMAPPER_WIRE=<spline>: that wire laid on what OPENMAPPER_SELECT selected
-        if let Ok(w) = std::env::var("OPENMAPPER_WIRE") {
+        // TRAMO_WIRE=<spline>: that wire laid on what TRAMO_SELECT selected
+        if let Ok(w) = std::env::var("TRAMO_WIRE") {
             let n = self.ed.wire_along(&w);
             log::info!("wire: {n} pieces");
         }
-        // OPENMAPPER_HIDE=trees,objects,splines,technical: those layers hidden
-        if let Ok(h) = std::env::var("OPENMAPPER_HIDE") {
+        // TRAMO_HIDE=trees,objects,splines,technical: those layers hidden
+        if let Ok(h) = std::env::var("TRAMO_HIDE") {
             self.ed.show_technical = !h.split(',').any(|x| x.trim() == "technical");
             for (i, name) in ["trees", "objects", "splines"].iter().enumerate() {
                 self.ed.hide[i] = h.split(',').any(|x| x.trim() == *name);
             }
         }
-        // OPENMAPPER_SETTINGS=1: the map settings open (=calendar: the calendar and place)
-        match std::env::var("OPENMAPPER_SETTINGS").as_deref() {
+        // TRAMO_SETTINGS=1: the map settings open (=calendar: the calendar and place)
+        match std::env::var("TRAMO_SETTINGS").as_deref() {
             Ok("calendar") => self.calendar.open = true,
             Ok("signals") => self.signals.open = true,
             Ok("trolley") => self.trolley.open = true,
@@ -307,12 +307,16 @@ impl App {
             Ok(_) => self.map_settings.open = true,
             Err(_) => {}
         }
-        // OPENMAPPER_GROUPS=1: the groups open
-        if std::env::var_os("OPENMAPPER_GROUPS").is_some() {
+        // TRAMO_GROUPS=1: the groups open
+        if std::env::var_os("TRAMO_GROUPS").is_some() {
             self.ui.groups.open = true;
         }
-        // OPENMAPPER_VIEWS=<n>: the saved views open (n: view n gone to)
-        if let Ok(v) = std::env::var("OPENMAPPER_VIEWS") {
+        // TRAMO_WEIGHT=1: the weight of the map open
+        if std::env::var_os("TRAMO_WEIGHT").is_some() {
+            self.ui.weight.open = true;
+        }
+        // TRAMO_VIEWS=<n>: the saved views open (n: view n gone to)
+        if let Ok(v) = std::env::var("TRAMO_VIEWS") {
             self.ui.views.open = true;
             self.ui.views.follow(self.ed.doc.as_ref().map(|d| d.dir.as_path()));
             if let Some(n) = v.parse::<usize>().ok().filter(|n| *n > 0) {
@@ -320,45 +324,45 @@ impl App {
                 self.cam.snap();
             }
         }
-        // OPENMAPPER_CJ=x,y[,build]: the complex junction creator started at that place
-        // (OPENMAPPER_CJ_ARMS=h1,h2,...: a new junction of arms with these headings)
-        if let Ok(p) = std::env::var("OPENMAPPER_CJ") {
+        // TRAMO_CJ=x,y[,build]: the complex junction creator started at that place
+        // (TRAMO_CJ_ARMS=h1,h2,...: a new junction of arms with these headings)
+        if let Ok(p) = std::env::var("TRAMO_CJ") {
             let v: Vec<&str> = p.split(',').collect();
             if let (Some(x), Some(y)) = (v.first().and_then(|x| x.parse().ok()), v.get(1).and_then(|y| y.parse().ok())) {
-                let arms = std::env::var("OPENMAPPER_CJ_ARMS").ok().map(|a| a.split(',').filter_map(|h| h.trim().parse().ok()).collect());
+                let arms = std::env::var("TRAMO_CJ_ARMS").ok().map(|a| a.split(',').filter_map(|h| h.trim().parse().ok()).collect());
                 self.cj.start_at(DVec2::new(x, y), arms, v.get(2) == Some(&"build"));
                 self.cam.target = DVec3::new(x, y, self.cam.target.z);
             }
         }
-        // OPENMAPPER_ROAD_TYPES=<Splines\...\road.sli>: the Road types window open with that
+        // TRAMO_ROAD_TYPES=<Splines\...\road.sli>: the Road types window open with that
         // road type picked
-        if let Ok(rel) = std::env::var("OPENMAPPER_ROAD_TYPES") {
+        if let Ok(rel) = std::env::var("TRAMO_ROAD_TYPES") {
             self.road_types.show_type(&rel);
         }
-        // OPENMAPPER_PLAN=1: the plan's window open (screenshots)
-        // (OPENMAPPER_PLAN=<zoom>: looked at that closely, the page's middle in view)
-        if let Some(v) = std::env::var_os("OPENMAPPER_PLAN") {
+        // TRAMO_PLAN=1: the plan's window open (screenshots)
+        // (TRAMO_PLAN=<zoom>: looked at that closely, the page's middle in view)
+        if let Some(v) = std::env::var_os("TRAMO_PLAN") {
             self.ui.plan.show();
             if let Ok(z) = v.to_string_lossy().parse::<f32>() {
                 self.ui.plan.set_zoom(z);
             }
         }
-        // OPENMAPPER_PALETTE=<text>: the command search open with that typed
-        if let Ok(q) = std::env::var("OPENMAPPER_PALETTE") {
+        // TRAMO_PALETTE=<text>: the command search open with that typed
+        if let Ok(q) = std::env::var("TRAMO_PALETTE") {
             self.ui.palette.show_with(&q);
         }
-        // OPENMAPPER_MERGE=<global.cfg>[,add]: Tiles from another map open on that map (`add`:
+        // TRAMO_MERGE=<global.cfg>[,add]: Tiles from another map open on that map (`add`:
         // all its tiles added beside this one)
-        if let Ok(a) = std::env::var("OPENMAPPER_MERGE") {
+        if let Ok(a) = std::env::var("TRAMO_MERGE") {
             let (cfg, add) = a.strip_suffix(",add").map(|c| (c, true)).unwrap_or((&a, false));
             if let Some(r) = &self.roots {
                 self.ui.merge.show(install::list_maps(r));
             }
             self.ui.merge.open_on(cfg.into(), &mut self.ed, &self.lib, add);
         }
-        // OPENMAPPER_TRACE=<file>[,build]: GPS tracks to trace open with that file loaded (and
-        // its first line built into a road of the first road type, after OPENMAPPER_GEO)
-        if let Ok(a) = std::env::var("OPENMAPPER_TRACE") {
+        // TRAMO_TRACE=<file>[,build]: GPS tracks to trace open with that file loaded (and
+        // its first line built into a road of the first road type, after TRAMO_GEO)
+        if let Ok(a) = std::env::var("TRAMO_TRACE") {
             let (f, build) = a.strip_suffix(",build").map(|f| (f, true)).unwrap_or((&a, false));
             self.trace.add_file(std::path::Path::new(f));
             self.trace.open = true;
@@ -372,101 +376,101 @@ impl App {
                 }
             }
         }
-        // OPENMAPPER_GAMECHECK=1: Check in openOMSI run at the start
-        if std::env::var_os("OPENMAPPER_GAMECHECK").is_some() {
+        // TRAMO_GAMECHECK=1: Check in openOMSI run at the start
+        if std::env::var_os("TRAMO_GAMECHECK").is_some() {
             self.game_check();
         }
-        // OPENMAPPER_DRIVE=1: the Test drive window open
-        if std::env::var_os("OPENMAPPER_DRIVE").is_some() {
+        // TRAMO_DRIVE=1: the Test drive window open
+        if std::env::var_os("TRAMO_DRIVE").is_some() {
             self.drive.button();
         }
-        // OPENMAPPER_HISTORY=1: the edit history open
-        if std::env::var_os("OPENMAPPER_HISTORY").is_some() {
+        // TRAMO_HISTORY=1: the edit history open
+        if std::env::var_os("TRAMO_HISTORY").is_some() {
             self.ui.history_open = true;
         }
-        // OPENMAPPER_VCS=1: History and branches open
-        if std::env::var_os("OPENMAPPER_VCS").is_some() {
+        // TRAMO_VCS=1: History and branches open
+        if std::env::var_os("TRAMO_VCS").is_some() {
             self.ui.vcs.open = true;
         }
-        // OPENMAPPER_LEVEL=1: the ground levelled under what OPENMAPPER_SELECT selected
-        if std::env::var_os("OPENMAPPER_LEVEL").is_some() {
+        // TRAMO_LEVEL=1: the ground levelled under what TRAMO_SELECT selected
+        if std::env::var_os("TRAMO_LEVEL").is_some() {
             self.ed.level_request = true;
         }
-        // OPENMAPPER_MENU=x,y[,gx,gy]: the view's right-click menu open there (window points),
+        // TRAMO_MENU=x,y[,gx,gy]: the view's right-click menu open there (window points),
         // as if clicked on the ground at world gx, gy
-        if let Some(v) = std::env::var("OPENMAPPER_MENU").ok().map(|c| c.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 2 || v.len() == 4) {
+        if let Some(v) = std::env::var("TRAMO_MENU").ok().map(|c| c.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 2 || v.len() == 4) {
             let ground = (v.len() == 4).then(|| glam::DVec3::new(v[2], v[3], 0.0));
             self.ui.view_menu = Some(crate::ui_menu::ViewMenu { at: egui::pos2(v[0] as f32, v[1] as f32), ground, hit: self.ed.selected });
         }
-        // OPENMAPPER_RULER=x0,y0,x1,y1: the ruler laid between those points; OPENMAPPER_GRID=<step>:
+        // TRAMO_RULER=x0,y0,x1,y1: the ruler laid between those points; TRAMO_GRID=<step>:
         // grid snapping on, the cursor at the camera's target
-        if let Some(v) = std::env::var("OPENMAPPER_RULER").ok().map(|c| c.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 4) {
+        if let Some(v) = std::env::var("TRAMO_RULER").ok().map(|c| c.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 4) {
             if let Some(doc) = &self.ed.doc {
                 let p = |x: f64, y: f64| DVec3::new(x, y, doc.ground(DVec2::new(x, y)));
                 self.ed.ruler = Some((Some(p(v[0], v[1])), Some(p(v[2], v[3]))));
             }
         }
-        // OPENMAPPER_RULER_AREA=x,y;x,y;…: the ruler's outline through those corners
-        if let (Ok(c), Some(doc)) = (std::env::var("OPENMAPPER_RULER_AREA"), &self.ed.doc) {
+        // TRAMO_RULER_AREA=x,y;x,y;…: the ruler's outline through those corners
+        if let (Ok(c), Some(doc)) = (std::env::var("TRAMO_RULER_AREA"), &self.ed.doc) {
             let pts: Vec<DVec3> = c.split(';').filter_map(|q| q.split_once(',')).filter_map(|(x, y)| Some((x.trim().parse::<f64>().ok()?, y.trim().parse::<f64>().ok()?))).map(|(x, y)| DVec3::new(x, y, doc.ground(DVec2::new(x, y)))).collect();
             self.ed.ruler = Some((None, None));
             self.ed.ruler_area = pts;
         }
-        if let Some(s) = std::env::var("OPENMAPPER_GRID").ok().and_then(|s| s.parse::<f64>().ok()) {
+        if let Some(s) = std::env::var("TRAMO_GRID").ok().and_then(|s| s.parse::<f64>().ok()) {
             self.ed.snap_grid = true;
             self.ed.grid_step = s;
             self.ed.cursor = Some(self.cam.target);
             self.ed.cursor_in_view = true;
         }
-        // OPENMAPPER_KNIFE=x,y: the knife on, the cursor there
-        if let Some(v) = std::env::var("OPENMAPPER_KNIFE").ok().map(|c| c.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 2) {
+        // TRAMO_KNIFE=x,y: the knife on, the cursor there
+        if let Some(v) = std::env::var("TRAMO_KNIFE").ok().map(|c| c.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 2) {
             self.ed.toggle_cutting();
             if let Some(doc) = &self.ed.doc {
                 self.pinned_cursor = Some(DVec3::new(v[0], v[1], doc.ground(DVec2::new(v[0], v[1]))));
             }
         }
-        // OPENMAPPER_OUTLINER=[text]: the Select panel's Objects tab, that searched for
-        if let Ok(q) = std::env::var("OPENMAPPER_OUTLINER") {
+        // TRAMO_OUTLINER=[text]: the Select panel's Objects tab, that searched for
+        if let Ok(q) = std::env::var("TRAMO_OUTLINER") {
             self.ui.outliner.show_with(&q);
         }
-        // OPENMAPPER_FIND=<text>: Find in map open with that typed
-        if let Ok(q) = std::env::var("OPENMAPPER_FIND") {
+        // TRAMO_FIND=<text>: Find in map open with that typed
+        if let Ok(q) = std::env::var("TRAMO_FIND") {
             self.ui.find.show_with(&q);
         }
-        // OPENMAPPER_CHECK=1: the map check open from the start
-        if std::env::var_os("OPENMAPPER_CHECK").is_some() {
+        // TRAMO_CHECK=1: the map check open from the start
+        if std::env::var_os("TRAMO_CHECK").is_some() {
             self.ui.check.open = true;
             self.ui.check.issues = None;
         }
-        // OPENMAPPER_SCRIPTS=1: the Scripts window open from the start
-        if let Ok(f) = std::env::var("OPENMAPPER_SCRIPTS") {
-            // (a project file to open; OPENMAPPER_SCRIPTS_RUN=1 runs the scripts too, stopping at
-            // the line OPENMAPPER_SCRIPTS_BREAK names)
+        // TRAMO_SCRIPTS=1: the Scripts window open from the start
+        if let Ok(f) = std::env::var("TRAMO_SCRIPTS") {
+            // (a project file to open; TRAMO_SCRIPTS_RUN=1 runs the scripts too, stopping at
+            // the line TRAMO_SCRIPTS_BREAK names)
             let file = if f == "1" { String::new() } else { f };
-            let line = std::env::var("OPENMAPPER_SCRIPTS_BREAK").ok().and_then(|l| l.parse().ok());
-            self.scripts.open_on(&file, std::env::var_os("OPENMAPPER_SCRIPTS_RUN").is_some(), line);
+            let line = std::env::var("TRAMO_SCRIPTS_BREAK").ok().and_then(|l| l.parse().ok());
+            self.scripts.open_on(&file, std::env::var_os("TRAMO_SCRIPTS_RUN").is_some(), line);
         }
-        // OPENMAPPER_TIMETABLE=<line>: the Lines window open on that line (checks without a person at the screen)
-        if let Ok(l) = std::env::var("OPENMAPPER_TIMETABLE") {
+        // TRAMO_TIMETABLE=<line>: the Lines window open on that line (checks without a person at the screen)
+        if let Ok(l) = std::env::var("TRAMO_TIMETABLE") {
             self.tt.open_at(&l);
         }
-        // OPENMAPPER_GUIDE: Getting started open
-        if std::env::var_os("OPENMAPPER_GUIDE").is_some() {
+        // TRAMO_GUIDE: Getting started open
+        if std::env::var_os("TRAMO_GUIDE").is_some() {
             self.guide.open = true;
         }
-        // OPENMAPPER_GROW=<n>: n rings of new tiles round the map (checks of bigger maps)
-        if let Some(n) = std::env::var("OPENMAPPER_GROW").ok().and_then(|n| n.parse::<usize>().ok()) {
+        // TRAMO_GROW=<n>: n rings of new tiles round the map (checks of bigger maps)
+        if let Some(n) = std::env::var("TRAMO_GROW").ok().and_then(|n| n.parse::<usize>().ok()) {
             for _ in 0..n {
                 self.ed.grow_map();
             }
         }
-        // OPENMAPPER_GEO=lat,lon[,load][,hide]: placed there, the Satellite and terrain window open
-        if let Ok(a) = std::env::var("OPENMAPPER_GEO") {
+        // TRAMO_GEO=lat,lon[,load][,hide]: placed there, the Satellite and terrain window open
+        if let Ok(a) = std::env::var("TRAMO_GEO") {
             self.geo.scripted(&mut self.ed, &self.prefs, &a);
         }
-        // OPENMAPPER_OSM=<main type>[;<street type>[;<stop>]]: roads and stops from OpenStreetMap built (after
-        // OPENMAPPER_GEO placed the map)
-        if let Ok(t) = std::env::var("OPENMAPPER_OSM") {
+        // TRAMO_OSM=<main type>[;<street type>[;<stop>]]: roads and stops from OpenStreetMap built (after
+        // TRAMO_GEO placed the map)
+        if let Ok(t) = std::env::var("TRAMO_OSM") {
             // (the catalogue read first: the buildings' models come from it)
             while self.lib.scanning {
                 self.lib.poll();
@@ -474,9 +478,9 @@ impl App {
             }
             self.osm.scripted(&self.ed, &self.lib, self.geo.georef(), &t);
         }
-        // OPENMAPPER_TRAFFIC=day|groups|lists|depots[,make][,stops|routes]: the Traffic and AI
+        // TRAMO_TRAFFIC=day|groups|lists|depots[,make][,stops|routes]: the Traffic and AI
         // window open on that tab; `make`: a depot file made from the map's lines
-        if let Ok(t) = std::env::var("OPENMAPPER_TRAFFIC") {
+        if let Ok(t) = std::env::var("TRAMO_TRAFFIC") {
             let mut parts = t.split(',');
             let tab = parts.next().unwrap_or("");
             let rest: Vec<&str> = parts.collect();
@@ -490,8 +494,8 @@ impl App {
                 log::info!("depot file made from the lines: {} destinations, {} stops, {} routes", n.0, n.1, n.2);
             }
         }
-        // OPENMAPPER_TOOL=roads|objects|logic|terrain|paint (checks without a person at the screen)
-        match std::env::var("OPENMAPPER_TOOL").as_deref() {
+        // TRAMO_TOOL=roads|objects|logic|terrain|paint (checks without a person at the screen)
+        match std::env::var("TRAMO_TOOL").as_deref() {
             Ok("roads") => self.ed.set_tool(Tool::Roads),
             Ok("objects") => self.ed.set_tool(Tool::Objects),
             Ok("logic") => self.ed.set_tool(Tool::Logic),
@@ -499,17 +503,17 @@ impl App {
             Ok("paint") => self.ed.set_tool(Tool::Paint),
             _ => {}
         }
-        // OPENMAPPER_SEASON=<texture folder>: the view in that season (Winter, WinterSnow, Fall…)
-        if let Ok(f) = std::env::var("OPENMAPPER_SEASON") {
+        // TRAMO_SEASON=<texture folder>: the view in that season (Winter, WinterSnow, Fall…)
+        if let Ok(f) = std::env::var("TRAMO_SEASON") {
             self.set_season(Some(Box::leak(f.into_boxed_str())));
         }
-        // OPENMAPPER_DAYTIME=<hour>: the view lit at that hour
-        if let Some(h) = std::env::var("OPENMAPPER_DAYTIME").ok().and_then(|h| h.parse::<f32>().ok()) {
+        // TRAMO_DAYTIME=<hour>: the view lit at that hour
+        if let Some(h) = std::env::var("TRAMO_DAYTIME").ok().and_then(|h| h.parse::<f32>().ok()) {
             self.ui.daytime = Some(h);
         }
-        // OPENMAPPER_HEIGHTMAP=<picture>[,apply]: the Terrain tool with that picture to import
+        // TRAMO_HEIGHTMAP=<picture>[,apply]: the Terrain tool with that picture to import
         // (laid on the map at once with `apply`)
-        if let Ok(a) = std::env::var("OPENMAPPER_HEIGHTMAP") {
+        if let Ok(a) = std::env::var("TRAMO_HEIGHTMAP") {
             let (file, apply) = a.strip_suffix(",apply").map(|f| (f, true)).unwrap_or((&a, false));
             self.ed.set_tool(Tool::Terrain);
             self.ui.heightmap.open(&mut self.ed, file.into());
@@ -517,23 +521,23 @@ impl App {
                 self.ui.heightmap.apply(&mut self.ed);
             }
         }
-        // OPENMAPPER_LAY=1: every road selected and laid on the ground
-        if std::env::var_os("OPENMAPPER_LAY").is_some() {
+        // TRAMO_LAY=1: every road selected and laid on the ground
+        if std::env::var_os("TRAMO_LAY").is_some() {
             self.ed.select_all();
             self.ed.lay_selected_on_ground();
         }
-        // OPENMAPPER_PLANT=<plant>[,<plant>…];x,y;x,y;…[;line|stroke][;open]: the plant
+        // TRAMO_PLANT=<plant>[,<plant>…];x,y;x,y;…[;line|stroke][;open]: the plant
         // brush's outline clicked round there and filled (set out along the line with `line`,
         // painted along it with `stroke`; left open with `open`), the brush's options from
-        // OPENMAPPER_PLANT_OPTS (JSON, as the prefs keep them) if given
-        if let Ok(a) = std::env::var("OPENMAPPER_PLANT") {
+        // TRAMO_PLANT_OPTS (JSON, as the prefs keep them) if given
+        if let Ok(a) = std::env::var("TRAMO_PLANT") {
             let mut parts = a.split(';');
             self.ed.set_tool(Tool::Objects);
             self.ed.plant_brush = true;
             self.ed.plant_area = true;
             self.ed.plant_mix = parts.next().unwrap_or("").split(',').filter(|f| !f.is_empty()).map(str::to_string).collect();
             self.ed.object_type = self.ed.plant_mix.first().cloned();
-            if let Some(o) = std::env::var("OPENMAPPER_PLANT_OPTS").ok().and_then(|j| serde_json::from_str(&j).map_err(|e| log::warn!("OPENMAPPER_PLANT_OPTS: {e}")).ok()) {
+            if let Some(o) = std::env::var("TRAMO_PLANT_OPTS").ok().and_then(|j| serde_json::from_str(&j).map_err(|e| log::warn!("TRAMO_PLANT_OPTS: {e}")).ok()) {
                 self.ed.scatter = o;
             }
             let (mut open, mut stroke) = (false, false);
@@ -560,8 +564,8 @@ impl App {
                 log::info!("plant outline: {n} planted");
             }
         }
-        // OPENMAPPER_PUT=<object>;x,y: one object put there (and selected), for checks of what it looks like
-        if let Ok(a) = std::env::var("OPENMAPPER_PUT") {
+        // TRAMO_PUT=<object>;x,y: one object put there (and selected), for checks of what it looks like
+        if let Ok(a) = std::env::var("TRAMO_PUT") {
             let mut parts = a.split(';');
             let rel = parts.next().unwrap_or("").to_string();
             let v: Vec<f64> = parts.next().unwrap_or("").split(',').filter_map(|x| x.trim().parse().ok()).collect();
@@ -574,10 +578,10 @@ impl App {
                 log::info!("put: {} placed", placed.is_some());
             }
         }
-        // OPENMAPPER_CROSSING=paths|lights: the crossing editor open on the selected object,
+        // TRAMO_CROSSING=paths|lights: the crossing editor open on the selected object,
         // or on the first crossing of the map's list (checks of the window without a person
         // at the screen)
-        if let Ok(page) = std::env::var("OPENMAPPER_CROSSING") {
+        if let Ok(page) = std::env::var("TRAMO_CROSSING") {
             if let Some(roots) = self.roots.clone() {
                 while self.lib.scanning {
                     self.lib.poll();
@@ -592,12 +596,12 @@ impl App {
                 if page.eq_ignore_ascii_case("3d") {
                     self.crossing.show_on_map();
                 }
-                // (`OPENMAPPER_NEARBY`: the nearby-path mode on, a check of it)
-                if std::env::var_os("OPENMAPPER_NEARBY").is_some() {
+                // (`TRAMO_NEARBY`: the nearby-path mode on, a check of it)
+                if std::env::var_os("TRAMO_NEARBY").is_some() {
                     self.crossing.set_from_nearby(true);
                 }
-                // (`OPENMAPPER_COMPLETE`: the complete-to mode on, a check of it)
-                if std::env::var_os("OPENMAPPER_COMPLETE").is_some() {
+                // (`TRAMO_COMPLETE`: the complete-to mode on, a check of it)
+                if std::env::var_os("TRAMO_COMPLETE").is_some() {
                     self.crossing.set_complete_to(true);
                 }
                 // (the crossing editor holds the map: the object's own selection is let go, so
@@ -608,8 +612,8 @@ impl App {
                 log::info!("crossing editor: {page}, window {}, a crossing: {}, selected {:?}", self.crossing.open, self.crossing.has_sheet(), self.ed.selected);
             }
         }
-        // OPENMAPPER_AUTOPAINT=<layer>: the Paint tool's rule by slope and height applied to that layer
-        if let Some(layer) = std::env::var("OPENMAPPER_AUTOPAINT").ok().and_then(|l| l.parse::<usize>().ok()) {
+        // TRAMO_AUTOPAINT=<layer>: the Paint tool's rule by slope and height applied to that layer
+        if let Some(layer) = std::env::var("TRAMO_AUTOPAINT").ok().and_then(|l| l.parse::<usize>().ok()) {
             self.ed.set_tool(Tool::Paint);
             self.ed.paint_layer = layer;
             if let Some(doc) = self.ed.doc.as_mut() {
@@ -714,7 +718,7 @@ impl App {
         }
     }
 
-    /// `OPENMAPPER_POCKET`: a bus bay laid on the sample's ring (a check of the bay tool), on
+    /// `TRAMO_POCKET`: a bus bay laid on the sample's ring (a check of the bay tool), on
     /// the side of the road the point is on.
     pub(super) fn demo_pocket(&mut self, at: &str) {
         let v: Vec<f64> = at.split(',').filter_map(|x| x.trim().parse().ok()).collect();
@@ -743,13 +747,13 @@ impl App {
                 }
             }
         }
-        // (OPENMAPPER_POCKET_BARE: nothing left selected, the bay seen as it is)
-        if std::env::var_os("OPENMAPPER_POCKET_BARE").is_some() {
+        // (TRAMO_POCKET_BARE: nothing left selected, the bay seen as it is)
+        if std::env::var_os("TRAMO_POCKET_BARE").is_some() {
             self.ed.set_selection(Vec::new());
         }
-        // (from `OPENMAPPER_POCKET_VIEW=<distance>,<pitch>,<yaw>[,<dx>,<dy>]` if given: the
+        // (from `TRAMO_POCKET_VIEW=<distance>,<pitch>,<yaw>[,<dx>,<dy>]` if given: the
         // view's middle that far from the point)
-        let view: Vec<f64> = std::env::var("OPENMAPPER_POCKET_VIEW").unwrap_or_default().split(',').filter_map(|x| x.trim().parse().ok()).collect();
+        let view: Vec<f64> = std::env::var("TRAMO_POCKET_VIEW").unwrap_or_default().split(',').filter_map(|x| x.trim().parse().ok()).collect();
         let look = p + DVec2::new(view.get(3).copied().unwrap_or(0.0), view.get(4).copied().unwrap_or(0.0));
         self.cam.jump_to(DVec3::new(look.x, look.y, z), view.first().copied().unwrap_or(95.0));
         self.cam.pitch = view.get(1).copied().unwrap_or(80.0);
@@ -936,7 +940,7 @@ impl App {
         }
         match crate::doc::autosave::restore(roots, meta) {
             Ok(doc) => {
-                // (this openMapper's own from now on: cleared when the map is saved)
+                // (this Tramo's own from now on: cleared when the map is saved)
                 crate::doc::autosave::adopt(&roots.content, meta);
                 self.after_open(doc);
                 self.ed.toast(tr("The unsaved changes are back. Save to keep them."));
@@ -984,7 +988,7 @@ impl App {
     /// openOMSI's arguments for a free camera where the view is.
     pub(super) fn view_args(&self) -> Option<Vec<String>> {
         let eye = self.cam.wanted_eye();
-        Some(vec!["--view".into(), "free".into(), "--cam".into(), format!("{:.2},{:.2},{:.2},{:.1},{:.1}", eye.x, eye.y, eye.z, self.cam.yaw, -self.cam.pitch)])
+        Some(vec!["--view".into(), "free".into(), format!("--cam={:.2},{:.2},{:.2},{:.1},{:.1}", eye.x, eye.y, eye.z, self.cam.yaw, -self.cam.pitch)])
     }
 
     #[cfg_attr(target_os = "android", allow(unreachable_code))]
@@ -1007,7 +1011,7 @@ impl App {
             }
             return opened;
         }
-        // (openOMSI installed since openMapper started is found now, not after a restart)
+        // (openOMSI installed since Tramo started is found now, not after a restart)
         if self.game.as_ref().map(|g| !g.is_file()).unwrap_or(true) {
             self.game = crate::install::find_game();
         }
@@ -1423,7 +1427,7 @@ impl App {
                 }
             }
             Action::CreatePrimitive(i) => {
-                let (Some(roots), Some(p)) = (&self.roots, openmapper_mesh::primitives::ALL.get(i).copied()) else { return };
+                let (Some(roots), Some(p)) = (&self.roots, tramo_mesh::primitives::ALL.get(i).copied()) else { return };
                 let map = self.ed.doc.as_ref().and_then(|d| d.dir.file_name()).map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "Shared".into());
                 let mut src = crate::editable::primitive_source(p);
                 src.name = crate::ui_mesh::primitive_label(&p).to_string();
@@ -1827,7 +1831,7 @@ impl App {
             Action::SetKeySet(p) => {
                 self.prefs.keys_set = p.id().to_string();
                 // (OMSI 2's editor is its mouse and its keys together; the other two sets go
-                // with openMapper's own mouse)
+                // with Tramo's own mouse)
                 self.prefs.omsi_controls = p == Preset::Omsi;
                 self.prefs.save();
                 self.ed.toast(match p {

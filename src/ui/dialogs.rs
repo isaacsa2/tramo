@@ -258,7 +258,7 @@ pub(super) fn settings_graphics(ui: &mut egui::Ui, prefs: &Prefs, actions: &mut 
             actions.push(Action::SetGraphicsApi(a));
         }
     }
-    ui.label(RichText::new(tr("Takes effect after a restart. If the chosen API cannot start, Tramo falls back to Auto. OPENMAPPER_BACKEND=dx12 sets it for one run.")).small().color(pal().text_dim));
+    ui.label(RichText::new(tr("Takes effect after a restart. If the chosen API cannot start, Tramo falls back to Auto. TRAMO_BACKEND=dx12 sets it for one run.")).small().color(pal().text_dim));
     ui.add_space(8.0);
     ui.label(RichText::new(tr("Quality")).strong().color(pal().accent));
     let q = crate::render::quality::Quality::from_code(&prefs.graphics);

@@ -17,7 +17,7 @@ open in their Tramo; the others join with an address.
   `maps/<folder>_multiplayer` and opened; a map of the same name you have is left alone.
 
 What the editor makes while you build comes along: junctions, road types, markings and buildings
-drawn in Tramo (`Sceneryobjects\openMapper`, `Splines\openMapper`), with their textures. **Mods and
+drawn in Tramo (`Sceneryobjects\Tramo`, `Splines\Tramo`), with their textures. **Mods and
 imported models are never sent**: they are somebody's work, so everybody installs their own. When a
 map uses something you do not have, Tramo says how much, and the window lists the files.
 
@@ -76,7 +76,7 @@ on something that somebody else changed since is dropped from the list.
   4096 messages or 512 MiB are held this way; beyond that the session ends with a message and
   the map stays open.
 * **Conflicting local work is kept.** Before the host's state replaces local work it
-  conflicts with, that work is written to a recovery file in the map's `openMapper/conflicts`
+  conflicts with, that work is written to a recovery file in the map's `Tramo/conflicts`
   folder (512 MiB at most). If it cannot be written, the session ends and the local work stays
   open. After leaving, File > Multiplayer > Recover a conflicting edit… puts a copy back into
   the open map as one undoable edit; it does not save the map nor send the edit to the session

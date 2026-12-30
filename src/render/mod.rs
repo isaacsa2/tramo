@@ -199,7 +199,7 @@ pub struct FrameExtras {
     pub highlight_tile: Option<TileKey>,
     /// Draw what the game does not show (start points, car parks, AI paths, helpers).
     pub show_technical: bool,
-    /// openMapper draws the AI's lanes as lines (the Logic tool, View > lanes): the strips of
+    /// Tramo draws the AI's lanes as lines (the Logic tool, View > lanes): the strips of
     /// the invisible AI-path splines would only double them, so they are left out (#66).
     pub lanes_drawn: bool,
     /// Layers left out of the view: trees, other objects, splines (View menu).
@@ -332,7 +332,7 @@ struct Head {
     model: Arc<ObjectModel>,
     program: Option<Arc<ObjectModel>>,
     /// The light of the program it shows: its first label (`[stringvarnamelist]`), which
-    /// openMapper writes as the light's place; none names the first.
+    /// Tramo writes as the light's place; none names the first.
     light: usize,
     /// The crossing object it is linked to (`[varparent]`).
     parent: Option<i64>,
@@ -581,7 +581,7 @@ pub struct Renderer {
     pub thumbs: HashMap<String, Option<Thumb>>,
     thumb_depth: wgpu::TextureView,
     pub time: f32,
-    /// Timings for `OPENMAPPER_PROFILE`.
+    /// Timings for `TRAMO_PROFILE`.
     pub profile: profile::Profile,
     pub quality: quality::Quality,
     gpu_target: Option<wgpu::Texture>,

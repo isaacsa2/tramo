@@ -22,14 +22,14 @@ impl App {
     pub(super) fn shape_frame(&mut self) {
         let Some(roots) = self.roots.clone() else { return };
         if self.frames == 40
-            && let Ok(h) = std::env::var("OPENMAPPER_SHAPE")
+            && let Ok(h) = std::env::var("TRAMO_SHAPE")
         {
             self.shape_hook(&h);
         }
-        // OPENMAPPER_SHAPE_MOVE=<from>,<frames>,<metres>: the selected shape moved that far along
+        // TRAMO_SHAPE_MOVE=<from>,<frames>,<metres>: the selected shape moved that far along
         // x each frame for that many frames from that one, as a drag moves it (what the view
-        // draws meanwhile: OPENMAPPER_FLICKER)
-        if let Some(v) = std::env::var("OPENMAPPER_SHAPE_MOVE").ok().map(|v| v.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>())
+        // draws meanwhile: TRAMO_FLICKER)
+        if let Some(v) = std::env::var("TRAMO_SHAPE_MOVE").ok().map(|v| v.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>())
             && v.len() == 3
             && (v[0]..v[0] + v[1]).contains(&(self.frames as f64))
         {
@@ -250,11 +250,11 @@ impl App {
         self.new_shape_at(at, shape)
     }
 
-    /// `OPENMAPPER_SHAPE=<dx>,<dy>[,<length>,<width>]` (with a map, at the 40th frame): a shape
+    /// `TRAMO_SHAPE=<dx>,<dy>[,<length>,<width>]` (with a map, at the 40th frame): a shape
     /// along the road nearest that point from the map's middle (an outline of 18 vertices,
-    /// 24 × 6 m), laid on it with Fit To Mesh; `OPENMAPPER_SHAPE_HOLE` cuts a hole in it and
-    /// raises a vertex inside, `OPENMAPPER_SHAPE_TEX=<picture>` lays that picture on it,
-    /// `OPENMAPPER_SHAPE_DONE` leaves the vertex mode. For checks with no one at the screen.
+    /// 24 × 6 m), laid on it with Fit To Mesh; `TRAMO_SHAPE_HOLE` cuts a hole in it and
+    /// raises a vertex inside, `TRAMO_SHAPE_TEX=<picture>` lays that picture on it,
+    /// `TRAMO_SHAPE_DONE` leaves the vertex mode. For checks with no one at the screen.
     fn shape_hook(&mut self, h: &str) {
         let v: Vec<f64> = h.split(',').filter_map(|x| x.trim().parse().ok()).collect();
         let Some(doc) = self.ed.doc.as_ref() else { return };
@@ -284,28 +284,28 @@ impl App {
         let origin = curve.point_at(mid);
         let mut shape = CustomShape::outline(pts.iter().map(|q| (*q - origin).as_vec3()).collect());
         // (a hole in the middle of it, and a vertex inside raised for a relief)
-        if std::env::var_os("OPENMAPPER_SHAPE_HOLE").is_some() {
+        if std::env::var_os("TRAMO_SHAPE_HOLE").is_some() {
             let c = omsi_geometry::skewed_point(&curve, mid + len * 0.2, 0.0, 0.0).0 - origin;
             shape.add_hole([(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)].iter().map(|(x, y)| (c + DVec3::new(*x, *y, 0.0)).as_vec3()).collect());
             shape.add_inner(glam::Vec3::new(0.0, 0.0, 0.5));
         }
         shape.fit.step = 0.5;
-        if let Some(lift) = std::env::var("OPENMAPPER_SHAPE_LIFT").ok().and_then(|v| v.parse().ok()) {
+        if let Some(lift) = std::env::var("TRAMO_SHAPE_LIFT").ok().and_then(|v| v.parse().ok()) {
             shape.fit.offset = lift;
         }
         if let Err(e) = self.new_shape_at(origin, shape) {
             log::warn!("shape check: {e}");
             return;
         }
-        if let Ok(tex) = std::env::var("OPENMAPPER_SHAPE_TEX")
+        if let Ok(tex) = std::env::var("TRAMO_SHAPE_TEX")
             && let Err(e) = self.bring_texture(std::path::Path::new(&tex), true)
         {
             log::warn!("shape check: {e}");
         }
-        if std::env::var_os("OPENMAPPER_SHAPE_DONE").is_some() {
+        if std::env::var_os("TRAMO_SHAPE_DONE").is_some() {
             self.shape_toggle();
         }
-        if std::env::var_os("OPENMAPPER_CAM").is_none() {
+        if std::env::var_os("TRAMO_CAM").is_none() {
             // (seen from the side, a little below the middle of the view)
             self.cam.jump_to(origin + DVec3::new(0.0, -4.0, 0.0), 30.0);
             self.cam.pitch = 30.0;
@@ -481,7 +481,7 @@ impl App {
         let path = path.with_extension("o3d");
         let model = &s.src.model;
         let Some(part) = model.parts.first() else { return Ok(()) };
-        let (bytes, used) = openmapper_mesh::export::to_o3d(&part.mesh, &model.materials);
+        let (bytes, used) = tramo_mesh::export::to_o3d(&part.mesh, &model.materials);
         std::fs::write(&path, bytes)?;
         // (the pictures it names, beside it)
         if let Some(dir) = path.parent() {
@@ -506,7 +506,7 @@ fn pick_picture(title: &str) -> Option<std::path::PathBuf> {
 
 /// Where the texture mapping presets are kept (for every map).
 fn presets_file(roots: &crate::install::Roots) -> std::path::PathBuf {
-    roots.content.join("openMapper").join("shape_uv_presets.json")
+    crate::own::dir(&roots.content).join("shape_uv_presets.json")
 }
 
 /// The texture mapping presets, by name.
@@ -598,7 +598,7 @@ mod tests {
 
     #[test]
     fn a_texture_painted_over_the_exported_layout_lies_where_the_layout_was() {
-        let dir = std::env::temp_dir().join(format!("openmapper-uvlayout-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-uvlayout-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         // (an L-shaped shape with a hole, the texture laid over it once and turned)

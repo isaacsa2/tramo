@@ -77,7 +77,7 @@ pub fn check(text: &str, cx: &Context) -> Vec<Problem> {
         if word(i) == "require" && (i == 0 || !matches!(word(i - 1), "." | ":" | "function")) {
             let at = if word(i + 1) == "(" { i + 2 } else { i + 1 };
             if let Some(m) = literal(word(at)) {
-                let found = m == "openmapper.map" || cx.modules.iter().any(|x| x == m) || m.starts_with("scripts.");
+                let found = crate::own::renamed(m) == "tramo.map" || cx.modules.iter().any(|x| x == m) || m.starts_with("scripts.");
                 if !found {
                     out.push(Problem { line: line_of(text, toks[at].1.start), message: format!("require(\"{m}\"): {}", tr("no such module in the project (modules/…)")), error: true });
                 }

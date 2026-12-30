@@ -7,7 +7,7 @@ use std::path::PathBuf;
 
 use egui::{Color32, Pos2, Rect, Sense, Stroke, Vec2};
 use glam::{Affine2, Vec2 as GVec2};
-use openmapper_mesh::edit::Selection;
+use tramo_mesh::edit::Selection;
 
 use crate::editor::Editor;
 use crate::i18n::tr;
@@ -54,8 +54,8 @@ pub fn window(ctx: &egui::Context, st: &mut UvEditor, open: &mut bool, ed: &mut 
     egui::Window::new(icons::labelled(Icon::Texture, tr("UV editor"))).id(egui::Id::new("uv editor")).open(&mut keep_open).default_size([520.0, 560.0]).resizable(true).show(ctx, |ui| {
         let faces: Vec<usize> = m.sel.faces.iter().copied().collect();
         ui.horizontal_wrapped(|ui| {
-            use openmapper_mesh::uv;
-            let op = |m: &mut crate::meshedit::Session, f: &dyn Fn(&mut openmapper_mesh::Mesh, &[usize])| {
+            use tramo_mesh::uv;
+            let op = |m: &mut crate::meshedit::Session, f: &dyn Fn(&mut tramo_mesh::Mesh, &[usize])| {
                 let faces = faces.clone();
                 m.apply(|mesh, _, _| {
                     f(mesh, &faces);
@@ -165,7 +165,7 @@ pub fn window(ctx: &egui::Context, st: &mut UvEditor, open: &mut bool, ed: &mut 
                         faces.push(h);
                     }
                 }
-                m.mode = openmapper_mesh::edit::SelectMode::Face;
+                m.mode = tramo_mesh::edit::SelectMode::Face;
                 m.sel = Selection::from_faces(m.mesh(), faces.iter().copied());
             }
         }
@@ -176,7 +176,7 @@ pub fn window(ctx: &egui::Context, st: &mut UvEditor, open: &mut bool, ed: &mut 
             }
             let d = resp.drag_delta() / side;
             let faces: Vec<usize> = m.sel.faces.iter().copied().collect();
-            openmapper_mesh::uv::transform(m.mesh_mut(), &faces, Affine2::from_translation(GVec2::new(d.x, d.y)));
+            tramo_mesh::uv::transform(m.mesh_mut(), &faces, Affine2::from_translation(GVec2::new(d.x, d.y)));
             m.changed();
         }
         if resp.drag_stopped() {
@@ -199,8 +199,8 @@ fn inside(p: GVec2, poly: &[GVec2]) -> bool {
     c
 }
 
-fn scale_about_centre(mesh: &mut openmapper_mesh::Mesh, faces: &[usize], k: f32) {
-    let (lo, hi) = openmapper_mesh::uv::uv_bounds(mesh, faces);
+fn scale_about_centre(mesh: &mut tramo_mesh::Mesh, faces: &[usize], k: f32) {
+    let (lo, hi) = tramo_mesh::uv::uv_bounds(mesh, faces);
     let c = (lo + hi) * 0.5;
-    openmapper_mesh::uv::transform(mesh, faces, Affine2::from_translation(c) * Affine2::from_scale(GVec2::splat(k)) * Affine2::from_translation(-c));
+    tramo_mesh::uv::transform(mesh, faces, Affine2::from_translation(c) * Affine2::from_scale(GVec2::splat(k)) * Affine2::from_translation(-c));
 }

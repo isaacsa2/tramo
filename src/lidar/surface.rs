@@ -1,7 +1,7 @@
 //! The fine surface a LiDAR import leaves behind (a cell of a quarter to half a metre): the
 //! ground's height, the strength of the return (asphalt, paint and grass differ) and the
 //! highest return above the ground (cars, walls, trees). The road fitting reads kerbs and
-//! widths from it. It is kept in `<map>/openMapper/lidar_surface.bin`, the map's own heights
+//! widths from it. It is kept in `<map>/Tramo/lidar_surface.bin`, the map's own heights
 //! (the base taken off), and the game never reads it.
 
 use std::io::{Read, Write};
@@ -33,7 +33,7 @@ pub struct Surface {
     pub base: f32,
 }
 
-/// The file's name in the map's openMapper folder.
+/// The file's name in the map's Tramo folder.
 pub const FILE: &str = "lidar_surface.bin";
 const MAGIC: &[u8; 8] = b"OMLIDAR1";
 const NONE: u16 = u16::MAX;
@@ -169,7 +169,7 @@ impl Surface {
         let bytes = std::fs::read(path)?;
         const HEAD: usize = 8 + 8 * 3 + 4 * 2 + 4 * 3 + 1;
         if bytes.len() < HEAD || &bytes[..8] != MAGIC {
-            bail!("not an openMapper LiDAR surface");
+            bail!("not a Tramo LiDAR surface");
         }
         let f64_at = |o: usize| f64::from_le_bytes(bytes[o..o + 8].try_into().unwrap());
         let u32_at = |o: usize| u32::from_le_bytes(bytes[o..o + 4].try_into().unwrap());
@@ -198,7 +198,7 @@ impl Surface {
             ground: (0..n).map(|i| dq(at(i))).collect(),
             top: (0..n).map(|i| dq(at(n + i))).collect(),
             intensity: (0..n).map(|i| at(2 * n + i)).collect(),
-            // (a file of an earlier openMapper has no classes)
+            // (a file of an earlier Tramo has no classes)
             class: if raw.len() >= n * 8 { (0..n).map(|i| at(3 * n + i) as u8).collect() } else { vec![0; n] },
             classified,
             base,
@@ -265,7 +265,7 @@ mod tests {
         }
         s.classified = true;
         s.base = 312.0;
-        let dir = std::env::temp_dir().join(format!("openmapper-lidar-surface-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-lidar-surface-{}", std::process::id()));
         let p = dir.join(FILE);
         s.save(&p).unwrap();
         let b = Surface::load(&p).unwrap();

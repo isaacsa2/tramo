@@ -180,7 +180,7 @@ fn copy_tree(src: &Path, dst: &Path) -> std::io::Result<usize> {
 fn import_zip(path: &Path, content: &Path) -> anyhow::Result<Report> {
     let stem = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "mod".into());
     // (in a folder of the archive's name: loose files are imported under that name)
-    let outer = std::env::temp_dir().join(format!("openmapper-import-{}", std::process::id()));
+    let outer = std::env::temp_dir().join(format!("tramo-import-{}", std::process::id()));
     let tmp = outer.join(&stem);
     let _ = std::fs::remove_dir_all(&outer);
     std::fs::create_dir_all(&tmp)?;
@@ -230,8 +230,8 @@ pub(crate) fn pbr_siblings(tex: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-/// A model file becomes an openMapper object of its own folder in
-/// `Sceneryobjects\openMapper\Imported`. Other tools' models go through `import3d`; OMSI's own
+/// A model file becomes a Tramo object of its own folder in
+/// `Sceneryobjects\Tramo\Imported`. Other tools' models go through `import3d`; OMSI's own
 /// `.x` and `.o3d` come in as they are: one part, its materials with their colours, textures
 /// and transparency. It stands on the ground: a model whose origin is in its middle would
 /// otherwise sink half into it.
@@ -261,7 +261,7 @@ fn import_model(path: &Path, content: &Path) -> anyhow::Result<Report> {
             let file = Path::new(&mat.texture.replace('\\', "/")).file_name().map(|f| f.to_string_lossy().to_string()).filter(|f| !f.is_empty());
             // (a texture with transparency gets alpha testing: leaves, fences, windows)
             let alpha = file.as_ref().and_then(|f| crate::models::picture(None, Some(&tex_dir.join(f)))).map(|i| crate::models::alpha_of(&i)).unwrap_or(0);
-            openmapper_mesh::Material { name: file.clone().unwrap_or_else(|| format!("Material{i}")), color: mat.diffuse, texture: file, alpha, emissive: mat.emissive, specular: mat.specular, power: mat.specular_power, ..Default::default() }
+            tramo_mesh::Material { name: file.clone().unwrap_or_else(|| format!("Material{i}")), color: mat.diffuse, texture: file, alpha, emissive: mat.emissive, specular: mat.specular, power: mat.specular_power, ..Default::default() }
         })
         .collect();
     src.model.parts.push(crate::editable::part_from_mesh(&m, &safe, 0));
@@ -276,7 +276,7 @@ fn import_model(path: &Path, content: &Path) -> anyhow::Result<Report> {
 
 /// A model that reaches below its origin is lifted onto the ground, and one that lies far off
 /// its origin is brought over it.
-fn stand_on_ground(model: &mut openmapper_mesh::Model) {
+fn stand_on_ground(model: &mut tramo_mesh::Model) {
     let mut lo = glam::Vec3::splat(f32::MAX);
     let mut hi = glam::Vec3::splat(f32::MIN);
     for p in model.parts.iter().flat_map(|p| p.mesh.positions.iter()) {
@@ -375,7 +375,7 @@ fn copy_textures(names: &[String], src_dir: &Path, tex_dir: &Path, copied: &mut 
 /// GLB / FBX, and one PBR material of the pictures chosen (by their names' endings: base
 /// colour / albedo / diffuse, normal, roughness, metallic, ambient occlusion, opacity,
 /// emissive).
-pub fn materials_from(files: &[PathBuf], tex_dir: &Path, stem: &str) -> anyhow::Result<Vec<openmapper_mesh::Material>> {
+pub fn materials_from(files: &[PathBuf], tex_dir: &Path, stem: &str) -> anyhow::Result<Vec<tramo_mesh::Material>> {
     let mut out = Vec::new();
     let mut pictures = Vec::new();
     for f in files {
@@ -396,7 +396,7 @@ pub fn materials_from(files: &[PathBuf], tex_dir: &Path, stem: &str) -> anyhow::
                 let mut mtl = crate::import3d::from_obj::parse_mtl(&String::from_utf8_lossy(&std::fs::read(&mtl_path)?));
                 mtl.sort_by(|a, b| a.name.cmp(&b.name));
                 for m in &mtl {
-                    let mut mat = openmapper_mesh::Material { name: m.name.clone(), color: [m.kd[0], m.kd[1], m.kd[2], m.opacity], specular: m.ks, power: m.ns.clamp(1.0, 200.0), ..Default::default() };
+                    let mut mat = tramo_mesh::Material { name: m.name.clone(), color: [m.kd[0], m.kd[1], m.kd[2], m.opacity], specular: m.ks, power: m.ns.clamp(1.0, 200.0), ..Default::default() };
                     if let Some(src) = m.map_kd.as_ref().or(m.map_d.as_ref()).and_then(|t| crate::import3d::from_obj::find_file(t, &[dir]))
                         && let Ok(n) = crate::app::bring_picture(&src, tex_dir, &format!("{stem}_{}", crate::editable::safe_name(&m.name)))
                     {
@@ -414,7 +414,7 @@ pub fn materials_from(files: &[PathBuf], tex_dir: &Path, stem: &str) -> anyhow::
                 let s = crate::import3d::load(f, &crate::import3d::Progress::default())?;
                 let prefix = format!("{stem}_{}", crate::editable::safe_name(&f.file_stem().unwrap_or_default().to_string_lossy()));
                 for (i, m) in s.mats.iter().enumerate() {
-                    let mut mat = openmapper_mesh::Material { name: m.name.clone(), color: m.color, alpha: m.alpha.unwrap_or(0), emissive: m.emissive, ..Default::default() };
+                    let mut mat = tramo_mesh::Material { name: m.name.clone(), color: m.color, alpha: m.alpha.unwrap_or(0), emissive: m.emissive, ..Default::default() };
                     if let Some(b) = &m.base {
                         let name = format!("{prefix}_{i}");
                         b.img.save(tex_dir.join(format!("{name}.png")))?;
@@ -446,7 +446,7 @@ pub fn materials_from(files: &[PathBuf], tex_dir: &Path, stem: &str) -> anyhow::
 
 /// One material of a set of PBR pictures, sorted by the endings of their names; the
 /// openOMSI maps (`_nn`, `_orm`) written beside its colour texture.
-fn pbr_material(pictures: &[PathBuf], tex_dir: &Path, stem: &str) -> anyhow::Result<openmapper_mesh::Material> {
+fn pbr_material(pictures: &[PathBuf], tex_dir: &Path, stem: &str) -> anyhow::Result<tramo_mesh::Material> {
     let kind = |p: &Path| -> &'static str {
         let s = p.file_stem().map(|s| s.to_string_lossy().to_lowercase()).unwrap_or_default();
         let has = |words: &[&str]| words.iter().any(|w| s.ends_with(w) || s.contains(&format!("_{w}")) || s.contains(&format!("-{w}")) || s.contains(&format!(" {w}")));
@@ -480,7 +480,7 @@ fn pbr_material(pictures: &[PathBuf], tex_dir: &Path, stem: &str) -> anyhow::Res
     }
     let tex = format!("{name}.png");
     color.save(tex_dir.join(&tex))?;
-    let mut mat = openmapper_mesh::Material { name: base_path.file_stem().unwrap_or_default().to_string_lossy().to_string(), color: [1.0; 4], texture: Some(tex), alpha: crate::models::alpha_of(&color), ..Default::default() };
+    let mut mat = tramo_mesh::Material { name: base_path.file_stem().unwrap_or_default().to_string_lossy().to_string(), color: [1.0; 4], texture: Some(tex), alpha: crate::models::alpha_of(&color), ..Default::default() };
     if let Some(n) = find("normal").and_then(|p| crate::models::picture(None, Some(p))) {
         // (named …_gl / …GL: OpenGL's green-up maps)
         let gl = find("normal").map(|p| p.to_string_lossy().to_lowercase().contains("gl")).unwrap_or(false);
@@ -539,8 +539,8 @@ mod tests {
         assert_eq!(s.pieces[0].name, "a");
         let b = crate::import3d::build::build(&s, &Default::default(), &[]);
         assert_eq!(b.model.materials[0].texture.as_deref(), Some("wall.png"));
-        // (written as openMapper writes an imported part, and read back as openOMSI reads it)
-        let (x, used) = openmapper_mesh::export::to_x(&b.model.parts[0].mesh, &b.model.materials);
+        // (written as Tramo writes an imported part, and read back as openOMSI reads it)
+        let (x, used) = tramo_mesh::export::to_x(&b.model.parts[0].mesh, &b.model.materials);
         assert_eq!(used, vec![0]);
         std::fs::write(dir.join("box.x"), &x).unwrap();
         let back = omsi_o3d::load_mesh(&dir.join("box.x")).unwrap();
@@ -580,7 +580,7 @@ mod tests {
         std::fs::write(dir.join("two.mtl"), "newmtl solid\nKd 1 1 1\nnewmtl leaf\nKd 1 1 1\nmap_Kd leaf.png\n").unwrap();
         std::fs::write(dir.join("two.obj"), "mtllib two.mtl\no wall\nv 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 0\nvt 1 0\nvt 0 1\nusemtl solid\nf 1/1 2/2 3/3\no leaves\nusemtl leaf\nf 1/1 2/2 3/3\n").unwrap();
         super::import(&dir.join("two.obj"), &content).unwrap();
-        let folder = content.join("Sceneryobjects").join("openMapper").join("Imported").join("two");
+        let folder = content.join("Sceneryobjects").join("Tramo").join("Imported").join("two");
         let sco = String::from_utf8_lossy(&std::fs::read(folder.join("two.sco")).unwrap()).replace('\0', "");
         assert_eq!(sco.matches("[mesh]").count(), 2, "{sco}");
         assert!(sco.contains("[matl]\r\nleaf.png\r\n0\r\n[matl_alpha]\r\n1"), "{sco}");

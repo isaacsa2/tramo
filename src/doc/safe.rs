@@ -43,7 +43,7 @@ pub const KEEP: usize = 10;
 /// The name a file is written under before it takes the place of the old one.
 fn temp_of(p: &Path) -> PathBuf {
     let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-    p.with_file_name(format!(".{name}.openmapper-new"))
+    p.with_file_name(format!(".{name}.tramo-new"))
 }
 
 fn write_synced(p: &Path, bytes: &[u8]) -> std::io::Result<()> {
@@ -99,7 +99,7 @@ pub fn stamp() -> String {
 pub fn backups_of(map_dir: &Path) -> PathBuf {
     let folder = map_dir.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
     let content = map_dir.parent().and_then(Path::parent).unwrap_or(map_dir);
-    content.join("openMapper").join("backups").join(folder)
+    crate::own::dir(content).join("backups").join(folder)
 }
 
 /// The files a save lists in its backup that it made new (restoring takes them away).
@@ -261,7 +261,7 @@ mod tests {
     /// A file found whatever its case, one not there taken as written, inside the folder.
     #[test]
     fn own_paths_stay_in_their_folder() {
-        let d = std::env::temp_dir().join(format!("openmapper-ownpath-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("tramo-ownpath-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(d.join("Chrono").join("0100_A")).unwrap();
         // (the file system's own case rules may keep the spelling asked for)
@@ -275,7 +275,7 @@ mod tests {
     use super::*;
 
     fn scratch(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("openmapper-test-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("tramo-test-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(d.join("maps").join("M")).unwrap();
         d
@@ -293,9 +293,9 @@ mod tests {
         assert_eq!(std::fs::read_to_string(map.join("a.map")).unwrap(), "new a");
         assert!(!map.join("gone.map").exists());
         // (no temporary files left)
-        assert!(std::fs::read_dir(&map).unwrap().flatten().all(|e| !e.file_name().to_string_lossy().contains("openmapper-new")));
+        assert!(std::fs::read_dir(&map).unwrap().flatten().all(|e| !e.file_name().to_string_lossy().contains("tramo-new")));
         assert_eq!(backups(&map), vec![b.clone()]);
-        assert!(b.starts_with(root.join("openMapper").join("backups")));
+        assert!(b.starts_with(root.join("Tramo").join("backups")));
         restore(&map, &b).unwrap();
         assert_eq!(std::fs::read_to_string(map.join("a.map")).unwrap(), "old a");
         assert_eq!(std::fs::read_to_string(map.join("gone.map")).unwrap(), "old gone");
@@ -314,7 +314,7 @@ mod tests {
         let ops = vec![Op::Write(map.join("a.map"), b"new".to_vec()), Op::Write(map.join("z.map"), b"z".to_vec())];
         assert!(commit(&ops).is_err());
         assert_eq!(std::fs::read_to_string(map.join("a.map")).unwrap(), "old");
-        assert!(!map.join(".a.map.openmapper-new").exists());
+        assert!(!map.join(".a.map.tramo-new").exists());
         let _ = std::fs::remove_dir_all(&root);
     }
 

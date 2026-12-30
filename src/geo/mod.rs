@@ -1,6 +1,6 @@
 //! Where a map lies on the Earth, and the satellite imagery and terrain heights fetched for
 //! it. All of it is the editor's own: the placement and the per-tile settings are kept in
-//! `<map>/openMapper/geo.json`, each tile's imagery in `<map>/openMapper/imagery`, and the
+//! `<map>/Tramo/geo.json`, each tile's imagery in `<map>/Tramo/imagery`, and the
 //! game reads none of it (only the terrain heights written into the tiles are the map's).
 
 pub mod aerial;
@@ -252,7 +252,7 @@ impl Default for TerrainOpts {
     }
 }
 
-/// `<map>/openMapper/geo.json`.
+/// `<map>/Tramo/geo.json`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct GeoFile {
     /// Where a plain map lies (None: not placed yet; a `[worldcoordinates]` map needs none).
@@ -308,7 +308,7 @@ pub fn tile_name(k: TileKey) -> String {
 
 /// The editor's folder in a map's folder.
 pub fn dir_of(map_dir: &Path) -> PathBuf {
-    map_dir.join("openMapper")
+    crate::own::dir(map_dir)
 }
 
 pub fn imagery_path(map_dir: &Path, k: TileKey) -> PathBuf {
@@ -332,7 +332,7 @@ impl GeoFile {
     pub fn save(&self, map_dir: &Path) -> std::io::Result<()> {
         let p = Self::path(map_dir);
         std::fs::create_dir_all(p.parent().unwrap())?;
-        let tmp = p.with_extension("json.openmapper-new");
+        let tmp = p.with_extension("json.tramo-new");
         std::fs::write(&tmp, serde_json::to_string_pretty(self).unwrap_or_default())?;
         std::fs::rename(tmp, p)
     }

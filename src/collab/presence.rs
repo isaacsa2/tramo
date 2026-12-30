@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use egui::{Color32, CornerRadius, Stroke, Vec2};
 use glam::DVec3;
-use openmapper_collab::Presence;
+use tramo_collab::Presence;
 
 use crate::doc::{tile_origin, Sel};
 use crate::editor::Editor;

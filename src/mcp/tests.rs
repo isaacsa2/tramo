@@ -7,7 +7,7 @@ use super::*;
 /// A map of one flat tile that is read from nowhere, in a server with no installation.
 fn server(allow_edit: bool) -> Server {
     let _map = crate::doc::one_map();
-    let nowhere = std::env::temp_dir().join("openmapper-mcp-no-omsi");
+    let nowhere = std::env::temp_dir().join("tramo-mcp-no-omsi");
     let roots = crate::install::Roots { omsi: nowhere.clone(), content: nowhere };
     let mut doc = Document {
         global: Default::default(),

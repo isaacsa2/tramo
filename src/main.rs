@@ -1,4 +1,4 @@
-//! Tramo: a map editor for openOMSI and OMSI 2, made from openMapper.
+//! Tramo: a map editor for openOMSI and OMSI 2, made from Tramo.
 //!
 //! Needs an installed OMSI 2. Maps are read with openOMSI's own readers and saved in OMSI's
 //! format into openOMSI's content folder; the original installation is never written to.
@@ -72,6 +72,7 @@ mod pbr_maker;
 mod retexture;
 mod onground;
 mod omsi_name;
+mod own;
 mod osm;
 mod osm_map;
 mod osm_buildings;
@@ -96,6 +97,7 @@ mod scatter;
 mod render;
 mod reshape;
 mod road_maker;
+mod road_strips;
 mod road_rules;
 mod road_kinds;
 mod road_type_rows;
@@ -197,6 +199,7 @@ mod ui_palette;
 mod ui_profile;
 mod ui_uv;
 mod ui_views;
+mod ui_weight;
 mod ui_xform;
 mod ui_hammer;
 mod ui_pbr;

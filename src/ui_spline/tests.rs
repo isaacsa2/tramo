@@ -189,7 +189,7 @@ fn a_face_is_picked_where_it_is_seen_in_3d_and_dragged_up_on_its_slice() {
 
 #[test]
 fn a_spline_saved_and_opened_again_is_what_was_edited() {
-    let dir = std::env::temp_dir().join(format!("openmapper-spline-ui-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("tramo-spline-ui-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("road.sli");
     std::fs::write(&file, KERB).unwrap();
@@ -228,7 +228,7 @@ fn the_window_and_its_views_keep_their_place() {
 /// Open… lists the content's splines with the one open picked.
 #[test]
 fn open_lists_the_splines_with_the_open_one_picked() {
-    let base = std::env::temp_dir().join(format!("openmapper-spline-open-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("tramo-spline-open-{}", std::process::id()));
     let (omsi, content) = (base.join("OMSI 2"), base.join("content"));
     std::fs::create_dir_all(content.join("Splines/mine")).unwrap();
     std::fs::create_dir_all(&omsi).unwrap();

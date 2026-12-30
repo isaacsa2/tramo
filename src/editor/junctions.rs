@@ -161,7 +161,7 @@ impl Editor {
         }
     }
 
-    /// openMapper's junctions (known ones) holding an end of a spline in `sels`, not
+    /// Tramo's junctions (known ones) holding an end of a spline in `sels`, not
     /// themselves among them.
     pub(super) fn junctions_at_ends(&self, sels: &[Sel]) -> Vec<i64> {
         let Some(doc) = self.doc.as_ref() else { return Vec::new() };
@@ -187,7 +187,7 @@ impl Editor {
         out
     }
 
-    /// openMapper's junction plate a point lies on: (its IDCode, centre, radius out to its
+    /// Tramo's junction plate a point lies on: (its IDCode, centre, radius out to its
     /// arms' ends).
     pub(super) fn plate_at(&self, assets: &mut Assets, p: DVec2) -> Option<(i64, DVec3, f64)> {
         let doc = self.doc.as_ref()?;
@@ -257,11 +257,11 @@ impl Editor {
             }
         }
         let folder: String = doc.dir.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "map".into()).chars().map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).collect();
-        let dir = crate::doc::safe::own_path(content, &format!("Sceneryobjects\\openMapper\\{folder}"));
+        let dir = crate::doc::safe::own_path(content, &format!("Sceneryobjects\\Tramo\\{folder}"));
         crate::junction::remove_unused(&dir, &folder, &used, self.session_first_id)
     }
 
-    /// One of openMapper's junction plates made again at the next tick (its file lost: the
+    /// One of Tramo's junction plates made again at the next tick (its file lost: the
     /// map moved without it); false if it is not on the map.
     pub fn remake_junction(&mut self, id: i64) -> bool {
         let Some(doc) = self.doc.as_ref() else { return false };
@@ -273,7 +273,7 @@ impl Editor {
         true
     }
 
-    /// Every junction plate of openMapper's made again at the next tick, for the roads it has
+    /// Every junction plate of Tramo's made again at the next tick, for the roads it has
     /// now (with the newest asphalt and kerbs); one undo step. How many.
     pub fn remake_all_junctions(&mut self) -> usize {
         let Some(doc) = self.doc.as_ref() else { return 0 };
@@ -293,7 +293,7 @@ impl Editor {
         }
     }
 
-    /// One of openMapper's junctions made again in place for the roads now ending at its
+    /// One of Tramo's junctions made again in place for the roads now ending at its
     /// helper points: three or more, a new plate; two, a smooth joint between them; fewer,
     /// nothing. Inside an open history step.
     pub(super) fn rebuild_junction(&mut self, assets: &mut Assets, id: i64) {

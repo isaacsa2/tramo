@@ -1142,7 +1142,7 @@ msgstr "тайл"
 msgid "no .terrain file: flat"
 msgstr "нет файла .terrain: плоская"
 
-#: src/check.rs src/ui/editor_view.rs src/ui_edit.rs
+#: src/check.rs src/ui/editor_view.rs src/ui_edit.rs src/ui_weight.rs
 msgid "objects"
 msgstr "объектов"
 
@@ -1906,7 +1906,7 @@ msgstr "Выделенное"
 msgid "What can be done to what is selected"
 msgstr "Что можно сделать с выделенным"
 
-#: src/ctx_menu/draw.rs src/import3d/dialog.rs src/ui_find.rs
+#: src/ctx_menu/draw.rs src/import3d/dialog.rs src/ui_find.rs src/ui_weight.rs
 msgid "Object"
 msgstr "Объект"
 
@@ -1958,7 +1958,7 @@ msgstr "Ещё: введите больше от названия"
 msgid "Nothing found"
 msgstr "Ничего не найдено"
 
-#: src/ctx_menu/draw.rs src/ctx_menu/items.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_find.rs src/ui_geo.rs
+#: src/ctx_menu/draw.rs src/ctx_menu/items.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_find.rs src/ui_geo.rs src/ui_weight.rs
 msgid "Tile"
 msgstr "Тайл"
 
@@ -4759,8 +4759,8 @@ msgid "Where in the content folder's Sceneryobjects the object goes"
 msgstr "Куда в Sceneryobjects папки контента ляжет объект"
 
 #: src/import3d/dialog.rs
-msgid "Back to openMapper\\Imported"
-msgstr "Вернуть openMapper\\Imported"
+msgid "Back to Tramo\\Imported"
+msgstr "Вернуть Tramo\\Imported"
 
 #: src/import3d/dialog.rs
 msgid "Collision"
@@ -4774,7 +4774,7 @@ msgstr "автобусы и машины в него врезаются"
 msgid "Its meshes are its collision mesh too, and it stands fixed: for walls, kiosks, barriers. Off for what vehicles pass through or over (signs high up, decals)."
 msgstr "Его меши служат и сеткой столкновений, и он закреплён: для стен, киосков, ограждений. Выключите для того, сквозь что проезжают (высокие знаки, декали)."
 
-#: src/import3d/dialog.rs src/ui/right_panel.rs src/ui_assets.rs src/ui_retexture.rs src/ui_shape.rs src/ui_spline/look.rs
+#: src/import3d/dialog.rs src/ui/right_panel.rs src/ui_assets.rs src/ui_retexture.rs src/ui_shape.rs src/ui_spline/look.rs src/ui_weight.rs
 msgid "Textures"
 msgstr "Текстуры"
 
@@ -5473,6 +5473,66 @@ msgstr "почтовых ящиков"
 #: src/mapgen/furniture.rs
 msgid "bicycle stands"
 msgstr "велопарковок"
+
+#: src/mapgen/furniture.rs
+msgid "picnic tables"
+msgstr "столы для пикника"
+
+#: src/mapgen/furniture.rs
+msgid "telephone boxes"
+msgstr "телефонные будки"
+
+#: src/mapgen/furniture.rs
+msgid "advertising pillars"
+msgstr "рекламные тумбы"
+
+#: src/mapgen/furniture.rs
+msgid "billboards"
+msgstr "рекламные щиты"
+
+#: src/mapgen/furniture.rs
+msgid "waste containers"
+msgstr "мусорные контейнеры"
+
+#: src/mapgen/furniture.rs
+msgid "planters"
+msgstr "вазоны"
+
+#: src/mapgen/furniture.rs
+msgid "street cabinets"
+msgstr "уличные шкафы"
+
+#: src/mapgen/furniture.rs
+msgid "vending machines"
+msgstr "автоматы"
+
+#: src/mapgen/furniture.rs
+msgid "statues"
+msgstr "статуи"
+
+#: src/mapgen/furniture.rs
+msgid "flagpoles"
+msgstr "флагштоки"
+
+#: src/mapgen/furniture.rs
+msgid "charging points"
+msgstr "зарядные станции"
+
+#: src/mapgen/furniture.rs
+msgid "clocks"
+msgstr "часы"
+
+#: src/mapgen/furniture.rs
+msgid "shelters"
+msgstr "навесы"
+
+#: src/mapgen/furniture.rs
+msgid "fountains"
+msgstr "фонтаны"
+
+#: src/mapgen/furniture.rs
+msgid "parked cars"
+msgstr "припаркованные машины"
 
 #: src/mapgen/ground.rs
 msgid "fields"
@@ -7002,8 +7062,8 @@ msgid "Auto (the best the system has)"
 msgstr "Авто (лучший из доступных)"
 
 #: src/ui/dialogs.rs
-msgid "Takes effect after a restart. If the chosen API cannot start, Tramo falls back to Auto. OPENMAPPER_BACKEND=dx12 sets it for one run."
-msgstr "Применяется после перезапуска. Если выбранный API не запустится, Tramo вернётся к Авто. OPENMAPPER_BACKEND=dx12 задаёт его на один запуск."
+msgid "Takes effect after a restart. If the chosen API cannot start, Tramo falls back to Auto. TRAMO_BACKEND=dx12 sets it for one run."
+msgstr "Применяется после перезапуска. Если выбранный API не запустится, Tramo вернётся к Авто. TRAMO_BACKEND=dx12 задаёт его на один запуск."
 
 #: src/ui/dialogs.rs
 msgid "Quality"
@@ -7493,6 +7553,10 @@ msgid "Saved views…"
 msgstr "Сохранённые виды…"
 
 #: src/ui/editor_view.rs src/ui_palette.rs
+msgid "Weight of the map…"
+msgstr "Вес карты…"
+
+#: src/ui/editor_view.rs src/ui_palette.rs
 msgid "Go to selection"
 msgstr "К выделенному"
 
@@ -7621,8 +7685,8 @@ msgid "A big or very detailed map is lighter with fewer tiles: the others load a
 msgstr "Большая или очень детальная карта идёт легче с меньшим числом тайлов: остальные загружаются, когда вы туда доходите"
 
 #: src/ui/editor_view.rs
-msgid "DirectX 12 is the usual choice on Windows; if the chosen API cannot start, Tramo falls back to the automatic one. Takes effect after a restart (OPENMAPPER_BACKEND=dx12 for one run)."
-msgstr "DirectX 12 обычно лучший выбор на Windows; если выбранный API не запустится, Tramo вернётся к автоматическому. Применяется после перезапуска (OPENMAPPER_BACKEND=dx12 на один запуск)."
+msgid "DirectX 12 is the usual choice on Windows; if the chosen API cannot start, Tramo falls back to the automatic one. Takes effect after a restart (TRAMO_BACKEND=dx12 for one run)."
+msgstr "DirectX 12 обычно лучший выбор на Windows; если выбранный API не запустится, Tramo вернётся к автоматическому. Применяется после перезапуска (TRAMO_BACKEND=dx12 на один запуск)."
 
 #: src/ui/editor_view.rs
 msgid "Graphics quality"
@@ -7910,7 +7974,7 @@ msgstr "Клик по тайлу, Shift+клик добавляет ещё. Зе
 msgid "Chosen:"
 msgstr "Выбрано:"
 
-#: src/ui/left_panel.rs
+#: src/ui/left_panel.rs src/ui_weight.rs
 msgid "On the map"
 msgstr "На карте"
 
@@ -8584,7 +8648,7 @@ msgstr "Направление (курс)"
 msgid "Distance between two copies; 0: one object only"
 msgstr "Расстояние между копиями; 0: только один объект"
 
-#: src/ui/right_panel.rs src/ui_mesh.rs
+#: src/ui/right_panel.rs src/ui_mesh.rs src/ui_weight.rs
 msgid "Count"
 msgstr "Количество"
 
@@ -8664,7 +8728,7 @@ msgstr "Видны на объекте (@: новая строка)"
 msgid "Model"
 msgstr "Модель"
 
-#: src/ui/right_panel.rs
+#: src/ui/right_panel.rs src/ui_weight.rs
 msgid "Triangles"
 msgstr "Треугольники"
 
@@ -8676,7 +8740,7 @@ msgstr "Части"
 msgid "Part"
 msgstr "Часть"
 
-#: src/ui/right_panel.rs src/ui_shape.rs
+#: src/ui/right_panel.rs src/ui_shape.rs src/ui_weight.rs
 msgid "triangles"
 msgstr "треугольников"
 
@@ -9350,8 +9414,8 @@ msgid "Move to Tramo's bin"
 msgstr "Убрать в корзину Tramo"
 
 #: src/ui/welcome.rs
-msgid "Its folder goes into openMapper\\bin in the content folder, from where it can be put back by hand"
-msgstr "Её папка переносится в openMapper\\bin в папке контента, откуда её можно вернуть вручную"
+msgid "Its folder goes into Tramo\\bin in the content folder, from where it can be put back by hand"
+msgstr "Её папка переносится в Tramo\\bin в папке контента, откуда её можно вернуть вручную"
 
 #: src/ui/welcome.rs
 msgid "Double-click a map to open it. Maps of OMSI 2 are saved as a copy into openOMSI's content folder; the original stays untouched."
@@ -9482,8 +9546,8 @@ msgid "Delete the asset?"
 msgstr "Удалить ассет?"
 
 #: src/ui_assets.rs
-msgid "Its folder goes into Tramo's bin in the content folder (openMapper\\bin), from where it can be put back by hand. Maps that use it show it missing."
-msgstr "Его папка переносится в корзину Tramo в папке контента (openMapper\\bin), откуда её можно вернуть вручную. Карты, где он стоит, покажут его отсутствующим."
+msgid "Its folder goes into Tramo's bin in the content folder (Tramo\\bin), from where it can be put back by hand. Maps that use it show it missing."
+msgstr "Его папка переносится в корзину Tramo в папке контента (Tramo\\bin), откуда её можно вернуть вручную. Карты, где он стоит, покажут его отсутствующим."
 
 #: src/ui_calendar.rs
 msgid "Calendar and place"
@@ -12993,7 +13057,7 @@ msgstr "Камера над серединой тайла"
 msgid "Nothing on the map has this IDCode."
 msgstr "На карте нет ничего с таким IDCode."
 
-#: src/ui_find.rs
+#: src/ui_find.rs src/ui_weight.rs
 msgid "kinds"
 msgstr "видов"
 
@@ -20906,8 +20970,8 @@ msgid "Delete preset"
 msgstr "Удалить пресет"
 
 #: src/ui_toolbox.rs
-msgid "goes to Tramo's bin (content/openMapper/bin/presets), where it can be taken back from."
-msgstr "переместится в корзину Tramo (content/openMapper/bin/presets), откуда его можно вернуть."
+msgid "goes to Tramo's bin (content/Tramo/bin/presets), where it can be taken back from."
+msgstr "переместится в корзину Tramo (content/Tramo/bin/presets), откуда его можно вернуть."
 
 #: src/ui_toolbox.rs
 msgid "Move the preset to the bin"
@@ -22712,6 +22776,38 @@ msgstr "Ниже в списке"
 #: src/ui_views.rs
 msgid "Take the view now instead"
 msgstr "Заменить нынешним видом"
+
+#: src/ui_weight.rs
+msgid "Weight of the map"
+msgstr "Вес карты"
+
+#: src/ui_weight.rs
+msgid "What the game has to draw most of: many of one heavy model cost more than one of each. A lighter model or fewer of them near each other help the frame rate."
+msgstr "Что игре приходится рисовать больше всего: много копий одной тяжёлой модели обходятся дороже, чем по одной каждой. Более лёгкая модель или меньше таких рядом друг с другом повысят частоту кадров."
+
+#: src/ui_weight.rs
+msgid "Reading the models…"
+msgstr "Чтение моделей…"
+
+#: src/ui_weight.rs
+msgid "By object"
+msgstr "По объектам"
+
+#: src/ui_weight.rs
+msgid "By tile"
+msgstr "По тайлам"
+
+#: src/ui_weight.rs
+msgid "Count again"
+msgstr "Пересчитать"
+
+#: src/ui_weight.rs
+msgid "Look at it"
+msgstr "Показать"
+
+#: src/ui_weight.rs
+msgid "Look at one of them"
+msgstr "Показать один из них"
 
 #: src/ui_xform.rs
 msgid "Keep proportions"

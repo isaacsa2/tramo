@@ -1,4 +1,4 @@
-//! The road network designer's design (`openmapper_roadnet`, `docs/roadnet.md`) laid on the
+//! The road network designer's design (`tramo_roadnet`, `docs/roadnet.md`) laid on the
 //! map as it is, in one undo step: every street's type made from its cross-section, every
 //! street laid along its designed axis from one junction arm's end to the other's, every
 //! junction and roundabout written as a junction object (`cjunction`) on the arms the design
@@ -7,7 +7,8 @@
 
 use super::*;
 use crate::road_maker::{MarkStyle, Marking, RoadSpec, WHITE, YELLOW};
-use openmapper_roadnet as rn;
+use crate::road_strips::{Bays, Sign, Strip};
+use tramo_roadnet as rn;
 use rn::section::{Line, Median, Section, Surface};
 
 /// The pictures the road types are made with (files of the installation).
@@ -22,6 +23,8 @@ pub struct DesignLooks {
     pub concrete: Option<std::path::PathBuf>,
     /// The path spline footpaths are laid with (empty: none).
     pub path: String,
+    /// The word painted on the buses' lanes there (empty: none).
+    pub bus_word: String,
 }
 
 /// What laying the design made.
@@ -37,9 +40,13 @@ pub struct DesignReport {
     pub ends: usize,
     /// Road types made (one per distinct cross-section).
     pub types: usize,
+    /// Places where the ground showed through the roads and was taken down.
+    pub lowered: usize,
     pub problems: Vec<String>,
     /// The junctions' paving, for keeping trees off it.
     pub cover: PlateCover,
+    /// The laid streets' surfaces, for what stands on them.
+    pub top: super::road_top::RoadTop,
 }
 
 /// Every picture the streets' types are made with: the generator's own (`DesignLooks`) and
@@ -125,7 +132,7 @@ fn paving_only(src: &std::path::Path, dir: &std::path::Path, name: &str) -> Opti
 
 impl Looks {
     pub fn new(base: &DesignLooks, omsi: &std::path::Path, content: &std::path::Path) -> Looks {
-        let tex_dir = content.join("Splines").join("openMapper").join("texture");
+        let tex_dir = content.join("Splines").join("Tramo").join("texture");
         let slabs = base.concrete.clone().or_else(|| installed(omsi, &["str_betonplatten.bmp"]));
         let gravel = base.gravel.clone().or_else(|| installed(omsi, &["va_kies.bmp", "kies.bmp", "schotter.bmp"]));
         let dirt = installed(omsi, &["erde1.bmp", "dreck.bmp", "Tel_Sandweg.bmp"]).or_else(|| gravel.clone());
@@ -230,6 +237,7 @@ pub(crate) fn spec_of(sec: &Section, looks: &Looks, left_hand: bool) -> RoadSpec
         verge_tex: looks.verge(if s0.verge > 0.0 { s0.verge_surface } else { s1.verge_surface }),
         ..Default::default()
     };
+    spec.strips = strips_of(sec, &spec, &looks.base.bus_word);
     spec.markings = markings_of(sec, &spec);
     spec.marked = !spec.markings.is_empty();
     // (one type for each look: a short readable part and a hash of everything)
@@ -242,7 +250,6 @@ pub(crate) fn spec_of(sec: &Section, looks: &Looks, left_hand: bool) -> RoadSpec
     spec
 }
 
-/// The painted lines of a cross-section, across the road type's roadway.
 /// Cut the segments into pieces no longer than `max_len`, each a whole number of the painted
 /// texture's periods `period` where it can be (a spline starts its texture afresh, so a piece
 /// of any other length breaks the dashes into a doubled or a long one at the next joint).
@@ -271,6 +278,63 @@ fn split_periodic(segs: &[Seg], max_len: f64, period: f64) -> Vec<Seg> {
     out
 }
 
+/// Which of the buses' bits (`Section::bus`) are of the lanes right and left of the middle.
+fn bus_blocks(sec: &Section, left_hand: bool) -> (u16, u16) {
+    // (where traffic keeps left, what runs the road's way is left of its middle)
+    if left_hand && sec.lanes_back > 0 { (sec.bus[1], sec.bus[0]) } else { (sec.bus[0], sec.bus[1]) }
+}
+
+/// The cycle lanes, parking bays and buses' lanes of a cross-section, across its road type.
+fn strips_of(sec: &Section, spec: &RoadSpec, word: &str) -> Vec<Strip> {
+    let (l, r) = spec.edges();
+    let (l, r) = (l + spec.shoulder[0], r - spec.shoulder[1]);
+    let two_way = spec.lanes_fwd > 0 && spec.lanes_back > 0;
+    let mut v = Vec::new();
+    for (i, side) in sec.sides.iter().enumerate() {
+        let (at, out) = if i == 0 { (l, -1.0) } else { (r, 1.0) };
+        let with = !two_way || (i == 1) != spec.left_hand;
+        let bike = at + out * side.bike as f32;
+        if side.bike > 0.0 {
+            v.push(Strip { lane: at, kerb: bike, fill: side.bike_colour, bays: None, sign: Some(Sign::Bike), with });
+        }
+        if side.parking > 0.0 {
+            let slant = if side.bays == rn::streets::Bays::Diagonal { 1.0 } else { 0.0 };
+            v.push(Strip { lane: bike, kerb: bike + out * side.parking as f32, fill: None, bays: Some(Bays { step: rn::props::bay_step(side.bays) as f32, slant }), sign: None, with });
+        }
+    }
+    if word.is_empty() {
+        return v;
+    }
+    let lw = spec.lane_width;
+    let mut lane = |x: f32, with: bool| v.push(Strip { lane: x - lw * 0.5, kerb: x + lw * 0.5, fill: None, bays: None, sign: Some(Sign::Word(word.into())), with });
+    let (right, left) = bus_blocks(sec, spec.left_hand);
+    let has = |bits: u16, i: u8| bits & (1 << i.min(15)) != 0;
+    if !two_way {
+        let n = spec.lanes_fwd + spec.lanes_back;
+        (0..n).filter(|i| has(sec.bus[0] | sec.bus[1], *i)).for_each(|i| lane(l + (i as f32 + 0.5) * lw, true));
+        return v;
+    }
+    let (off, gap) = (spec.centerline(), spec.median_width() / 2.0);
+    for (n, bits, out) in [(spec.lanes_fwd, right, 1.0f32), (spec.lanes_back, left, -1.0)] {
+        // (counted from the left of who drives there: from the middle where they keep right)
+        for i in (0..n).filter(|i| has(bits, *i)) {
+            let from_middle = if spec.left_hand { n - 1 - i } else { i };
+            lane(off + out * (gap + (from_middle as f32 + 0.5) * lw), (out > 0.0) != spec.left_hand);
+        }
+    }
+    v
+}
+
+/// The lines along a cross-section's strips: a broad one beside a cycle lane.
+fn strip_lines(spec: &RoadSpec) -> Vec<Marking> {
+    spec.strips
+        .iter()
+        .filter(|s| s.sign == Some(Sign::Bike))
+        .map(|s| Marking { x: s.lane + 0.1 * (s.kerb - s.lane).signum(), style: MarkStyle::Solid, color: WHITE, width: 0.2, ..Default::default() })
+        .collect()
+}
+
+/// The painted lines of a cross-section, across the road type's roadway.
 fn markings_of(sec: &Section, spec: &RoadSpec) -> Vec<Marking> {
     let m = sec.markings;
     let style = |l: Line| match l {
@@ -286,9 +350,26 @@ fn markings_of(sec: &Section, spec: &RoadSpec) -> Vec<Marking> {
     let mut v = Vec::new();
     let line = |x: f32, s: MarkStyle, colour: [u8; 3]| Marking { x, style: s, color: colour, ..Default::default() };
     if let Some(s) = style(m.edges) {
-        v.push(line(xl + 0.25, s, WHITE));
-        v.push(line(xr - 0.25, s, WHITE));
+        // (a cycle lane has its own line there)
+        for (x, side) in [(xl + 0.25, &sec.sides[0]), (xr - 0.25, &sec.sides[1])] {
+            if side.bike <= 0.0 {
+                v.push(line(x, s, WHITE));
+            }
+        }
     }
+    v.extend(strip_lines(spec));
+    // (between a lane of the buses' and one of everybody's: a broad unbroken line)
+    let (right, left) = bus_blocks(sec, spec.left_hand);
+    let own = |bits: u16, n: u8, i: u8| {
+        // (the lines counted from the middle, the lanes from their drivers' left)
+        let (a, b) = if spec.left_hand && spec.lanes_back > 0 { (n - 1 - i, n - i) } else { (i, i - 1) };
+        (bits >> a.min(15)) & 1 != (bits >> b.min(15)) & 1
+    };
+    let between = |x: f32, s: Option<MarkStyle>, own: bool| match (own, s) {
+        (true, _) => Some(Marking { width: 0.25, ..line(x, MarkStyle::Solid, WHITE) }),
+        (_, Some(s)) => Some(line(x, s, WHITE)),
+        _ => None,
+    };
     let two_way = spec.lanes_fwd > 0 && spec.lanes_back > 0;
     if two_way {
         let off = spec.centerline();
@@ -302,20 +383,29 @@ fn markings_of(sec: &Section, spec: &RoadSpec) -> Vec<Marking> {
         } else if let Some(s) = style(m.centre) {
             v.push(line(off, s, if m.yellow_centre { YELLOW } else { WHITE }));
         }
-        if let Some(s) = style(m.lanes) {
-            for i in 1..spec.lanes_back {
-                v.push(line(off - gap - i as f32 * lw, s, WHITE));
-            }
-            for i in 1..spec.lanes_fwd {
-                v.push(line(off + gap + i as f32 * lw, s, WHITE));
-            }
+        for i in 1..spec.lanes_back {
+            v.extend(between(off - gap - i as f32 * lw, style(m.lanes), own(left, spec.lanes_back, i)));
         }
-    } else if let Some(s) = style(m.lanes) {
+        for i in 1..spec.lanes_fwd {
+            v.extend(between(off + gap + i as f32 * lw, style(m.lanes), own(right, spec.lanes_fwd, i)));
+        }
+    } else {
+        let bits = sec.bus[0] | sec.bus[1];
         for i in 1..(spec.lanes_fwd + spec.lanes_back) {
-            v.push(line(xl + i as f32 * lw, s, WHITE));
+            v.extend(between(xl + i as f32 * lw, style(m.lanes), (bits >> i.min(15)) & 1 != (bits >> (i - 1).min(15)) & 1));
         }
     }
     v
+}
+
+/// How deep a road into a tunnel lies when the ground closes over it (m).
+const TUNNEL_COVER: f64 = 4.5;
+
+/// Points over a triangle, no farther apart than a metre and a half.
+fn over_triangle(p: [DVec3; 3]) -> Vec<DVec3> {
+    let long = (0..3).map(|i| p[i].truncate().distance(p[(i + 1) % 3].truncate())).fold(0.0, f64::max);
+    let n = (long / 1.5).ceil().clamp(1.0, 60.0) as usize;
+    (0..=n).flat_map(|i| (0..=n - i).map(move |j| p[0] + (p[1] - p[0]) * (i as f64 / n as f64) + (p[2] - p[0]) * (j as f64 / n as f64))).collect()
 }
 
 /// The steepest a street climbs off the ground to its lift (rise per metre).
@@ -415,6 +505,7 @@ impl Editor {
     /// The design laid on the map (one undo step). `roots` for the junction objects.
     pub fn build_design(&mut self, assets: &mut Assets, roots: &crate::install::Roots, d: &rn::Design, looks: &DesignLooks) -> DesignReport {
         let mut rep = DesignReport::default();
+        let mut clock = Clock::new();
         let Some(doc) = self.doc.as_ref() else { return rep };
         let Some(content) = self.content_dir.clone() else {
             rep.problems.push("no content folder to write the road types into".into());
@@ -430,34 +521,38 @@ impl Editor {
 
         // 1. one road type for each distinct cross-section, and its zebra twin
         let rich = Looks::new(looks, &roots.omsi, &content);
-        let mut made: std::collections::HashMap<String, (String, f64)> = Default::default();
-        let mut typ: Vec<Option<(String, f64, RoadSpec)>> = Vec::with_capacity(d.streets.len());
-        for st in &d.streets {
-            let spec = spec_of(&st.section, &rich, left_hand);
-            let got = match made.get(&spec.name) {
-                Some(t) => Some(t.clone()),
-                None => match spec.write(&content) {
-                    Ok(rel) => match assets.spline_wait(&rel, 10_000) {
-                        Some(m) => {
-                            let t = (rel, m.half_width as f64);
-                            made.insert(spec.name.clone(), t.clone());
-                            Some(t)
-                        }
-                        None => {
-                            rep.problems.push(format!("road type {} did not load", spec.name));
-                            None
-                        }
-                    },
-                    Err(e) => {
-                        rep.problems.push(format!("road type {}: {e}", spec.name));
-                        None
-                    }
-                },
-            };
-            typ.push(got.map(|(r, h)| (r, h, spec)));
+        let specs: Vec<RoadSpec> = d.streets.iter().map(|st| spec_of(&st.section, &rich, left_hand)).collect();
+        let mut wanted: Vec<RoadSpec> = Vec::new();
+        let crossed: std::collections::HashSet<usize> = d.zebras.iter().map(|z| z.street).collect();
+        for (st, spec) in d.streets.iter().zip(&specs) {
+            for one in std::iter::once(spec.clone()).chain(crossed.contains(&st.street).then(|| zebra_twin(spec))) {
+                if !wanted.iter().any(|w| w.name == one.name) {
+                    wanted.push(one);
+                }
+            }
         }
+        // (its file, and half its width)
+        let mut made: std::collections::HashMap<String, (String, f64)> = Default::default();
+        let written = RoadSpec::write_all(&wanted, &content);
+        // (all asked for at once: waited for one by one, each costs a turn of the reader)
+        for rel in written.iter().flatten() {
+            let _ = assets.spline(rel);
+        }
+        for (spec, wrote) in wanted.iter().zip(written) {
+            match wrote {
+                Ok(rel) => match assets.spline_wait(&rel, 10_000) {
+                    Some(m) => {
+                        made.insert(spec.name.clone(), (rel, m.half_width as f64));
+                    }
+                    None => rep.problems.push(format!("road type {} did not load", spec.name)),
+                },
+                Err(e) => rep.problems.push(format!("road type {}: {e}", spec.name)),
+            }
+        }
+        let typ: Vec<Option<(String, f64, RoadSpec)>> = specs.into_iter().map(|s| made.get(&s.name).cloned().map(|(r, h)| (r, h, s))).collect();
         rep.types = made.len();
 
+        clock.step("types");
         // 2. the junctions' planes: every road meets its junction at the plane's height
         let planes: Vec<(f64, [f64; 2])> = {
             let doc = self.doc.as_ref().unwrap();
@@ -469,6 +564,7 @@ impl Editor {
             z + g[0] * (p.x - c.x) + g[1] * (p.y - c.y)
         };
 
+        clock.step("planes");
         // 3. the streets, each from its start frame to its end frame
         let inside = |doc: &Document, p: DVec2| doc.tiles.contains_key(&tile_of(p));
         // (street, at its end) -> the spline end laid there
@@ -477,6 +573,7 @@ impl Editor {
         let mut laid_of: std::collections::HashMap<usize, Vec<(TileKey, i64)>> = Default::default();
         let zebras_of = |si: usize| -> Vec<DVec2> { d.zebras.iter().filter(|z| z.street == si).map(|z| z.at).collect() };
         let lifts = fair_lifts(d);
+        self.designing = true;
         for (i, st) in d.streets.iter().enumerate() {
             let Some((rel, half, spec)) = typ[i].clone() else { continue };
             let Some(doc) = self.doc.as_ref() else { break };
@@ -497,24 +594,14 @@ impl Editor {
                 let ends_here = (q1 - segs.last().unwrap().end()).length() < 0.05;
                 let z0 = if starts_here { end_z(doc, false, q0) } else { doc.ground(q0) };
                 let z1 = if ends_here { end_z(doc, true, q1) } else { doc.ground(q1) };
-                let mut pieces = split_periodic(&run, if lift.is_empty() { 50.0 } else { 15.0 }, if spec.marked { spec.mark_period() as f64 } else { 0.0 });
+                let mut pieces = split_periodic(&run, if lift.is_empty() { 50.0 } else { 15.0 }, if spec.marked || !spec.strips.is_empty() { spec.mark_period() as f64 } else { 0.0 });
                 // mid-block zebras: the pieces over them in the zebra twin of the type
                 let mut zebra: Option<(String, Vec<usize>)> = None;
                 let points = zebras_of(st.street);
                 if !points.is_empty() {
                     let (split, painted) = crossing_pieces(&pieces, &points, st.section.roadway_width() * 0.5 + 1.5);
                     if !painted.is_empty() {
-                        let mut zs = spec.clone();
-                        zs.name.push_str(" zebra");
-                        zs.markings = zebra_lines(&zs);
-                        zs.marked = true;
-                        let file = match made.get(&zs.name) {
-                            Some(t) => Some(t.0.clone()),
-                            None => zs.write(&content).ok().inspect(|r| {
-                                let _ = assets.spline_wait(r, 10_000);
-                                made.insert(zs.name.clone(), (r.clone(), half));
-                            }),
-                        };
+                        let file = made.get(&zebra_twin(&spec).name).map(|t| t.0.clone());
                         if let Some(file) = file {
                             pieces = split;
                             zebra = Some((file, painted));
@@ -568,6 +655,17 @@ impl Editor {
                         }
                     }
                 }
+                // (a street coming in over the map's edge: its picture as if laid from its start,
+                // where its parked cars are counted from)
+                if !starts_here && !spec.strips.is_empty() {
+                    let from = rn::geom::project(&rn::geom::chain_points(&st.segs, 1.0), q0).0;
+                    for (k, id) in &laid {
+                        if let Some(sp) = self.doc.as_mut().and_then(|d| d.tiles.get_mut(k)).and_then(|t| t.tile.splines.iter_mut().find(|sp| sp.id == *id)) {
+                            sp.tex_offset += from;
+                            sp.map_chain_offset = sp.map_chain_offset.map(|o| o + from);
+                        }
+                    }
+                }
                 rep.streets += 1;
                 rep.pieces += laid.len();
                 laid_of.entry(st.street).or_default().extend(laid.iter().copied());
@@ -582,6 +680,9 @@ impl Editor {
             let _ = total;
         }
 
+        self.designing = false;
+
+        clock.step("streets");
         // 4. streets meeting end to end: their ends linked
         for st in &d.streets {
             for at_end in [false, true] {
@@ -618,10 +719,12 @@ impl Editor {
             }
         }
 
+        clock.step("joints");
         // 5. the junctions and roundabouts, on the design's arms: the roads end on the arms'
         // ends already, so each object is only written over them
         let ring_looks = crate::cjunction::template::looks(&roots.omsi);
         let mut pavement: Vec<[DVec2; 3]> = Vec::new();
+        let mut plates: Vec<DVec3> = Vec::new();
         let (asphalt, follow) = (self.asphalt.clone(), self.follow_ground);
         for j in &d.layout.junctions {
             let Some(doc) = self.doc.as_ref() else { break };
@@ -746,7 +849,14 @@ impl Editor {
                 }
                 match crate::cjunction::map::put(doc, roots, &mut t, &plan, asphalt.as_deref(), follow) {
                     Ok(_) => {
-                        pavement.extend(t.junction.triangles(&plan).into_iter().map(|tri| tri.p.map(|v| t.centre + v.truncate())));
+                        for tri in t.junction.triangles(&plan) {
+                            let p = tri.p.map(|v| (t.centre + v.truncate()).extend(t.z + v.z));
+                            // (what one drives and walks on, not the kerb's faces and skirts)
+                            if (p[1] - p[0]).cross(p[2] - p[0]).normalize_or_zero().z.abs() > 0.7 {
+                                plates.extend(over_triangle(p));
+                            }
+                            pavement.push(p.map(|v| v.truncate()));
+                        }
                         rep.junctions += 1;
                         if j.ring.is_some() {
                             rep.rings += 1;
@@ -763,7 +873,39 @@ impl Editor {
         }
         rep.cover = PlateCover::new(&pavement, 0.25);
 
-        // 6. the dead ends: each street that stops rounded off, its kerbs and footways run
+        clock.step("junctions");
+        // 6. the ground under all of it: each street and plate brought it to itself alone, and
+        // the one built after lifted it over its neighbour's edge (a bridge has it far below)
+        if follow {
+            if let Some(doc) = self.doc.as_mut() {
+                let mut points: Vec<DVec3> = plates;
+                for (i, st) in d.streets.iter().enumerate() {
+                    let Some((_, half, _)) = typ[i].as_ref() else { continue };
+                    let lift: &[(f64, f64)] = lifts.get(i).map(|l| l.as_slice()).unwrap_or(&[]);
+                    let axis = if lift.iter().any(|l| l.1 < 0.0) { rn::geom::chain_points(&st.segs, 1.0) } else { Vec::new() };
+                    for (k, id) in laid_of.get(&st.street).into_iter().flatten() {
+                        let Some(sp) = doc.spline(*k, *id) else { continue };
+                        let c = omsi_geometry::SplineCurve::from_map(sp, tile_origin(*k));
+                        // (into a tunnel the ground is cut open until it can lie over the road)
+                        points.extend(surface_points(&c, *half).filter(|p| axis.is_empty() || rn::design::lift_at(lift, rn::geom::project(&axis, p.truncate()).0) > -TUNNEL_COVER));
+                    }
+                }
+                rep.lowered = ground_under(doc, &mut self.history, points.into_iter());
+            }
+        }
+
+        // (every street as it lies now)
+        if let Some(doc) = self.doc.as_ref() {
+            for (i, st) in d.streets.iter().enumerate() {
+                let Some(m) = typ[i].as_ref().and_then(|t| assets.spline(&t.0)) else { continue };
+                for sp in laid_of.get(&st.street).into_iter().flatten().filter_map(|(k, id)| Some((*k, doc.spline(*k, *id)?))) {
+                    rep.top.add(st.street, omsi_geometry::SplineCurve::from_map(sp.1, tile_origin(sp.0)), sp.1.mirror, &m.def.height_profiles);
+                }
+            }
+        }
+
+        clock.step("ground");
+        // 7. the dead ends: each street that stops rounded off, its kerbs and footways run
         // round its end (not cut off square in the grass)
         if let Some(doc) = self.doc.as_mut() {
             let map = crate::editable::safe_name(&doc.dir.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "map".into()));
@@ -792,11 +934,42 @@ impl Editor {
             }
         }
 
-        // 7. the footpaths
+        clock.step("ends");
+        // 8. the footpaths
         self.lay_design_paths(assets, d, looks, &mut rep);
+        clock.step("paths");
         self.finish_step();
+        log::info!("road design laid: {}", clock.0.join(", "));
         rep
     }
+}
+
+/// What each step of the building took, for the log.
+struct Clock(Vec<String>, std::time::Instant);
+
+impl Clock {
+    fn new() -> Clock {
+        Clock(Vec::new(), std::time::Instant::now())
+    }
+
+    fn step(&mut self, name: &str) {
+        self.0.push(format!("{name} {} ms", self.1.elapsed().as_millis()));
+        self.1 = std::time::Instant::now();
+    }
+}
+
+/// The road type of the pieces a mid-block crossing is painted on: a street's own, with only
+/// its zebra (and the colour of its lanes).
+fn zebra_twin(spec: &RoadSpec) -> RoadSpec {
+    let mut zs = spec.clone();
+    zs.name.push_str(" zebra");
+    zs.markings = zebra_lines(&zs);
+    zs.strips.retain_mut(|s| {
+        (s.bays, s.sign) = (None, None);
+        s.fill.is_some()
+    });
+    zs.marked = true;
+    zs
 }
 
 /// A street's rounded end where it stops (a dead end): the roadway closed in a half circle
@@ -828,15 +1001,15 @@ fn dead_end_cap(roots: &crate::install::Roots, map: &str, spec: &RoadSpec, x_sig
         h = (h ^ b as u64).wrapping_mul(0x100_0000_01b3);
     }
     let name = format!("rn_end_{:012x}", h & 0xffff_ffff_ffff);
-    let rel = format!("Sceneryobjects\\openMapper\\{map}\\{name}\\{name}.sco");
+    let rel = format!("Sceneryobjects\\Tramo\\{map}\\{name}\\{name}.sco");
     let _ = z;
     if omsi_cfg::resolve_path(&roots.content, &rel).is_file() {
         return Some(rel);
     }
     // the frame: x right of the way out, y along it; across positions of the road type
     let at = |x: f64, y: f64, h: f64| Vec3::new((x * x_sign) as f32, y as f32, h as f32);
-    let mut mesh = openmapper_mesh::Mesh::default();
-    let mut materials: Vec<openmapper_mesh::Material> = Vec::new();
+    let mut mesh = tramo_mesh::Mesh::default();
+    let mut materials: Vec<tramo_mesh::Material> = Vec::new();
     let mut files: Vec<std::path::PathBuf> = Vec::new();
     let mut mat = |file: &std::path::Path, shade: f32| -> u32 {
         let n = file.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
@@ -844,7 +1017,7 @@ fn dead_end_cap(roots: &crate::install::Roots, map: &str, spec: &RoadSpec, x_sig
             return i as u32;
         }
         files.push(file.to_path_buf());
-        materials.push(openmapper_mesh::Material { name: n.clone(), color: [shade, shade, shade, 1.0], texture: Some(n), ..Default::default() });
+        materials.push(tramo_mesh::Material { name: n.clone(), color: [shade, shade, shade, 1.0], texture: Some(n), ..Default::default() });
         materials.len() as u32 - 1
     };
     let asphalt = mat(&spec.roadway_tex, spec.roadway_shade.min(1.0));
@@ -862,7 +1035,7 @@ fn dead_end_cap(roots: &crate::install::Roots, map: &str, spec: &RoadSpec, x_sig
         let t = k as f64 / n as f64;
         b * (1.0 - t) + a * t
     };
-    let quad = |m: &mut openmapper_mesh::Mesh, p: [Vec3; 4], uv: [Vec2; 4], material: u32| {
+    let quad = |m: &mut tramo_mesh::Mesh, p: [Vec3; 4], uv: [Vec2; 4], material: u32| {
         // (counter-clockwise seen from above, whichever way x runs)
         let v: Vec<u32> = p.iter().map(|q| m.add_vertex(*q)).collect();
         let up = (p[1] - p[0]).cross(p[2] - p[0]).z >= 0.0;
@@ -917,7 +1090,7 @@ fn dead_end_cap(roots: &crate::install::Roots, map: &str, spec: &RoadSpec, x_sig
             quad(&mut mesh, [pt(k, r, road_h), pt(k + 1, r, road_h), pt(k + 1, r, -0.4), pt(k, r, -0.4)], [auv(pt(k, r, 0.0)), auv(pt(k + 1, r, 0.0)), auv(pt(k + 1, r, 0.0)), auv(pt(k, r, 0.0))], asphalt);
         }
     }
-    let model = openmapper_mesh::Model { parts: vec![openmapper_mesh::Part::new("end", mesh)], materials };
+    let model = tramo_mesh::Model { parts: vec![tramo_mesh::Part::new("end", mesh)], materials };
     let (dir, _) = crate::editable::folder_of(roots, &rel);
     std::fs::create_dir_all(dir.join("texture")).ok()?;
     for f in &files {

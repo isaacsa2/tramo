@@ -11,7 +11,7 @@
 use std::fmt::Write as _;
 
 use super::*;
-use openmapper_roadnet as rn;
+use tramo_roadnet as rn;
 use super::design_build::DesignReport;
 
 /// The look a path is laid with.
@@ -78,7 +78,7 @@ fn find_texture(dir: &std::path::Path, words: &[&str]) -> Option<std::path::Path
 fn path_sli(name: &str, tex: &str, width: f64, h: f64, repeat: f64) -> String {
     let hw = width * 0.5;
     let num = |v: f64| format!("{v:.3}");
-    let mut s = format!("File created with openMapper\n\n[friendlyname]\n{name}\n\n");
+    let mut s = format!("File created with Tramo\n\n[friendlyname]\n{name}\n\n");
     let _ = write!(s, "[heightprofile]\n{}\n{}\n{}\n{}\n\n", num(-hw), num(hw), num(h), num(h));
     let _ = write!(s, "[texture]\n{tex}\n\n");
     let v = 1.0 / repeat;
@@ -100,7 +100,7 @@ fn path_sli(name: &str, tex: &str, width: f64, h: f64, repeat: f64) -> String {
 
 /// Write a path type into the content folder (with its texture); its relative path.
 fn write_path_type(content: &std::path::Path, stem: &str, tex: &std::path::Path, width: f64, h: f64, repeat: f64) -> anyhow::Result<String> {
-    let dir = content.join("Splines").join("openMapper");
+    let dir = content.join("Splines").join("Tramo");
     let tex_dir = dir.join("texture");
     std::fs::create_dir_all(&tex_dir)?;
     let tname = tex.file_name().ok_or_else(|| anyhow::anyhow!("no texture"))?;
@@ -115,7 +115,7 @@ fn write_path_type(content: &std::path::Path, stem: &str, tex: &std::path::Path,
     }
     let text = path_sli(stem, &tname.to_string_lossy(), width, h, repeat);
     crate::doc::safe::write_atomic(&dir.join(format!("{stem}.sli")), &omsi_cfg::encode_text(&text.replace('\n', "\r\n")))?;
-    Ok(format!("Splines\\openMapper\\{stem}.sli"))
+    Ok(format!("Splines\\Tramo\\{stem}.sli"))
 }
 
 /// The shortest distance between two polylines.

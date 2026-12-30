@@ -20,7 +20,7 @@ pub fn file_of(folder: &Path, k: TileKey) -> PathBuf {
 }
 
 /// Where OMSI keeps the photos of the map at `map`, or of the map it was read from
-/// (`source`, when openMapper holds a copy of it): the `aerials` folder beside the map's own.
+/// (`source`, when Tramo holds a copy of it): the `aerials` folder beside the map's own.
 pub fn folder_of(map: &Path, source: Option<&Path>) -> Option<PathBuf> {
     for dir in source.into_iter().chain(std::iter::once(map)) {
         let (Some(parent), Some(name)) = (dir.parent(), dir.file_name()) else { continue };
@@ -121,7 +121,7 @@ mod tests {
     use super::*;
 
     fn temp(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("openmapper-aerial-{}-{name}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("tramo-aerial-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
@@ -149,7 +149,7 @@ mod tests {
         let aerials = root.join("maps").join("aerials").join("NT_merged_v2");
         std::fs::create_dir_all(&aerials).unwrap();
         assert_eq!(folder_of(&map, None), Some(aerials.clone()));
-        // (the map openMapper holds is a copy: the photos stay beside the map it was read from)
+        // (the map Tramo holds is a copy: the photos stay beside the map it was read from)
         assert_eq!(folder_of(&root.join("content").join("copy"), Some(&map)), Some(aerials));
         // (a map with no photos of its own, and no map it came from)
         assert_eq!(folder_of(&root.join("maps").join("plain"), None), None);

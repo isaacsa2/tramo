@@ -257,7 +257,7 @@ pub enum Choice {
 impl Choice {
     pub const ALL: [Choice; 3] = [Choice::Dark, Choice::Light, Choice::System];
 
-    /// As the settings file keeps it (empty: dark, as openMapper always was).
+    /// As the settings file keeps it (empty: dark, as Tramo always was).
     pub fn from_code(s: &str) -> Choice {
         match s {
             "light" => Choice::Light,

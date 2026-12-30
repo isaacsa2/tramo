@@ -1,7 +1,7 @@
 //! Models, pictures and drawings imported as scenery objects, with options: a file is read
 //! once into a `Scene` (in its own frame and units), the options make an object of it
 //! (`build`) as often as they change, and the object is written into the content folder: a
-//! `.x` mesh for each part, its textures, the `.sco`, and its openMapper source so it can be
+//! `.x` mesh for each part, its textures, the `.sco`, and its Tramo source so it can be
 //! edited further.
 //!
 //! * `.obj` (with `.mtl`), `.gltf` / `.glb`, `.fbx`, `.stl`, `.ply`: 3D models;
@@ -110,7 +110,7 @@ pub fn target_rel(content: &Path, folder: &str, name: &str) -> String {
     let folder = if folder.is_empty() { options::DEFAULT_FOLDER.to_string() } else { folder.join("\\") };
     let base = crate::editable::safe_name(name);
     let taken = |n: &str| omsi_cfg::resolve_path(content, &format!("Sceneryobjects\\{folder}\\{n}")).exists();
-    let n = openmapper_mesh::free_name(&base, taken).replace('.', "_");
+    let n = tramo_mesh::free_name(&base, taken).replace('.', "_");
     format!("Sceneryobjects\\{folder}\\{n}\\{n}.sco")
 }
 
@@ -220,7 +220,7 @@ mod tests {
     fn the_target_folder_cannot_climb_out_of_sceneryobjects() {
         let dir = temp("rel");
         assert_eq!(target_rel(&dir, "..\\..\\Windows", "a b"), "Sceneryobjects\\Windows\\a_b\\a_b.sco");
-        assert_eq!(target_rel(&dir, "", "x"), "Sceneryobjects\\openMapper\\Imported\\x\\x.sco");
+        assert_eq!(target_rel(&dir, "", "x"), "Sceneryobjects\\Tramo\\Imported\\x\\x.sco");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -7,7 +7,7 @@ use super::*;
 fn an_exported_map_imports_whole() {
     let Some(omsi) = crate::install::find_omsi_root(&crate::install::Prefs::default()) else { return };
     let _map = crate::doc::one_map();
-    let base = std::env::temp_dir().join(format!("openmapper-export-{}", std::process::id()));
+    let base = std::env::temp_dir().join(format!("tramo-export-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&base);
     let (c1, c2, src) = (base.join("content1"), base.join("content2"), base.join("model"));
     for d in [&c1, &c2, &src] {
@@ -46,8 +46,8 @@ fn an_exported_map_imports_whole() {
     let has = |part: &str| names.iter().any(|n| n.to_lowercase().contains(&part.to_lowercase()));
     assert!(has("maps/ExportTest/global.cfg") && has("maps/ExportTest/tile_0_0.map"), "{names:?}");
     assert!(has("Imported/kiosk/kiosk.sco") && has("kiosk/model/kiosk_") && has("kiosk/texture/kiosk.png") && has("kiosk_nn.png"), "{names:?}");
-    // (and the source openMapper edits it from, so the map's recipient can too)
-    assert!(has("kiosk/kiosk.openmapper.json"), "{names:?}");
+    // (and the source Tramo edits it from, so the map's recipient can too)
+    assert!(has("kiosk/kiosk.tramo.json"), "{names:?}");
     assert!(!has("Generic"), "stock files are not packed: {names:?}");
     assert!(plan.stock.keys().any(|k| k.eq_ignore_ascii_case("Sceneryobjects\\Generic")));
     assert!(plan.missing.is_empty(), "{:?}", plan.missing);

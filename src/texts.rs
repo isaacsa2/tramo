@@ -222,7 +222,7 @@ mod tests {
             eprintln!("no OMSI 2 installation: skipped");
             return;
         };
-        let content = std::env::temp_dir().join("openmapper-texts-none");
+        let content = std::env::temp_dir().join("tramo-texts-none");
         let sco = omsi_cfg::resolve_path(&omsi, "Sceneryobjects/Verkehrszeichen_MC/StreetSign_1.sco");
         let Some(m) = crate::assets::load_object(&sco, &omsi, &content) else { return };
         assert_eq!(m.labels.len(), 1);

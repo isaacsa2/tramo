@@ -1,10 +1,10 @@
-//! The Traffic rules tool: who goes first at openMapper's own junctions, and a speed limit or
+//! The Traffic rules tool: who goes first at Tramo's own junctions, and a speed limit or
 //! an overtaking ban put on a road with one click.
 //!
 //! The right of way is what the stock maps' crossings carry: `[rule] priority` on the paths of
 //! the junction object, 192 on the main road's ways straight on and round the kerb, 64 on every
 //! way out of a side road, the rest left at openOMSI's and Omsi.exe's 128 (a left turn off the
-//! main road still waits for the traffic coming the other way). A junction made by openMapper
+//! main road still waits for the traffic coming the other way). A junction made by Tramo
 //! gets them from its main road (the arms without a stop line); a sign set by hand on an arm
 //! is kept in the junction's own options line, by the arm's heading out of it, so it is there
 //! again when the junction is made again for roads that moved.
@@ -239,7 +239,7 @@ pub enum Item {
     Erase(Tab),
 }
 
-/// A sign drawn on an arm of one of openMapper's junctions.
+/// A sign drawn on an arm of one of Tramo's junctions.
 #[derive(Debug, Clone)]
 pub struct SignedArm {
     pub junction: i64,
@@ -478,7 +478,7 @@ fn assets_state(assets: &Assets) -> u64 {
     (ready as u64) << 32 | (assets.rev & 0xFFFF_FFFF)
 }
 
-/// The arms of openMapper's junctions within `radius` of `p`: (tile, junction, where the arm meets
+/// The arms of Tramo's junctions within `radius` of `p`: (tile, junction, where the arm meets
 /// its road, heading out).
 fn junction_arms(doc: &Document, assets: &mut Assets, p: DVec2, radius: f64) -> Vec<(TileKey, i64, DVec3, f64)> {
     let mut out = Vec::new();
@@ -519,7 +519,7 @@ impl Editor {
         o
     }
 
-    /// The signs on the arms of openMapper's junctions within `radius` of `centre`, as their paths'
+    /// The signs on the arms of Tramo's junctions within `radius` of `centre`, as their paths'
     /// rules have them, gathered again when the map changed or the view moved on.
     pub fn traffic_signs(&mut self, assets: &mut Assets, centre: DVec2, radius: f64) -> &[SignedArm] {
         let Some(doc) = self.doc.as_ref() else { return &[] };
@@ -591,7 +591,7 @@ impl Editor {
         &self.traffic_rules.tiles
     }
 
-    /// The arm of openMapper's junctions a point is on, or near: within a few metres of the
+    /// The arm of Tramo's junctions a point is on, or near: within a few metres of the
     /// arm's road just outside the junction.
     pub fn arm_at(&self, assets: &mut Assets, p: DVec2) -> Option<(TileKey, i64, f64)> {
         let doc = self.doc.as_ref()?;
@@ -603,7 +603,7 @@ impl Editor {
             .map(|(_, a)| a)
     }
 
-    /// An arm of one of openMapper's junctions given `sign` (None: what its main road gives it):
+    /// An arm of one of Tramo's junctions given `sign` (None: what its main road gives it):
     /// the junction is made again with it, one step of the history. False when it had it already.
     pub fn set_arm_sign(&mut self, k: TileKey, id: i64, out: f64, sign: Option<ArmSign>) -> bool {
         let opts = self.junction_options_of(k, id);
@@ -698,10 +698,10 @@ mod tests {
         let signs = vec![(90.0, ArmSign::Priority), (270.26, ArmSign::GiveWay), (0.0, ArmSign::Plain)];
         assert_eq!(parse_signs(&signs_text(&signs)), vec![(90.0, ArmSign::Priority), (270.3, ArmSign::GiveWay), (0.0, ArmSign::Plain)]);
         // (the whole junction's options, as its file has them)
-        let back = Options::parse(&format!("[friendlyname]\nx\nopenMapper junction: lights=0 main=30 side=20 crossings= helpers=omsi signs={}\n", signs_text(&signs)));
+        let back = Options::parse(&format!("[friendlyname]\nx\nTramo junction: lights=0 main=30 side=20 crossings= helpers=omsi signs={}\n", signs_text(&signs)));
         assert_eq!(back.signs.len(), 3);
         assert_eq!(sign_at(&back.signs, 268.0), Some(ArmSign::GiveWay));
-        assert!(Options::parse("openMapper junction: lights=1").signs.is_empty());
+        assert!(Options::parse("Tramo junction: lights=1").signs.is_empty());
         assert_eq!(parse_signs("12:x,abc,5:p,nan:g"), vec![(5.0, ArmSign::Priority)]);
     }
 

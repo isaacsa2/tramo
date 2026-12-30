@@ -1,6 +1,6 @@
 //! How a plan looks: which layers it shows and in what colours, line widths and text sizes,
 //! the background, the page and its scale. A few styles come with the editor; the ones a
-//! person saves are kept in `~/.openomsi/openmapper_plan_styles.json`.
+//! person saves are kept in `~/.openomsi/tramo_plan_styles.json`.
 
 use std::path::PathBuf;
 
@@ -581,7 +581,8 @@ pub fn presets() -> Vec<PlanStyle> {
 }
 
 fn saved_path() -> PathBuf {
-    crate::install::openomsi_data_dir().join("openmapper_plan_styles.json")
+    let d = crate::install::openomsi_data_dir();
+    crate::own::take_over(&d.join("tramo_plan_styles.json"), &d.join(crate::own::before("tramo_plan_styles.json")))
 }
 
 /// The styles a person saved.

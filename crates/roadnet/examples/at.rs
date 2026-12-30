@@ -1,4 +1,4 @@
-use openmapper_roadnet::{fixture, design, Options, geom};
+use tramo_roadnet::{fixture, design, Options, geom};
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let p = geom::V2::new(a[2].parse().unwrap(), a[3].parse().unwrap());

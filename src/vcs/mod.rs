@@ -1,7 +1,7 @@
 //! The map's history: every save kept as a version, branches, comparing and merging versions,
 //! change proposals as files and who changed what. Versions are the map's files as they were
 //! (the files `doc::sync::stamp` counts as the map's), kept beside the content folder's maps in
-//! `openMapper/history/<map folder>`: each file once by its content (`objects/`), each version a
+//! `Tramo/history/<map folder>`: each file once by its content (`objects/`), each version a
 //! list of them (`commits/`), the branches in `refs.json`.
 
 pub mod blame;
@@ -97,7 +97,7 @@ impl Repo {
     pub fn of(map_dir: &Path) -> Repo {
         let folder = map_dir.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
         let content = map_dir.parent().and_then(Path::parent).unwrap_or(map_dir);
-        Repo { root: content.join("openMapper").join("history").join(folder), map_dir: map_dir.to_path_buf() }
+        Repo { root: crate::own::dir(content).join("history").join(folder), map_dir: map_dir.to_path_buf() }
     }
 
     pub fn exists(&self) -> bool {

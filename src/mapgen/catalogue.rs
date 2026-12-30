@@ -7,7 +7,9 @@ use std::path::PathBuf;
 use glam::DVec2;
 
 use crate::assets::Assets;
-use crate::library::{Category, Kind, Library};
+use crate::library::{Asset, Category, Kind, Library};
+use super::furniture::Prop;
+use super::names::{self, Lang, Name, Words};
 
 /// A building model.
 #[derive(Clone, Debug)]
@@ -51,12 +53,6 @@ pub struct Catalogue {
     pub wall: Option<String>,
 }
 
-/// Words in a folder or file name that make an object a building.
-const BUILDING_WORDS: &[&str] = &["haus", "house", "build", "gebaeude", "gebäude", "wohn", "block", "home", "flat", "apartment", "shop", "laden", "store", "office", "buero", "factory", "fabrik", "halle", "hall", "garage", "church", "kirche", "school", "schule", "station", "bahnhof", "hotel", "villa", "khrush", "hrush", "panel", "dom", "zdan", "здан", "дом", "магаз", "industr", "warehouse", "lager", "barn", "scheune", "farm", "hof"];
-const NOT_BUILDING: &[&str] = &["tree", "baum", "busstop", "haltestelle", "sign", "schild", "lamp", "laterne", "fence", "zaun", "car", "auto", "bench", "bank", "light", "ampel", "pole", "mast"];
-const CONIFER: &[&str] = &["fir", "pine", "spruce", "conifer", "tanne", "kiefer", "fichte", "larch", "laerche", "lärche", "cedar", "cypress", "ель", "сосн", "pinus", "picea", "abies"];
-const BUSH: &[&str] = &["bush", "busch", "strauch", "shrub", "hedge", "hecke", "куст"];
-
 /// Words in a file's name that make it no tree whatever folder it lies in (a folder named
 /// for a wood holds its houses too; "Baumarkt" has "baum" in it).
 const NOT_TREE: &[&str] = &[
@@ -76,7 +72,9 @@ fn plant_shaped(rel: &str, billboard: bool, (w, d, h): (f64, f64, f64)) -> bool 
     if has(file, NOT_TREE) {
         return false;
     }
-    !(h >= 4.0 && w.max(d) > h * 1.15)
+    // (a length of hedge is no bush: put as one it lies across the road)
+    let hedge = w.max(d) > 3.0 && w.max(d) > 2.5 * w.min(d) && w.max(d) > h;
+    !hedge && !(h >= 4.0 && w.max(d) > h * 1.15)
 }
 
 fn has(name: &str, words: &[&str]) -> bool {
@@ -84,17 +82,23 @@ fn has(name: &str, words: &[&str]) -> bool {
     words.iter().any(|w| l.contains(w))
 }
 
+/// An object this program made for some map: a building, a junction, a copy it scaled (one kind
+/// many times over would crowd the others out of the few hundred kept). No catalogue.
+fn own(rel: &str) -> bool {
+    let l = rel.to_ascii_lowercase();
+    crate::own::is_made(&l) || l.contains("_scaled_")
+}
+
 /// The objects of the library that may be buildings and trees (their models not read yet).
 pub fn candidates(lib: &Library) -> (Vec<String>, Vec<String>) {
     let mut b = Vec::new();
     let mut t = Vec::new();
-    // (openMapper's own objects are not a catalogue: buildings it made for other maps, junctions)
-    // (nor the copies it scaled for them, `name_scaled_…`: one kind many times over, they would
-    // crowd the others out of the few hundred kept)
-    for a in lib.assets.iter().filter(|a| a.kind == Kind::Object && !a.rel.to_ascii_lowercase().starts_with("sceneryobjects\\openmapper\\") && !a.rel.to_ascii_lowercase().contains("_scaled_")) {
-        if a.category == Category::Trees || (has(&a.rel, &["tree", "baum", "plant", "дерев", "bush", "busch", "strauch"]) && a.category == Category::Objects) {
+    for a in lib.assets.iter().filter(|a| a.kind == Kind::Object && a.category == Category::Objects && !own(&a.rel) || a.category == Category::Trees && !own(&a.rel)) {
+        let name = Name::of(&a.rel, &a.name);
+        let (plant, house) = (name.score(names::PLANT).0, name.score(names::BUILDING).0);
+        if a.category == Category::Trees || plant > house {
             t.push(a.rel.clone());
-        } else if a.category == Category::Objects && has(&format!("{} {}", a.dir, a.name), BUILDING_WORDS) && !has(&a.rel, NOT_BUILDING) {
+        } else if house > name.score(names::NOT_BUILDING).0 && !name.second_rate() {
             b.push(a.rel.clone());
         }
     }
@@ -118,16 +122,20 @@ fn spread(mut v: Vec<String>, n: usize) -> Vec<String> {
 pub struct Reader {
     buildings: Vec<String>,
     trees: Vec<String>,
-    props: Vec<(super::furniture::Prop, String)>,
+    props: Vec<(Prop, String)>,
+    /// The street furniture asked for, the likeliest of each kind first.
+    order: Vec<(Prop, String)>,
     pub cat: Catalogue,
     pub total: usize,
     started: bool,
 }
 
 impl Reader {
-    pub fn start(&mut self, lib: &Library, omsi: &std::path::Path) {
+    /// `home`: the languages things are named in where the map lies.
+    pub fn start(&mut self, lib: &Library, omsi: &std::path::Path, home: &[Lang]) {
         let (b, t) = candidates(lib);
-        self.props = prop_candidates(lib);
+        self.props = prop_candidates(lib, home);
+        self.order = self.props.clone();
         self.total = b.len() + t.len() + self.props.len();
         self.buildings = b;
         self.trees = t;
@@ -137,12 +145,12 @@ impl Reader {
         let (tram, rail) = track_types(lib);
         self.cat.tram_track = tram;
         self.cat.rail_track = rail;
-        self.cat.asphalt = crate::junction::asphalt_texture(omsi);
-        self.cat.paving = find_texture(omsi, &["gehweg", "pavement", "sidewalk", "pflaster", "footpath", "bstein", "trottoir"]);
-        let deco = |words: &[&str]| -> Option<String> {
-            let mut v: Vec<&str> = lib.assets.iter().filter(|a| a.kind == Kind::Spline && a.category == Category::Decoration && has(&format!("{} {}", a.dir, a.name), words)).map(|a| a.rel.as_str()).collect();
+        self.cat.asphalt = crate::junction::asphalt_texture(omsi).or_else(|| find_texture(omsi, &["asph", "asfalt", "asphalt", "tarmac", "bitum", "асфальт"]));
+        self.cat.paving = find_texture(omsi, super::ground::Ground::Paving.words());
+        let deco = |words: Words| -> Option<String> {
+            let mut v: Vec<(i32, &str)> = lib.assets.iter().filter(|a| a.kind == Kind::Spline && a.category == Category::Decoration).map(|a| (-worth(a, words, home), a.rel.as_str())).filter(|x| x.0 < 0).collect();
             v.sort_unstable();
-            v.first().map(|r| r.to_string())
+            v.first().map(|r| r.1.to_string())
         };
         self.cat.fence = deco(super::furniture::Barrier::Fence.words());
         self.cat.wall = deco(super::furniture::Barrier::Wall.words());
@@ -178,13 +186,18 @@ impl Reader {
                 let h = m.tree.as_ref().map(|t| t.2 as f64).unwrap_or((m.hi.z - m.lo.z) as f64);
                 let (w, d) = ((m.hi.x - m.lo.x) as f64, (m.hi.y - m.lo.y) as f64);
                 if (m.tree.is_some() || m.is_tree) && h > 0.3 && plant_shaped(rel, m.tree.is_some(), (w, d, h)) {
-                    cat.trees.push(TreeModel { rel: rel.clone(), height: h, conifer: has(rel, CONIFER), bush: has(rel, BUSH) || h < 2.5 });
+                    cat.trees.push(TreeModel { rel: rel.clone(), height: h, conifer: named(rel, names::CONIFER), bush: named(rel, names::BUSH) || h < 2.5 });
                 }
                 false
             }
             None => !assets.object_failed(rel),
         });
         self.props.retain(|(kind, rel)| match assets.object(rel) {
+            // (a car park has nothing to see, and its size says nothing)
+            _ if *kind == Prop::Car => {
+                cat.props.push((*kind, rel.clone()));
+                false
+            }
             Some(m) => {
                 let size = ((m.hi.x - m.lo.x) as f64, (m.hi.y - m.lo.y) as f64, (m.hi.z - m.lo.z) as f64);
                 if !m.technical && kind.fits(size) {
@@ -202,32 +215,64 @@ impl Reader {
             // choice among kinds is not one kind many times over)
             let mut seen = std::collections::HashSet::new();
             cat.trees.retain(|t| seen.insert(t.rel.rsplit(['\\', '/']).next().unwrap_or(&t.rel).to_lowercase()));
-            cat.props.sort();
+            // (the few best of each kind that turned out to have its size)
+            let rank = |p: &(Prop, String)| self.order.iter().position(|q| q == p).unwrap_or(usize::MAX);
+            cat.props.sort_by_cached_key(|p| (p.0, rank(p)));
+            let mut count: std::collections::HashMap<Prop, usize> = Default::default();
+            cat.props.retain(|(k, _)| {
+                let c = count.entry(*k).or_default();
+                *c += 1;
+                *c <= 6
+            });
             return true;
         }
         false
     }
 }
 
-/// The objects of the library that may be street furniture, by their names (their sizes are
-/// checked once they are read).
-pub fn prop_candidates(lib: &Library) -> Vec<(super::furniture::Prop, String)> {
-    let mut v = Vec::new();
-    for a in lib.assets.iter().filter(|a| a.kind == Kind::Object && a.category == Category::Objects && !a.rel.to_ascii_lowercase().starts_with("sceneryobjects\\openmapper\\")) {
-        let name = format!("{} {}", a.dir, a.name);
-        if let Some(k) = super::furniture::Prop::ALL.iter().find(|k| has(&name, k.words())) {
-            v.push((*k, a.rel.clone()));
+/// How well an asset's names say it is one of `list` (0: not at all): one named in a language
+/// of `home` before the others, a broken or snowed-in one last.
+fn worth(a: &Asset, list: Words, home: &[Lang]) -> i32 {
+    let name = Name::of(&a.rel, &a.name);
+    let (s, lang) = name.score(list);
+    if s == 0 {
+        return 0;
+    }
+    (s * 2 + if lang.is_some_and(|l| home.contains(&l)) { 5 } else { 0 } - if name.second_rate() { 12 } else { 0 }).max(1)
+}
+
+fn named(rel: &str, list: Words) -> bool {
+    names::any(&Name::of(rel, "").file, list)
+}
+
+/// The objects of the library that may be street furniture, by their names, the likeliest of
+/// each kind first (their sizes are checked once they are read).
+pub fn prop_candidates(lib: &Library, home: &[Lang]) -> Vec<(Prop, String)> {
+    let mut v: Vec<(Prop, i32, &str)> = Vec::new();
+    for a in lib.assets.iter().filter(|a| a.kind == Kind::Object && !own(&a.rel)) {
+        if a.is_car_park {
+            // (a plain one for a car before one for buses or lorries)
+            let other = has(&a.rel, &["bus", "lkw", "truck", "caminh", "onibus", "автобус"]);
+            v.push((Prop::Car, if other { 1 } else { 2 }, &a.rel));
+        }
+        if a.category != Category::Objects {
+            continue;
+        }
+        let best = Prop::ALL.iter().map(|k| (*k, worth(a, k.words(), home))).filter(|x| x.1 > 0).map(|(k, s)| (k, if k == Prop::Lamp && a.lamp { s + 6 } else { s })).max_by_key(|x| (x.1, std::cmp::Reverse(x.0)));
+        // (what lights the ground at night and has no name of its own is a street lamp)
+        if let Some((k, s)) = best.or(a.lamp.then_some((Prop::Lamp, 3))) {
+            v.push((k, s, &a.rel));
         }
     }
-    v.sort();
-    // (a few of each kind are enough)
-    let mut count: std::collections::HashMap<super::furniture::Prop, usize> = Default::default();
-    v.retain(|(k, _)| {
+    v.sort_by(|a, b| (a.0, -a.1, a.2).cmp(&(b.0, -b.1, b.2)));
+    // (a dozen of each kind are read, as some will not have the size)
+    let mut count: std::collections::HashMap<Prop, usize> = Default::default();
+    v.retain(|(k, ..)| {
         let c = count.entry(*k).or_default();
         *c += 1;
-        *c <= 6
+        *c <= if *k == Prop::Car { 1 } else { 12 }
     });
-    v
+    v.into_iter().map(|(k, _, r)| (k, r.to_string())).collect()
 }
 
 /// A ground texture of the installation's `Texture` folder whose name has one of the words,
@@ -277,7 +322,8 @@ impl Catalogue {
             let v: Vec<&TreeModel> = self.trees.iter().filter(fits).collect();
             if v.is_empty() { self.trees.iter().filter(|t| t.bush == bush).collect() } else { v }
         };
-        let pool = if pool.is_empty() { self.trees.iter().collect() } else { pool };
+        // (no bush where a tree is wanted: a small tree does for a bush)
+        let pool = if pool.is_empty() && bush { self.trees.iter().collect() } else { pool };
         // (any of those that can be scaled to the height asked without looking stretched: up
         // to half again or two thirds of it, the nearer the likelier; so a wood is of many kinds,
         // not of the one model nearest each height)
@@ -312,6 +358,53 @@ mod tests {
         assert!(!plant_shaped("Sceneryobjects\\Trees_MC\\arbor_1.sco", false, (8.0, 9.0, 8.0)));
         assert!(!plant_shaped("Sceneryobjects\\X\\Gartenhaus.sco", false, (3.0, 3.0, 3.0)));
         assert!(plant_shaped("Sceneryobjects\\Trees_MC\\tree_medium_01.sco", false, (6.0, 6.0, 9.0)));
+        assert!(!plant_shaped("Sceneryobjects\\X\\hedge.sco", false, (8.0, 1.0, 1.6)));
+        assert!(plant_shaped("Sceneryobjects\\X\\bush.sco", false, (1.5, 1.2, 1.4)));
+    }
+
+    fn library(list: &[(&str, &str, Category)]) -> Library {
+        let mut lib = Library::default();
+        for (rel, name, category) in list {
+            lib.assets.push(Asset { rel: rel.to_string(), name: name.to_string(), category: *category, lamp: rel.contains("glow"), is_car_park: rel.contains("carpark"), ..crate::library::blank(Kind::Object) });
+        }
+        lib
+    }
+
+    #[test]
+    fn a_brazilian_installation_is_understood() {
+        use Category::*;
+        let lib = library(&[
+            ("Sceneryobjects\\Cidade\\1A_CASA 11.sco", "casa", Objects),
+            ("Sceneryobjects\\Cidade\\padaria.sco", "", Objects),
+            ("Sceneryobjects\\ARVORES\\ipe 2.sco", "", Objects),
+            ("Sceneryobjects\\VEGETAÇOES\\x3.sco", "", Objects),
+            ("Sceneryobjects\\Cidade\\orelhao.sco", "", Objects),
+            ("Sceneryobjects\\Cidade\\placa casa.sco", "", Objects),
+            ("Sceneryobjects\\Tramo\\casa.sco", "", Objects),
+        ]);
+        let (b, t) = candidates(&lib);
+        assert_eq!(b, ["Sceneryobjects\\Cidade\\1A_CASA 11.sco", "Sceneryobjects\\Cidade\\padaria.sco"]);
+        assert_eq!(t, ["Sceneryobjects\\ARVORES\\ipe 2.sco", "Sceneryobjects\\VEGETAÇOES\\x3.sco"]);
+        assert_eq!(prop_candidates(&lib, &[]), [(Prop::PhoneBox, "Sceneryobjects\\Cidade\\orelhao.sco".to_string())]);
+    }
+
+    #[test]
+    fn the_likeliest_lamp_comes_first() {
+        use Category::*;
+        let lib = library(&[
+            ("Sceneryobjects\\Lampen\\bench.sco", "", Objects),
+            ("Sceneryobjects\\A\\lamp_broken.sco", "", Objects),
+            ("Sceneryobjects\\A\\street_lamp.sco", "", Objects),
+            ("Sceneryobjects\\B\\poste.sco", "", Objects),
+            ("Sceneryobjects\\C\\glow_lamp.sco", "", Objects),
+            ("Sceneryobjects\\G\\carpark_bus.sco", "", Technical),
+            ("Sceneryobjects\\G\\carpark.sco", "", Technical),
+        ]);
+        let of = |home: &[Lang], k: Prop| -> Vec<String> { prop_candidates(&lib, home).into_iter().filter(|p| p.0 == k).map(|p| p.1.rsplit('\\').next().unwrap().to_string()).collect() };
+        assert_eq!(of(&[Lang::En], Prop::Lamp), ["glow_lamp.sco", "street_lamp.sco", "poste.sco", "lamp_broken.sco"]);
+        assert_eq!(of(&[Lang::Ibero], Prop::Lamp)[..2], ["glow_lamp.sco", "poste.sco"]);
+        assert_eq!(of(&[], Prop::Bench), ["bench.sco"]);
+        assert_eq!(of(&[], Prop::Car), ["carpark.sco"]);
     }
 
     #[test]
@@ -321,6 +414,8 @@ mod tests {
         assert_eq!(c.tree_for(9.0, Some(false), false, 0.0).unwrap().0.rel, "birch");
         assert_eq!(c.tree_for(16.0, Some(true), false, 0.0).unwrap().0.rel, "fir");
         assert_eq!(c.tree_for(1.0, None, true, 0.0).unwrap().0.rel, "bush");
+        let bushes = Catalogue { trees: vec![t("bush", 1.5, false)], ..Default::default() };
+        assert!(bushes.tree_for(9.0, None, false, 0.0).is_none());
         let (_, s) = c.tree_for(30.0, Some(true), false, 0.0).unwrap();
         assert!((s - 1.6).abs() < 1e-9, "scaled at most 1.6");
     }

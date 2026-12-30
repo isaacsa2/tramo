@@ -4,9 +4,9 @@
 //! textures drawn here (`texture`), and a packed UV layout for painting one picture per
 //! building (`uv`, `export`).
 //!
-//! Each made building is one of openMapper's own objects (`crate::editable`), so it opens in
+//! Each made building is one of Tramo's own objects (`crate::editable`), so it opens in
 //! the mesh editor and in the Textures and looks window. They are kept in
-//! `Sceneryobjects\openMapper\Buildings\<map>\`, all sharing one `texture` folder, each named
+//! `Sceneryobjects\Tramo\Buildings\<map>\`, all sharing one `texture` folder, each named
 //! by a hash of what it is made of: the same building is made once, and made the same way
 //! every time.
 
@@ -21,7 +21,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use glam::{DVec2, DVec3, Vec2, Vec3};
-use openmapper_mesh::{Face, Material, Mesh, Model, Part};
+use tramo_mesh::{Face, Material, Mesh, Model, Part};
 use sha2::{Digest, Sha256};
 
 pub use roof::Shape;
@@ -34,7 +34,7 @@ use crate::mapgen::buildings::{BuildingPlan, Use};
 const VERSION: u32 = 3;
 
 /// The folder (below the content folder) the made buildings go in, one folder a map.
-pub const FOLDER: &str = "Sceneryobjects\\openMapper\\Buildings";
+pub const FOLDER: &str = "Sceneryobjects\\Tramo\\Buildings";
 
 /// The materials of a made building, in this order.
 pub const UPPER: u32 = 0;
@@ -342,7 +342,7 @@ pub fn own_texture(key: &str) -> String {
     format!("B{key}_atlas.dds")
 }
 
-/// The openMapper object of a building, as it is made: no drawn textures. The walls and the
+/// The Tramo object of a building, as it is made: no drawn textures. The walls and the
 /// roof in flat colours on the packed UV layout (every wall and roof plane an island of its
 /// own in 0..1, all at one scale, none overlapping), in one small texture of its own: the slot
 /// a painted picture goes into (Textures and looks, or after its UV layout is exported).
@@ -406,7 +406,7 @@ pub fn rel_of(map: &str, key: &str) -> String {
 
 /// Whether an object is one of the made buildings.
 pub fn is_generated(rel: &str) -> bool {
-    rel.replace('/', "\\").to_ascii_lowercase().starts_with(&format!("{}\\", FOLDER.to_ascii_lowercase()))
+    crate::own::made(rel).is_some_and(|m| m.starts_with("buildings\\"))
 }
 
 /// Make the building (unless it is made already); its file as the map names it.

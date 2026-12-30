@@ -48,7 +48,7 @@ pub fn lane_free_copy(roots: &Roots, rel: &str) -> anyhow::Result<String> {
     let from = [&roots.content, &roots.omsi].iter().map(|r| omsi_cfg::resolve_path(r, rel)).find(|p| p.is_file()).ok_or_else(|| anyhow::anyhow!("{rel} is not installed"))?;
     let text = omsi_cfg::decode_text(&std::fs::read(&from)?);
     let stem = crate::editable::safe_name(&Path::new(&rel.replace('\\', "/")).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "road".into()));
-    let dir = roots.content.join("Splines").join("openMapper");
+    let dir = roots.content.join("Splines").join("Tramo");
     let tex_dir = dir.join("texture");
     std::fs::create_dir_all(&tex_dir)?;
     // (the textures it names, found as the game finds them, brought along)
@@ -77,20 +77,20 @@ pub fn lane_free_copy(roots: &Roots, rel: &str) -> anyhow::Result<String> {
     if !path.is_file() {
         crate::doc::safe::write_atomic(&path, &omsi_cfg::encode_text(&strip_paths(&text).replace('\n', "\r\n")))?;
     }
-    Ok(format!("Splines\\openMapper\\{name}.sli"))
+    Ok(format!("Splines\\Tramo\\{name}.sli"))
 }
 
 /// The invisible rail lane the Logic tool draws for the AI's trains, written into the content
 /// folder when it is first wanted (the installation has no such spline of its own to count on).
 /// Its relative path.
 pub fn rail_path_spline(roots: &Roots) -> anyhow::Result<String> {
-    const RAIL_PATH: &str = "Splines\\openMapper\\invis_rail.sli";
+    const RAIL_PATH: &str = "Splines\\Tramo\\invis_rail.sli";
     let path = omsi_cfg::resolve_path(&roots.content, RAIL_PATH);
     if !path.is_file() {
         if let Some(dir) = path.parent() {
             std::fs::create_dir_all(dir)?;
         }
-        let text = "File created with openMapper\n\n[onlyeditor]\n\n[path]\n2\n0\n0\n1.435\n2\n";
+        let text = "File created with Tramo\n\n[onlyeditor]\n\n[path]\n2\n0\n0\n1.435\n2\n";
         crate::doc::safe::write_atomic(&path, &omsi_cfg::encode_text(&text.replace('\n', "\r\n")))?;
     }
     Ok(RAIL_PATH.to_string())

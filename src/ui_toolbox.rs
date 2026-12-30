@@ -1,6 +1,6 @@
-//! The toolbox: the presets kept in `<content>/openMapper/presets` (see `presets`) by
+//! The toolbox: the presets kept in `<content>/Tramo/presets` (see `presets`) by
 //! category with their pictures, searched, starred and the last used first, and the shapes
-//! openMapper makes. A preset is picked to put down as often as clicked, or dragged onto the
+//! Tramo makes. A preset is picked to put down as often as clicked, or dragged onto the
 //! map to put down there once. "Save as preset…" keeps the selection as a new one or as a new
 //! version of one; a preset is renamed, put into another category, shared as one file and
 //! taken in from one here.
@@ -69,7 +69,7 @@ pub struct Toolbox {
     last_category: String,
     /// The presets' folder, when not the content folder's (tests).
     root: Option<PathBuf>,
-    /// `OPENMAPPER_TOOLBOX`'s steps still to run, and the cursor it holds where a preset is
+    /// `TRAMO_TOOLBOX`'s steps still to run, and the cursor it holds where a preset is
     /// put down (checks without a person at the screen).
     script: Option<Vec<String>>,
     pin: Option<DVec2>,
@@ -167,7 +167,7 @@ impl Toolbox {
     pub fn frame(&mut self, assets: &mut Assets, lib: &Library) {
         if !self.adopted && !lib.scanning {
             self.adopted = true;
-            let old = crate::install::content_dir().join("openMapper").join("groups");
+            let old = crate::own::dir(&crate::install::content_dir()).join("groups");
             if old.is_dir() {
                 let n = presets::adopt_groups(&old, &self.root(), tr("Groups"), |t| picture_of(assets, lib, t, true).map(|i| thumb::png(&i)));
                 if n > 0 {
@@ -271,14 +271,14 @@ impl Toolbox {
         }
     }
 
-    /// `OPENMAPPER_TOOLBOX=save:x,y,r:Name;place:Name:x,y[,turn][;click]`: what is within r m
+    /// `TRAMO_TOOLBOX=save:x,y,r:Name;place:Name:x,y[,turn][;click]`: what is within r m
     /// of (x, y) saved as a preset (in the category "Checks"; `form:` only opens the form for
     /// it), a preset picked and its ghost
     /// held at a point, turned, and put down there. One step a frame, each once its turn
     /// comes (a save waits for its picture).
     fn run_script(&mut self, ed: &mut Editor, lib: &Library) {
         if self.script.is_none() {
-            self.script = Some(std::env::var("OPENMAPPER_TOOLBOX").map(|s| s.split(';').map(str::to_string).collect()).unwrap_or_default());
+            self.script = Some(std::env::var("TRAMO_TOOLBOX").map(|s| s.split(';').map(str::to_string).collect()).unwrap_or_default());
         }
         if let (Some(p), Some(doc)) = (self.pin, ed.doc.as_ref()) {
             ed.cursor = Some(glam::DVec3::new(p.x, p.y, doc.ground(p)));
@@ -760,7 +760,7 @@ impl Toolbox {
         let Some((dir, name)) = self.delete.clone() else { return };
         let mut answer = None;
         egui::Window::new(icons::labelled(Icon::Delete, tr("Delete preset"))).id(egui::Id::new("delete preset")).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
-            ui.label(format!("«{name}» {}", tr("goes to Tramo's bin (content/openMapper/bin/presets), where it can be taken back from.")));
+            ui.label(format!("«{name}» {}", tr("goes to Tramo's bin (content/Tramo/bin/presets), where it can be taken back from.")));
             ui.horizontal(|ui| {
                 if ui.button(icons::labelled(Icon::Delete, tr("Delete"))).on_hover_text(tr("Move the preset to the bin")).clicked() {
                     answer = Some(true);
@@ -797,7 +797,7 @@ mod tests {
     use crate::selection::tests::{add_object, add_spline, flat_map};
 
     fn temp(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("openmapper-toolbox-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("tramo-toolbox-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         d
     }

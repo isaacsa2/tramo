@@ -287,6 +287,7 @@ fn menus() -> Vec<Command> {
         cmd!(Icon::Visible, "See this view in openOMSI", "free camera look game свободная камера игра вид", "", |_, _, a| a.push(Action::PlayHere(true))),
         // View
         cmd!(Icon::Bookmark, "Saved views…", "bookmark camera закладка камера", "Ctrl+1…9", |st, _, _| st.views.open = true),
+        cmd!(Icon::Tiles, "Weight of the map…", "heavy triangles textures performance fps slow lag", "", |st, _, _| st.weight.open = true),
         cmd!(Icon::Focus, "Go to selection", "focus фокус", "F", |_, _, a| a.push(Action::FocusSelection)),
         cmd!(Icon::Map, "Overview map", "minimap миникарта", "M", |st, _, _| st.minimap.open = !st.minimap.open),
         cmd!(Icon::Assets, "Assets", "catalogue browser каталог", "B", |st, _, _| st.assets.open = !st.assets.open),
@@ -484,7 +485,7 @@ impl Palette {
         self.chosen = 0;
     }
 
-    /// Open with a search typed (`OPENMAPPER_PALETTE`, for checks).
+    /// Open with a search typed (`TRAMO_PALETTE`, for checks).
     pub fn show_with(&mut self, q: &str) {
         self.show();
         self.query = q.to_string();

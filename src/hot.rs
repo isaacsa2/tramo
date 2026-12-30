@@ -41,6 +41,36 @@ pub fn own_change() {
     *OWN.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
 }
 
+/// Work of the editor's own that writes many files for a while (a map generated).
+static WORK: Mutex<Work> = Mutex::new(Work { running: 0, done: 0 });
+
+#[derive(Clone, Copy, PartialEq)]
+struct Work {
+    running: u32,
+    done: u64,
+}
+
+fn work() -> Work {
+    *WORK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Held while such work runs: what changes in the watched folders meanwhile is the editor's.
+pub struct OwnWork(());
+
+pub fn own_work() -> OwnWork {
+    WORK.lock().unwrap_or_else(|e| e.into_inner()).running += 1;
+    OwnWork(())
+}
+
+impl Drop for OwnWork {
+    fn drop(&mut self) {
+        own_change();
+        let mut w = WORK.lock().unwrap_or_else(|e| e.into_inner());
+        w.running -= 1;
+        w.done += 1;
+    }
+}
+
 fn own_at() -> Option<Instant> {
     *OWN.lock().unwrap_or_else(|e| e.into_inner())
 }
@@ -80,9 +110,21 @@ impl Watcher {
             // editor did itself)
             let mut last_ok = [Instant::now(), Instant::now()];
             let mut tick = 0u32;
+            let mut worked = 0u64;
             while !flag.load(Ordering::Relaxed) {
                 std::thread::sleep(Duration::from_millis(1500));
                 tick = tick.wrapping_add(1);
+                let before = work();
+                if before.running > 0 {
+                    continue;
+                }
+                // (a map generated since the last look: the folders are as the editor left them)
+                if before.done != worked {
+                    worked = before.done;
+                    prints = [snapshot(&content), snapshot(&omsi)];
+                    last_ok = [Instant::now(); 2];
+                    continue;
+                }
                 let roots: [(&Path, bool); 2] = [(&content, true), (&omsi, tick % 4 == 0)];
                 let mut changed: Vec<Change> = Vec::new();
                 for (i, (root, due)) in roots.into_iter().enumerate() {
@@ -93,6 +135,9 @@ impl Watcher {
                     // is walked, behind the walk, is then still newer than the clean snapshot)
                     let walked = Instant::now();
                     let now = snapshot(root);
+                    if work() != before {
+                        break;
+                    }
                     if now == prints[i] {
                         last_ok[i] = walked;
                         continue;
@@ -117,6 +162,10 @@ impl Watcher {
                         }
                         still = false;
                         last = again;
+                    }
+                    // (work begun meanwhile: looked at again when it is done)
+                    if work() != before {
+                        break;
                     }
                     let was = std::mem::replace(&mut prints[i], last);
                     // (the settled snapshot is a clean one from now on: a change after this is
@@ -213,7 +262,7 @@ mod tests {
     /// bear on are read again, and nothing else.
     #[test]
     fn a_change_names_the_files_it_was() {
-        let dir = std::env::temp_dir().join(format!("openmapper-hot-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-hot-{}", std::process::id()));
         let objs = dir.join("sceneryobjects").join("My");
         std::fs::create_dir_all(&objs).unwrap();
         std::fs::write(objs.join("shed.sco"), "x").unwrap();
@@ -238,7 +287,7 @@ mod tests {
     /// busy: they are bookkeeping beside the content, not content.
     #[test]
     fn a_backup_and_a_crossing_trial_do_not_change_the_snapshot() {
-        let dir = std::env::temp_dir().join(format!("openmapper-hot-bak-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-hot-bak-{}", std::process::id()));
         let objs = dir.join("sceneryobjects").join("My");
         std::fs::create_dir_all(&objs).unwrap();
         let sco = objs.join("Kreuzung.sco");

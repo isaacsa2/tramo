@@ -51,6 +51,9 @@ pub enum Region {
     British,
     /// The USA and Canada: wide lanes, yellow centre lines.
     NorthAmerica,
+    /// Brazil and the rest of Latin America: yellow centre lines, concrete sidewalks at the
+    /// kerb, planted medians on the avenues.
+    LatinAmerica,
     #[default]
     Generic,
 }
@@ -58,6 +61,10 @@ pub enum Region {
 impl Region {
     /// The region of a place on the Earth (a rough guess from latitude and longitude).
     pub fn at(lat: f64, lon: f64) -> Region {
+        // (Mexico south of the border's bend, the Caribbean's Spanish side, down to Patagonia)
+        if (-56.0..24.0).contains(&lat) && (-118.0..-34.0).contains(&lon) || (24.0..29.0).contains(&lat) && (-116.0..-97.2).contains(&lon) {
+            return Region::LatinAmerica;
+        }
         if (24.0..72.0).contains(&lat) && (-170.0..-50.0).contains(&lon) {
             return Region::NorthAmerica;
         }

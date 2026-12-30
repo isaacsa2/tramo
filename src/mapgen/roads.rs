@@ -1,4 +1,4 @@
-//! Roads: OpenStreetMap's ways handed to the road network designer (`openmapper_roadnet`,
+//! Roads: OpenStreetMap's ways handed to the road network designer (`tramo_roadnet`,
 //! `docs/roadnet.md`), which designs every street, junction, roundabout, path and roadside
 //! thing before anything is laid. Here: the ways the options choose, in world metres; the
 //! design back; what the roads take up, for the buildings and trees to keep off.
@@ -6,7 +6,7 @@
 use std::collections::HashSet;
 
 use glam::DVec2;
-use openmapper_roadnet as rn;
+use tramo_roadnet as rn;
 
 use super::{Evidence, Options};
 
@@ -22,6 +22,8 @@ pub struct RoadPlan {
     /// Railways and tram tracks (world polylines, tram?).
     pub tracks: Vec<(Vec<DVec2>, bool)>,
     pub notes: Vec<String>,
+    /// The word painted on the buses' lanes in this country.
+    pub bus_word: String,
 }
 
 impl RoadPlan {
@@ -143,6 +145,16 @@ pub fn input(ev: &Evidence, opt: &Options) -> rn::Input {
     }
 }
 
+/// What buses' lanes are marked with there: "BUS" nearly everywhere, "ÔNIBUS" where the
+/// streets are called "Rua", the letter on the lanes of the former Soviet countries.
+fn bus_word(input: &rn::Input) -> &'static str {
+    match input.region {
+        rn::Region::PostSoviet => "А",
+        rn::Region::LatinAmerica if input.ways.iter().any(|w| w.tag("name").starts_with("Rua ")) => "ÔNIBUS",
+        _ => "BUS",
+    }
+}
+
 /// The plan of the roads.
 pub fn plan(ev: &Evidence, opt: &Options) -> RoadPlan {
     let mut notes = Vec::new();
@@ -189,5 +201,5 @@ pub fn plan(ev: &Evidence, opt: &Options) -> RoadPlan {
         notes.push(format!("{} {} ({})", crate::i18n::tr("Design check:"), d.issues.len(), kinds.join(", ")));
     }
     notes.extend(d.notes.iter().take(20).cloned());
-    RoadPlan { design, tracks, notes }
+    RoadPlan { design, tracks, notes, bus_word: bus_word(&input).into() }
 }

@@ -1,4 +1,4 @@
--- openMapper's test run of a map's scripts: the parts of openOMSI's `omsi` table written in
+-- Tramo's test run of a map's scripts: the parts of openOMSI's `omsi` table written in
 -- Lua here (events, timers, the helpers). The game's own are in its API registry; these do
 -- the same for a run in the editor, with no game around them.
 local omsi, traceback, report, note, now = ...

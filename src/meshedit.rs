@@ -1,6 +1,6 @@
-//! Editing an openMapper object's mesh in the view, as Blender's Edit Mode: vertices, edges
+//! Editing a Tramo object's mesh in the view, as Blender's Edit Mode: vertices, edges
 //! or faces picked with a click (Shift adds, Alt picks a loop) or a box, moved, turned and
-//! scaled with the handles, and changed by the operations of `openmapper_mesh::edit`
+//! scaled with the handles, and changed by the operations of `tramo_mesh::edit`
 //! (extrude, inset, bevel, loop cut and the rest), the ones with a size following the mouse
 //! until a click. The object on the map is hidden meanwhile and drawn here as it is edited;
 //! its files are written again shortly after each change.
@@ -8,8 +8,8 @@
 use std::time::Instant;
 
 use glam::{DMat4, DQuat, DVec2, DVec3, Mat4, Vec3};
-use openmapper_mesh::edit::{self, SelectMode, Selection};
-use openmapper_mesh::{edge_key, Mesh};
+use tramo_mesh::edit::{self, SelectMode, Selection};
+use tramo_mesh::{edge_key, Mesh};
 
 use crate::doc::Sel;
 use crate::editable::{self, Source};
@@ -101,7 +101,7 @@ pub struct Session {
     rev: u64,
     others: std::cell::RefCell<Option<(u64, Vec<(usize, Mesh)>)>>,
     /// The edited part in triangles (for picking), at a count and part.
-    tris: std::cell::RefCell<Option<(u64, usize, openmapper_mesh::TriMesh)>>,
+    tris: std::cell::RefCell<Option<(u64, usize, tramo_mesh::TriMesh)>>,
 }
 
 impl Session {
@@ -230,7 +230,7 @@ impl Session {
     /// screen within a few points, the face the cursor's ray meets first. Only what is seen
     /// counts, unless x-ray is on.
     /// The edited part's triangles, made again only after a change.
-    fn triangles(&self) -> std::cell::Ref<'_, openmapper_mesh::TriMesh> {
+    fn triangles(&self) -> std::cell::Ref<'_, tramo_mesh::TriMesh> {
         let stale = self.tris.borrow().as_ref().map(|t| t.0 != self.rev || t.1 != self.part).unwrap_or(true);
         if stale {
             *self.tris.borrow_mut() = Some((self.rev, self.part, self.mesh().triangles(180.0)));
@@ -706,7 +706,7 @@ fn line_param(view: &View, p: DVec3, dir: DVec3) -> Option<f64> {
 }
 
 /// The first triangle a ray (in the mesh's frame) meets: how far, and its face.
-fn ray_tris(t: &openmapper_mesh::TriMesh, o: DVec3, d: DVec3) -> Option<(f64, usize)> {
+fn ray_tris(t: &tramo_mesh::TriMesh, o: DVec3, d: DVec3) -> Option<(f64, usize)> {
     let mut best: Option<(f64, usize)> = None;
     for (i, c) in t.indices.chunks(3).enumerate() {
         let (a, b, cc) = (t.positions[c[0] as usize].as_dvec3(), t.positions[c[1] as usize].as_dvec3(), t.positions[c[2] as usize].as_dvec3());

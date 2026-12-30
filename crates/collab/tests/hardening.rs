@@ -5,8 +5,8 @@ use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::time::{Duration, Instant};
 
-use openmapper_collab::host::MAX_HANDSHAKES;
-use openmapper_collab::{auth, wire, Client, Event, Host, HostConfig, JoinError, MapInfo, Msg, Part, Presence, Refusal, State, Why, PROTOCOL};
+use tramo_collab::host::MAX_HANDSHAKES;
+use tramo_collab::{auth, wire, Client, Event, Host, HostConfig, JoinError, MapInfo, Msg, Part, Presence, Refusal, State, Why, PROTOCOL};
 
 const PASSWORD: &str = "a long password";
 

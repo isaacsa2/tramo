@@ -270,7 +270,7 @@ fn layouts_are_kept_by_name() {
     saved.put(Layout { name: "avenue".into(), rows: vec![row("b", 1.0, 0.0), row("c", 2.0, 1.0)], ..Default::default() });
     assert_eq!(saved.layouts.len(), 2);
     assert_eq!(saved.layouts[0].rows.len(), 2, "the same name in place of the old");
-    let dir = std::env::temp_dir().join(format!("openmapper-sets-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("tramo-sets-{}", std::process::id()));
     saved.save(&dir).unwrap();
     let back = Saved::load(&dir);
     assert_eq!(back.layouts, saved.layouts);

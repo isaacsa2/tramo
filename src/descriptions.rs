@@ -192,7 +192,7 @@ mod tests {
         let mut d = Descriptions::default();
         d.set("ENG", "Ring town".into(), "A ring road.\nTwo stops.".into());
         d.set("RUS", "Кольцо".into(), "Кольцевая дорога.".into());
-        let dir = std::env::temp_dir().join(format!("openmapper-dsc-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-dsc-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("global_fra.dsc"), b"old").unwrap();
         d.remove("FRA");
@@ -214,7 +214,7 @@ mod tests {
     /// still goes on the next save.
     #[test]
     fn an_undo_keeps_a_language_removed_before() {
-        let dir = std::env::temp_dir().join(format!("openmapper-dsc-undo-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-dsc-undo-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("global_FRA.dsc"), utf16(&text("Ville", "x"))).unwrap();
         let loaded = Descriptions::load(&dir);

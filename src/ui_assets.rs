@@ -469,7 +469,7 @@ impl AssetBrowser {
         let mut close = false;
         egui::Window::new(icons::labelled(Icon::Delete, tr("Delete the asset?"))).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
             ui.label(format!("{name}\n{rel}"));
-            ui.label(RichText::new(tr("Its folder goes into Tramo's bin in the content folder (openMapper\\bin), from where it can be put back by hand. Maps that use it show it missing.")).small());
+            ui.label(RichText::new(tr("Its folder goes into Tramo's bin in the content folder (Tramo\\bin), from where it can be put back by hand. Maps that use it show it missing.")).small());
             ui.horizontal(|ui| {
                 if ui.button(icons::labelled(Icon::Delete, tr("Delete"))).clicked() {
                     actions.push(Action::DeleteAsset(rel.clone()));

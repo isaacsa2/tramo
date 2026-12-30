@@ -357,7 +357,7 @@ mod tests {
         };
         let mut doc = make();
         let clip = copy(&doc, &[Sel::Object((0, 0), 1), Sel::Spline((0, 0), 2), Sel::Spline((0, 0), 3)], |_| false);
-        let dir = std::env::temp_dir().join(format!("openmapper-clip-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-clip-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let f = dir.join("group.map");
         std::fs::write(&f, crate::doc::save::utf16(&crate::doc::save::tile_text(&clip.to_tile()))).unwrap();

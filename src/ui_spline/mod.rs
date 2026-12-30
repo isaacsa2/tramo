@@ -278,9 +278,9 @@ impl SplineEditor {
     pub fn open_path(&mut self, path: &Path) {
         self.open = true;
         self.ask(Pending::Open(path.to_path_buf()));
-        // (OPENMAPPER_SPLINE_PICK=f2.1,v0.0,p1: faces, corners and lanes picked, for checks
+        // (TRAMO_SPLINE_PICK=f2.1,v0.0,p1: faces, corners and lanes picked, for checks
         // without a person at the screen)
-        if let Ok(pick) = std::env::var("OPENMAPPER_SPLINE_PICK") {
+        if let Ok(pick) = std::env::var("TRAMO_SPLINE_PICK") {
             for it in pick.split(',') {
                 let (k, rest) = it.split_at(it.len().min(1));
                 let nums: Vec<usize> = rest.split('.').filter_map(|n| n.parse().ok()).collect();
@@ -860,7 +860,7 @@ mod writable_tests {
     /// the installation itself is never written.
     #[test]
     fn a_spline_of_the_installation_is_saved_in_the_content_folder() {
-        let base = std::env::temp_dir().join(format!("openmapper-spline-save-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("tramo-spline-save-{}", std::process::id()));
         let (omsi, content) = (base.join("OMSI 2"), base.join("content"));
         std::fs::create_dir_all(omsi.join("Splines/Strassen")).unwrap();
         std::fs::create_dir_all(&content).unwrap();

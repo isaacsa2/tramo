@@ -230,7 +230,7 @@ mod tests {
     fn the_sample_is_drivable() {
         let Some(root) = crate::install::find_omsi_root(&crate::install::Prefs::default()) else { return };
         let _map = crate::timetable::tests::one_map();
-        let roots = Roots { omsi: root.clone(), content: std::env::temp_dir().join(format!("openmapper-sample-{}", std::process::id())) };
+        let roots = Roots { omsi: root.clone(), content: std::env::temp_dir().join(format!("tramo-sample-{}", std::process::id())) };
         let mut lib = Library::default();
         lib.start_scan(&roots);
         while lib.scanning {

@@ -420,8 +420,8 @@ fn run(setup: Setup, rx: Receiver<Cmd>, tx: Sender<Out>, wake: Option<egui::Cont
     let g = lua.globals();
     let debug: Table = g.get("debug")?;
     let traceback: Function = debug.get("traceback")?;
-    let snapshot: Function = lua.load(SNAPSHOT).set_name("=openMapper").call((debug.get::<Function>("getinfo")?, debug.get::<Function>("getlocal")?, debug.get::<Function>("getupvalue")?))?;
-    let eval: Function = lua.load(EVAL).set_name("=openMapper").call((debug.get::<Function>("getinfo")?, debug.get::<Function>("getlocal")?, debug.get::<Function>("setlocal")?, debug.get::<Function>("getupvalue")?, debug.get::<Function>("setupvalue")?))?;
+    let snapshot: Function = lua.load(SNAPSHOT).set_name("=Tramo").call((debug.get::<Function>("getinfo")?, debug.get::<Function>("getlocal")?, debug.get::<Function>("getupvalue")?))?;
+    let eval: Function = lua.load(EVAL).set_name("=Tramo").call((debug.get::<Function>("getinfo")?, debug.get::<Function>("getlocal")?, debug.get::<Function>("setlocal")?, debug.get::<Function>("getupvalue")?, debug.get::<Function>("setupvalue")?))?;
     sandbox(&lua, &setup.files)?;
     let omsi = api_table(&lua, &cx, &setup)?;
     g.set("omsi", omsi.clone())?;
@@ -455,7 +455,7 @@ fn run(setup: Setup, rx: Receiver<Cmd>, tx: Sender<Out>, wake: Option<egui::Cont
         let c = cx.clone();
         lua.create_function(move |_, ()| Ok(c.time.borrow().0))?
     };
-    let (fire, tick, counts): (Function, Function, Function) = lua.load(include_str!("prelude.lua")).set_name("=openMapper").call((omsi, traceback.clone(), report, note, now))?;
+    let (fire, tick, counts): (Function, Function, Function) = lua.load(include_str!("prelude.lua")).set_name("=Tramo").call((omsi, traceback.clone(), report, note, now))?;
 
     // the debugger: a line hook that stops where asked, an instruction count that hears
     // Pause and Stop and ends an endless loop
@@ -944,7 +944,7 @@ fn api_table(lua: &Lua, cx: &Rc<Ctx>, setup: &Setup) -> mlua::Result<Table> {
             let mut out = MultiValue::new();
             if change {
                 out.push_back(Value::Boolean(false));
-                out.push_back(Value::String(lua.create_string("not in openMapper's test run")?));
+                out.push_back(Value::String(lua.create_string("not in Tramo's test run")?));
             }
             Ok(out)
         })?)?;
@@ -1084,7 +1084,7 @@ fn api_table(lua: &Lua, cx: &Rc<Ctx>, setup: &Setup) -> mlua::Result<Table> {
             t.set("traffic", 0)?;
             t.set("speed", 0.0)?;
             t.set("delay", 0.0)?;
-            t.set("version", format!("openMapper test run (API {})", api.version))?;
+            t.set("version", format!("Tramo test run (API {})", api.version))?;
             Ok(t)
         })?;
         set("info", info.clone())?;
@@ -1093,7 +1093,7 @@ fn api_table(lua: &Lua, cx: &Rc<Ctx>, setup: &Setup) -> mlua::Result<Table> {
     // the game and the plugin
     set("game.has", lua.create_function(|_, name: String| Ok(api.function(&name).is_some()))?)?;
     set("game.version", lua.create_function(|_, ()| Ok(api.version.clone()))?)?;
-    set("game.platform", lua.create_function(|_, ()| Ok("openMapper"))?)?;
+    set("game.platform", lua.create_function(|_, ()| Ok("Tramo"))?)?;
     {
         let name = crate::script::project::plugin_name(&setup.map_folder);
         set("plugin.name", lua.create_function(move |_, ()| Ok(name.clone()))?)?;
@@ -1329,7 +1329,7 @@ mod tests {
         let errs: Vec<&Out> = out.iter().filter(|o| matches!(o, Out::Line { kind: LineKind::Error, .. })).collect();
         assert!(errs.iter().any(|o| matches!(o, Out::Line { at: Some((f, 1)), .. } if f == "scripts/a.lua")), "{out:?}");
         assert!(lines(&out).iter().any(|l| l.contains("omsi.map.ground: argument 1 (x) must be a number, not string")), "{:?}", lines(&out));
-        assert!(lines(&out).contains(&"nil\tfalse\tnot in openMapper's test run".to_string()), "{:?}", lines(&out));
+        assert!(lines(&out).contains(&"nil\tfalse\tnot in Tramo's test run".to_string()), "{:?}", lines(&out));
         assert!(lines(&out).contains(&"nil\tnil\tnil\tnil".to_string()));
     }
 

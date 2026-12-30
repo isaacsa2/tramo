@@ -142,7 +142,7 @@ impl MapSync {
             Some(base) if *base == s.stamp => w.settling = None,
             Some(base) if w.settling.as_ref() == Some(&s.stamp) => {
                 let files = sync::changed_files(base, &s.stamp);
-                log::info!("{}: changed outside openMapper: {}", w.dir.display(), files.join(", "));
+                log::info!("{}: changed outside Tramo: {}", w.dir.display(), files.join(", "));
                 w.base = Some(s.stamp);
                 w.settling = None;
                 let changes = sync::classify(doc, &files);

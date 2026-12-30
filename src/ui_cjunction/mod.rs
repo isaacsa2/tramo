@@ -525,8 +525,8 @@ impl ComplexJunctions {
         let d = match start {
             Start::At(at) => {
                 let mut d = Draft::gather(doc, roots, assets, at, road);
-                // (OPENMAPPER_CJ_TEMPLATE=cross|tee|wye|five|six|eight|staggered|turn|slips: a check starts from a template)
-                if let Ok(t) = std::env::var("OPENMAPPER_CJ_TEMPLATE") {
+                // (TRAMO_CJ_TEMPLATE=cross|tee|wye|five|six|eight|staggered|turn|slips: a check starts from a template)
+                if let Ok(t) = std::env::var("TRAMO_CJ_TEMPLATE") {
                     let t = match t.as_str() {
                         "tee" => Template::Tee,
                         "wye" => Template::Wye,
@@ -573,9 +573,9 @@ impl ComplexJunctions {
         }
         let opened = ed.doc.as_ref().map(|doc| d.as_ref().map(|d| made_here(doc, d)).unwrap_or(false)).unwrap_or(false);
         self.set_draft(d, true, opened);
-        // (OPENMAPPER_CJ_PICK=arm:2, lane:2:1, corner:1 or link:3, counted from 1: picked, for
+        // (TRAMO_CJ_PICK=arm:2, lane:2:1, corner:1 or link:3, counted from 1: picked, for
         // checks without a person at the screen)
-        if let (Ok(pick), Some(d)) = (std::env::var("OPENMAPPER_CJ_PICK"), self.draft.as_ref()) {
+        if let (Ok(pick), Some(d)) = (std::env::var("TRAMO_CJ_PICK"), self.draft.as_ref()) {
             let v: Vec<&str> = pick.split(':').collect();
             let n = |k: usize| v.get(k).and_then(|x| x.parse::<usize>().ok()).map(|x| x.saturating_sub(1));
             let j = &d.junction;

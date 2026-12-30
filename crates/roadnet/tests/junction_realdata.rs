@@ -3,11 +3,11 @@
 //! end frames in order along it, at least `MIN_ROOM` apart, with each arm pointing along the
 //! street out of its junction.
 
-use openmapper_roadnet::geom::{self, V2};
-use openmapper_roadnet::junction::{self, EndAt, Layout};
-use openmapper_roadnet::streets::StreetNet;
-use openmapper_roadnet::check::IssueKind;
-use openmapper_roadnet::{design, section, streets, topo, Options};
+use tramo_roadnet::geom::{self, V2};
+use tramo_roadnet::junction::{self, EndAt, Layout};
+use tramo_roadnet::streets::StreetNet;
+use tramo_roadnet::check::IssueKind;
+use tramo_roadnet::{design, section, streets, topo, Options};
 
 const MIN_ROOM: f64 = 4.0;
 /// Per extract, what the whole design still shows of junctions not fitting their streets:
@@ -83,8 +83,8 @@ fn street_faults(net: &StreetNet, l: &Layout) -> Vec<String> {
 #[test]
 fn real_junctions_build_and_streets_fit_between_them() {
     let mut bad = Vec::new();
-    for name in openmapper_roadnet::fixture::names() {
-        let Some(input) = openmapper_roadnet::fixture::load(&name, 450.0) else { continue };
+    for name in tramo_roadnet::fixture::names() {
+        let Some(input) = tramo_roadnet::fixture::load(&name, 450.0) else { continue };
         let g = topo::build(&input);
         let net = streets::build(&g, &input);
         let sections = section::sections(&net, &input);

@@ -296,7 +296,7 @@ mod tests {
         assert!(text.starts_with("Asphalt\r\n"));
         assert!(text.contains("[matl_change]\r\nx\r\n"));
         assert!(!text.contains("[moisture]"));
-        let dir = std::env::temp_dir().join(format!("openmapper-texcfg-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-texcfg-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let f = dir.join("a.bmp.cfg");
         std::fs::write(&f, &text).unwrap();

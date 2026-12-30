@@ -59,7 +59,7 @@ pub struct Timetable {
 
 /// The line a track picked by hand carries in its header (text outside a `[keyword]` block,
 /// which OMSI 2 and openOMSI pass over).
-pub const BY_HAND: &str = "Paths picked by hand in openMapper";
+pub const BY_HAND: &str = "Paths picked by hand in Tramo";
 
 fn key(name: &str) -> String {
     name.to_lowercase()
@@ -591,7 +591,7 @@ fn marked_by_hand(path: &Path) -> bool {
         String::from_utf8_lossy(&b).into_owned()
     };
     // (in the header, before the first entry)
-    text.split("[track_entry]").next().unwrap_or_default().contains(BY_HAND)
+    text.split("[track_entry]").next().unwrap_or_default().lines().any(|l| crate::own::says(l, BY_HAND))
 }
 
 /// A file of the folder by its lower-case name.
@@ -616,7 +616,7 @@ pub fn encode(text: &str) -> Vec<u8> {
 
 fn header(kind: &str) -> String {
     let rule = "-".repeat(kind.len() + 2);
-    format!("{rule}\n{kind}\n{rule}\n\nCreated with openMapper {}\n\n", env!("CARGO_PKG_VERSION"))
+    format!("{rule}\n{kind}\n{rule}\n\nCreated with Tramo {}\n\n", env!("CARGO_PKG_VERSION"))
 }
 
 /// A number as OMSI writes the fractional ones in TTData (ten decimals).

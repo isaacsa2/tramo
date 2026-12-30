@@ -1,4 +1,4 @@
-//! Polygon meshes for openMapper's own objects: what the mesh editor, the primitives,
+//! Polygon meshes for Tramo's own objects: what the mesh editor, the primitives,
 //! booleans, modifiers, UV unwrapping, baking and export work on.
 //!
 //! The frame is the map's: x east, y north, z up, metres from the object's origin. Faces are
@@ -622,7 +622,7 @@ pub fn triangulate_polygon(pts: &[Vec3], normal: Vec3) -> Vec<[usize; 3]> {
     out
 }
 
-/// A material of an openMapper object, written into the `.x` mesh and the `.sco`.
+/// A material of a Tramo object, written into the `.x` mesh and the `.sco`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Material {
     pub name: String,
@@ -718,7 +718,7 @@ impl Part {
     }
 }
 
-/// An object's meshes and materials: what openMapper keeps beside the `.sco` it writes.
+/// An object's meshes and materials: what Tramo keeps beside the `.sco` it writes.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Model {
     pub parts: Vec<Part>,

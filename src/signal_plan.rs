@@ -1,4 +1,4 @@
-//! Signal plans for openMapper's junctions: which streams through a junction go together, in
+//! Signal plans for Tramo's junctions: which streams through a junction go together, in
 //! which order, and for how long. A junction's arms and the ways through them (every lane to
 //! every other arm, or the ways chosen by hand: see [`crate::junction::Link`]) are its
 //! *movements*; a plan puts them into *groups*, one traffic light each (a group of the main

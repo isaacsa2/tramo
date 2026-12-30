@@ -444,19 +444,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
-name = "openmapper-collab"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "log",
- "omsi-net",
- "serde",
- "serde_json",
- "sha2",
- "tungstenite",
-]
-
-[[package]]
 name = "percent-encoding"
 version = "2.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -731,6 +718,19 @@ name = "tinyvec"
 version = "1.13.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
+
+[[package]]
+name = "tramo-collab"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "log",
+ "omsi-net",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tungstenite",
+]
 
 [[package]]
 name = "tungstenite"

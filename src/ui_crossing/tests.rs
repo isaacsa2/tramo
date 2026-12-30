@@ -302,11 +302,11 @@ fn only_objects_with_paths_are_offered() {
     let mut lib = Library::default();
     lib.assets.push(mk("Traffic_Light\\Head.sco", Category::Junctions, 0));
     lib.assets.push(mk("Crossings\\Kreuzung.sco", Category::Junctions, 9));
-    lib.assets.push(mk("Sceneryobjects\\openMapper\\M\\junction_1.sco", Category::Objects, 0));
+    lib.assets.push(mk("Sceneryobjects\\Tramo\\M\\junction_1.sco", Category::Objects, 0));
     lib.reindex_for_tests();
     assert!(!is_crossing(&lib, "Traffic_Light\\Head.sco"), "a signal head has no path to edit");
     assert!(is_crossing(&lib, "Crossings\\Kreuzung.sco"), "a crossing with paths is offered");
-    assert!(is_crossing(&lib, "Sceneryobjects\\openMapper\\M\\junction_1.sco"), "openMapper's own junction");
+    assert!(is_crossing(&lib, "Sceneryobjects\\Tramo\\M\\junction_1.sco"), "Tramo's own junction");
     assert!(!is_crossing(&lib, "not\\catalogue\\thing.sco"), "an unread object is not offered");
 }
 
@@ -351,7 +351,7 @@ fn asking_again_for_the_crossing_being_edited_keeps_the_edits() {
     w.open = false;
     let mut ed = Editor::default();
     ed.selected = w.target;
-    let nowhere = std::env::temp_dir().join("openmapper-crossing-none");
+    let nowhere = std::env::temp_dir().join("tramo-crossing-none");
     let roots = Roots { omsi: nowhere.clone(), content: nowhere };
     w.request(&mut ed, &roots, &Library::default());
     assert!(w.open);

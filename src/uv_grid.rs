@@ -304,12 +304,12 @@ mod tests {
         assert!(svg.contains("25.600,25.600 230.400,25.600 25.600,230.400"), "{svg}");
     }
 
-    /// `OPENMAPPER_GRID_OUT=<folder> cargo test uv_grid -- --ignored`: the grid and a layout over
+    /// `TRAMO_GRID_OUT=<folder> cargo test uv_grid -- --ignored`: the grid and a layout over
     /// it written there, to be looked at.
     #[test]
     #[ignore]
     fn write_the_pictures() {
-        let Ok(dir) = std::env::var("OPENMAPPER_GRID_OUT") else { return };
+        let Ok(dir) = std::env::var("TRAMO_GRID_OUT") else { return };
         let dir = std::path::PathBuf::from(dir);
         grid(1024).save(dir.join("uvgrid_1024.png")).unwrap();
         grid(2048).save(dir.join("uvgrid_2048.png")).unwrap();

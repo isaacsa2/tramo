@@ -426,7 +426,7 @@ mod tests {
     /// with its meshes in the `.sco` and for one with a `[model]` file.
     #[test]
     fn a_variant_wears_its_own_picture() {
-        use openmapper_mesh::primitives::Primitive;
+        use tramo_mesh::primitives::Primitive;
         for with_model_file in [false, true] {
             let root = std::env::temp_dir().join(format!("om_retex_load_{}_{with_model_file}", std::process::id()));
             let _ = std::fs::remove_dir_all(&root);
@@ -434,8 +434,8 @@ mod tests {
             std::fs::create_dir_all(obj.join("model")).unwrap();
             std::fs::create_dir_all(obj.join("texture")).unwrap();
             let mesh = Primitive::Plane { size: glam::Vec2::new(1.0, 1.0) }.build();
-            let mat = openmapper_mesh::Material { name: "sign".into(), color: [1.0; 4], texture: Some("sign.bmp".into()), ..Default::default() };
-            let (bytes, _) = openmapper_mesh::export::to_o3d(&mesh, &[mat]);
+            let mat = tramo_mesh::Material { name: "sign".into(), color: [1.0; 4], texture: Some("sign.bmp".into()), ..Default::default() };
+            let (bytes, _) = tramo_mesh::export::to_o3d(&mesh, &[mat]);
             std::fs::write(obj.join("model").join("sign.o3d"), bytes).unwrap();
             let pic = |c: u8| image::RgbaImage::from_pixel(4, 4, image::Rgba([c, c, c, 255]));
             pic(200).save(obj.join("texture").join("sign.bmp")).unwrap();

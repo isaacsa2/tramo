@@ -102,7 +102,7 @@ fn only_junction_files_nothing_uses_from_before_are_removed() {
         std::fs::write(dir.join("model").join(format!("junction_{n}.x")), "x").unwrap();
     }
     std::fs::write(dir.join("other.sco"), "x").unwrap();
-    let used: std::collections::HashSet<String> = ["sceneryobjects\\openmapper\\m\\junction_6.sco".to_string()].into();
+    let used: std::collections::HashSet<String> = ["sceneryobjects\\tramo\\m\\junction_6.sco".to_string()].into();
     // 5 unused and old: removed; 6 used; 50 made this session (from 40 on)
     assert_eq!(remove_unused(&dir, "m", &used, 40), 1);
     assert!(!dir.join("junction_5.sco").exists() && !dir.join("model/junction_5.x").exists());

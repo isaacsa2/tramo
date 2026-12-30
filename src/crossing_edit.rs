@@ -510,7 +510,7 @@ pub struct Helper {
 }
 
 impl Helper {
-    /// The place in the object's frame, as openMapper uses (x, y forward, z up).
+    /// The place in the object's frame, as Tramo uses (x, y forward, z up).
     pub fn local(&self) -> DVec3 {
         DVec3::new(self.x as f64, self.fwd as f64, self.up as f64)
     }
@@ -1058,7 +1058,7 @@ pub fn open(roots: &crate::install::Roots, rel: &str) -> anyhow::Result<(PathBuf
 /// Why this object cannot be edited here, if it cannot. An object with no path of its own is
 /// fine: the editor is where its first one is drawn.
 pub fn why_not(roots: &crate::install::Roots, rel: &str) -> Option<&'static str> {
-    // (`[paths]`: the paths live in a file of their own, which openMapper does not read)
+    // (`[paths]`: the paths live in a file of their own, which Tramo does not read)
     let path = find(roots, rel)?;
     let text = omsi_cfg::decode_text(&std::fs::read(path).ok()?);
     if omsi_cfg::split_lines(&text).iter().any(|l| omsi_cfg::keyword_of(l).map(|k| k.eq_ignore_ascii_case("paths")).unwrap_or(false)) {
@@ -1120,10 +1120,10 @@ fn copy_tree(from: &FsPath, to: &FsPath) -> anyhow::Result<()> {
 }
 
 /// Copy the object - its `.sco`, its model, its textures, its scripts - into
-/// `Sceneryobjects/openMapper/<map>/<name>/` and give the `.sco`'s new relative path. Only
+/// `Sceneryobjects/Tramo/<map>/<name>/` and give the `.sco`'s new relative path. Only
 /// copying the `.sco` would leave its model and its scripts behind: they are named relative
 /// to the file's own folder. A folder of its own comes whole. A folder it shares with other
-/// objects (openMapper's own junctions are flat files of the map's folder, where the copy
+/// objects (Tramo's own junctions are flat files of the map's folder, where the copy
 /// itself goes) gives only the files this one names, and the textures.
 pub fn copy_into(roots: &crate::install::Roots, rel: &str, map: &str, name: &str) -> anyhow::Result<String> {
     let from = find(roots, rel).ok_or_else(|| anyhow::anyhow!("{rel}: {}", crate::i18n::tr("file not found")))?;
@@ -1174,10 +1174,10 @@ pub fn copy_into(roots: &crate::install::Roots, rel: &str, map: &str, name: &str
 }
 
 /// Take away a copy `copy_into` made, when it did not come to be used. Only ever one of
-/// openMapper's own.
+/// Tramo's own.
 pub fn discard_copy(roots: &crate::install::Roots, rel: &str) {
     let dst = omsi_cfg::resolve_path(&roots.content, rel);
-    let own = tidy(&omsi_cfg::resolve_path(&roots.content, "Sceneryobjects\\openMapper"));
+    let own = tidy(&omsi_cfg::resolve_path(&roots.content, "Sceneryobjects\\Tramo"));
     if let Some(dir) = dst.parent().map(tidy).filter(|d| d.starts_with(&own) && *d != own) {
         let _ = std::fs::remove_dir_all(dir);
     }
@@ -1260,7 +1260,7 @@ pub mod baks {
     use std::path::{Path, PathBuf};
 
     fn list_file(roots: &crate::install::Roots) -> PathBuf {
-        omsi_cfg::resolve_path(&roots.content, "openMapper").join("crossing-baks.txt")
+        crate::own::dir(&roots.content).join("crossing-baks.txt")
     }
 
     /// Note a backup as the editor's own.

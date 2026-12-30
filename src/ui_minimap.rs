@@ -179,7 +179,7 @@ impl Minimap {
                 lines.push((kind, pts));
             }
         }
-        // junction plates (openMapper's and stock crossing pieces: objects roads snap to),
+        // junction plates (Tramo's and stock crossing pieces: objects roads snap to),
         // drawn as their roads carried on to the middle
         let mut ends: Vec<(DVec2, f64, Line)> = Vec::new();
         for (&k, t) in &doc.tiles {

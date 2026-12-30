@@ -6,7 +6,7 @@ use std::io::{self, Read, Write};
 use serde::{Deserialize, Serialize};
 
 /// The protocol's version: host and peer must have the same.
-pub const PROTOCOL: u32 = 2;
+pub const PROTOCOL: u32 = 3;
 
 const MAGIC: &[u8; 4] = b"OMMP";
 /// The largest header read (the parts' bytes come after it).
@@ -219,7 +219,7 @@ pub fn read(r: &mut impl Read, limit: u64) -> io::Result<Msg> {
     let mut magic = [0u8; 4];
     r.read_exact(&mut magic)?;
     if &magic != MAGIC {
-        return Err(bad("not an openMapper stream"));
+        return Err(bad("not a Tramo stream"));
     }
     let n = read_u32(r)? as usize;
     if n > MAX_HEADER {

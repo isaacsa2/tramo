@@ -349,7 +349,7 @@ mod tests {
         ed.open(doc);
         ed.terrain_mode = TerrainMode::ToSurface;
         ed.brush_radius = 36.0;
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut object_model = crate::assets::ObjectModel::default();
         object_model.abs_height = true;
         object_model.lo = Vec3::new(-100.0, -100.0, -847.4);
@@ -427,7 +427,7 @@ mod tests {
         ed.open(doc);
         ed.terrain_mode = TerrainMode::ToSurface;
         ed.brush_radius = 20.0;
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut object_model = crate::assets::ObjectModel::default();
         object_model.abs_height = true;
         object_model.lo = Vec3::new(-8.0, -8.0, 3.0);
@@ -477,7 +477,7 @@ mod tests {
         ed.open(doc);
         ed.terrain_mode = TerrainMode::ToSurface;
         ed.brush_radius = 20.0;
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut object_model = crate::assets::ObjectModel::default();
         object_model.abs_height = true;
         object_model.lo = Vec3::new(-4.0, -4.0, 0.0);
@@ -523,7 +523,7 @@ mod tests {
         ed.open(doc);
         ed.terrain_mode = TerrainMode::ToSurface;
         ed.brush_radius = 20.0;
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut object_model = crate::assets::ObjectModel::default();
         object_model.lo = Vec3::new(-10.0, -10.0, 3.0);
         object_model.hi = Vec3::new(10.0, 10.0, 12.0);
@@ -569,7 +569,7 @@ mod tests {
         ed.open(doc);
         ed.terrain_mode = TerrainMode::ToSurface;
         ed.brush_radius = 20.0;
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut object_model = crate::assets::ObjectModel::default();
         object_model.lo = Vec3::new(-8.0, -8.0, 0.0);
         object_model.hi = Vec3::new(40.0, 8.0, 0.0);
@@ -613,7 +613,7 @@ mod tests {
         ed.open(doc);
         ed.terrain_mode = TerrainMode::ToSurface;
         ed.brush_radius = 15.0;
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut object_model = crate::assets::ObjectModel::default();
         object_model.lo = Vec3::new(-10.0, -10.0, 0.0);
         object_model.hi = Vec3::new(10.0, 10.0, 0.0);
@@ -650,7 +650,7 @@ mod tests {
         ed.open(doc);
         ed.terrain_mode = TerrainMode::ToSurface;
         ed.brush_radius = 20.0;
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut object_model = crate::assets::ObjectModel::default();
         object_model.abs_height = true;
         object_model.lo = Vec3::new(-10.0, -10.0, 3.0);
@@ -694,7 +694,7 @@ mod tests {
         ed.open(doc);
         ed.terrain_mode = TerrainMode::ToSurface;
         ed.brush_radius = 15.0;
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut object_model = crate::assets::ObjectModel::default();
         object_model.abs_height = true;
         object_model.lo = Vec3::new(-5.0, -5.0, 3.0);
@@ -744,7 +744,7 @@ mod tests {
         ed.open(doc);
         ed.terrain_mode = TerrainMode::ToSurface;
         ed.brush_radius = 30.0;
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut object_model = crate::assets::ObjectModel::default();
         object_model.abs_height = true;
         object_model.lo = Vec3::new(0.0, 0.0, 0.0);
@@ -789,7 +789,7 @@ mod tests {
         ed.open(doc);
         ed.terrain_mode = TerrainMode::ToSurface;
         ed.brush_radius = 20.0;
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut object_model = crate::assets::ObjectModel::default();
         object_model.abs_height = true;
         object_model.surface = true;
@@ -843,7 +843,7 @@ mod tests {
         ed.open(doc);
         ed.terrain_mode = TerrainMode::ToSurface;
         ed.brush_radius = 25.0;
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut object_model = crate::assets::ObjectModel::default();
         object_model.abs_height = true;
         object_model.surface = true;
@@ -886,7 +886,7 @@ mod tests {
         ed.open(doc);
         ed.terrain_mode = TerrainMode::ToSurface;
         ed.brush_radius = 15.0;
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut object_model = crate::assets::ObjectModel::default();
         object_model.abs_height = true;
         object_model.surface = true;
@@ -929,7 +929,7 @@ mod tests {
         ed.open(doc);
         ed.terrain_mode = TerrainMode::ToSurface;
         ed.brush_radius = 15.0;
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut object_model = crate::assets::ObjectModel::default();
         object_model.abs_height = true;
         object_model.surface = true;
@@ -971,7 +971,7 @@ mod tests {
         ed.terrain_mode = TerrainMode::ToSurface;
         ed.brush_radius = 15.0;
         assert_eq!(ed.surface_offset, 0.0);
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut object_model = crate::assets::ObjectModel::default();
         object_model.abs_height = true;
         object_model.surface = true;

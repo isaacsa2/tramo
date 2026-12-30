@@ -22,6 +22,7 @@ sources ──► Evidence ──► interpret ──► Plan ──► preview 
 | `buildings.rs` | footprints → `BuildingPlan` (height, roof, use, catalogue model or a made one) |
 | `green.rs` | woods, parks, scrub, grass, rows, single trees and LiDAR canopy → `TreePlan`s |
 | `furniture.rs` | the design's lamps, street trees and furniture given the installation's models; fences and walls |
+| `names.rs` | what a file name says an object is, in the languages packs are named in (German, English, Portuguese, Spanish, French, Polish, Russian…) |
 | `ground.rs` | land use → the ground painted (grass, forest floor, fields, sand, gravel) |
 | `catalogue.rs` | what the installation offers, read once from the `Library`: road types with their widths and lanes, buildings with their sizes, trees with their heights |
 | `ui_mapgen.rs` (in `src/`) | the window: sources, what to make, preview, Generate |
@@ -97,13 +98,26 @@ crossings and `crossing:markings=no` suppress nearby inferred markings.
   The installation's lamp model, else Tramo's own lamp (`crate::signal_maker::street_lamp`).
 * **Street trees** only in grass verges (≥ 1.5 m) and grass medians, in even steps between the
   lamps, clear of junctions, zebras and driveways.
-* **Benches, bins, hydrants, bollards, post boxes, bicycle stands** where OSM has them, each turned
-  to the street it stands by, with a model of the installation of that kind.
+* **Furniture** where OSM has it, each turned to the street it stands by, with a model of the
+  installation of that kind: benches, picnic tables, bins and waste containers, hydrants, bollards,
+  post boxes, telephone boxes, bicycle stands, advertising pillars and billboards, planters, street
+  cabinets, vending machines, statues, flagpoles, charging points, clocks, shelters, fountains.
+* **Parked cars** in the painted bays of the parking lanes, about one in three taken.
+* **Which model**: every object's name and folder is read word by word in the vocabularies of
+  `names.rs` (what a name is *about* counts: a "placa casa" is a sign, not a house), then its size
+  has to be right for its kind. Up to six models a kind are kept, those of the map's own country
+  first, and used in turn. An object found by nobody is left out, never replaced by a wrong one.
+* All of it stands on the road as built, also on a bridge.
 * **Fences and walls** where OSM draws them (`barrier=fence|railing|wall|retaining_wall`), with the
   installation's fence and wall decoration splines, straight from corner to corner, cut where they
   would cross a roadway and at the map's edge.
 
 ## The ground
+
+Roads stay above the ground: once every street and junction lies, the ground under all of them
+together is brought below their surfaces (`ground_under`), so that no hill, and no neighbouring
+street built later, shows through one. Under a bridge the ground stays as it was; over a tunnel it
+is open only until it can lie over the road.
 
 Land use paints the ground: grass (parks, lawns, meadows, cemeteries, pitches), forest floor
 (woods, scrub), fields (farmland, allotments), sand (beaches) and gravel (railway land, industrial

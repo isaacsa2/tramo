@@ -411,9 +411,9 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                         });
                         // the pieces it was made of, each with the transparency of its materials (an
                         // imported model's can be changed)
-                        // (an openMapper object's materials are set in its Mesh section: its files are
+                        // (a Tramo object's materials are set in its Mesh section: its files are
                         // written from there)
-                        let imported = o.file.to_lowercase().contains("\\imported\\") && !o.file.to_lowercase().contains("\\openmapper\\");
+                        let imported = o.file.to_lowercase().contains("\\imported\\") && !crate::own::is_made(&o.file);
                         if !info.pieces.is_empty() {
                             ui.label(RichText::new(format!("{} ({})", tr("Parts"), info.pieces.len())).color(pal().text_dim));
                         }
@@ -789,7 +789,7 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
             } else {
                 ed.end_panel_step_if_idle(ui.ctx());
             }
-            // as a mesh: openMapper's own object's parts, modifiers, materials and lamps, or
+            // as a mesh: Tramo's own object's parts, modifiers, materials and lamps, or
             // what can be done to any other
             egui::Frame::new().inner_margin(Margin::same(8)).show(ui, |ui| {
                 if ed.shape.as_ref().is_some_and(|s| s.inst == Sel::Object(k, id)) {

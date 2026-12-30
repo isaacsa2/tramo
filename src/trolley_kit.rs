@@ -2,11 +2,11 @@
 //! map maker's own content, made in Blender or anywhere and put into the content folder: the
 //! wire spline (`.sli`, its wires at their height in its profile), and the objects (`.sco`) of
 //! a mast, a span wire across the road, a frog, a section insulator and a crossing piece, with
-//! how far apart supports stand and how far a mast is from its wire. openMapper makes no
+//! how far apart supports stand and how far a mast is from its wire. Tramo makes no
 //! models of its own: it lays the files the set names.
 //!
 //! A kit is the map's (`<map>\trolley\<name>.cfg`) or shared by every map
-//! (`<content>\openMapper\trolley\<name>.cfg`). A kit of openMapper 0.3.2, which made its files
+//! (`<content>\Tramo\trolley\<name>.cfg`). A kit of Tramo 0.3.2, which made its files
 //! itself from a `[style]`, names the files it made: it is read as a kit of those files (its
 //! `[style]` is left out, and goes when it is saved again).
 //!
@@ -71,7 +71,7 @@ fn f(v: f64) -> String {
 }
 
 /// Where the objects stand, said in the kit's file for whoever writes it by hand.
-const HELP: &str = "# A trolleybus wire kit of openMapper (Map > Trolleybus wire): your own content, laid where\n\
+const HELP: &str = "# A trolleybus wire kit of Tramo (Map > Trolleybus wire): your own content, laid where\n\
 # the wire runs. Files are paths in the content (or OMSI 2) folder; leave one empty for none.\n\
 # [wire]       the wire spline (.sli): its profile puts the wires at their height over the road\n\
 # [mast]       an object (.sco): its origin at its foot, its arm reaching along its -y to the wire\n\
@@ -195,7 +195,7 @@ impl KitDef {
     }
 
     /// A kit read from its `.cfg` (what it does not understand is left out, a `[style]` of
-    /// openMapper 0.3.2 too; a block with no line after it is empty).
+    /// Tramo 0.3.2 too; a block with no line after it is empty).
     pub fn parse(text: &str) -> KitDef {
         let mut k = KitDef::default();
         let lines: Vec<&str> = text.lines().map(|l| l.split('#').next().unwrap_or("").trim()).collect();
@@ -290,7 +290,7 @@ impl KitRef {
     fn dir(scope: Scope, roots: &Roots, map_dir: &Path) -> PathBuf {
         match scope {
             Scope::Map => map_dir.join("trolley"),
-            Scope::Shared => roots.content.join("openMapper").join("trolley"),
+            Scope::Shared => crate::own::dir(&roots.content).join("trolley"),
         }
     }
 
@@ -763,10 +763,10 @@ mod tests {
         let spanned = KitDef { span: "Sceneryobjects\\A\\span.sco".into(), stray: 0.4, ..kit() };
         assert_eq!(KitDef::parse(&spanned.text()), spanned);
         assert_eq!(spanned.style(None).suspension, Suspension::Span, "a span wire is put instead of masts");
-        // a set openMapper 0.3.2 made itself: read as a set of the files it made, its style left out
-        let old = "[name]\nCity\n\n[wire]\nSplines\\openMapper\\trolley\\M_City\\wire.sli\n\n[mast]\n\n[frog]\nSceneryobjects\\openMapper\\trolley\\M_City\\frog.sco\n\n[insulator]\n\n[crossing]\n\n[masts]\n30\n2.5\n0\n\n[style]\nheight 5.6\nsuspension span\npole steel\n";
+        // a set Tramo 0.3.2 made itself: read as a set of the files it made, its style left out
+        let old = "[name]\nCity\n\n[wire]\nSplines\\Tramo\\trolley\\M_City\\wire.sli\n\n[mast]\n\n[frog]\nSceneryobjects\\Tramo\\trolley\\M_City\\frog.sco\n\n[insulator]\n\n[crossing]\n\n[masts]\n30\n2.5\n0\n\n[style]\nheight 5.6\nsuspension span\npole steel\n";
         let o = KitDef::parse(old);
-        assert_eq!((o.wire.as_str(), o.frog.as_str(), o.span.as_str()), ("Splines\\openMapper\\trolley\\M_City\\wire.sli", "Sceneryobjects\\openMapper\\trolley\\M_City\\frog.sco", ""));
+        assert_eq!((o.wire.as_str(), o.frog.as_str(), o.span.as_str()), ("Splines\\Tramo\\trolley\\M_City\\wire.sli", "Sceneryobjects\\Tramo\\trolley\\M_City\\frog.sco", ""));
         assert!(!o.text().contains("[style]"));
     }
 
@@ -785,7 +785,7 @@ mod tests {
         assert_eq!(list(&roots, &map).len(), 1);
         let shared = move_to(&roots, &map, &r, Scope::Shared).unwrap();
         assert_eq!(shared.id(), "shared:Test_net");
-        assert!(roots.content.join("openMapper/trolley/Test_net.cfg").is_file());
+        assert!(roots.content.join("Tramo/trolley/Test_net.cfg").is_file());
         assert_eq!(load(&roots, &map, &shared.id()), Some(kit()));
         assert_eq!(list(&roots, &roots.content.join("maps").join("Other"))[0].0, shared);
         // (files named that are not there are named)

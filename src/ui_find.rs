@@ -81,7 +81,7 @@ impl Find {
         self.focus = true;
     }
 
-    /// Open with a search typed (`OPENMAPPER_FIND`, for checks).
+    /// Open with a search typed (`TRAMO_FIND`, for checks).
     pub fn show_with(&mut self, q: &str) {
         self.show();
         self.query = q.to_string();

@@ -35,6 +35,8 @@ pub struct MapgenUi {
     source: String,
     download: Option<Receiver<Result<OsmData, String>>>,
     reader: catalogue::Reader,
+    /// The languages scenery is named in where the map lies.
+    home: &'static [mapgen::names::Lang],
     cat_ready: bool,
     job: Option<(Arc<Progress>, Receiver<Ready>)>,
     ready: Option<Ready>,
@@ -62,7 +64,7 @@ impl MapgenUi {
         }
         if let (Some(r), Some(a)) = (roots, assets) {
             if !self.reader.started() {
-                self.reader.start(lib, &r.omsi);
+                self.reader.start(lib, &r.omsi, self.home);
             }
             if !self.cat_ready && self.reader.poll(a) {
                 self.cat_ready = true;
@@ -76,6 +78,9 @@ impl MapgenUi {
     /// The generator's section (in the Satellite, terrain and OSM window).
     pub fn contents(&mut self, ui: &mut egui::Ui, ed: &Editor, georef: Option<Georef>) {
         self.shown = true;
+        if let (Some(g), Some((a, b))) = (&georef, map_box(ed)) {
+            self.home = mapgen::names::Lang::at(g, (a + b) * 0.5);
+        }
         let ctx = ui.ctx().clone();
         let ctx = &ctx;
         {

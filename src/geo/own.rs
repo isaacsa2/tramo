@@ -39,7 +39,7 @@ impl Default for Fit {
 /// One picture of the user's.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Picture {
-    /// Its copy in the map's `openMapper/imagery` folder.
+    /// Its copy in the map's `Tramo/imagery` folder.
     pub file: String,
     /// The tiles it covers: west, south, east, north tile index (inclusive).
     pub rect: [i32; 4],

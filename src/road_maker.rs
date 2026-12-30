@@ -2,13 +2,13 @@
 //!
 //! A street of the street model (`street_model::road_spec`) and a road type asked for over
 //! MCP (`road_type`) are written as an ordinary OMSI 2 spline (`.sli`) into
-//! `Splines\openMapper\<name>.sli` of the content folder, laid out as the stock roads are:
+//! `Splines\Tramo\<name>.sli` of the content folder, laid out as the stock roads are:
 //! a roadway of lanes (one texture across it), a kerb and a footway each side, height
 //! profiles for the ground and the wheels, and a `[path]` for every lane and footway. The
 //! textures it names are copied beside it (with their `.cfg` / `.surf` sidecars), so it
 //! works on any machine the map goes to.
 //!
-//! Junction styles (`openMapper\road_styles.json` of the content folder) say, per road
+//! Junction styles (`Tramo\road_styles.json` of the content folder) say, per road
 //! type, how large its junctions' corners are and whether they get lights and zebra
 //! crossings by themselves; the same file keeps each road type's traffic rules (see
 //! [`crate::road_rules`]) and the rows of objects its roads are built with (see
@@ -122,11 +122,14 @@ pub struct RoadSpec {
     pub roadway_shade: f32,
     /// Old asphalt: the roadway's picture greyed, with darker patched strips and repairs.
     pub roadway_worn: bool,
+    /// Cycle lanes, parking bays and the buses' lanes painted on it.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub strips: Vec<crate::road_strips::Strip>,
 }
 
 impl Default for RoadSpec {
     fn default() -> Self {
-        RoadSpec { name: String::new(), lanes_fwd: 1, lanes_back: 1, lane_width: 3.5, median: 0.0, median_raised: false, footway: 3.0, footway_right: None, kerb: 0.15, pocket: 0.0, roadway_tex: PathBuf::new(), footway_tex: PathBuf::new(), footway_right_tex: PathBuf::new(), median_tex: PathBuf::new(), marked: false, markings: Vec::new(), left_hand: false, shoulder: [0.0; 2], verge: [0.0; 2], verge_tex: PathBuf::new(), roadway_tile: 0.0, roadway_shade: 1.0, roadway_worn: false }
+        RoadSpec { name: String::new(), lanes_fwd: 1, lanes_back: 1, lane_width: 3.5, median: 0.0, median_raised: false, footway: 3.0, footway_right: None, kerb: 0.15, pocket: 0.0, roadway_tex: PathBuf::new(), footway_tex: PathBuf::new(), footway_right_tex: PathBuf::new(), median_tex: PathBuf::new(), marked: false, markings: Vec::new(), left_hand: false, shoulder: [0.0; 2], verge: [0.0; 2], verge_tex: PathBuf::new(), roadway_tile: 0.0, roadway_shade: 1.0, roadway_worn: false, strips: Vec::new() }
     }
 }
 
@@ -212,6 +215,9 @@ impl RoadSpec {
     /// How far along the road the painted roadway texture runs before it repeats (m): about
     /// ten, a whole number of the first dashed line's periods so its dashes go on unbroken.
     pub fn mark_period(&self) -> f32 {
+        if let Some(l) = crate::road_strips::period(&self.strips) {
+            return l;
+        }
         let first = self.markings.iter().filter(|m| matches!(m.style, MarkStyle::Dashed | MarkStyle::SolidDashed)).map(|m| (m.dash + m.gap).max(0.5)).next().unwrap_or(10.0);
         (first * (10.0 / first).round().max(1.0)).clamp(2.0, 40.0)
     }
@@ -231,12 +237,18 @@ impl RoadSpec {
     /// The roadway gets a texture of its own: painted lines, or its picture laid at its real
     /// size, shaded or worn.
     pub fn painted(&self) -> bool {
-        self.marked || self.roadway_tile > 0.0 || self.roadway_worn || (self.roadway_shade - 1.0).abs() > 0.01
+        self.marked || !self.strips.is_empty() || self.roadway_tile > 0.0 || self.roadway_worn || (self.roadway_shade - 1.0).abs() > 0.01
+    }
+
+    /// One of the map generator's, named by its cross-section.
+    fn generated(&self) -> bool {
+        self.file_stem().starts_with("rn_")
     }
 
     fn roadway_tex_name(&self) -> String {
         if self.painted() {
-            format!("{}_lines.bmp", self.file_stem())
+            // (a generated map has a hundred and more of these: compressed, a sixth of the size)
+            format!("{}_lines.{}", self.file_stem(), if self.generated() { "dds" } else { "bmp" })
         } else {
             self.roadway_tex.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default()
         }
@@ -284,8 +296,9 @@ impl RoadSpec {
     pub fn painted_roadway(&self) -> Option<image::RgbaImage> {
         let img = omsi_texture::decode_file(&self.roadway_tex).ok()?;
         let src = image::RgbaImage::from_raw(img.width as u32, img.height as u32, img.rgba.clone())?;
-        let (w, h) = (1024usize, 512usize);
         let len = self.mark_period();
+        // (a longer piece of road in the picture, for bays and signs: as sharp as ten metres are)
+        let (w, h) = (1024usize, if len > 20.0 { 1024usize } else { 512 });
         let mut buf = if self.roadway_tile > 0.0 { self.tiled_roadway(&src, w, h, len) } else { image::imageops::resize(&src, w as u32, h as u32, image::imageops::FilterType::Triangle) };
         if self.roadway_worn {
             self.wear(&mut buf, len);
@@ -297,6 +310,7 @@ impl RoadSpec {
                 }
             }
         }
+        crate::road_strips::paint(&mut buf, &self.strips, len, |x| self.roadway_u(x));
         for m in &self.markings {
             let period = self.dash_period(m);
             for (x, dashed) in m.lines_at() {
@@ -329,29 +343,28 @@ impl RoadSpec {
         let rw = self.roadway_width().max(0.5);
         let t = self.roadway_tile.max(0.5);
         let ty = len / (len / t).round().max(1.0);
-        let (sw, sh) = (src.width() as f32, src.height() as f32);
-        // (bilinear, wrapping round the source picture)
-        let at = |u: f32, v: f32| -> [f32; 3] {
-            let (x, y) = (u.rem_euclid(1.0) * sw - 0.5, v.rem_euclid(1.0) * sh - 0.5);
-            let (x0, y0) = (x.floor(), y.floor());
-            let (fx, fy) = (x - x0, y - y0);
-            let px = |i: f32, j: f32| src.get_pixel((i.rem_euclid(sw)) as u32 % src.width(), (j.rem_euclid(sh)) as u32 % src.height()).0;
-            let (a, b, c, d) = (px(x0, y0), px(x0 + 1.0, y0), px(x0, y0 + 1.0), px(x0 + 1.0, y0 + 1.0));
-            let mut o = [0.0; 3];
-            for k in 0..3 {
-                let top = a[k] as f32 * (1.0 - fx) + b[k] as f32 * fx;
-                let bot = c[k] as f32 * (1.0 - fx) + d[k] as f32 * fx;
-                o[k] = top * (1.0 - fy) + bot * fy;
-            }
-            o
+        // (bilinear, wrapping round the source picture: the two texels each side and how far
+        // between them, for every column and for each row)
+        let between = |u: f32, n: u32| -> (usize, usize, f32) {
+            let x = u.rem_euclid(1.0) * n as f32 - 0.5;
+            let x0 = x.floor();
+            let i = x0 as i64;
+            (i.rem_euclid(n as i64) as usize, (i + 1).rem_euclid(n as i64) as usize, x - x0)
         };
+        let columns: Vec<(usize, usize, f32)> = (0..w).map(|px| between((px as f32 + 0.5) / w as f32 * rw / t, src.width())).collect();
+        let row = src.width() as usize * 4;
+        let pic = src.as_raw();
         let mut out = image::RgbaImage::new(w as u32, h as u32);
-        for py in 0..h {
-            let along = (py as f32 + 0.5) / h as f32 * len;
-            for px in 0..w {
-                let across = (px as f32 + 0.5) / w as f32 * rw;
-                let c = at(across / t, along / ty);
-                out.put_pixel(px as u32, py as u32, image::Rgba([c[0] as u8, c[1] as u8, c[2] as u8, 255]));
+        for (py, line) in out.chunks_exact_mut(w * 4).enumerate() {
+            let (y0, y1, fy) = between((py as f32 + 0.5) / h as f32 * len / ty, src.height());
+            let (top, low) = (&pic[y0 * row..][..row], &pic[y1 * row..][..row]);
+            for (to, &(x0, x1, fx)) in line.chunks_exact_mut(4).zip(&columns) {
+                for k in 0..3 {
+                    let a = top[x0 * 4 + k] as f32 * (1.0 - fx) + top[x1 * 4 + k] as f32 * fx;
+                    let b = low[x0 * 4 + k] as f32 * (1.0 - fx) + low[x1 * 4 + k] as f32 * fx;
+                    to[k] = (a * (1.0 - fy) + b * fy) as u8;
+                }
+                to[3] = 255;
             }
         }
         out
@@ -423,7 +436,7 @@ impl RoadSpec {
         let own_median = mid > 0.0 && !self.median_tex.as_os_str().as_encoded_bytes().is_empty();
         let raised = mid > 0.0 && self.median_raised;
         let rv = self.roadway_v();
-        let mut s = format!("File created with openMapper\n\n[friendlyname]\n{}\n\n", self.name.trim());
+        let mut s = format!("File created with Tramo\n\n[friendlyname]\n{}\n\n", self.name.trim());
         // the ground and the wheels: footways high, the roadway low
         let height = |s: &mut String, a: f32, b: f32, h: f32| {
             let _ = write!(s, "[heightprofile]\n{}\n{}\n{}\n{}\n\n", num(a), num(b), num(h), num(h));
@@ -564,14 +577,50 @@ impl RoadSpec {
         s
     }
 
+    /// Its file from the content folder. A road type of one's own made under the old name is
+    /// written again where it is (the roads of the maps refer to it there).
+    pub fn rel(&self, content: &Path) -> String {
+        let stem = self.file_stem();
+        let at = |folder: &str| format!("Splines\\{folder}\\{stem}.sli");
+        let (new, old) = (at(crate::own::FOLDER), at(crate::own::OLD));
+        let there = |rel: &str| omsi_cfg::resolve_path(content, rel).is_file();
+        if !self.generated() && !there(&new) && there(&old) { old } else { new }
+    }
+
+    /// Write many, a processor's core each (painting their roadways is what takes long): what
+    /// [`write`](Self::write) gives for each, in order.
+    pub fn write_all(specs: &[RoadSpec], content: &Path) -> Vec<anyhow::Result<String>> {
+        let next = std::sync::atomic::AtomicUsize::new(0);
+        let work = || {
+            let mut got = Vec::new();
+            loop {
+                let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let Some(s) = specs.get(i) else { return got };
+                got.push((i, s.write(content)));
+            }
+        };
+        let n = std::thread::available_parallelism().map_or(2, |n| n.get()).min(8).min(specs.len());
+        let mut out: Vec<_> = std::thread::scope(|sc| {
+            let hands: Vec<_> = (0..n).map(|_| sc.spawn(work)).collect();
+            hands.into_iter().flat_map(|h| h.join().unwrap_or_default()).collect()
+        });
+        out.sort_by_key(|(i, _)| *i);
+        out.into_iter().map(|(_, r)| r).collect()
+    }
+
     /// Write it into the content folder with its textures; returns its relative path
-    /// (`Splines\openMapper\<name>.sli`).
+    /// (`Splines\Tramo\<name>.sli`).
     pub fn write(&self, content: &Path) -> anyhow::Result<String> {
         anyhow::ensure!(self.lanes_fwd + self.lanes_back > 0, "a road needs a lane");
         anyhow::ensure!(self.roadway_tex.is_file(), "the roadway texture is missing");
-        let dir = content.join("Splines").join("openMapper");
+        let rel = self.rel(content);
+        let path = omsi_cfg::resolve_path(content, &rel);
+        let dir = path.parent().unwrap_or(content);
         let tex_dir = dir.join("texture");
         std::fs::create_dir_all(&tex_dir)?;
+        // (road types written side by side share these)
+        static COPY: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        let copying = COPY.lock().unwrap_or_else(|e| e.into_inner());
         for t in [&self.roadway_tex, &self.footway_tex, &self.footway_right_tex, &self.median_tex, &self.verge_tex].into_iter().filter(|t| t.is_file()) {
             let name = t.file_name().unwrap();
             if t.parent() != Some(tex_dir.as_path()) {
@@ -585,14 +634,20 @@ impl RoadSpec {
                 }
             }
         }
-        let stem = self.file_stem();
+        drop(copying);
         if self.painted() {
             let img = self.painted_roadway().ok_or_else(|| anyhow::anyhow!("the roadway texture could not be read"))?;
-            image::DynamicImage::ImageRgba8(img).to_rgb8().save(tex_dir.join(self.roadway_tex_name()))?;
+            let to = tex_dir.join(self.roadway_tex_name());
+            if self.generated() {
+                let (w, h) = img.dimensions();
+                let packed = crate::packed::Packed::opaque(img);
+                crate::doc::safe::write_atomic(&to, &crate::import3d::textures::dds_of(w, h, b"DXT1", &packed.levels))?;
+            } else {
+                image::DynamicImage::ImageRgba8(img).to_rgb8().save(to)?;
+            }
         }
-        let path = dir.join(format!("{stem}.sli"));
         crate::doc::safe::write_atomic(&path, &omsi_cfg::encode_text(&self.sli().replace('\n', "\r\n")))?;
-        Ok(format!("Splines\\openMapper\\{stem}.sli"))
+        Ok(rel)
     }
 }
 
@@ -634,7 +689,7 @@ pub struct Styles {
 
 impl Styles {
     fn path(content: &Path) -> PathBuf {
-        content.join("openMapper").join("road_styles.json")
+        crate::own::dir(content).join("road_styles.json")
     }
 
     pub fn load(content: &Path) -> Styles {
@@ -730,8 +785,8 @@ mod tests {
         let spec = RoadSpec { name: "Main street 4".into(), lanes_fwd: 2, lanes_back: 2, lane_width: 3.25, median: 1.0, footway: 2.5, kerb: 0.15, roadway_tex: tex, footway_tex: side, ..Default::default() };
         let content = dir.join("content");
         let rel = spec.write(&content).unwrap();
-        assert_eq!(rel, "Splines\\openMapper\\Main_street_4.sli");
-        let path = content.join("Splines/openMapper/Main_street_4.sli");
+        assert_eq!(rel, "Splines\\Tramo\\Main_street_4.sli");
+        let path = content.join("Splines/Tramo/Main_street_4.sli");
         let s = omsi_scenery::Spline::load(&path).unwrap();
         // four car lanes (two each way), two footways
         let cars: Vec<_> = s.paths.iter().filter(|p| p.kind == 0).collect();
@@ -742,7 +797,7 @@ mod tests {
         let half = spec.roadway_width() / 2.0;
         assert!((half - 7.0).abs() < 1e-6);
         assert!(s.profiles.iter().any(|p| p.points.iter().any(|q| (q.x - half).abs() < 1e-3)));
-        assert!(content.join("Splines/openMapper/texture/asph.png").is_file());
+        assert!(content.join("Splines/Tramo/texture/asph.png").is_file());
         let _ = std::fs::remove_dir_all(dir);
     }
 
@@ -790,13 +845,13 @@ mod tests {
         spec.median_tex = mk("g.png", 100);
         let content = dir.join("content");
         spec.write(&content).unwrap();
-        let s = omsi_scenery::Spline::load(&content.join("Splines/openMapper/Avenue.sli")).unwrap();
+        let s = omsi_scenery::Spline::load(&content.join("Splines/Tramo/Avenue.sli")).unwrap();
         assert_eq!(s.paths.iter().filter(|p| p.kind == 0).count(), 4);
         // one footway only, on the right
         let walks: Vec<_> = s.paths.iter().filter(|p| p.kind == 1).collect();
         assert_eq!(walks.len(), 1);
         assert!(walks[0].start[0] > 0.0);
-        assert!(content.join("Splines/openMapper/texture/g.png").is_file());
+        assert!(content.join("Splines/Tramo/texture/g.png").is_file());
         // an old spec file (before these fields) still reads
         let old: RoadSpec = serde_json::from_str("{\"name\":\"x\",\"lanes_fwd\":1,\"lanes_back\":1}").unwrap();
         assert_eq!(old.footway_right(), old.footway);
@@ -815,7 +870,7 @@ mod tests {
         let spec = RoadSpec { name: "Uneven".into(), lanes_fwd: 2, lanes_back: 3, lane_width: 3.0, median: 2.0, median_raised: true, footway: 2.0, roadway_tex: mk("a.png", 80), footway_tex: mk("f.png", 150), median_tex: mk("g.png", 100), ..Default::default() };
         let content = dir.join("content");
         spec.write(&content).unwrap();
-        let s = omsi_scenery::Spline::load(&content.join("Splines/openMapper/Uneven.sli")).unwrap();
+        let s = omsi_scenery::Spline::load(&content.join("Splines/Tramo/Uneven.sli")).unwrap();
         let half = spec.roadway_width() / 2.0;
         let (ml, mr) = spec.median_edges();
         // the strip stands between the ways: three lanes left of it, two right, none on it
@@ -847,7 +902,7 @@ mod tests {
         assert!((spec.total_width() - (7.0 + 3.0 + 4.0)).abs() < 1e-6);
         let content = dir.join("content");
         spec.write(&content).unwrap();
-        let s = omsi_scenery::Spline::load(&content.join("Splines/openMapper/Bay.sli")).unwrap();
+        let s = omsi_scenery::Spline::load(&content.join("Splines/Tramo/Bay.sli")).unwrap();
         // the two through lanes and the pocket's, with the road's way, right of the roadway's edge (3.5)
         let cars: Vec<_> = s.paths.iter().filter(|p| p.kind == 0).collect();
         assert_eq!(cars.len(), 3);
@@ -883,8 +938,8 @@ mod tests {
         assert_eq!(img.get_pixel(img.width() / 4, 3).0[0], 80);
         let content = dir.join("content");
         spec.write(&content).unwrap();
-        assert!(content.join("Splines/openMapper/texture/Lined_lines.bmp").is_file());
-        let s = omsi_scenery::Spline::load(&content.join("Splines/openMapper/Lined.sli")).unwrap();
+        assert!(content.join("Splines/Tramo/texture/Lined_lines.bmp").is_file());
+        let s = omsi_scenery::Spline::load(&content.join("Splines/Tramo/Lined.sli")).unwrap();
         assert!(s.textures[0].file.eq_ignore_ascii_case("Lined_lines.bmp"), "{}", s.textures[0].file);
         // a dashed line's dashes come a whole number to the texture
         let d = Marking { style: MarkStyle::Dashed, dash: 3.0, gap: 6.0, ..Default::default() };
@@ -904,8 +959,8 @@ mod tests {
         assert_eq!(st.piece("splines\\a.sli"), Some("Sceneryobjects\\x.sco"));
         // the file kept by the first versions (the plain map of styles) still loads
         let dir = std::env::temp_dir().join(format!("om-styles-{}", std::process::id()));
-        std::fs::create_dir_all(dir.join("openMapper")).unwrap();
-        std::fs::write(dir.join("openMapper/road_styles.json"), "{\"splines\\\\a.sli\": {\"corner\": 2.0, \"lights\": true, \"crossings\": false, \"junctions\": true}}").unwrap();
+        std::fs::create_dir_all(dir.join("Tramo")).unwrap();
+        std::fs::write(dir.join("Tramo/road_styles.json"), "{\"splines\\\\a.sli\": {\"corner\": 2.0, \"lights\": true, \"crossings\": false, \"junctions\": true}}").unwrap();
         assert!(Styles::load(&dir).get("splines\\a.sli").lights);
         st.save(&dir).unwrap();
         assert_eq!(Styles::load(&dir).piece("splines\\a.sli"), Some("Sceneryobjects\\x.sco"));

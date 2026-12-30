@@ -532,7 +532,7 @@ pub struct Editor {
     /// properties panel asks on every frame of a drag, and walking a map of a hundred
     /// thousand things for it was most of the frame.
     links_cache: Option<(u64, i64, (Option<(TileKey, i64)>, Vec<(TileKey, i64)>))>,
-    /// The selected openMapper object's source, and its mesh being edited (Tab).
+    /// The selected Tramo object's source, and its mesh being edited (Tab).
     pub mesh: Option<crate::meshedit::Session>,
     /// The selected custom shape, and its vertices being edited (Tab).
     pub shape: Option<crate::shape_edit::Session>,
@@ -566,7 +566,7 @@ pub struct Editor {
     /// The last click on something with Select, and when (a second soon on a road: its chain).
     last_click: Option<(Sel, Instant)>,
     last_mesh_click: Option<(crate::meshedit::Hit, Instant)>,
-    /// openMapper's junctions whose arms changed: their plates are made again before the
+    /// Tramo's junctions whose arms changed: their plates are made again before the
     /// open history step is closed (the next tick, which has the models).
     pending_rebuild: Vec<i64>,
     /// Junctions made while laying a ring: one beside a junction made before is never folded
@@ -718,6 +718,8 @@ pub struct Editor {
     pub road_type: Option<String>,
     road_start: Option<(Anchor, bool)>,
     road_plan: Option<(Vec<Seg>, f64, f64, Option<Anchor>)>,
+    /// A whole street design is being laid: the ground under all of it is seen to at its end.
+    designing: bool,
     pub follow_ground: bool,
     /// The terrain brush keeps the ground from coming up through a road (off: it edits the
     /// ground under and beside roads as anywhere else).
@@ -1014,6 +1016,7 @@ impl Default for Editor {
             road_type: None,
             road_start: None,
             road_plan: None,
+            designing: false,
             follow_ground: true,
             keep_ground_under_roads: true,
             auto_junctions: true,
@@ -1926,7 +1929,7 @@ fn ends_facing(doc: &Document, centre: DVec2, reach: f64) -> Vec<crate::junction
     found.into_iter().map(|f| f.1).collect()
 }
 
-/// A junction openMapper made (and can make again): `Sceneryobjects\openMapper\<map>\junction_<id>.sco`.
+/// A junction Tramo made (and can make again): `Sceneryobjects\Tramo\<map>\junction_<id>.sco`.
 /// A junction plate's helper points (x, forward, height, heading out) and whether it stands
 /// at a height of its own: from its model, or, for a plate made in this very build and not
 /// loaded yet, read from its file.
@@ -1941,7 +1944,7 @@ pub(crate) fn plate_helpers(content: &std::path::Path, assets: &mut Assets, file
 
 pub fn is_own_junction(file: &str) -> bool {
     let f = file.to_lowercase();
-    f.contains("\\openmapper\\") && f.contains("junction_")
+    crate::own::made(&f).is_some_and(|m| m.contains("junction_"))
 }
 
 /// A heading to the nearest whole 15 degrees.
@@ -1973,6 +1976,8 @@ mod shapes;
 pub use shapes::*;
 
 #[cfg(test)]
+mod design_tests;
+#[cfg(test)]
 mod tests;
 
 // (Editor's methods, by what they do)
@@ -1995,6 +2000,7 @@ pub mod preset_tool;
 pub mod multi_tool;
 mod ring;
 mod road_edits;
+mod road_top;
 mod terrain;
 mod terrain_tools;
 mod tiles;

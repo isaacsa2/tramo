@@ -16,7 +16,7 @@ use crate::install::Roots;
 
 /// `signalroutes.cfg` in OMSI 2's layout.
 pub fn text(routes: &[SignalRoute]) -> String {
-    let mut o = String::from("-----------------------\nSignal Routes File\n-----------------------\n\nCreated with openMapper\n\n");
+    let mut o = String::from("-----------------------\nSignal Routes File\n-----------------------\n\nCreated with Tramo\n\n");
     for (i, r) in routes.iter().enumerate() {
         let _ = write!(o, "   {i}:\n[signalroute]\n{}\n\n[signal]\n{}\n{}\n\n", r.kind, r.signal.0, r.signal.1);
         for e in &r.entries {
@@ -158,7 +158,7 @@ mod tests {
             return;
         };
         let _map = crate::timetable::tests::one_map();
-        let roots = Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("openmapper-no-content") };
+        let roots = Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("tramo-no-content") };
         for m in ["Grundorf", "Berlin-Spandau"] {
             let dir = omsi.join("maps").join(m);
             let Ok(f) = omsi_cfg::CfgFile::read(dir.join("signalroutes.cfg")) else { continue };

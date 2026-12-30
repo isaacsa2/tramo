@@ -1,6 +1,6 @@
 //! Plane geometry shared by every stage.
 //!
-//! Conventions (the same as openMapper's and OMSI's):
+//! Conventions (the same as Tramo's and OMSI's):
 //! * world metres, x east, y north;
 //! * a heading is degrees clockwise from north: `dir(0) = (0, 1)`, `dir(90) = (1, 0)`;
 //! * "right" of a heading is 90° clockwise of it;

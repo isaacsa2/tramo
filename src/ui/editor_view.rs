@@ -263,6 +263,9 @@ pub(super) fn menu_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, c
                 if menu_item(ui, Icon::Bookmark, tr("Saved views…"), "Ctrl+1…9", true) {
                     st.views.open = !st.views.open;
                 }
+                if menu_item(ui, Icon::Tiles, tr("Weight of the map…"), "", ed.doc.is_some()) {
+                    st.weight.open = !st.weight.open;
+                }
                 if menu_item(ui, Icon::Focus, tr("Go to selection"), &key(Cmd::Focus), ed.selected.is_some()) {
                     actions.push(Action::FocusSelection);
                 }
@@ -382,7 +385,7 @@ pub(super) fn menu_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, c
                             actions.push(Action::SetGraphicsApi(a));
                         }
                     }
-                    ui.label(RichText::new(tr("DirectX 12 is the usual choice on Windows; if the chosen API cannot start, Tramo falls back to the automatic one. Takes effect after a restart (OPENMAPPER_BACKEND=dx12 for one run).")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("DirectX 12 is the usual choice on Windows; if the chosen API cannot start, Tramo falls back to the automatic one. Takes effect after a restart (TRAMO_BACKEND=dx12 for one run).")).small().color(pal().text_dim));
                 });
                 ui.menu_button(icons::labelled(Icon::Quality, tr("Graphics quality")), |ui| {
                     let now = crate::render::quality::Quality::from_code(&prefs.graphics);

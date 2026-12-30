@@ -12,7 +12,7 @@
 //! junction's. Optionally it gets lights that turn red for the cars only when somebody asks
 //! ([`crate::signal_plan::Template::OnRequest`]), with their heads.
 //!
-//! It is one of openMapper's junctions: it is made again, given lights or taken out (made
+//! It is one of Tramo's junctions: it is made again, given lights or taken out (made
 //! again with no crossing: the road is joined across) in its properties as any is.
 
 use glam::{DVec2, DVec3};

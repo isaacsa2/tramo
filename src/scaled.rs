@@ -309,8 +309,8 @@ mod tests {
         let omsi = dir.join("omsi");
         let obj = omsi.join("Sceneryobjects").join("T");
         std::fs::create_dir_all(obj.join("model")).unwrap();
-        let cube = openmapper_mesh::primitives::Primitive::Cube { size: glam::Vec3::ONE }.build();
-        let (x, _) = openmapper_mesh::export::to_x(&cube, &[openmapper_mesh::Material::default()]);
+        let cube = tramo_mesh::primitives::Primitive::Cube { size: glam::Vec3::ONE }.build();
+        let (x, _) = tramo_mesh::export::to_x(&cube, &[tramo_mesh::Material::default()]);
         std::fs::write(obj.join("model").join("box.x"), x).unwrap();
         let sco = "[friendlyname]\nBox\n\n[mesh]\nbox.x\n\n[maplight]\n1\n2\n3\n1\n1\n1\n5\n";
         std::fs::write(obj.join("box.sco"), omsi_cfg::encode_text(&sco.replace('\n', "\r\n"))).unwrap();
@@ -328,7 +328,7 @@ mod tests {
         // scaled again by a half: the original back
         assert_eq!(variant(&roots, &rel, DVec3::splat(0.5)).unwrap(), "Sceneryobjects\\T\\box.sco");
 
-        // a map saved by an earlier openMapper names a copy OMSI 2 cannot read: opened, it
+        // a map saved by an earlier Tramo names a copy OMSI 2 cannot read: opened, it
         // names one it can, made beside it
         let mut doc = crate::selection::tests::flat_map(1);
         let old = "Sceneryobjects\\T\\box~s1.5_1.5_1.5.sco";

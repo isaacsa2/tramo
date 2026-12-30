@@ -332,8 +332,8 @@ pub fn parse(f: &CfgFile) -> Hof {
     h
 }
 
-/// What every file openMapper writes says (another one of the name in `HOFs` is left alone).
-pub const MARK: &str = "Created with openMapper";
+/// What every file Tramo writes says (another one of the name in `HOFs` is left alone).
+pub const MARK: &str = "Created with Tramo";
 
 /// The file's text, in the stock files' layout.
 pub fn text(h: &Hof) -> String {

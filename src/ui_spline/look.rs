@@ -295,7 +295,7 @@ mod tests {
     /// (saved from the spline editor while the preview shows it).
     #[test]
     fn the_preview_reads_the_file_again_when_it_is_written() {
-        let base = std::env::temp_dir().join(format!("openmapper-look-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("tramo-look-{}", std::process::id()));
         let (omsi, content) = (base.join("OMSI 2"), base.join("content"));
         std::fs::create_dir_all(content.join("Splines/mine")).unwrap();
         std::fs::create_dir_all(&omsi).unwrap();

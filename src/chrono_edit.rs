@@ -368,7 +368,7 @@ mod tests {
 
     #[test]
     fn a_thing_is_taken_out_of_a_patch() {
-        let dir = std::env::temp_dir().join(format!("openmapper-takeout-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-takeout-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let mut add = Tile::default();
         add.objects.push(MapObject { file: "a.sco".into(), id: 50, ..Default::default() });
@@ -389,7 +389,7 @@ mod tests {
     /// the scenario's again afterwards, the map as it was.
     #[test]
     fn a_session_puts_the_scenario_back_with_what_was_placed() {
-        let dir = std::env::temp_dir().join(format!("openmapper-session-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-session-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let mut doc = crate::selection::tests::flat_map(1);
         crate::selection::tests::add_object(&mut doc, (0, 0), 1, 10.0, 10.0);
@@ -438,7 +438,7 @@ mod tests {
     /// map's things taken away or of another type.
     #[test]
     fn patches_read_back_as_written() {
-        let dir = std::env::temp_dir().join(format!("openmapper-patch-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-patch-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let mut add = Tile::default();
         add.objects.push(MapObject { file: "Sceneryobjects\\a.sco".into(), id: 50, pos: [1.0, 2.0, 0.0], ..Default::default() });

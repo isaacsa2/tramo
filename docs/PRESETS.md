@@ -7,16 +7,16 @@ presets by category.
 
 ## Where they are kept
 
-Each preset is a folder of its own in `<content>/openMapper/presets/` (the content folder is
+Each preset is a folder of its own in `<content>/Tramo/presets/` (the content folder is
 openOMSI's, outside every map; the game never reads this one). The folder's name is the preset's
 id: favourites and the recently used remember it by that, so renaming a preset leaves the folder
 as it is. `toolbox.json` beside the folders holds the favourites and the recently used.
 
-A deleted preset goes to `<content>/openMapper/bin/presets/`, from where it can be moved back.
+A deleted preset goes to `<content>/Tramo/bin/presets/`, from where it can be moved back.
 
 Presets kept as "Groups for other maps" by Tramo 0.3 and earlier
-(`<content>/openMapper/groups/*.map`) become presets of the category "Groups" the first time the
-toolbox runs; their files go to `<content>/openMapper/bin/groups/`.
+(`<content>/Tramo/groups/*.map`) become presets of the category "Groups" the first time the
+toolbox runs; their files go to `<content>/Tramo/bin/groups/`.
 
 ## The files
 

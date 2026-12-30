@@ -1142,7 +1142,7 @@ msgstr "bloco"
 msgid "no .terrain file: flat"
 msgstr "sem arquivo .terrain: plano"
 
-#: src/check.rs src/ui/editor_view.rs src/ui_edit.rs
+#: src/check.rs src/ui/editor_view.rs src/ui_edit.rs src/ui_weight.rs
 msgid "objects"
 msgstr "objetos"
 
@@ -1906,7 +1906,7 @@ msgstr "A seleção"
 msgid "What can be done to what is selected"
 msgstr "O que se pode fazer com a seleção"
 
-#: src/ctx_menu/draw.rs src/import3d/dialog.rs src/ui_find.rs
+#: src/ctx_menu/draw.rs src/import3d/dialog.rs src/ui_find.rs src/ui_weight.rs
 msgid "Object"
 msgstr "Objeto"
 
@@ -1958,7 +1958,7 @@ msgstr "Mais: digite mais do nome"
 msgid "Nothing found"
 msgstr "Nada encontrado"
 
-#: src/ctx_menu/draw.rs src/ctx_menu/items.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_find.rs src/ui_geo.rs
+#: src/ctx_menu/draw.rs src/ctx_menu/items.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_find.rs src/ui_geo.rs src/ui_weight.rs
 msgid "Tile"
 msgstr "Bloco"
 
@@ -4759,8 +4759,8 @@ msgid "Where in the content folder's Sceneryobjects the object goes"
 msgstr "Onde o objeto fica em Sceneryobjects da pasta de conteúdo"
 
 #: src/import3d/dialog.rs
-msgid "Back to openMapper\\Imported"
-msgstr "Voltar para openMapper\\Imported"
+msgid "Back to Tramo\\Imported"
+msgstr "Voltar para Tramo\\Imported"
 
 #: src/import3d/dialog.rs
 msgid "Collision"
@@ -4774,7 +4774,7 @@ msgstr "ônibus e carros batem nele"
 msgid "Its meshes are its collision mesh too, and it stands fixed: for walls, kiosks, barriers. Off for what vehicles pass through or over (signs high up, decals)."
 msgstr "Suas malhas também são sua malha de colisão, e ele fica fixo: para muros, quiosques, barreiras. Desligue para o que os veículos atravessam ou passam por cima (placas no alto, decalques)."
 
-#: src/import3d/dialog.rs src/ui/right_panel.rs src/ui_assets.rs src/ui_retexture.rs src/ui_shape.rs src/ui_spline/look.rs
+#: src/import3d/dialog.rs src/ui/right_panel.rs src/ui_assets.rs src/ui_retexture.rs src/ui_shape.rs src/ui_spline/look.rs src/ui_weight.rs
 msgid "Textures"
 msgstr "Texturas"
 
@@ -5473,6 +5473,66 @@ msgstr "caixas de correio"
 #: src/mapgen/furniture.rs
 msgid "bicycle stands"
 msgstr "bicicletários"
+
+#: src/mapgen/furniture.rs
+msgid "picnic tables"
+msgstr "mesas de piquenique"
+
+#: src/mapgen/furniture.rs
+msgid "telephone boxes"
+msgstr "orelhões e cabines telefônicas"
+
+#: src/mapgen/furniture.rs
+msgid "advertising pillars"
+msgstr "colunas de anúncios"
+
+#: src/mapgen/furniture.rs
+msgid "billboards"
+msgstr "outdoors"
+
+#: src/mapgen/furniture.rs
+msgid "waste containers"
+msgstr "caçambas e contêineres de lixo"
+
+#: src/mapgen/furniture.rs
+msgid "planters"
+msgstr "floreiras"
+
+#: src/mapgen/furniture.rs
+msgid "street cabinets"
+msgstr "armários de rua"
+
+#: src/mapgen/furniture.rs
+msgid "vending machines"
+msgstr "máquinas automáticas"
+
+#: src/mapgen/furniture.rs
+msgid "statues"
+msgstr "estátuas"
+
+#: src/mapgen/furniture.rs
+msgid "flagpoles"
+msgstr "mastros"
+
+#: src/mapgen/furniture.rs
+msgid "charging points"
+msgstr "carregadores de carro elétrico"
+
+#: src/mapgen/furniture.rs
+msgid "clocks"
+msgstr "relógios"
+
+#: src/mapgen/furniture.rs
+msgid "shelters"
+msgstr "abrigos"
+
+#: src/mapgen/furniture.rs
+msgid "fountains"
+msgstr "fontes"
+
+#: src/mapgen/furniture.rs
+msgid "parked cars"
+msgstr "carros estacionados"
 
 #: src/mapgen/ground.rs
 msgid "fields"
@@ -7002,8 +7062,8 @@ msgid "Auto (the best the system has)"
 msgstr "Auto (o melhor que o sistema tem)"
 
 #: src/ui/dialogs.rs
-msgid "Takes effect after a restart. If the chosen API cannot start, Tramo falls back to Auto. OPENMAPPER_BACKEND=dx12 sets it for one run."
-msgstr "Vale após reiniciar. Se a API escolhida não conseguir iniciar, o Tramo recorre ao Auto. OPENMAPPER_BACKEND=dx12 a define para uma só execução."
+msgid "Takes effect after a restart. If the chosen API cannot start, Tramo falls back to Auto. TRAMO_BACKEND=dx12 sets it for one run."
+msgstr "Vale após reiniciar. Se a API escolhida não conseguir iniciar, o Tramo recorre ao Auto. TRAMO_BACKEND=dx12 a define para uma só execução."
 
 #: src/ui/dialogs.rs
 msgid "Quality"
@@ -7493,6 +7553,10 @@ msgid "Saved views…"
 msgstr "Vistas salvas…"
 
 #: src/ui/editor_view.rs src/ui_palette.rs
+msgid "Weight of the map…"
+msgstr "Peso do mapa…"
+
+#: src/ui/editor_view.rs src/ui_palette.rs
 msgid "Go to selection"
 msgstr "Ir para a seleção"
 
@@ -7621,8 +7685,8 @@ msgid "A big or very detailed map is lighter with fewer tiles: the others load a
 msgstr "Um mapa grande ou muito detalhado fica mais leve com menos blocos: os demais carregam quando você vai até lá"
 
 #: src/ui/editor_view.rs
-msgid "DirectX 12 is the usual choice on Windows; if the chosen API cannot start, Tramo falls back to the automatic one. Takes effect after a restart (OPENMAPPER_BACKEND=dx12 for one run)."
-msgstr "O DirectX 12 é a escolha usual no Windows; se a API escolhida não conseguir iniciar, o Tramo recorre à automática. Vale após reiniciar (OPENMAPPER_BACKEND=dx12 para uma só execução)."
+msgid "DirectX 12 is the usual choice on Windows; if the chosen API cannot start, Tramo falls back to the automatic one. Takes effect after a restart (TRAMO_BACKEND=dx12 for one run)."
+msgstr "O DirectX 12 é a escolha usual no Windows; se a API escolhida não conseguir iniciar, o Tramo recorre à automática. Vale após reiniciar (TRAMO_BACKEND=dx12 para uma só execução)."
 
 #: src/ui/editor_view.rs
 msgid "Graphics quality"
@@ -7910,7 +7974,7 @@ msgstr "Clique em um bloco; Shift+clique acrescenta mais. Grava o chão e cada o
 msgid "Chosen:"
 msgstr "Escolhidos:"
 
-#: src/ui/left_panel.rs
+#: src/ui/left_panel.rs src/ui_weight.rs
 msgid "On the map"
 msgstr "No mapa"
 
@@ -8584,7 +8648,7 @@ msgstr "Direção (rumo)"
 msgid "Distance between two copies; 0: one object only"
 msgstr "Distância entre duas cópias; 0: um objeto só"
 
-#: src/ui/right_panel.rs src/ui_mesh.rs
+#: src/ui/right_panel.rs src/ui_mesh.rs src/ui_weight.rs
 msgid "Count"
 msgstr "Quantidade"
 
@@ -8664,7 +8728,7 @@ msgstr "Mostrados no objeto (@ inicia nova linha)"
 msgid "Model"
 msgstr "Modelo"
 
-#: src/ui/right_panel.rs
+#: src/ui/right_panel.rs src/ui_weight.rs
 msgid "Triangles"
 msgstr "Triângulos"
 
@@ -8676,7 +8740,7 @@ msgstr "Partes"
 msgid "Part"
 msgstr "Parte"
 
-#: src/ui/right_panel.rs src/ui_shape.rs
+#: src/ui/right_panel.rs src/ui_shape.rs src/ui_weight.rs
 msgid "triangles"
 msgstr "triângulos"
 
@@ -9350,8 +9414,8 @@ msgid "Move to Tramo's bin"
 msgstr "Mover para a lixeira do Tramo"
 
 #: src/ui/welcome.rs
-msgid "Its folder goes into openMapper\\bin in the content folder, from where it can be put back by hand"
-msgstr "A pasta dele vai para openMapper\\bin na pasta de conteúdo, de onde pode ser recuperada à mão"
+msgid "Its folder goes into Tramo\\bin in the content folder, from where it can be put back by hand"
+msgstr "A pasta dele vai para Tramo\\bin na pasta de conteúdo, de onde pode ser recuperada à mão"
 
 #: src/ui/welcome.rs
 msgid "Double-click a map to open it. Maps of OMSI 2 are saved as a copy into openOMSI's content folder; the original stays untouched."
@@ -9482,8 +9546,8 @@ msgid "Delete the asset?"
 msgstr "Excluir o recurso?"
 
 #: src/ui_assets.rs
-msgid "Its folder goes into Tramo's bin in the content folder (openMapper\\bin), from where it can be put back by hand. Maps that use it show it missing."
-msgstr "A pasta dele vai para a lixeira do Tramo na pasta de conteúdo (openMapper\\bin), de onde pode ser recuperada à mão. Mapas que o usam o mostrarão como ausente."
+msgid "Its folder goes into Tramo's bin in the content folder (Tramo\\bin), from where it can be put back by hand. Maps that use it show it missing."
+msgstr "A pasta dele vai para a lixeira do Tramo na pasta de conteúdo (Tramo\\bin), de onde pode ser recuperada à mão. Mapas que o usam o mostrarão como ausente."
 
 #: src/ui_calendar.rs
 msgid "Calendar and place"
@@ -12993,7 +13057,7 @@ msgstr "A câmera sobre o meio do bloco"
 msgid "Nothing on the map has this IDCode."
 msgstr "Nada no mapa tem este IDCode."
 
-#: src/ui_find.rs
+#: src/ui_find.rs src/ui_weight.rs
 msgid "kinds"
 msgstr "tipos"
 
@@ -20906,8 +20970,8 @@ msgid "Delete preset"
 msgstr "Excluir predefinição"
 
 #: src/ui_toolbox.rs
-msgid "goes to Tramo's bin (content/openMapper/bin/presets), where it can be taken back from."
-msgstr "vai para a lixeira do Tramo (content/openMapper/bin/presets), de onde pode ser recuperada."
+msgid "goes to Tramo's bin (content/Tramo/bin/presets), where it can be taken back from."
+msgstr "vai para a lixeira do Tramo (content/Tramo/bin/presets), de onde pode ser recuperada."
 
 #: src/ui_toolbox.rs
 msgid "Move the preset to the bin"
@@ -22712,6 +22776,38 @@ msgstr "Depois na lista"
 #: src/ui_views.rs
 msgid "Take the view now instead"
 msgstr "Usar a vista atual no lugar"
+
+#: src/ui_weight.rs
+msgid "Weight of the map"
+msgstr "Peso do mapa"
+
+#: src/ui_weight.rs
+msgid "What the game has to draw most of: many of one heavy model cost more than one of each. A lighter model or fewer of them near each other help the frame rate."
+msgstr "O que o jogo mais tem de desenhar: muitos de um modelo pesado custam mais que um de cada. Um modelo mais leve, ou menos deles perto uns dos outros, ajuda nos quadros por segundo."
+
+#: src/ui_weight.rs
+msgid "Reading the models…"
+msgstr "Lendo os modelos…"
+
+#: src/ui_weight.rs
+msgid "By object"
+msgstr "Por objeto"
+
+#: src/ui_weight.rs
+msgid "By tile"
+msgstr "Por bloco"
+
+#: src/ui_weight.rs
+msgid "Count again"
+msgstr "Contar de novo"
+
+#: src/ui_weight.rs
+msgid "Look at it"
+msgstr "Ir até lá"
+
+#: src/ui_weight.rs
+msgid "Look at one of them"
+msgstr "Ir até um deles"
 
 #: src/ui_xform.rs
 msgid "Keep proportions"

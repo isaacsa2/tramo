@@ -339,9 +339,9 @@ impl ChronoWindow {
             scan(&crate::doc::safe::own_path(&doc.chrono_root(), "Chrono"), &mut v);
             v
         });
-        // OPENMAPPER_CHRONO_EDIT=<n>: the properties of scenario n open (checks)
+        // TRAMO_CHRONO_EDIT=<n>: the properties of scenario n open (checks)
         if self.editing.is_none() && self.contents.is_none() {
-            if let Some(s) = std::env::var("OPENMAPPER_CHRONO_EDIT").ok().and_then(|n| n.parse::<usize>().ok()).and_then(|n| list.get(n)) {
+            if let Some(s) = std::env::var("TRAMO_CHRONO_EDIT").ok().and_then(|n| n.parse::<usize>().ok()).and_then(|n| list.get(n)) {
                 self.editing = Some(Edit { dir: s.dir.clone(), title: s.title.clone(), description: s.description.clone(), start: s.cfg.start_date, end: s.cfg.end_date, lines: s.cfg.deactivate_lines.clone(), tickets: s.cfg.ticket_pack.clone(), money: s.cfg.money_system.clone() });
                 self.date = s.cfg.start_date.max(self.date.min(1));
             }
@@ -550,7 +550,7 @@ impl ChronoWindow {
                     crate::chrono_edit::patches(if own.is_dir() { &own } else { &e.dir }, doc_ref)
                 });
                 let total: usize = contents.iter().map(|(_, _, t)| t.objects.len() + t.splines.iter().filter(|s| !s.deleted).count() + t.chrono_changes.len()).sum();
-                egui::CollapsingHeader::new(RichText::new(format!("{} ({total})", tr("What it changes"))).strong()).id_salt("chrono contents").default_open(std::env::var_os("OPENMAPPER_CHRONO_EDIT").is_some()).show(ui, |ui| {
+                egui::CollapsingHeader::new(RichText::new(format!("{} ({total})", tr("What it changes"))).strong()).id_salt("chrono contents").default_open(std::env::var_os("TRAMO_CHRONO_EDIT").is_some()).show(ui, |ui| {
                     egui::ScrollArea::vertical().id_salt("chrono contents list").max_height(220.0).show(ui, |ui| {
                         let name = |f: &str| lib.find(f).map(|a| a.name.clone()).unwrap_or_else(|| f.rsplit('\\').next().unwrap_or(f).to_string());
                         for (k, file, t) in contents.iter() {
@@ -746,8 +746,8 @@ impl ChronoWindow {
                 self.begin_session(ed, &dir, &root);
             }
         }
-        // OPENMAPPER_CHRONO_SESSION=1 with OPENMAPPER_CHRONO_EDIT: its things on the map (checks)
-        if self.session.is_none() && !self.checked && std::env::var_os("OPENMAPPER_CHRONO_SESSION").is_some() {
+        // TRAMO_CHRONO_SESSION=1 with TRAMO_CHRONO_EDIT: its things on the map (checks)
+        if self.session.is_none() && !self.checked && std::env::var_os("TRAMO_CHRONO_SESSION").is_some() {
             self.checked = true;
             if let Some(e) = &self.editing {
                 let dir = e.dir.clone();
@@ -867,7 +867,7 @@ mod tests {
     /// every scenario, the new one with them; the installation is not written to.
     #[test]
     fn a_new_scenario_goes_into_the_maps_own_copy() {
-        let base = std::env::temp_dir().join(format!("openmapper-chrono-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("tramo-chrono-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let (src, own) = (base.join("install"), base.join("content"));
         std::fs::create_dir_all(src.join("Chrono").join("0100_A")).unwrap();
@@ -890,7 +890,7 @@ mod tests {
             return;
         }
         let _map = crate::timetable::tests::one_map();
-        let content = std::env::temp_dir().join(format!("openmapper-chrono-e2e-{}", std::process::id()));
+        let content = std::env::temp_dir().join(format!("tramo-chrono-e2e-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&content);
         let roots = crate::install::Roots { omsi: omsi.clone(), content: content.clone() };
         let doc = crate::doc::Document::load(&roots, &cfg, |_| {}).unwrap();
@@ -925,7 +925,7 @@ mod tests {
             return;
         }
         let _map = crate::timetable::tests::one_map();
-        let content = std::env::temp_dir().join(format!("openmapper-chrono-session-{}", std::process::id()));
+        let content = std::env::temp_dir().join(format!("tramo-chrono-session-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&content);
         let roots = crate::install::Roots { omsi: omsi.clone(), content: content.clone() };
         let doc = crate::doc::Document::load(&roots, &cfg, |_| {}).unwrap();

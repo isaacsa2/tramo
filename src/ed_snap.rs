@@ -271,7 +271,7 @@ mod tests {
         doc.tiles.get_mut(&(0, 0)).unwrap().tile.splines.last_mut().unwrap().pos[2] = 0.31;
         let mut ed = Editor::default();
         ed.open(doc);
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut object_model = crate::assets::ObjectModel::default();
         object_model.lo = Vec3::new(-5.0, -1.0, -2.0);
         object_model.hi = Vec3::new(1.0, 1.0, 2.0);

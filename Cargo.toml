@@ -1,6 +1,6 @@
 [package]
 name = "tramo"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2024"
 rust-version = "1.93"
 license = "AGPL-3.0-only"
@@ -35,12 +35,12 @@ glam = "0.30"
 # custom shapes cut into triangles between their vertices (src/shape.rs): the constrained
 # Delaunay triangulation openOMSI's geometry already builds with
 spade = "2"
-# openMapper's own polygon meshes: primitives, booleans, modifiers, UVs, baking, export
-openmapper-mesh = { path = "crates/mesh" }
+# Tramo's own polygon meshes: primitives, booleans, modifiers, UVs, baking, export
+tramo-mesh = { path = "crates/mesh" }
 # the map generator's road network designer (src/mapgen): OSM in, a road design out
-openmapper-roadnet = { path = "crates/roadnet" }
+tramo-roadnet = { path = "crates/roadnet" }
 # editing one map together (src/collab): the connection, and openOMSI's own Cloudflare tunnel
-openmapper-collab = { path = "crates/collab" }
+tramo-collab = { path = "crates/collab" }
 omsi-net = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
 bytemuck = { version = "1", features = ["derive"] }
 pollster = "1.0"

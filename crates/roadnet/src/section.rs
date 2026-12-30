@@ -35,7 +35,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::geom::{self, V2};
 use crate::input::{Input, Region};
-use crate::streets::{Ring, Sidewalk, Street, StreetNet};
+use crate::streets::{Bays, Ring, Sidewalk, Street, StreetNet};
 use crate::topo::Kind;
 
 /// How the two directions are parted.
@@ -99,6 +99,18 @@ pub enum Surface {
 pub struct Side {
     /// Paved shoulder / parking strip / gutter outside the outer lane, level with it (m).
     pub shoulder: f64,
+    /// Of the shoulder, beside the outer lane: a cycle lane (m, 0: none), and its colour
+    /// (none: the asphalt's own).
+    #[serde(default)]
+    pub bike: f64,
+    #[serde(default)]
+    pub bike_colour: Option<[u8; 3]>,
+    /// Of the shoulder, outside the cycle lane: a parking lane (m, 0: none), and how the cars
+    /// stand in it.
+    #[serde(default)]
+    pub parking: f64,
+    #[serde(default)]
+    pub bays: Bays,
     /// Kerb height (m); 0: no kerb (the roadway runs out into the verge).
     pub kerb: f64,
     /// A strip between the kerb and the sidewalk (grass, or gravel) (m, 0: none).
@@ -110,6 +122,18 @@ pub struct Side {
 }
 
 impl Side {
+    /// The cycle and parking lanes held to what is left of the shoulder (a street squeezed by
+    /// its neighbour): the parking lane goes first, then the cycle lane.
+    fn settle(&mut self) {
+        if self.parking > 0.0 && self.bike + self.parking > self.shoulder + 1e-6 {
+            let left = self.shoulder - self.bike;
+            self.parking = if left >= bay_depth(self.bays) * 0.88 { left } else { 0.0 };
+        }
+        if self.bike > self.shoulder + 1e-6 {
+            self.bike = if self.shoulder >= MIN_BIKE { self.shoulder } else { 0.0 };
+        }
+    }
+
     /// From the roadway's edge (outside the shoulder) to the outer edge of everything (m).
     pub fn outside(&self) -> f64 {
         self.verge + self.sidewalk
@@ -128,6 +152,10 @@ pub struct Section {
     /// The median's width between the two roadways (m, 0 when none).
     pub median_width: f64,
     pub sides: [Side; 2],
+    /// The bus lanes among `lanes_fwd` and `lanes_back`: bit i, the i-th from the left as its
+    /// drivers see it.
+    #[serde(default)]
+    pub bus: [u16; 2],
     pub surface: Surface,
     pub markings: Markings,
     /// The style it was made in (a name for the app and the logs: "msk-avenue", "de-street"…).
@@ -163,6 +191,7 @@ impl Section {
         let mut s = self.clone();
         s.sides.swap(0, 1);
         std::mem::swap(&mut s.lanes_fwd, &mut s.lanes_back);
+        s.bus.swap(0, 1);
         s
     }
 }
@@ -293,7 +322,7 @@ impl Style {
             centre_wide: if matches!(class, StyleClass::Service | StyleClass::Track | StyleClass::Ring) { Line::None } else { Line::Double },
             edges,
             lane_lines: Line::Dashed,
-            yellow_centre: region == Region::NorthAmerica,
+            yellow_centre: matches!(region, Region::NorthAmerica | Region::LatinAmerica),
             trees: false,
         }
     }
@@ -522,6 +551,31 @@ fn build_catalogue() -> Vec<Style> {
     v.push(s(Track, "us-dirt-road", "Dirt road.").surf(Dirt).verge(0.5, 1.0, Grass));
     v.push(s(Ring, "us-roundabout", "Roundabout: kerbs, a concrete sidewalk round the outside.").walk(1.5, 2.0, Concrete, 2).verge(1.0, 2.0, Grass));
 
+    // ── Latin America (Brazil first of all: yellow between the two ways, white between lanes) ──
+    let r = Region::LatinAmerica;
+    let s = |c, n, a| Style::new(r, c, n, a);
+    v.push(s(Highway, "br-rodovia", "Dual carriageway: paved shoulders (acostamento), a grass central strip, edge lines.").gutter(2.5).median(M::Grass, 3.0, 30.0).verge(2.0, 4.0, Grass));
+    v.push(s(Main, "br-avenida-canteiro", "Avenue with a planted central strip (canteiro central), concrete sidewalks at the kerb.")
+        .w(1.3).lane(0.2).gutter(0.3).median(M::Grass, 2.0, 30.0).walk(3.0, 4.0, Concrete, 2).edges(None).trees());
+    v.push(s(Main, "br-avenida-calcadao", "Central avenue: wide patterned stone sidewalks (calçada portuguesa), a narrow kerbed central strip.")
+        .lane(0.3).gutter(0.3).median(M::Kerbed, 1.0, 4.0).walk(4.0, 5.0, PavingStones, 2).edges(None));
+    v.push(s(Main, "br-avenida-bairro", "District avenue: worn asphalt, cars parked on one side, concrete sidewalks.")
+        .lane(0.0).surf(AsphaltWorn).gutter(0.3).parking(2.2, 1).walk(2.5, 3.5, Concrete, 2).median(M::Kerbed, 1.0, 4.0).edges(None));
+    v.push(s(Street, "br-rua-estacionamento", "District street: cars parked on both sides, concrete sidewalks at the kerb, no lines.")
+        .w(1.3).lane(0.0).surf(AsphaltWorn).parking(2.1, 2).walk(2.0, 2.5, Concrete, 2).centre(None, Double));
+    v.push(s(Street, "br-rua-arborizada", "Residential street with trees in a grass strip along the kerb.")
+        .lane(0.3).parking(2.1, 1).verge(1.5, 1.5, Grass).walk(1.5, 2.0, Concrete, 2).centre(None, Double).trees());
+    v.push(s(Street, "br-rua-linha-amarela", "Through street: dashed yellow centre line, concrete sidewalks.")
+        .lane(0.4).walk(2.0, 3.0, Concrete, 2));
+    v.push(s(Street, "br-rua-paralelepipedo", "Old street of granite setts (paralelepípedo), narrow sidewalks.")
+        .w(0.4).lane(0.0).surf(Sett).walk(1.5, 2.0, Concrete, 2).centre(None, None));
+    v.push(s(Service, "br-acesso", "Access road: worn asphalt, a concrete sidewalk on one side.").w(1.2).lane(0.0).surf(AsphaltWorn).walk(1.2, 1.5, Concrete, 1));
+    v.push(s(Service, "br-acesso-bloquete", "Condominium or car park access of concrete blocks (bloquete), no sidewalk.").lane(0.3).surf(PavingStones).kerb(0.1).walk(0.0, 0.0, Concrete, 0).verge(0.5, 1.0, Grass));
+    v.push(s(Service, "br-acesso-patio", "Way into a yard or a petrol station: concrete slabs, low kerbs, no sidewalk.").w(0.6).lane(0.4).surf(ConcreteSlabs).kerb(0.08).walk(0.0, 0.0, Concrete, 0).verge(0.0, 0.0, Grass));
+    v.push(s(Rural, "br-estrada", "Country road: yellow centre line, white edge lines, grass edges.").gutter(0.75).verge(1.5, 3.0, Grass).centre(Dashed, Double));
+    v.push(s(Track, "br-estrada-de-terra", "Dirt road.").surf(Dirt).verge(0.5, 1.0, Grass));
+    v.push(s(Ring, "br-rotatoria", "Roundabout (rotatória): kerbs, a concrete sidewalk round the outside, a grass island.").walk(2.0, 2.5, Concrete, 2));
+
     // ── Generic (anywhere else) ──
     let r = Region::Generic;
     let s = |c, n, a| Style::new(r, c, n, a);
@@ -594,7 +648,7 @@ pub fn usual_lanes(kind: Kind, region: Region, divided: bool, link: bool) -> u8 
         },
         Kind::Primary => match region {
             PostSoviet => if divided { 3 } else { 2 },
-            NorthAmerica => 2,
+            NorthAmerica | LatinAmerica => 2,
             _ => if divided { 2 } else { 1 },
         },
         Kind::Secondary => match region {
@@ -603,6 +657,19 @@ pub fn usual_lanes(kind: Kind, region: Region, divided: bool, link: bool) -> u8 
         },
         Kind::Tertiary if divided && region == PostSoviet => 2,
         _ => 1,
+    }
+}
+
+/// The least cycle lane painted, and the usual one (m).
+const MIN_BIKE: f64 = 1.0;
+const USUAL_BIKE: f64 = 1.5;
+
+/// How wide a parking lane is, from the kerb (m).
+pub fn bay_depth(b: Bays) -> f64 {
+    match b {
+        Bays::Parallel => 2.0,
+        Bays::Diagonal => 4.2,
+        Bays::Perpendicular => 4.8,
     }
 }
 
@@ -853,6 +920,9 @@ pub fn sections_noted(net: &StreetNet, input: &Input) -> (Vec<Section>, Vec<Stri
         })
         .collect();
     let notes = squeeze(net, &mut secs);
+    for s in secs.iter_mut().flat_map(|s| s.sides.iter_mut()) {
+        s.settle();
+    }
     (secs, notes)
 }
 
@@ -1165,13 +1235,48 @@ fn make(net: &StreetNet, index: usize, st: &Street, g: &Group, region: Region, s
     }
     let gutter = if st.link { style.gutter.min(1.0) } else { style.gutter };
     let tagged = sane_lanes(st.lanes, oneway, kind);
+    // What OSM has at the kerbs: cycle lanes, parking lanes (none on motorways).
+    let mut bike = [0.0f64; 2];
+    let mut park = [0.0f64; 2];
+    let mut bays = [Bays::default(); 2];
+    if class != StyleClass::Highway && kind != Kind::Busway && !st.link {
+        for i in 0..2 {
+            let k = &st.kerbside[i];
+            bike[i] = k.bike.map_or(0.0, |w| q(w.unwrap_or(USUAL_BIKE).clamp(1.2, 2.5), 0.05));
+            if let Some(Some(b)) = k.parking {
+                bays[i] = b;
+                park[i] = bay_depth(b);
+            }
+        }
+    }
     let width = g.width.or(st.width).filter(|w| *w > 2.0);
+    // (a width too small for them beside lanes of the least width: the parking is beside the
+    // roadway, then the cycle lane is no lane of its own)
+    let strips = |bike: &[f64; 2], park: &[f64; 2]| if divided { (0..2).map(|i| bike[i] + park[i]).fold(0.0, f64::max) } else { bike.iter().chain(park).sum::<f64>() };
+    if let Some(w) = width {
+        let least = lo * match tagged {
+            Some((f, b)) if divided => f.max(b) as f64,
+            Some((f, b)) => (f + b) as f64,
+            None if oneway || divided => 1.0,
+            None => 2.0,
+        };
+        if w - strips(&bike, &park) < least {
+            park = [0.0; 2];
+        }
+        if w - strips(&bike, &park) < least {
+            bike = [0.0; 2];
+        }
+    }
+    let taken = strips(&bike, &park);
+    // (parked cars and cycles use the gutter: none beside theirs)
+    let gutters = [0, 1].map(|i| if bike[i] + park[i] > 0.0 { 0.0 } else { gutter });
+    let gutters_width = if divided { gutters[0] + gutter } else { gutters[0] + gutters[1] };
     let (f, b) = match (tagged, width) {
         (Some(l), _) => l,
         (None, Some(w)) => {
             // As many lanes of the kind's narrowest width as fit (what is left over is
             // shoulder or parking).
-            let room = w - 2.0 * gutter + 0.1;
+            let room = w - taken - gutters_width + 0.1;
             if oneway || divided {
                 let n = ((room / lo).floor().max(1.0) as u8).clamp(1, cap);
                 if oneway { (n, 0) } else { (n, n) }
@@ -1204,14 +1309,14 @@ fn make(net: &StreetNet, index: usize, st: &Street, g: &Group, region: Region, s
     let mut painted = if !divided && b > 0 && f >= 2 && b >= 2 { style.undivided_median } else { 0.0 };
 
     // Shoulders: gutter, parking, or what a `width` tag leaves over.
-    let mut sh = [gutter, gutter];
+    let mut sh = gutters;
     // Parking strips: not on links, divided or fast roads, busways or motorway-like roads; a
     // one-way street parks on one side only.
     let parking_ok = !st.link && !divided && kind != Kind::Busway && class != StyleClass::Highway && !st.maxspeed.is_some_and(|v| v >= 70.0);
     if let Some(w) = width {
         // Per carriageway when divided.
         let lanes_here = if divided { f.max(b) } else { f + b } as f64;
-        let mut room = w - 2.0 * gutter;
+        let mut room = w - taken - gutters_width;
         if painted > 0.0 && room - painted < lanes_here * lo {
             painted = 0.0;
         }
@@ -1219,23 +1324,36 @@ fn make(net: &StreetNet, index: usize, st: &Street, g: &Group, region: Region, s
         lw = q((room / lanes_here).clamp(lo, hi + 0.25), 0.05);
         let rest = (room - lanes_here * lw).max(0.0);
         let extra = if divided { rest.min(2.5) } else { (rest * 0.5).min(2.5) };
-        sh = [gutter + extra, gutter + extra];
-    } else if parking_ok && style.parking > 0.0 {
-        match style.parking_sides {
-            0 => {}
-            1 => {
-                let i = if u(31) < 0.5 { 0 } else { 1 };
-                sh[i] += style.parking;
-            }
-            _ if oneway => {
-                let i = if u(31) < 0.5 { 0 } else { 1 };
-                sh[i] += style.parking;
-            }
-            _ => {
-                sh[0] += style.parking;
-                sh[1] += style.parking;
+        sh = gutters.map(|g| g + extra);
+        // (what is left over is where cars stand, unless OSM says none do)
+        for i in 0..2 {
+            if parking_ok && park[i] == 0.0 && extra >= 1.9 && st.kerbside[i].parking != Some(None) {
+                park[i] = extra;
+                sh[i] -= extra;
             }
         }
+    } else if parking_ok && style.parking > 0.0 {
+        let i = if u(31) < 0.5 { 0 } else { 1 };
+        let by_style = match style.parking_sides {
+            0 => [false; 2],
+            1 => [i == 0, i == 1],
+            _ if oneway => [i == 0, i == 1],
+            _ => [true; 2],
+        };
+        // (a street OSM says something of on one side: nothing made up on the other)
+        let said = st.kerbside.iter().any(|k| k.parking.is_some());
+        for i in 0..2 {
+            if by_style[i] && !said && park[i] == 0.0 {
+                park[i] = style.parking;
+            }
+        }
+    }
+    for i in 0..2 {
+        // (a cycle lane runs along the gutter itself)
+        if bike[i] > 0.0 && park[i] == 0.0 {
+            sh[i] = sh[i].min(0.25);
+        }
+        sh[i] += bike[i] + park[i];
     }
 
     // A one-way motorway carriageway: the hard shoulder on the outside, a narrow one by the
@@ -1342,6 +1460,10 @@ fn make(net: &StreetNet, index: usize, st: &Street, g: &Group, region: Region, s
         verge = verge.min((cap - sidewalk).max(0.0));
         *side = Side {
             shoulder: sh[i],
+            bike: bike[i],
+            bike_colour: st.kerbside[i].bike_colour.unwrap_or(if region == Region::LatinAmerica { Some([150, 58, 48]) } else { None }).filter(|_| bike[i] > 0.0),
+            parking: park[i],
+            bays: bays[i],
             kerb,
             verge,
             verge_surface: style.verge_surface,
@@ -1372,7 +1494,14 @@ fn make(net: &StreetNet, index: usize, st: &Street, g: &Group, region: Region, s
         }
     };
 
-    Section { lanes_fwd: f, lanes_back: b, lane_width: lw, median, median_width, sides, surface, markings, style: style.name.to_string() }
+    // (a lane said that the street has not: the outermost it has)
+    let hold = |bits: u16, n: u8| {
+        let all = if n >= 16 { u16::MAX } else { (1u16 << n) - 1 };
+        if bits & !all != 0 && n > 0 { bits & all | 1 << (n - 1) } else { bits & all }
+    };
+    let bus = [hold(st.bus[0], f), hold(st.bus[1], b)];
+
+    Section { lanes_fwd: f, lanes_back: b, lane_width: lw, median, median_width, sides, bus, surface, markings, style: style.name.to_string() }
 }
 
 /// A roundabout's ring road: one-way, one lane (4.5 m) on rings under 20 m radius, two
@@ -1408,5 +1537,5 @@ fn ring_section(st: &Street, r: &Ring, region: Region, seed: u64, index: usize) 
     };
     let marked = matches!(surface, Surface::Asphalt | Surface::AsphaltWorn | Surface::Concrete);
     let markings = Markings { lanes: if lanes >= 2 && marked { Line::Dashed } else { Line::None }, ..Markings::default() };
-    Section { lanes_fwd: lanes, lanes_back: 0, lane_width: lw, median: Median::None, median_width: 0.0, sides, surface, markings, style: style.name.to_string() }
+    Section { lanes_fwd: lanes, lanes_back: 0, lane_width: lw, median: Median::None, median_width: 0.0, sides, bus: [0; 2], surface, markings, style: style.name.to_string() }
 }

@@ -1,4 +1,4 @@
-//! Names of the files openMapper makes, as OMSI 2 can open them: OMSI 2 reads its files
+//! Names of the files Tramo makes, as OMSI 2 can open them: OMSI 2 reads its files
 //! through the system's 8-bit code page, so a letter outside it (Cyrillic on a Western
 //! Windows, an accent on a Russian one) names a file it cannot find, and a name with dots
 //! before its extension (`lamp~s1.5_2_1.sco`) was not read either. A name made here has
@@ -161,7 +161,7 @@ mod tests {
     fn a_readable_name_has_one_dot_and_ascii() {
         assert!(readable("Sceneryobjects\\Shops\\comercio18.sco"));
         assert!(!readable("Sceneryobjects\\Shops\\comercio18~s1.876_1.436_1.876.sco"));
-        assert!(!readable("Splines\\openMapper\\road_bay_right_3.5m.sli"));
-        assert!(!readable("Sceneryobjects\\openMapper\\Улица\\a.sco"));
+        assert!(!readable("Splines\\Tramo\\road_bay_right_3.5m.sli"));
+        assert!(!readable("Sceneryobjects\\Tramo\\Улица\\a.sco"));
     }
 }

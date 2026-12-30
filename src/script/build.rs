@@ -96,11 +96,11 @@ pub fn spawn(dir: PathBuf, key: Option<PathBuf>, wake: egui::Context) -> Receive
 /// The map's Rust plugin: a new project from the Development Tools' template, beside the Lua one.
 pub fn create_rust(dir: &Path, map_folder: &str, friendly: &str) -> Result<(), String> {
     let id: String = format!("{}_rs", crate::script::project::plugin_name(map_folder)).chars().map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '_' }).collect();
-    oopc::templates::create_with(dir, &oopc::templates::NewProject { name: format!("{friendly} (Rust)"), id: format!("org.openmapper.{id}"), author: "openMapper".into(), rust: true, template: oopc::templates::Template::Hello })?;
+    oopc::templates::create_with(dir, &oopc::templates::NewProject { name: format!("{friendly} (Rust)"), id: format!("org.tramo.{id}"), author: "Tramo".into(), rust: true, template: oopc::templates::Template::Hello })?;
     // (the plugin is loaded on every map: it acts on this one only)
     let lib = dir.join("src").join("lib.rs");
     let text = std::fs::read_to_string(&lib).map_err(|e| e.to_string())?;
-    let note = format!("// The Rust plugin of the map {friendly} (openMapper: Map > Scripts). Build it there, or with\n// `oopc build`; the game loads plugins/{}.oop. It runs on every map: check\n// `omsi::api::map_name()` against \"{map_folder}\" before acting.\n\n", dir.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default());
+    let note = format!("// The Rust plugin of the map {friendly} (Tramo: Map > Scripts). Build it there, or with\n// `oopc build`; the game loads plugins/{}.oop. It runs on every map: check\n// `omsi::api::map_name()` against \"{map_folder}\" before acting.\n\n", dir.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default());
     std::fs::write(&lib, format!("{note}{text}")).map_err(|e| e.to_string())
 }
 

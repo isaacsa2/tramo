@@ -182,7 +182,7 @@ pub fn welcome(root: &mut egui::Ui, st: &mut UiState, prefs: &Prefs, omsi: Optio
                                             }
                                             if in_content {
                                                 ui.separator();
-                                                if ui.button(icons::labelled(Icon::Delete, tr("Move to Tramo's bin"))).on_hover_text(tr("Its folder goes into openMapper\\bin in the content folder, from where it can be put back by hand")).clicked() {
+                                                if ui.button(icons::labelled(Icon::Delete, tr("Move to Tramo's bin"))).on_hover_text(tr("Its folder goes into Tramo\\bin in the content folder, from where it can be put back by hand")).clicked() {
                                                     actions.push(Action::BinMap(cfg.clone()));
                                                     ui.close();
                                                 }

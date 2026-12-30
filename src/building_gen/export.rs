@@ -1,4 +1,4 @@
-//! A made building taken out of openMapper: as a Wavefront OBJ with its textures (as PNG), or
+//! A made building taken out of Tramo: as a Wavefront OBJ with its textures (as PNG), or
 //! as its UV layout to paint on.
 //!
 //! The layout is the packed one ([`super::uv::packed`]): every wall and roof plane an island
@@ -10,9 +10,9 @@
 use std::path::{Path, PathBuf};
 
 use glam::{Mat4, Vec2};
-use openmapper_mesh::bake::{self, BakeKind};
-use openmapper_mesh::export::{ExportObject, Format, Scene};
-use openmapper_mesh::{Material, Model, Part};
+use tramo_mesh::bake::{self, BakeKind};
+use tramo_mesh::export::{ExportObject, Format, Scene};
+use tramo_mesh::{Material, Model, Part};
 
 use crate::editable;
 use crate::i18n::tr;
@@ -61,7 +61,7 @@ pub fn export_obj(roots: &Roots, rel: &str, path: &Path) -> anyhow::Result<Vec<P
     let stem = Path::new(rel.rsplit('\\').next().unwrap_or("Building")).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
     let scene = Scene { objects: vec![ExportObject { name: stem, mesh: src.model.joined(), transform: Mat4::IDENTITY }], materials };
     let dir = out_dir.clone();
-    let mut written = openmapper_mesh::export::export(&scene, Format::Obj, path, &|n: &str| Some(dir.join(n)))?;
+    let mut written = tramo_mesh::export::export(&scene, Format::Obj, path, &|n: &str| Some(dir.join(n)))?;
     written.extend(pngs);
     Ok(written)
 }

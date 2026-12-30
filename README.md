@@ -60,8 +60,8 @@ a map straight away.
 ## Where it comes from
 
 Tramo is made from [openMapper](https://github.com/turbo-devv/openMapper) by turbo-devv and its
-contributors, who wrote most of it. Folders called `openMapper` inside a map and the content folder
-keep that name, so that maps made with either stay whole.
+contributors, who wrote most of it. Maps made with it open as they are: its
+objects and roads stay in their folders, and what is kept beside a map goes on under `Tramo`.
 
 [GNU AGPL v3 only](LICENSE), as openMapper and openOMSI. Copyright (c) 2026 openOMSI contributors
 and the authors of openMapper and Tramo. The interface is set in [Inter](https://rsms.me/inter/)

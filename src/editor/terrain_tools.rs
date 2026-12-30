@@ -346,7 +346,7 @@ mod tests {
     /// Assets that know one object, `Sceneryobjects\x.sco`: a square top 40 m across, 6 m
     /// over its foot, standing on the ground.
     fn hill_assets() -> Assets {
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut m = crate::assets::ObjectModel::default();
         m.lo = Vec3::new(-20.0, -20.0, 0.0);
         m.hi = Vec3::new(20.0, 20.0, 6.0);

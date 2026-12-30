@@ -335,7 +335,7 @@ impl App {
                 let x = match c { Cmd::XformMove => Xform::Move, Cmd::XformRotate => Xform::Rotate, _ => Xform::Scale };
                 // (Blender's G, in the Blender and OMSI key sets: the selection is taken hold of
                 // and follows the pointer at once; X, Y, Z lock it. Nothing selected: the
-                // handles come up instead, as openMapper has them)
+                // handles come up instead, as Tramo has them)
                 let grab = x == Xform::Move && matches!(Preset::of(&self.prefs.keys_set, self.prefs.omsi_controls), Preset::Omsi | Preset::Blender);
                 self.ed.include_parallel();
                 if grab {
@@ -475,11 +475,11 @@ impl App {
         }
     }
 
-    /// OPENMAPPER_FINGERS=file: fingers as its lines say, one a frame, also those written to it
+    /// TRAMO_FINGERS=file: fingers as its lines say, one a frame, also those written to it
     /// while the program runs (`down 1 200 300`, `move 1 200 250`, `up 1 200 250`, `rest`): the way to
     /// check the gestures where there is no touch screen.
     pub(super) fn finger_script(&mut self, el: &ActiveEventLoop, id: WindowId) {
-        let Some(file) = std::env::var_os("OPENMAPPER_FINGERS") else { return };
+        let Some(file) = std::env::var_os("TRAMO_FINGERS") else { return };
         let Some(line) = std::fs::read_to_string(file).ok().and_then(|t| t.lines().nth(self.fingers.script).map(str::to_string)) else { return };
         self.fingers.script += 1;
         self.last_input = Instant::now();

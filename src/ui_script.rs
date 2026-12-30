@@ -151,7 +151,7 @@ pub struct ScriptsUi {
     sign_key: String,
     message: Option<(String, bool)>,
     /// A project file to open, and whether to run, once the map is there (checks without a
-    /// person at the screen: OPENMAPPER_SCRIPTS).
+    /// person at the screen: TRAMO_SCRIPTS).
     pending: Option<(String, bool, Option<usize>)>,
 }
 
@@ -251,7 +251,7 @@ impl ScriptsUi {
                 p
             }
             (TabKind::Object, Lang::Lua) => lint::check(&tab.text, &lint::Context { modules: &[], object: true }),
-            (TabKind::Project(rel), Lang::Lua) if rel == "main.lua" || rel.starts_with("openmapper/") => Vec::new(),
+            (TabKind::Project(rel), Lang::Lua) if rel == "main.lua" || crate::own::renamed(rel).starts_with("tramo/") => Vec::new(),
             (_, Lang::Lua) => lint::check(&tab.text, &lint::Context { modules: &modules, object: false }),
             _ => Vec::new(),
         }

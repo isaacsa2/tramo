@@ -73,7 +73,7 @@ pub struct Importer {
     writing: Option<Job<Vec<anyhow::Result<Report>>>>,
     finished: Vec<anyhow::Result<Report>>,
     preview: Preview,
-    /// `OPENMAPPER_IMPORT` looked at (a check run opens the dialog on that file).
+    /// `TRAMO_IMPORT` looked at (a check run opens the dialog on that file).
     env_seen: bool,
 }
 
@@ -107,7 +107,7 @@ impl Importer {
     pub fn window(&mut self, ctx: &egui::Context, roots: Option<&Roots>) {
         if !self.env_seen {
             self.env_seen = true;
-            if let Some(f) = std::env::var_os("OPENMAPPER_IMPORT") {
+            if let Some(f) = std::env::var_os("TRAMO_IMPORT") {
                 self.open(vec![f.into()]);
             }
         }
@@ -347,7 +347,7 @@ fn options_ui(ui: &mut egui::Ui, cur: &mut Current, scene: &Scene) {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("Sceneryobjects\\").color(pal().text_dim));
                 ui.add(egui::TextEdit::singleline(&mut o.folder).desired_width(150.0)).on_hover_text(tr("Where in the content folder's Sceneryobjects the object goes"));
-                if icons::small(ui, Icon::Restart, tr("Back to openMapper\\Imported")).clicked() {
+                if icons::small(ui, Icon::Restart, tr("Back to Tramo\\Imported")).clicked() {
                     o.folder = DEFAULT_FOLDER.to_string();
                 }
             });

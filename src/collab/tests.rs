@@ -2,7 +2,7 @@
 
 use std::time::{Duration, Instant};
 
-use openmapper_collab::{Client, Event, Host, HostConfig, MapInfo, ID_BLOCK};
+use tramo_collab::{Client, Event, Host, HostConfig, MapInfo, ID_BLOCK};
 
 use super::codec;
 use super::sync::{all_states, Note, Sync};
@@ -60,8 +60,8 @@ fn session() -> (Host, Side, Side) {
     let mut doc = flat_map(0);
     for s in &w.states {
         match (s.part, s.data.as_deref()) {
-            (openmapper_collab::Part::Global, Some(b)) => assert!(codec::apply_global(&mut doc, b)),
-            (openmapper_collab::Part::Tile(x, y), Some(b)) => assert!(codec::apply_tile(&mut doc, (x, y), Some(b))),
+            (tramo_collab::Part::Global, Some(b)) => assert!(codec::apply_global(&mut doc, b)),
+            (tramo_collab::Part::Tile(x, y), Some(b)) => assert!(codec::apply_tile(&mut doc, (x, y), Some(b))),
             _ => {}
         }
     }
@@ -226,13 +226,13 @@ fn groups_are_shared() {
 
 #[test]
 fn a_guest_map_lands_in_a_folder_of_its_own() {
-    let content = std::env::temp_dir().join(format!("openmapper-collab-{}", std::process::id()));
+    let content = std::env::temp_dir().join(format!("tramo-collab-{}", std::process::id()));
     std::fs::create_dir_all(content.join("maps").join("Grundorf_multiplayer")).unwrap();
     let roots = crate::install::Roots { omsi: content.clone(), content: content.clone() };
     let doc = flat_map(1);
     let mut states = all_states(&doc);
     states.iter_mut().for_each(|s| s.version = 1);
-    let w = openmapper_collab::Welcome { you: openmapper_collab::Peer { id: 2, name: "B".into(), color: [0; 3], role: Default::default() }, map: MapInfo { folder: "../Grundorf".into(), name: "G".into() }, ids: (1, 2), peers: vec![], states, pass: String::new() };
+    let w = tramo_collab::Welcome { you: tramo_collab::Peer { id: 2, name: "B".into(), color: [0; 3], role: Default::default() }, map: MapInfo { folder: "../Grundorf".into(), name: "G".into() }, ids: (1, 2), peers: vec![], states, pass: String::new() };
     let g = super::guest_doc(&roots, &w).unwrap();
     // (the folder name sent cannot lead out of the maps; the one there already is left alone)
     assert_eq!(g.dir, content.join("maps").join("Grundorf_multiplayer2"));
@@ -242,7 +242,7 @@ fn a_guest_map_lands_in_a_folder_of_its_own() {
 
 #[test]
 fn two_editors_through_the_session() {
-    let content = std::env::temp_dir().join(format!("openmapper-collab-glue-{}", std::process::id()));
+    let content = std::env::temp_dir().join(format!("tramo-collab-glue-{}", std::process::id()));
     let roots = crate::install::Roots { omsi: content.clone(), content: content.clone() };
     let mut ana_ed = crate::editor::Editor::default();
     let mut doc = flat_map(2);
@@ -341,7 +341,7 @@ fn two_editors_through_the_session() {
     same(ana_ed.doc.as_ref().unwrap(), bruno_ed.doc.as_ref().unwrap());
     // (two different points of one tile: both are there, for both)
     assert_eq!(ana_ed.doc.as_ref().unwrap().tiles[&(0, 0)].terrain.heights[1..3], [11.0, 22.0]);
-    assert!(!bruno_ed.doc.as_ref().unwrap().dir.join("openMapper/conflicts").exists());
+    assert!(!bruno_ed.doc.as_ref().unwrap().dir.join("Tramo/conflicts").exists());
     // the same point: the one that came second is put back, and kept beside the map
     for (ed, h) in [(&mut ana_ed, 31.0), (&mut bruno_ed, 32.0)] {
         ed.history.begin("same point");
@@ -362,7 +362,7 @@ fn two_editors_through_the_session() {
     // (whichever reached the host first)
     let (loser, h) = if ana_ed.doc.as_ref().unwrap().tiles[&(0, 0)].terrain.heights[1] == 31.0 { (&bruno_ed, 31.0) } else { (&ana_ed, 32.0) };
     assert_eq!(bruno_ed.doc.as_ref().unwrap().tiles[&(0, 0)].terrain.heights[1], h);
-    let conflicts = loser.doc.as_ref().unwrap().dir.join("openMapper/conflicts");
+    let conflicts = loser.doc.as_ref().unwrap().dir.join("Tramo/conflicts");
     assert!(std::fs::read_dir(conflicts).unwrap().next().is_some());
     // a guest does not save; leaving lifts the next IDCode past every one in the map
     assert_eq!(ana.live().unwrap().peers.len(), 2);
@@ -377,7 +377,7 @@ fn two_editors_through_the_session() {
 fn hosting_without_a_password_only_when_chosen_and_never_on_the_internet() {
     let mut ed = crate::editor::Editor::default();
     let mut doc = flat_map(1);
-    doc.dir = std::env::temp_dir().join("openmapper-collab-open").join("maps").join("M");
+    doc.dir = std::env::temp_dir().join("tramo-collab-open").join("maps").join("M");
     ed.open(doc);
     let mut c = super::Collab { name: "Ana".into(), port: 0, lan: false, ..Default::default() };
     c.host(&mut ed);
@@ -393,7 +393,7 @@ fn hosting_without_a_password_only_when_chosen_and_never_on_the_internet() {
 
 #[test]
 fn an_edit_held_open_keeps_reading_and_puts_the_others_work_in_once_it_is_closed() {
-    let content = std::env::temp_dir().join(format!("openmapper-collab-held-{}", std::process::id()));
+    let content = std::env::temp_dir().join(format!("tramo-collab-held-{}", std::process::id()));
     let roots = crate::install::Roots { omsi: content.clone(), content: content.clone() };
     let mut ana_ed = crate::editor::Editor::default();
     let mut doc = flat_map(2);
@@ -430,7 +430,7 @@ fn an_edit_held_open_keeps_reading_and_puts_the_others_work_in_once_it_is_closed
         bruno_ed.history.commit();
     }
     for i in 0..600 {
-        bruno.live().unwrap().client.send(openmapper_collab::Msg::Say(format!("line {i}")));
+        bruno.live().unwrap().client.send(tramo_collab::Msg::Say(format!("line {i}")));
         if i % 50 == 0 {
             std::thread::sleep(Duration::from_millis(5));
         }
@@ -556,14 +556,14 @@ fn many_edits_at_once_end_the_same_and_lose_nothing() {
 fn a_guest_who_only_looks_on_has_every_edit_put_back() {
     let (h, mut ana, mut bruno) = session();
     // (Bruno is the second in)
-    h.set_role(2, openmapper_collab::Role::Viewer);
+    h.set_role(2, tramo_collab::Role::Viewer);
     std::thread::sleep(Duration::from_millis(100));
     bruno.edit((0, 0), |d| d.tiles.get_mut(&(0, 0)).unwrap().terrain.heights[0] = 2.0);
     bruno.edit((1, 0), |d| d.tiles.get_mut(&(1, 0)).unwrap().terrain.heights[0] = 2.0);
     settle(&mut ana, &mut bruno);
     same(&ana.doc, &bruno.doc);
     assert_eq!(bruno.doc.tiles[&(0, 0)].terrain.heights[0], 0.0);
-    assert!(bruno.notes.iter().any(|n| matches!(n, Note::TurnedDown { why: openmapper_collab::Why::ViewOnly, .. })));
+    assert!(bruno.notes.iter().any(|n| matches!(n, Note::TurnedDown { why: tramo_collab::Why::ViewOnly, .. })));
     // (nothing to keep of an edit that was never theirs to make)
     assert!(!bruno.notes.iter().any(|n| matches!(n, Note::Recovered(_))));
 }

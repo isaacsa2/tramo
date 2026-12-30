@@ -511,7 +511,7 @@ fn auto_arrows(gate: &[GateLane], ins: &[usize], kinds: u8, left_hand: bool) -> 
     let mut out = vec![0u8; gate.len()];
     // (an arm the traffic only leaves by, a one-way street out or lanes all turned to "out" in
     // the editor, has no lane coming in to give an arrow; 0.3.2 took the first of none and the
-    // junction window stopped openMapper)
+    // junction window stopped Tramo)
     if ins.is_empty() {
         return out;
     }

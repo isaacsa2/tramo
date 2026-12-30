@@ -193,7 +193,7 @@ impl Draft {
     }
 
     /// A junction where the roads meet near `at`: the free road ends within [`GATHER`] m that
-    /// run toward it, a road running past it cut in two, an openMapper junction there taken
+    /// run toward it, a road running past it cut in two, a Tramo junction there taken
     /// over (one the creator made is opened as it was). With no roads there, four arms of
     /// `road`.
     pub fn gather(doc: &Document, roots: Option<&Roots>, assets: &mut Assets, at: DVec2, road: Option<&str>) -> Draft {
@@ -207,7 +207,7 @@ impl Draft {
                     continue;
                 }
                 let lower = o.file.to_lowercase();
-                if !lower.contains("\\openmapper\\") {
+                if !crate::own::is_made(&lower) {
                     continue;
                 }
                 if let Some(d) = roots.filter(|_| super::is_creator_object(&lower)).and_then(|roots| Draft::open(doc, roots, k, o.id)) {
@@ -314,7 +314,7 @@ impl Draft {
 
     /// A junction drawn in the editor put down at `at`: each arm joins the free road end that
     /// lies near its end and runs its way (taking that road's way out, place and type, so they
-    /// meet), an openMapper junction there is taken the place of, and the roadway's height and
+    /// meet), a Tramo junction there is taken the place of, and the roadway's height and
     /// slope come from the roads joined (else the ground). Gives back how many roads it joined.
     pub fn attach(&mut self, doc: &Document, assets: &mut Assets, at: DVec2) -> usize {
         self.centre = at;
@@ -325,7 +325,7 @@ impl Draft {
                 let p = doc.object_world(k, o, true);
                 let lower = o.file.to_lowercase();
                 let stem = lower.rsplit('\\').next().unwrap_or("");
-                if (p.truncate() - at).length() < 15.0 && lower.contains("\\openmapper\\") && (stem.starts_with("junction_") || super::is_creator_object(&lower)) {
+                if (p.truncate() - at).length() < 15.0 && crate::own::is_made(&lower) && (stem.starts_with("junction_") || super::is_creator_object(&lower)) {
                     self.replaces.push((k, o.id));
                 }
             }
@@ -545,7 +545,7 @@ fn object_rel(doc: &Document, j: &Junction, asphalt: Option<&std::path::Path>) -
     asphalt.map(|p| p.display().to_string()).hash(&mut h);
     let name = format!("cj_{:012x}", h.finish() & 0xffff_ffff_ffff);
     let map = crate::editable::safe_name(&doc.dir.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "map".into()));
-    format!("Sceneryobjects\\openMapper\\{map}\\{name}\\{name}.sco")
+    format!("Sceneryobjects\\Tramo\\{map}\\{name}\\{name}.sco")
 }
 
 /// Write the junction's object (its mesh, paths, helpers, and what it was made from beside
@@ -561,9 +561,9 @@ pub fn write_object(roots: &Roots, doc: &Document, j: &Junction, asphalt: Option
 }
 
 /// The folder saved junctions are kept in, under the content folder.
-pub const SAVED: &str = "Sceneryobjects\\openMapper\\Junctions";
+pub const SAVED: &str = "Sceneryobjects\\Tramo\\Junctions";
 
-/// Where a junction saved under `name` is kept (`Sceneryobjects\openMapper\Junctions\<name>\<name>.sco`).
+/// Where a junction saved under `name` is kept (`Sceneryobjects\Tramo\Junctions\<name>\<name>.sco`).
 pub fn asset_rel(name: &str) -> String {
     let mut n = crate::editable::safe_name(name);
     // (the old editor's custom junctions are `cj_…`: a saved one is never taken for one)
@@ -575,21 +575,17 @@ pub fn asset_rel(name: &str) -> String {
 
 /// The junctions saved so far: (name, path relative to the content folder), by name.
 pub fn saved(roots: &Roots) -> Vec<(String, String)> {
-    let dir = omsi_cfg::resolve_path(&roots.content, SAVED);
-    let mut out: Vec<(String, String)> = std::fs::read_dir(&dir)
-        .map(|rd| {
-            rd.flatten()
-                .filter_map(|e| {
-                    let n = e.file_name().to_string_lossy().to_string();
-                    let sco = e.path().join(format!("{n}.sco"));
-                    Junction::spec_path(&sco).is_file().then(|| {
-                        let name = Junction::read(&sco).map(|j| j.name).filter(|x| !x.is_empty()).unwrap_or_else(|| n.clone());
-                        (name, format!("{SAVED}\\{n}\\{n}.sco"))
-                    })
-                })
-                .collect()
-        })
-        .unwrap_or_default();
+    let mut out: Vec<(String, String)> = Vec::new();
+    for at in [SAVED.to_string(), crate::own::before(SAVED)] {
+        for e in std::fs::read_dir(omsi_cfg::resolve_path(&roots.content, &at)).into_iter().flatten().flatten() {
+            let n = e.file_name().to_string_lossy().to_string();
+            let sco = e.path().join(format!("{n}.sco"));
+            if Junction::spec_path(&sco).is_file() {
+                let name = Junction::read(&sco).map(|j| j.name).filter(|x| !x.is_empty()).unwrap_or_else(|| n.clone());
+                out.push((name, format!("{at}\\{n}\\{n}.sco")));
+            }
+        }
+    }
     out.sort_by_key(|a| a.0.to_lowercase());
     out
 }
@@ -1051,7 +1047,7 @@ mod tests {
         doc.dir = roots.content.join("maps").join("CJ2");
         road(&mut doc, &rel, 1, DVec2::new(20.0, 150.0), DVec2::new(280.0, 150.0));
         // (a custom junction of the old editor stood near: an object like any other, left alone)
-        let old = "Sceneryobjects\\openMapper\\Junctions\\cj_Old\\cj_Old.sco";
+        let old = "Sceneryobjects\\Tramo\\Junctions\\cj_Old\\cj_Old.sco";
         doc.tiles.get_mut(&(0, 0)).unwrap().tile.objects.push(MapObject { file: old.into(), id: 50, pos: [160.0, 160.0, 0.0], ..Default::default() });
         let mut ed = Editor::default();
         ed.content_dir = Some(roots.content.clone());
@@ -1143,7 +1139,7 @@ mod tests {
         assert!(save_asset(&roots, &j, None).is_err());
         j.name = "cj_Market square".into();
         let at = save_asset(&roots, &j, None).unwrap();
-        assert!(at.starts_with("Sceneryobjects\\openMapper\\Junctions\\j_cj_Market"), "{at}");
+        assert!(at.starts_with("Sceneryobjects\\Tramo\\Junctions\\j_cj_Market"), "{at}");
         assert!(super::super::is_saved_junction(&at) && !super::super::is_creator_object(&at.to_lowercase()));
         let sco = roots.resolve(&at);
         let text = std::fs::read_to_string(&sco).unwrap();

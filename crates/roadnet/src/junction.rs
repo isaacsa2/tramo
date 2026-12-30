@@ -896,7 +896,7 @@ fn kind_of_street(net: &StreetNet, s: usize) -> Kind {
 
 /// A plain section for a street that has none (sections shorter than the streets).
 fn fallback_section(kind: Kind) -> Section {
-    let side = Side { shoulder: 0.0, kerb: 0.15, verge: 0.0, verge_surface: Surface::Grass, sidewalk: if kind.class() <= 1 { 2.0 } else { 0.0 }, sidewalk_surface: Surface::PavingStones };
+    let side = Side { shoulder: 0.0, kerb: 0.15, verge: 0.0, verge_surface: Surface::Grass, sidewalk: if kind.class() <= 1 { 2.0 } else { 0.0 }, sidewalk_surface: Surface::PavingStones, ..Default::default() };
     Section {
         lanes_fwd: 1,
         lanes_back: 1,
@@ -904,6 +904,7 @@ fn fallback_section(kind: Kind) -> Section {
         median: Median::None,
         median_width: 0.0,
         sides: [side, side],
+        bus: [0; 2],
         surface: Surface::Asphalt,
         markings: Markings::default(),
         style: "fallback".into(),
@@ -2446,7 +2447,8 @@ impl<'a> Designer<'a> {
         let mut outline: Vec<V2> = Vec::new();
         // (a corner gone wild between nearly parallel arms is left out, not drawn kilometres off)
         let lim = reach.iter().cloned().fold(0.0, f64::max) + carms.iter().map(|a| a.shift.abs() + a.right.max(-a.left)).fold(0.0, f64::max) + 30.0;
-        for k in 0..n {
+        // (a junction cut down to one arm by the map's edge has no corners: `finish` leaves it out)
+        for k in 0..plan.bends.len().min(n) {
             let j = (k + 1) % n;
             let (a, b) = (&carms[k], &carms[j]);
             let bend = &plan.bends[k];
@@ -2535,7 +2537,7 @@ impl<'a> Designer<'a> {
                 self.built[g] = Some(self.build(g));
             }
             let b = self.built[g].take().unwrap();
-            if b.j.arms.len() < 2 && !matches!(self.groups[g].kind, GKind::Ring(_)) {
+            if b.j.arms.len() < 2 {
                 // (fewer than two arms left: its streets join or end there)
                 for &nd in &self.groups[g].nodes {
                     self.group_of[nd] = None;

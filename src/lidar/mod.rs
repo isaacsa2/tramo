@@ -331,7 +331,7 @@ mod tests {
 
     #[test]
     fn lidar_gather_keeps_ground_and_tops() {
-        let dir = std::env::temp_dir().join(format!("openmapper-lidar-gather-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-lidar-gather-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let p = dir.join("g.xyz");
         // ground at 10 m with a car on it at (5, 5)

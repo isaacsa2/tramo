@@ -2,6 +2,7 @@
 //! with their junctions (the ground follows them), buildings, vegetation, stops. Everything is
 //! one undo step; what could not be laid is said in the report.
 
+use super::furniture::Prop;
 use glam::DVec2;
 use omsi_map::MapObject;
 
@@ -15,6 +16,7 @@ use crate::library::{Category, Library};
 /// Lay `plan` on the editor's map. `made` gives the model made for a building with none from
 /// the catalogue (its file as the map names it), or None to leave it out.
 pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, lib: &Library, plan: &Plan, opt: &Options, cat: &super::catalogue::Catalogue, lidar: Option<&crate::lidar::surface::Surface>, made: &mut dyn FnMut(&super::buildings::BuildingPlan) -> Option<String>) -> Report {
+    let _own = crate::hot::own_work();
     let mut rep = Report::default();
     if ed.doc.is_none() {
         return rep;
@@ -38,6 +40,7 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
         rep.water = crate::osm_water::apply(doc, &mut ed.history, &areas, &islands, 1.5);
     }
     let mut cover = crate::editor::PlateCover::default();
+    let mut top = Default::default();
     // 3. roads and junctions: the design laid as it is (each street's type made from its
     // cross-section, every street from one junction arm's end to the other's)
     if let Some(r) = &plan.roads {
@@ -52,9 +55,10 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
                     gravel: None,
                     concrete: None,
                     path: if opt.paths { path } else { String::new() },
+                    bus_word: r.bus_word.clone(),
                 };
                 let dr = ed.build_design(assets, roots, &r.design, &looks);
-                cover = dr.cover;
+                (cover, top) = (dr.cover, dr.top);
                 rep.roads = dr.pieces;
                 rep.junctions = dr.junctions;
                 rep.templates = dr.rings;
@@ -114,7 +118,7 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
                 None => continue,
             },
         };
-        if put(ed, roots, &rel, at, heading, 1.0) {
+        if put(ed, roots, &rel, at, heading, 1.0, None) {
             rep.buildings += 1;
         }
     }
@@ -126,21 +130,21 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
     for t in &plan.trees {
         if paving.iter().any(|(g, (lo, hi))| t.at.cmpge(*lo).all() && t.at.cmple(*hi).all() && g.contains(t.at)) { continue; }
         if cover.contains(t.at) { continue; }
-        if put(ed, roots, &t.rel, t.at, t.heading, t.scale) {
+        if put(ed, roots, &t.rel, t.at, t.heading, t.scale, None) {
             rep.trees += 1;
         }
     }
     // street lamps and furniture: the installation's model of each kind (a lamp made by
-    // openMapper where it has none: it glows and lights the ground at night)
-    let made_lamp = (!plan.props.is_empty() && !cat.props.iter().any(|(k, _)| *k == super::furniture::Prop::Lamp)).then(|| made_street_lamp(roots)).flatten();
+    // Tramo where it has none: it glows and lights the ground at night)
+    let made_lamp = (!plan.props.is_empty() && !cat.props.iter().any(|(k, _)| *k == Prop::Lamp)).then(|| made_street_lamp(roots)).flatten();
     let mut lamps: Vec<DVec2> = Vec::new();
     let mut arms: std::collections::HashMap<String, f64> = Default::default();
     for (i, p) in plan.props.iter().enumerate() {
         let models: Vec<&String> = cat.props.iter().filter(|(k, _)| *k == p.kind).map(|(_, r)| r).collect();
         let rel = match (p.kind, models.as_slice()) {
             // (one lamp model along every street, as a town has them)
-            (super::furniture::Prop::Lamp, [first, ..]) => (*first).clone(),
-            (_, []) if p.kind == super::furniture::Prop::Lamp => match &made_lamp {
+            (Prop::Lamp, [first, ..]) => (*first).clone(),
+            (_, []) if p.kind == Prop::Lamp => match &made_lamp {
                 Some(r) => r.clone(),
                 None => continue,
             },
@@ -149,18 +153,21 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
         };
         // (the design faces each prop toward its street; a model's front, a lamp's arm, is on
         // −y unless the model shows otherwise: a lamp's arm is where its bounds reach out to)
-        let front = if p.kind == super::furniture::Prop::Lamp { *arms.entry(rel.clone()).or_insert_with(|| lamp_arm(assets, &rel)) } else { 180.0 };
+        let front = if p.kind == Prop::Car {
+            // (a parked car stands the way its bay does)
+            0.0
+        } else if p.kind == Prop::Lamp { *arms.entry(rel.clone()).or_insert_with(|| lamp_arm(assets, &rel)) } else { 180.0 };
         let (at, heading) = (p.at, crate::roads::norm_deg(p.heading - front));
-        if cover.contains(at) && p.kind != super::furniture::Prop::Lamp {
+        if cover.contains(at) && p.kind != Prop::Lamp {
             continue;
         }
-        if p.kind == super::furniture::Prop::Lamp {
+        if p.kind == Prop::Lamp {
             if plan.buildings.iter().any(|b| super::buildings::inside(&b.outline, at)) || plan.water.iter().any(|w| super::buildings::inside(&w.outer, at)) {
                 continue;
             }
             lamps.push(at);
         }
-        if put(ed, roots, &rel, at, heading, 1.0) {
+        if put(ed, roots, &rel, at, heading, 1.0, top.at(at, p.street)) {
             rep.props += 1;
         }
     }
@@ -209,13 +216,13 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
 /// What the design paves, as a building may not stand on it: `roadway` the carriageways kerb
 /// to kerb and the junctions' outlines, `paved` that and the sidewalks and paths.
 struct Pavement {
-    roadway: openmapper_roadnet::props::Keepout,
-    paved: openmapper_roadnet::props::Keepout,
+    roadway: tramo_roadnet::props::Keepout,
+    paved: tramo_roadnet::props::Keepout,
 }
 
 impl Pavement {
     fn of(r: &super::roads::RoadPlan) -> Pavement {
-        use openmapper_roadnet as rn;
+        use tramo_roadnet as rn;
         let d = &r.design;
         let mut roadway = rn::props::Keepout::new();
         for st in &d.streets {
@@ -301,7 +308,8 @@ fn lamp_arm(assets: &mut Assets, rel: &str) -> f64 {
 
 /// One object put on the map where its tile is (none: left out). Whether it was put. A scale
 /// other than 1 puts a scaled copy of the type (in steps of a tenth, so a wood has few of them).
-fn put(ed: &mut Editor, roots: &crate::install::Roots, rel: &str, at: DVec2, heading: f64, scale: f64) -> bool {
+/// `on`: the height of the road's surface it stands on (None: on the ground).
+fn put(ed: &mut Editor, roots: &crate::install::Roots, rel: &str, at: DVec2, heading: f64, scale: f64, on: Option<f64>) -> bool {
     let step = (scale * 10.0).round() / 10.0;
     let file = if (step - 1.0).abs() > 0.05 { crate::scaled::variant(roots, rel, glam::DVec3::splat(step)).unwrap_or_else(|_| rel.to_string()) } else { rel.to_string() };
     let Some(doc) = ed.doc.as_mut() else { return false };
@@ -309,19 +317,20 @@ fn put(ed: &mut Editor, roots: &crate::install::Roots, rel: &str, at: DVec2, hea
     if !doc.tiles.contains_key(&k) {
         return false;
     }
+    let up = on.map_or(0.0, |z| z - doc.ground(at));
     let id = doc.new_id();
     let org = tile_origin(k);
-    let o = MapObject { file, id, pos: [at.x - org.x, at.y - org.y, 0.0], rot: [heading, 0.0, 0.0], ..Default::default() };
+    let o = MapObject { file, id, pos: [at.x - org.x, at.y - org.y, up], rot: [heading, 0.0, 0.0], ..Default::default() };
     let t = doc.tiles.get_mut(&k).unwrap();
     t.tile.objects.push(o);
     t.touch_content();
     true
 }
 
-/// The street lamp openMapper makes (`crate::signal_maker`), saved once in the content folder;
+/// The street lamp Tramo makes (`crate::signal_maker`), saved once in the content folder;
 /// how the map names it.
 fn made_street_lamp(roots: &crate::install::Roots) -> Option<String> {
-    let rel = "Sceneryobjects\\openMapper\\Props\\StreetLamp\\StreetLamp.sco".to_string();
+    let rel = "Sceneryobjects\\Tramo\\Props\\StreetLamp\\StreetLamp.sco".to_string();
     if !roots.resolve(&rel).is_file() {
         crate::editable::save(roots, &rel, &crate::signal_maker::street_lamp()).map_err(|e| log::warn!("street lamp: {e}")).ok()?;
     }

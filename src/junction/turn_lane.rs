@@ -1,4 +1,4 @@
-//! Turning lanes before openMapper's junctions, and medians that end there as kerbed islands.
+//! Turning lanes before Tramo's junctions, and medians that end there as kerbed islands.
 //!
 //! An arm given a left-turn lane (a right-turn lane where traffic keeps left) is cut back by the
 //! lane's taper and storage, and the plate reaches out along it to where its road now ends: the

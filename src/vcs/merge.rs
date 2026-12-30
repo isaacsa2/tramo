@@ -251,7 +251,7 @@ fn merge_tile(cx: &mut Ctx, rel: &str, k: TileKey, b: Option<&Tile>, m: &Tile, t
     tile
 }
 
-/// A merged tile written as openMapper writes a tile.
+/// A merged tile written as Tramo writes a tile.
 fn put_tile(repo: &Repo, mut t: Tile) -> anyhow::Result<String> {
     crate::doc::save::as_version_14(&mut t, 1.0);
     repo.put(&crate::doc::save::utf16(&crate::doc::tile_text(&t)))

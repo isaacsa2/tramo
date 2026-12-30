@@ -54,7 +54,7 @@ pub struct Source {
     /// An official orthophoto of a country or state (preferred where it has the place).
     #[serde(default)]
     pub ortho: bool,
-    /// Part of openMapper (not removable).
+    /// Part of Tramo (not removable).
     #[serde(skip)]
     pub builtin: bool,
 }
@@ -92,7 +92,7 @@ fn wms(base_url: &str, layer: &str) -> String {
     format!("{base_url}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS={layer}&STYLES=&SRS=EPSG:3857&BBOX={{bbox}}&WIDTH={{width}}&HEIGHT={{height}}&FORMAT=image/jpeg")
 }
 
-/// The sources openMapper knows by itself.
+/// The sources Tramo knows by itself.
 pub fn builtin() -> Vec<Source> {
     let keyed = |name: &str, url: &str, attribution: &str, max_zoom: u8, kind: Kind, link: &str, tile_px: u32| Source { kind, needs_key: true, key_link: link.into(), tile_px, ..base(name, url, attribution, max_zoom) };
     vec![
@@ -116,7 +116,7 @@ pub fn builtin() -> Vec<Source> {
     ]
 }
 
-/// The user's keys and own sources (part of openMapper's preferences, kept only on this
+/// The user's keys and own sources (part of Tramo's preferences, kept only on this
 /// computer).
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct GeoPrefs {

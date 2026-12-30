@@ -285,7 +285,7 @@ mod tests {
             "[texture]\r\na.bmp\r\n\r\n[profile]\r\n0\r\n[profilepnt]\r\n-4\r\n0\r\n0\r\n0.1\r\n[profilepnt]\r\n4\r\n0\r\n1\r\n0.1\r\n\r\n[path]\r\n0\r\n-2\r\n0\r\n3.5\r\n1\r\n\r\n[path]\r\n0\r\n2\r\n0\r\n3.5\r\n0\r\n",
         )
         .unwrap();
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), content.clone());
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), content.clone());
         let mut ed = Editor::default();
         ed.open(flat_map(1));
         ed.content_dir = Some(content.clone());

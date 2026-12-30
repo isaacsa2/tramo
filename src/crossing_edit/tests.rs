@@ -380,7 +380,7 @@ fn the_cycle_falls_back_to_the_longest_light() {
     assert_eq!(c2.cycle_len(), 55.0);
 }
 
-/// Saving copies the whole object folder into openMapper's own - its model, its textures and
+/// Saving copies the whole object folder into Tramo's own - its model, its textures and
 /// its script still beside the copy - writes the new paths there and reads them back, while
 /// the installation's own `.sco` is left exactly as it was.
 #[test]
@@ -402,7 +402,7 @@ fn a_saved_copy_keeps_the_object_together() {
     let mut s = sheet();
     s.crossing.paths[0].v[5] = 20.0;
     let new_rel = copy_into(&roots, rel, "TestMap", "Kreuzung").unwrap();
-    assert!(new_rel.contains("openMapper"), "{new_rel}");
+    assert!(new_rel.contains("Tramo"), "{new_rel}");
     let abs = omsi_cfg::resolve_path(&roots.content, &new_rel);
     write(&abs, &s.text(), &bytes).unwrap();
     verify(&abs, &s.crossing).unwrap();
@@ -493,12 +493,12 @@ fn clearing_takes_only_the_backups_the_editor_made() {
 
 const SMALL: &str = "[mesh]\nplate.x\n\n[path]\n0\n0\n0\n0\n0\n10\n0\n0\n0\n3\n0\n0\n\n";
 
-/// One of openMapper's own junctions is a flat file of the folder the copy goes in: it does not
+/// One of Tramo's own junctions is a flat file of the folder the copy goes in: it does not
 /// copy itself into itself, and brings only what it names.
 #[test]
 fn a_flat_junction_is_not_copied_into_itself() {
     let roots = scratch_roots("flat");
-    let map = roots.content.join("Sceneryobjects").join("openMapper").join("TestMap");
+    let map = roots.content.join("Sceneryobjects").join("Tramo").join("TestMap");
     std::fs::create_dir_all(map.join("model")).unwrap();
     std::fs::create_dir_all(map.join("texture")).unwrap();
     std::fs::write(map.join("junction_1.sco"), SMALL).unwrap();
@@ -506,7 +506,7 @@ fn a_flat_junction_is_not_copied_into_itself() {
     std::fs::write(map.join("model").join("plate.x"), b"x").unwrap();
     std::fs::write(map.join("model").join("other.x"), b"x").unwrap();
     std::fs::write(map.join("texture").join("a.png"), b"x").unwrap();
-    let rel = copy_into(&roots, "Sceneryobjects\\openMapper\\TestMap\\junction_1.sco", "TestMap", "junction_1").unwrap();
+    let rel = copy_into(&roots, "Sceneryobjects\\Tramo\\TestMap\\junction_1.sco", "TestMap", "junction_1").unwrap();
     let dir = omsi_cfg::resolve_path(&roots.content, &rel).parent().unwrap().to_path_buf();
     assert!(dir.join("model").join("plate.x").is_file());
     assert!(dir.join("texture").join("a.png").is_file());
@@ -525,7 +525,7 @@ fn a_file_outside_the_folder_stops_the_copy() {
     std::fs::write(base.join("shared.osc"), b"x").unwrap();
     std::fs::write(base.join("X").join("x.sco"), format!("[script]\n1\n..\\shared.osc\n\n{SMALL}")).unwrap();
     assert!(copy_into(&roots, "Sceneryobjects\\Test\\X\\x.sco", "TestMap", "x").is_err());
-    assert!(!roots.content.join("Sceneryobjects").join("openMapper").join("TestMap").join("x").exists());
+    assert!(!roots.content.join("Sceneryobjects").join("Tramo").join("TestMap").join("x").exists());
     let _ = std::fs::remove_dir_all(roots.content.parent().unwrap());
 }
 

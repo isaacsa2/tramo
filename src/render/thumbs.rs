@@ -165,8 +165,8 @@ impl Renderer {
                 }
             }
             queue.submit([enc.finish()]);
-            // OPENMAPPER_THUMBS=<folder>: the pictures saved too (checks without a person at the screen)
-            if let Some(dir) = std::env::var_os("OPENMAPPER_THUMBS") {
+            // TRAMO_THUMBS=<folder>: the pictures saved too (checks without a person at the screen)
+            if let Some(dir) = std::env::var_os("TRAMO_THUMBS") {
                 let name: String = key.chars().map(|c| if c.is_alphanumeric() { c } else { '_' }).collect();
                 if let Ok(img) = read_texture(gpu, &tex) {
                     let _ = img.save(std::path::Path::new(&dir).join(format!("{name}.png")));

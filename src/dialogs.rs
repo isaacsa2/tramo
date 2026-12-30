@@ -26,7 +26,7 @@ mod phone {
 
     /// `openOMSI/Tramo/in` and `/out`, where the file manager reaches them.
     fn folder(name: &str) -> PathBuf {
-        let d = crate::install::content_dir().join("Tramo").join(name);
+        let d = crate::own::dir(&crate::install::content_dir()).join(name);
         let _ = std::fs::create_dir_all(&d);
         d
     }

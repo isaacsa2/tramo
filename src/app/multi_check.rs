@@ -1,10 +1,10 @@
-//! `OPENMAPPER_MULTI` (with `OPENMAPPER_DEMO=SAMPLE:<name>`): the Multi-Spline tool driven as a
+//! `TRAMO_MULTI` (with `TRAMO_DEMO=SAMPLE:<name>`): the Multi-Spline tool driven as a
 //! person does, for a check in the app. `<types>;<x,y>;<x,y>…`: the spline types (`|` between
 //! them, from left to right; a `!` before one mirrors it, a `~` makes it run back), then the
 //! clicks, metres from the map's middle; the last point is only hovered, so the next stretch
-//! shows. `OPENMAPPER_MULTI_ALIGN=<row>,<row>[,<step>]` then selects a spline of each of those
+//! shows. `TRAMO_MULTI_ALIGN=<row>,<row>[,<step>]` then selects a spline of each of those
 //! rows of the set (the first the reference) and shows "Make parallel" at that step.
-//! `OPENMAPPER_MULTI_VIEW=<distance>,<pitch>,<yaw>[,<dx>,<dy>]` sets the view (its middle that far
+//! `TRAMO_MULTI_VIEW=<distance>,<pitch>,<yaw>[,<dx>,<dy>]` sets the view (its middle that far
 //! from the last point).
 
 use super::*;
@@ -79,7 +79,7 @@ impl App {
         }
         made.sort_by(|a, b| a.2.total_cmp(&b.2));
         made.dedup_by_key(|m| m.1);
-        if let Ok(a) = std::env::var("OPENMAPPER_MULTI_ALIGN") {
+        if let Ok(a) = std::env::var("TRAMO_MULTI_ALIGN") {
             let v: Vec<f64> = a.split(',').filter_map(|x| x.trim().parse().ok()).collect();
             let pick = |i: Option<&f64>| i.and_then(|i| made.get(*i as usize)).map(|m| crate::doc::Sel::Spline(m.0, m.1));
             if let (Some(r), Some(o)) = (pick(v.first()), pick(v.get(1))) {
@@ -89,7 +89,7 @@ impl App {
                 self.ed.multi.align_preview = true;
             }
         }
-        let view: Vec<f64> = std::env::var("OPENMAPPER_MULTI_VIEW").unwrap_or_default().split(',').filter_map(|x| x.trim().parse().ok()).collect();
+        let view: Vec<f64> = std::env::var("TRAMO_MULTI_VIEW").unwrap_or_default().split(',').filter_map(|x| x.trim().parse().ok()).collect();
         let look = last + DVec2::new(view.get(3).copied().unwrap_or(0.0), view.get(4).copied().unwrap_or(0.0));
         let z = self.ed.doc.as_ref().map(|d| d.ground(look)).unwrap_or(0.0);
         self.cam.jump_to(DVec3::new(look.x, look.y, z), view.first().copied().unwrap_or(90.0));

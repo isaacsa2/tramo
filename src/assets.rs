@@ -348,7 +348,7 @@ fn bears_on_model(f: &str, came_or_went: bool, own: &str) -> bool {
 
 /// Whether a change of the file `f` (normalised) bears on the picture `tex` (normalised): the
 /// picture itself, a file beside it named after it (its PBR maps, its `.cfg`), its copy in a
-/// season's folder below it, or the maps openMapper's PBR maker made of it.
+/// season's folder below it, or the maps Tramo's PBR maker made of it.
 fn bears_on_picture(f: &str, tex: &str) -> bool {
     if f == tex {
         return true;
@@ -367,6 +367,48 @@ fn bears_on_picture(f: &str, tex: &str) -> bool {
     }
     let season_copy = fdir.rsplit_once('/').is_some_and(|(up, _)| up == tdir) && fname == tname;
     (fdir == tdir && fname.starts_with(&stem)) || season_copy
+}
+
+/// The files that changed, sorted for looking up what they bear on.
+struct Touched {
+    /// Each file (normalised), and whether it came or went.
+    files: Vec<(String, bool)>,
+    /// Their names, and which lie in each folder.
+    names: std::collections::HashSet<String>,
+    folders: HashMap<String, Vec<usize>>,
+}
+
+impl Touched {
+    fn new(changed: &[(PathBuf, bool)]) -> Touched {
+        let files: Vec<(String, bool)> = changed.iter().map(|(p, came)| (norm_path(p), *came)).collect();
+        let mut t = Touched { names: Default::default(), folders: HashMap::new(), files };
+        for (i, (f, _)) in t.files.iter().enumerate() {
+            let (dir, name) = f.rsplit_once('/').unwrap_or(("", f));
+            t.names.insert(name.to_string());
+            t.folders.entry(dir.to_string()).or_default().push(i);
+        }
+        t
+    }
+
+    /// A file of this asset's name came or went: another copy of it may be read now.
+    fn renamed(&self, key: &str) -> bool {
+        let key = key.replace('\\', "/").to_lowercase();
+        let name = key.rsplit('/').next().unwrap_or(&key);
+        self.names.contains(name) && self.files.iter().any(|(f, came)| *came && f.ends_with(&key))
+    }
+
+    /// See `bears_on_model`.
+    fn model(&self, own: &str) -> bool {
+        self.files.iter().any(|(f, came)| bears_on_model(f, *came, own))
+    }
+
+    /// See `bears_on_picture`.
+    fn picture(&self, tex: &str) -> bool {
+        let (dir, name) = tex.rsplit_once('/').unwrap_or(("", tex));
+        let stem = name.rsplit_once('.').map_or(name, |(s, _)| s);
+        ["_nn.png", "_orm.png", "_pbr.json"].iter().any(|e| self.names.contains(&format!("{stem}{e}")))
+            || self.folders.iter().any(|(d, held)| (d == dir || d.rsplit_once('/').is_some_and(|(up, _)| up == dir)) && held.iter().any(|&i| bears_on_picture(&self.files[i].0, tex)))
+    }
 }
 
 pub enum Slot<T> {
@@ -499,20 +541,13 @@ impl Assets {
     pub fn refresh(&mut self, scope: Scope) -> Vec<String> {
         self.forget_failed();
         self.tree_masks.clear();
-        let objects: Vec<String> = self.objects.keys().filter(|k| self.model_touched(scope, Id::Object(k.to_string()), k)).cloned().collect();
-        let splines: Vec<String> = self.splines.keys().filter(|k| self.model_touched(scope, Id::Spline(k.to_string()), k)).cloned().collect();
-        let textures: Vec<PathBuf> = self
-            .textures
-            .keys()
-            .filter(|t| match scope {
-                Scope::All => true,
-                Scope::Files(files) => {
-                    let tex = norm_path(t);
-                    files.iter().any(|(f, _)| bears_on_picture(&norm_path(f), &tex))
-                }
-            })
-            .cloned()
-            .collect();
+        let files = match scope {
+            Scope::All => None,
+            Scope::Files(f) => Some(Touched::new(f)),
+        };
+        let objects: Vec<String> = self.objects.keys().filter(|k| self.model_touched(files.as_ref(), Id::Object(k.to_string()), k)).cloned().collect();
+        let splines: Vec<String> = self.splines.keys().filter(|k| self.model_touched(files.as_ref(), Id::Spline(k.to_string()), k)).cloned().collect();
+        let textures: Vec<PathBuf> = self.textures.keys().filter(|t| files.as_ref().is_none_or(|f| f.picture(&norm_path(t)))).cloned().collect();
         for k in &objects {
             let p = self.read_from(Id::Object(k.clone()), k);
             self.ask(Id::Object(k.clone()), p);
@@ -536,14 +571,12 @@ impl Assets {
         self.reads.get(&id).map(|r| r.path.clone()).filter(|p| !p.as_os_str().is_empty() && norm_path(p) == norm_path(&fresh)).unwrap_or(fresh)
     }
 
-    fn model_touched(&self, scope: Scope, id: Id, key: &str) -> bool {
-        match scope {
-            Scope::All => true,
-            Scope::Files(files) => {
-                let own = norm_path(&self.read_from(id, key));
-                files.iter().any(|(f, came)| bears_on_model(&norm_path(f), *came, &own))
-            }
-        }
+    fn model_touched(&self, files: Option<&Touched>, id: Id, key: &str) -> bool {
+        let Some(files) = files else { return true };
+        // (where it was read from before, unless a file of its name came or went: finding every
+        // loaded model's file anew walked the disk for each, seconds on a big map)
+        let at = self.reads.get(&id).map(|r| norm_path(&r.path)).filter(|p| !p.is_empty() && !files.renamed(key));
+        files.model(&at.unwrap_or_else(|| norm_path(&self.read_from(id, key))))
     }
 
     /// One object's files were written anew: its model and the pictures in its folder `dir`
@@ -690,7 +723,7 @@ impl Assets {
     /// branches, or through the empty corners of the card, reaches the road behind it - and a
     /// click on the leaves does not.
     pub fn tree_mask(&mut self, dirs: &[PathBuf], tex: &str) -> Option<Arc<TreeMask>> {
-        if std::env::var_os("OPENMAPPER_TREE_SOLID").is_some() {
+        if std::env::var_os("TRAMO_TREE_SOLID").is_some() {
             return None;
         }
         let refs: Vec<&Path> = dirs.iter().map(PathBuf::as_path).collect();
@@ -1019,9 +1052,9 @@ pub(crate) fn load_object(path: &Path, omsi: &Path, content: &Path) -> Option<Ob
         hi = Vec3::new(1.0, 1.0, 2.0);
     }
     let mut helpers = Vec::new();
-    // OMSI writes a helper's place as x, height, forward (Direct3D's y up); openMapper's
+    // OMSI writes a helper's place as x, height, forward (Direct3D's y up); its
     // junctions of before wrote x, forward, height and are read so still
-    let legacy = std::fs::read(path).map(|b| { let t = omsi_cfg::decode_text(&b); t.contains("openMapper junction:") && !t.contains("helpers=omsi") }).unwrap_or(false);
+    let legacy = std::fs::read(path).map(|b| { let t = omsi_cfg::decode_text(&b); t.contains(&crate::own::before("Tramo junction:")) && !t.contains("helpers=omsi") }).unwrap_or(false);
     for h in &sco.spline_helpers {
         let (fwd, up) = if legacy { (h.y, h.z) } else { (h.z, h.y) };
         // both ends, each with the heading that leads out of the junction there
@@ -1076,7 +1109,7 @@ impl Assets {
     /// its meshes as `editable::save` writes them, their pictures looked for as `load_object`
     /// looks for an object's in `sco_dir`, so that its materials (and so its pictures on the
     /// GPU) are the ones the written object shows.
-    pub fn object_in_memory(&self, sco_dir: &Path, model: &openmapper_mesh::Model, surface: bool) -> ObjectModel {
+    pub fn object_in_memory(&self, sco_dir: &Path, model: &tramo_mesh::Model, surface: bool) -> ObjectModel {
         let dirs = texture_dirs(&self.omsi, &self.content, sco_dir);
         let mut parts = Vec::new();
         let (mut lo, mut hi) = (Vec3::splat(f32::MAX), Vec3::splat(f32::MIN));
@@ -1084,7 +1117,7 @@ impl Assets {
             if mesh.is_empty() {
                 continue;
             }
-            let (bytes, used) = openmapper_mesh::export::to_o3d(&mesh, &model.materials);
+            let (bytes, used) = tramo_mesh::export::to_o3d(&mesh, &model.materials);
             let Ok(m) = omsi_o3d::parse_o3d(&bytes) else { continue };
             let data = omsi_geometry::mesh_from_o3d(&m);
             if data.is_empty() {
@@ -1302,7 +1335,7 @@ mod tests {
     #[test]
     fn a_mesh_switched_by_a_script_is_kept_only_for_a_lamp_or_a_season() {
         assert!(matches!(gate_of(None), Gate::Shown));
-        // (shown while its variable is off, as openMapper shows them today)
+        // (shown while its variable is off, as Tramo shows them today)
         assert!(matches!(gate_of(Some(&("ShopSign".into(), 0.0))), Gate::Shown));
         assert!(matches!(gate_of(Some(&("ShopSign".into(), 1.0))), Gate::Skipped));
         assert!(matches!(gate_of(Some(&("sommerhalbjahr".into(), 1.0))), Gate::Shown));
@@ -1355,7 +1388,7 @@ mod tests {
     /// when the object is placed).
     #[test]
     fn init_writes_the_freetex_name_the_labels_then_show() {
-        let dir = std::env::temp_dir().join(format!("openmapper-init-freetex-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-init-freetex-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let vars = dir.join("strings.txt");
@@ -1402,7 +1435,7 @@ mod tests {
             eprintln!("no OMSI 2 installation: skipped");
             return;
         };
-        let content = std::env::temp_dir().join("openmapper-freetex-cdlx");
+        let content = std::env::temp_dir().join("tramo-freetex-cdlx");
         let sco = omsi_cfg::resolve_path(&omsi, "Sceneryobjects/HKBTS/KMB/NewLollipop2026_3x3_NoBase.sco");
         let wanted = omsi_cfg::resolve_path(&omsi, "Sceneryobjects/CDLX/KMB/texture/NT/KW04-N-1150-0_KWAI_HING_ESTATE_KWAI_HING_ROAD.png");
         if !sco.is_file() || !wanted.is_file() {
@@ -1436,7 +1469,7 @@ mod tests {
             eprintln!("no OMSI 2 installation: skipped");
             return;
         };
-        let content = std::env::temp_dir().join("openmapper-freetex-none");
+        let content = std::env::temp_dir().join("tramo-freetex-none");
         let sco = omsi_cfg::resolve_path(&omsi, "Sceneryobjects/76K_GM/FreetexGantry.sco");
         if !sco.is_file() {
             eprintln!("no FreetexGantry: skipped");
@@ -1466,7 +1499,7 @@ mod tests {
             eprintln!("no OMSI 2 installation: skipped");
             return;
         };
-        let content = std::env::temp_dir().join("openmapper-ampel-none");
+        let content = std::env::temp_dir().join("tramo-ampel-none");
         let sco = omsi_cfg::resolve_path(&omsi, "Sceneryobjects/Verkehrszeichen_MC/Ampel_Kfz_1.sco");
         if !sco.is_file() {
             eprintln!("no Ampel_Kfz_1: skipped");
@@ -1600,7 +1633,7 @@ mod tests {
         assert!(bears_on_picture(tex, tex));
         assert!(bears_on_picture("c:/omsi/sceneryobjects/houses/texture/wall_normal.png", tex));
         assert!(bears_on_picture("c:/omsi/sceneryobjects/houses/texture/winter/wall.dds", tex));
-        assert!(bears_on_picture("c:/content/openmapper/pbr/wall_orm.png", tex));
+        assert!(bears_on_picture("c:/content/tramo/pbr/wall_orm.png", tex));
         assert!(!bears_on_picture("c:/omsi/sceneryobjects/houses/texture/roof.dds", tex));
         assert!(!bears_on_picture("c:/omsi/sceneryobjects/shops/texture/wall.dds", tex));
         assert_eq!(norm_path(Path::new("C:\\OMSI\\Texture\\A.dds")), "c:/omsi/texture/a.dds");
@@ -1613,7 +1646,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("om-crossing-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let path = dir.join("crossing.sco");
-        // (a main road's light and a side road's, as openMapper's junctions write them)
+        // (a main road's light and a side road's, as Tramo's junctions write them)
         let text = "[friendlyname]\nCrossing\n\n[traffic_lights_group]\n30\n\n[traffic_light]\nMain road\n\n[phase]\n3\n2\n\n[phase]\n6\n20\n\n[phase]\n9\n3\n\n[phase]\n0\n0\n\n[traffic_light]\nSide roads\n\n[phase]\n0\n22\n\n[phase]\n3\n2\n\n[phase]\n6\n5\n\n[phase]\n9\n3\n";
         std::fs::write(&path, text).expect("the crossing writes");
         let m = load_object(&path, &dir, &dir).expect("the crossing reads");

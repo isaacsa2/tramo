@@ -1,5 +1,5 @@
-use openmapper_roadnet::{fixture, design, Options};
-use openmapper_roadnet::check::IssueKind;
+use tramo_roadnet::{fixture, design, Options};
+use tramo_roadnet::check::IssueKind;
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let input = fixture::load(&a[1], 450.0).unwrap();
@@ -10,7 +10,7 @@ fn main() {
     let laid: std::collections::HashSet<usize> = d.streets.iter().map(|s| s.street).collect();
     let mut dropped = 0;
     for (si, s) in d.net.streets.iter().enumerate() {
-        if s.ring.is_none() && !d.layout.absorbed.contains(&si) && !laid.contains(&si) { dropped += 1; println!("dropped street {si} {:?} link {} len {:.0}", s.kind, s.link, openmapper_roadnet::geom::length(&s.axis)); }
+        if s.ring.is_none() && !d.layout.absorbed.contains(&si) && !laid.contains(&si) { dropped += 1; println!("dropped street {si} {:?} link {} len {:.0}", s.kind, s.link, tramo_roadnet::geom::length(&s.axis)); }
     }
     println!("dropped {dropped}");
     for n in d.notes.iter().filter(|n| n.starts_with("street")) { println!("note {n}"); }

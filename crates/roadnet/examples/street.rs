@@ -1,4 +1,4 @@
-use openmapper_roadnet::{fixture, design, Options};
+use tramo_roadnet::{fixture, design, Options};
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let input = fixture::load(&a[1], 450.0).unwrap();

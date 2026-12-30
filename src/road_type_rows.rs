@@ -1,6 +1,6 @@
 //! Rows of objects that belong to a road type: trees, street lights, bollards or any object of
 //! the catalogue beside a lane or an edge of it, and the car parks of its parking lanes, kept
-//! with the junction styles in `openMapper\road_styles.json` of the content folder. Every road
+//! with the junction styles in `Tramo\road_styles.json` of the content folder. Every road
 //! of the type gets them as rows of objects along it (`[splineAttachement]` rows, as "Objects
 //! along a road" lays them, see [`crate::rows`]) when it is built, and the Road types window
 //! lays them anew on every road of the type already on the map.
@@ -430,7 +430,7 @@ mod tests {
     use crate::selection::tests::flat_map;
     use omsi_map::MapSpline;
 
-    const AVENUE: &str = "Splines\\openMapper\\Avenue.sli";
+    const AVENUE: &str = "Splines\\Tramo\\Avenue.sli";
 
     fn tree_row() -> TypeRow {
         TypeRow { object: "Sceneryobjects\\Trees\\lime.sco".into(), anchor: Anchor::Path(0), offset: 1.0, x: 6.0, step: 10.0, margin: 5.0, both: true, ..Default::default() }
@@ -582,9 +582,9 @@ mod tests {
     #[test]
     fn rows_keep_in_the_road_styles_and_old_files_load() {
         let dir = std::env::temp_dir().join(format!("om-type-rows-{}", std::process::id()));
-        std::fs::create_dir_all(dir.join("openMapper")).unwrap();
+        std::fs::create_dir_all(dir.join("Tramo")).unwrap();
         // a file of before the rows: styles, pieces and rules
-        std::fs::write(dir.join("openMapper/road_styles.json"), "{\"styles\": {}, \"pieces\": {}, \"rules\": {\"splines\\\\a.sli\": {\"all\": {\"speed\": 30.0}}}}").unwrap();
+        std::fs::write(dir.join("Tramo/road_styles.json"), "{\"styles\": {}, \"pieces\": {}, \"rules\": {\"splines\\\\a.sli\": {\"all\": {\"speed\": 30.0}}}}").unwrap();
         let mut st = crate::road_maker::Styles::load(&dir);
         assert!(st.rules("Splines\\A.sli").is_some() && st.rows.is_empty() && !st.rows.values().any(|r| !r.rows.is_empty()));
         st.set_rows(AVENUE, TypeRows { rows: vec![tree_row()], retired: Vec::new() });

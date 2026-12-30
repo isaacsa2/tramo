@@ -1,7 +1,7 @@
 //! Junctions made on the spot, as Transport Fever makes them: where a new road meets or
 //! crosses another, both are cut back from the meeting point and a scenery object of its own
 //! fills the gap. The object is ordinary OMSI content, written into openOMSI's content folder
-//! (`Sceneryobjects\openMapper\<map>\junction_<id>.sco`): a flat asphalt plate (a DirectX
+//! (`Sceneryobjects\Tramo\<map>\junction_<id>.sco`): a flat asphalt plate (a DirectX
 //! `.x` mesh) and a `[path]` for every way through it - each lane coming in joined to the
 //! lanes going out of the other arms (straight on, right, left: the AI follows them as it
 //! follows any crossing's paths, which openOMSI links to the roads' lanes where their ends
@@ -185,7 +185,7 @@ impl Default for Options {
     }
 }
 
-const OPTIONS_TAG: &str = "openMapper junction:";
+const OPTIONS_TAG: &str = "Tramo junction:";
 
 impl Options {
     fn line(&self) -> String {
@@ -206,8 +206,8 @@ impl Options {
     /// The options written in a junction's `.sco` text (defaults when none are).
     pub fn parse(sco: &str) -> Options {
         let mut o = Options::default();
-        let Some(line) = sco.lines().find(|l| l.trim_start().starts_with(OPTIONS_TAG)) else { return o };
-        for kv in line.trim_start()[OPTIONS_TAG.len()..].split_whitespace() {
+        let Some(line) = sco.lines().find_map(|l| [OPTIONS_TAG, &crate::own::before(OPTIONS_TAG)].iter().find_map(|t| l.trim_start().strip_prefix(t))) else { return o };
+        for kv in line.split_whitespace() {
             let Some((k, v)) = kv.split_once('=') else { continue };
             match k {
                 "lights" => o.lights = v == "1",
@@ -966,7 +966,7 @@ fn roadway_tris(ring: &[DVec3], mid: DVec3) -> Vec<[DVec3; 3]> {
         pts.pop();
     }
     let flat: Vec<glam::Vec3> = pts.iter().map(|p| glam::Vec3::new(p.x as f32, p.y as f32, 0.0)).collect();
-    let tris = openmapper_mesh::triangulate_polygon(&flat, glam::Vec3::Z);
+    let tris = tramo_mesh::triangulate_polygon(&flat, glam::Vec3::Z);
     if tris.is_empty() {
         return fan;
     }
@@ -2137,7 +2137,7 @@ pub(crate) fn make_with_surface(doc: &mut Document, assets: &mut Assets, content
     let id = doc.new_id();
     let folder = folder_name(doc);
     let sco_root = std::fs::read_dir(content)?.flatten().map(|e| e.path()).find(|p| p.is_dir() && p.file_name().map(|f| f.to_string_lossy().eq_ignore_ascii_case("sceneryobjects")).unwrap_or(false)).unwrap_or_else(|| content.join("Sceneryobjects"));
-    let dir = sco_root.join("openMapper").join(&folder);
+    let dir = sco_root.join("Tramo").join(&folder);
     let tex_dir = dir.join("texture");
     std::fs::create_dir_all(dir.join("model"))?;
     std::fs::create_dir_all(&tex_dir)?;
@@ -2288,7 +2288,7 @@ pub(crate) fn make_with_surface(doc: &mut Document, assets: &mut Assets, content
     if !(model_path.is_file() && sco_path.is_file()) {
         std::fs::write(&model_path, &x_text)?;
         let mut sco = String::new();
-        let _ = write!(sco, "{}\n\n[friendlyname]\nJunction {}\n\n[groups]\n1\nopenMapper\n\n[surface]\n\n[absheight]\n\n[mesh]\n{name}.x\n\n", opts.line(), &format!("{hash:016x}")[..6]);
+        let _ = write!(sco, "{}\n\n[friendlyname]\nJunction {}\n\n[groups]\n1\nTramo\n\n[surface]\n\n[absheight]\n\n[mesh]\n{name}.x\n\n", opts.line(), &format!("{hash:016x}")[..6]);
         sco.push_str(&body);
         std::fs::write(&sco_path, omsi_cfg::encode_text(&sco.replace('\n', "\r\n")))?;
     }
@@ -2296,7 +2296,7 @@ pub(crate) fn make_with_surface(doc: &mut Document, assets: &mut Assets, content
     let k = tile_of(centre.truncate());
     let k = if doc.tiles.contains_key(&k) { k } else { arms[0].key };
     let org = tile_origin(k);
-    let rel = format!("Sceneryobjects\\openMapper\\{folder}\\{name}.sco");
+    let rel = format!("Sceneryobjects\\Tramo\\{folder}\\{name}.sco");
     // (who goes first: `[rule] priority` on its paths, as the stock maps' crossings have it)
     let signs = crate::traffic_rules::arm_signs(&auto_main, &outs, &opts.signs, opts.lights || opts.fork);
     let ways: Vec<(i32, Option<usize>, i32)> = recs.iter().map(|p| (p.kind, p.from, p.blinker)).collect();
@@ -2431,7 +2431,7 @@ pub fn layout_plate(assets: &mut Assets, arms: &[PlateArm], tex_dir: Option<&Pat
 }
 
 /// Delete the junction files (`junction_<id>.sco` and its `.x`) in `dir` whose object file
-/// (`Sceneryobjects\\openMapper\\<folder>\\junction_<id>.sco`, lower case) is not in `used`,
+/// (`Sceneryobjects\\Tramo\\<folder>\\junction_<id>.sco`, lower case) is not in `used`,
 /// leaving those numbered from `keep_from` on (made in this session: undo may need them).
 pub fn remove_unused(dir: &Path, folder: &str, used: &std::collections::HashSet<String>, keep_from: i64) -> usize {
     let Ok(rd) = std::fs::read_dir(dir) else { return 0 };
@@ -2442,7 +2442,7 @@ pub fn remove_unused(dir: &Path, folder: &str, used: &std::collections::HashSet<
         if !(lower.starts_with("junction_") && lower.ends_with(".sco")) {
             continue;
         }
-        let rel = format!("sceneryobjects\\openmapper\\{}\\{lower}", folder.to_lowercase());
+        let rel = format!("sceneryobjects\\tramo\\{}\\{lower}", folder.to_lowercase());
         let num: Option<i64> = lower["junction_".len()..lower.len() - 4].parse().ok();
         // (one named by its contents is shared; a recent one may be wanted by undo)
         let recent = e.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).map(|d| d.as_secs() < 86_400).unwrap_or(true);

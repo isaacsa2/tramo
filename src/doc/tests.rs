@@ -9,7 +9,7 @@ use crate::install::Roots;
 /// A content folder of its own for a test (the installation is not needed: nothing is read
 /// from it).
 pub(crate) fn scratch(name: &str) -> Roots {
-    let d = std::env::temp_dir().join(format!("openmapper-test-{name}-{}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("tramo-test-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(d.join("maps")).unwrap();
     Roots { omsi: d.join("no-omsi"), content: d }
@@ -345,7 +345,7 @@ fn the_map_is_shown_as_on_a_day() {
     if !cfg.is_file() {
         return;
     }
-    let roots = Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("openmapper-no-content") };
+    let roots = Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("tramo-no-content") };
     let mut doc = Document::load(&roots, &cfg, |_| {}).unwrap();
     let dirty = doc.is_dirty();
     let early = doc.show_chrono(19800101);
@@ -528,7 +528,7 @@ fn an_old_tiles_linked_splines_go_on_from_the_one_before_and_are_saved_there() {
 [spline]\n0\nSplines\\road.sli\n0\n-1\n180\n5\n170\n10\n40\n300\n2\n2\n0\n0\n\n\
 [spline]\n0\nSplines\\road.sli\n2\n0\n0\n0\n0\n0\n50\n50\n0\n8\n0\n0\n\n\
 [spline]\n0\nSplines\\road.sli\n3\n-1\n0\n0\n0\n0\n20\n0\n0\n0\n0\n0\n";
-    let d = std::env::temp_dir().join(format!("openmapper-test-linked-{}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("tramo-test-linked-{}", std::process::id()));
     std::fs::create_dir_all(&d).unwrap();
     let p = d.join("tile_0_0.map");
     std::fs::write(&p, text).unwrap();

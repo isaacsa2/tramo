@@ -1,5 +1,5 @@
 //! The Traffic rules tool's window and what it draws over the view: the signs on the arms of
-//! openMapper's junctions, the lanes for cars coloured by their speed limit (or their traffic
+//! Tramo's junctions, the lanes for cars coloured by their speed limit (or their traffic
 //! density) with a small legend, and what a click would do at the cursor.
 
 use egui::{Color32, Pos2, RichText, Sense, Stroke, Vec2};

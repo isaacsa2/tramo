@@ -1,13 +1,13 @@
 //! Autosave: every few minutes the changed tiles and the global settings go into a folder of
 //! their own (never into the map). Saving, closing or quitting normally clears it; found at
-//! the next start, it means openMapper ended without saving, and the changes are offered
+//! the next start, it means Tramo ended without saving, and the changes are offered
 //! back.
 //!
-//! Each openMapper running keeps its own folder (`openMapper/autosaves/<id>`) and holds a lock
+//! Each Tramo running keeps its own folder (`Tramo/autosaves/<id>`) and holds a lock
 //! beside it (`<id>.lock`) for as long as it runs: one shared folder was cleared by any other
-//! openMapper that ended (a check run, a second window), and the first one's crash then lost
+//! Tramo that ended (a check run, a second window), and the first one's crash then lost
 //! its changes; started while the first ran, a second offered the first's changes back. A
-//! folder found whose lock no one holds is one whose openMapper ended without saving.
+//! folder found whose lock no one holds is one whose Tramo ended without saving.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -19,9 +19,9 @@ use crate::i18n::tr;
 use crate::icons::{self, Icon};
 use crate::theme::pal;
 
-/// How often the changes are kept (`OPENMAPPER_AUTOSAVE=<seconds>` for checks).
+/// How often the changes are kept (`TRAMO_AUTOSAVE=<seconds>` for checks).
 fn every() -> Duration {
-    Duration::from_secs(std::env::var("OPENMAPPER_AUTOSAVE").ok().and_then(|s| s.parse().ok()).unwrap_or(180))
+    Duration::from_secs(std::env::var("TRAMO_AUTOSAVE").ok().and_then(|s| s.parse().ok()).unwrap_or(180))
 }
 
 const META: &str = "autosave.json";
@@ -70,24 +70,24 @@ impl Meta {
     }
 }
 
-/// Where the autosaves of a content folder are, one folder for each openMapper.
+/// Where the autosaves of a content folder are, one folder for each Tramo.
 fn autosaves(content: &Path) -> PathBuf {
-    content.join("openMapper").join("autosaves")
+    crate::own::dir(content).join("autosaves")
 }
 
 /// The one shared folder of before 0.3.5, read as one left behind.
 fn legacy(content: &Path) -> PathBuf {
-    content.join("openMapper").join("autosave")
+    crate::own::dir(content).join("autosave")
 }
 
-/// This openMapper's name among the autosaves: its process and when it started (a process id
+/// This Tramo's name among the autosaves: its process and when it started (a process id
 /// comes back after a restart).
 fn own_id() -> &'static str {
     static ID: std::sync::OnceLock<String> = std::sync::OnceLock::new();
     ID.get_or_init(|| format!("{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0)))
 }
 
-/// This openMapper's autosave folder, its lock taken first (held till it ends, however it
+/// This Tramo's autosave folder, its lock taken first (held till it ends, however it
 /// ends: the system lets go of it).
 pub fn dir(content: &Path) -> PathBuf {
     static HELD: std::sync::Mutex<Vec<(PathBuf, std::fs::File)>> = std::sync::Mutex::new(Vec::new());
@@ -129,13 +129,13 @@ fn new_beside(target: &Path) -> PathBuf {
     target.with_file_name(format!("{}.new", target.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default()))
 }
 
-/// Whether a running openMapper holds the autosave folder `id`'s lock.
+/// Whether a running Tramo holds the autosave folder `id`'s lock.
 fn held(all: &Path, id: &str) -> bool {
     let path = all.join(format!("{id}.lock"));
     if !path.is_file() {
         return false;
     }
-    // (taken and let go at once: its openMapper is gone)
+    // (taken and let go at once: its Tramo is gone)
     lock(&path).is_none()
 }
 
@@ -191,7 +191,7 @@ pub fn snapshot(doc: &Document) -> Snapshot {
 pub fn prepare(doc: &Document, content: &Path) -> Job {
     let known: std::collections::HashSet<TileKey> = doc.tiles.keys().copied().collect();
     let epoch = *EPOCH.lock().unwrap_or_else(|e| e.into_inner());
-    // (as one an openMapper that ended left: a check reads it back as found)
+    // (as one a Tramo that ended left: a check reads it back as found)
     prepare_from(doc, &known, epoch, autosaves(content).join(format!("test-{}", std::process::id())))
 }
 
@@ -264,10 +264,10 @@ impl Job {
 }
 
 /// The autosave left by a session that did not end normally (the latest, when there are
-/// more); never one of an openMapper still running.
+/// more); never one of a Tramo still running.
 pub fn pending(content: &Path) -> Option<Meta> {
     let all = autosaves(content);
-    // (the locks of openMappers that ended with nothing to keep go)
+    // (the locks of Tramos that ended with nothing to keep go)
     for e in std::fs::read_dir(&all).into_iter().flatten().flatten() {
         let name = e.file_name().to_string_lossy().to_string();
         if let Some(id) = name.strip_suffix(".lock") {
@@ -305,7 +305,7 @@ fn newer_on_disk(meta: &Meta) -> bool {
     [Some(meta.dir.clone()), meta.source.clone()].into_iter().flatten().any(|d| super::sync::stamp(&d).files.values().any(|s| s.1 >= after))
 }
 
-/// Nothing to keep any more (saved, or the changes were dropped): this openMapper's own
+/// Nothing to keep any more (saved, or the changes were dropped): this Tramo's own
 /// autosave goes, never another's.
 pub fn clear(content: &Path) {
     let mut epoch = EPOCH.lock().unwrap_or_else(|e| e.into_inner());
@@ -318,7 +318,7 @@ pub fn clear(content: &Path) {
     }
 }
 
-/// An autosave found at the start not wanted: it goes, and the lock its openMapper left.
+/// An autosave found at the start not wanted: it goes, and the lock its Tramo left.
 pub fn drop_found(meta: &Meta) {
     remove_found(&meta.at);
 }
@@ -332,7 +332,7 @@ fn remove_found(at: &Path) {
     }
 }
 
-/// An autosave found at the start brought back: this openMapper's own from now on (kept till
+/// An autosave found at the start brought back: this Tramo's own from now on (kept till
 /// the map is saved or its own next autosave takes its place, cleared as its own are).
 pub fn adopt(content: &Path, meta: &Meta) {
     let own = dir(content);
@@ -487,7 +487,7 @@ mod tests {
     #[test]
     fn an_autosave_holds_the_changed_tiles() {
         let _map = crate::doc::one_map();
-        let content = std::env::temp_dir().join(format!("openmapper-test-autosave-{}", std::process::id()));
+        let content = std::env::temp_dir().join(format!("tramo-test-autosave-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&content);
         let mut doc = Document {
             global: Default::default(),
@@ -530,13 +530,13 @@ mod tests {
         let _ = std::fs::remove_dir_all(&content);
     }
 
-    /// Two openMappers on one content folder: each clears only its own autosave, and one still
+    /// Two Tramos on one content folder: each clears only its own autosave, and one still
     /// running is never offered back; one that ended without saving (or of before 0.3.5, in the
     /// one shared folder) is, and brought back it is the bringer's own.
     #[test]
-    fn an_openmapper_keeps_to_its_own_autosave() {
+    fn an_tramo_keeps_to_its_own_autosave() {
         let _map = crate::doc::one_map();
-        let content = std::env::temp_dir().join(format!("openmapper-test-autosave-two-{}", std::process::id()));
+        let content = std::env::temp_dir().join(format!("tramo-test-autosave-two-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&content);
         let mut doc = Document {
             global: Default::default(),
@@ -556,11 +556,11 @@ mod tests {
         doc.global.name = "M".into();
         doc.add_tile((0, 0));
         let all = autosaves(&content);
-        // another openMapper's, still running (its lock held): not offered, not cleared
+        // another Tramo's, still running (its lock held): not offered, not cleared
         write(&doc, &content).unwrap();
         let other = all.join(format!("test-{}", std::process::id()));
         let lock_of_other = lock(&all.join(format!("test-{}.lock", std::process::id()))).expect("the other's lock");
-        assert!(pending(&content).is_none(), "a running openMapper's autosave offered");
+        assert!(pending(&content).is_none(), "a running Tramo's autosave offered");
         // this one's own: never offered to itself; cleared, the other's stays
         snapshot(&doc).prepare(&content).run().unwrap();
         let own = dir(&content);

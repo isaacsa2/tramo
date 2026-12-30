@@ -1,7 +1,7 @@
 //! AI paths out of splines (#185): the lanes of the selected splines - an invisible AI spline's
 //! or a whole road's, each `[path]` of its road type - written as the `[path]`s of one object of
 //! their own (an "AI cube", as maps made in OMSI 2's editor have them), placed where they were.
-//! The object is a standalone `.sco` in the content folder (`Sceneryobjects\openMapper\<map>\`):
+//! The object is a standalone `.sco` in the content folder (`Sceneryobjects\Tramo\<map>\`):
 //! it can be copied to another map, and its paths are then edited like a crossing's.
 //!
 //! A lane follows its spline exactly in plan: a straight stays straight, an arc becomes the arc
@@ -152,7 +152,7 @@ fn cube_x() -> String {
 /// The object's `.sco` text for `lanes`, standing at `origin` unturned.
 pub fn sco_text(name: &str, lanes: &[Lane], origin: DVec3) -> String {
     let mut sco = String::new();
-    let _ = write!(sco, "openMapper AI paths from splines\n\n[friendlyname]\n{name}\n\n[groups]\n1\nopenMapper\n\n[mesh]\naipaths_box.x\n\n[onlyeditor]\n\n");
+    let _ = write!(sco, "Tramo AI paths from splines\n\n[friendlyname]\n{name}\n\n[groups]\n1\nTramo\n\n[mesh]\naipaths_box.x\n\n[onlyeditor]\n\n");
     for l in lanes {
         sco.push_str(&l.record(origin));
     }
@@ -163,7 +163,7 @@ pub fn sco_text(name: &str, lanes: &[Lane], origin: DVec3) -> String {
 /// make one file) and return its path as a map names it.
 pub fn write(content: &Path, folder: &str, lanes: &[Lane], origin: DVec3) -> anyhow::Result<String> {
     let sco_root = std::fs::read_dir(content)?.flatten().map(|e| e.path()).find(|p| p.is_dir() && p.file_name().map(|f| f.to_string_lossy().eq_ignore_ascii_case("sceneryobjects")).unwrap_or(false)).unwrap_or_else(|| content.join("Sceneryobjects"));
-    let dir = sco_root.join("openMapper").join(folder);
+    let dir = sco_root.join("Tramo").join(folder);
     std::fs::create_dir_all(dir.join("model"))?;
     let body = sco_text("", lanes, origin);
     let hash = {
@@ -183,7 +183,7 @@ pub fn write(content: &Path, folder: &str, lanes: &[Lane], origin: DVec3) -> any
         std::fs::write(&sco_path, omsi_cfg::encode_text(&text.replace('\n', "\r\n")))?;
     }
     crate::hot::own_change();
-    Ok(format!("Sceneryobjects\\openMapper\\{folder}\\{name}.sco"))
+    Ok(format!("Sceneryobjects\\Tramo\\{folder}\\{name}.sco"))
 }
 
 impl Editor {

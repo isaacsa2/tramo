@@ -1,7 +1,7 @@
 //! Presets: a selection kept under a name, with a category, tags and a picture, to put down
 //! again in any map from the toolbox (a stop with its shelter and signs, a crossing with its
 //! lights and zebras, a stretch of street with its lamps). Each is a folder of its own in
-//! `<content>/openMapper/presets` (outside every map), and shared as one `.ompreset` file, a
+//! `<content>/Tramo/presets` (outside every map), and shared as one `.ompreset` file, a
 //! zip of that folder. The format is written down in `docs/PRESETS.md`:
 //!
 //! * `preset.json`: its name, category, tags, start points and the files it uses;
@@ -120,7 +120,7 @@ pub struct Listed {
 
 /// Where presets are kept.
 pub fn root() -> PathBuf {
-    crate::install::content_dir().join("openMapper").join("presets")
+    crate::own::dir(&crate::install::content_dir()).join("presets")
 }
 
 /// A name as a folder name (what a file system forbids made `_`).
@@ -208,7 +208,7 @@ pub fn save_new(root: &Path, meta: &Meta, tile: &Tile, thumb: Option<&[u8]>) -> 
     Ok(dir)
 }
 
-/// A preset deleted: its folder goes to openMapper's bin (`<content>/openMapper/bin/presets`).
+/// A preset deleted: its folder goes to Tramo's bin (`<content>/Tramo/bin/presets`).
 pub fn delete(dir: &Path) -> std::io::Result<()> {
     let bin = dir.parent().and_then(Path::parent).map(|p| p.join("bin").join("presets")).ok_or_else(|| std::io::Error::other("no bin"))?;
     std::fs::create_dir_all(&bin)?;
@@ -270,8 +270,8 @@ pub fn import(file: &Path, root: &Path) -> anyhow::Result<PathBuf> {
     Ok(dir)
 }
 
-/// The groups kept by earlier versions (`<content>/openMapper/groups/<name>.map`) made
-/// presets of the category "Groups"; each file goes to openMapper's bin once it is one. How
+/// The groups kept by earlier versions (`<content>/Tramo/groups/<name>.map`) made
+/// presets of the category "Groups"; each file goes to Tramo's bin once it is one. How
 /// many.
 pub fn adopt_groups(groups: &Path, root: &Path, category: &str, mut picture: impl FnMut(&Tile) -> Option<Vec<u8>>) -> usize {
     let files: Vec<PathBuf> = std::fs::read_dir(groups).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x.eq_ignore_ascii_case("map"))).collect();

@@ -1,6 +1,6 @@
 //! Groups on the map: things put together under a name (a stop with its shelter and signs,
 //! a house with its fence) that a click selects and a drag moves as one. OMSI 2's files have
-//! no such thing, so they are kept beside the map in `<map>/openMapper/groups.json` (the
+//! no such thing, so they are kept beside the map in `<map>/Tramo/groups.json` (the
 //! game ignores that folder), by IDCode.
 
 use std::path::{Path, PathBuf};

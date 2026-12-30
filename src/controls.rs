@@ -83,13 +83,13 @@ pub fn bindable(code: KeyCode) -> bool {
 
 /// The set of keys the editor starts from. Every set has every command; they differ in the
 /// keys the editor being copied answers to, and a command the copy has no key for is left on
-/// none in its set rather than on openMapper's own.
+/// none in its set rather than on Tramo's own.
 ///
-/// - `Mapper`: openMapper's own.
+/// - `Mapper`: Tramo's own.
 /// - `Omsi`: OMSI 2's map editor (G grabs, N makes an object, Enter confirms, the tile grid
 ///   on Shift+G); goes with its mouse (`Prefs::omsi_controls`).
 /// - `Blender`: Blender's (G grab, Shift+S scale, X delete, Shift+A add, Shift+D
-///   duplicate, F3 search, Tab edit the mesh). W A S D and Q E go round as in openMapper's
+///   duplicate, F3 search, Tab edit the mesh). W A S D and Q E go round as in Tramo's
 ///   own set (they are the camera first, as they are in every other program here), so
 ///   Blender's scale is on Shift+S and its select all is left to the menu.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -599,7 +599,7 @@ mod tests {
         assert_eq!(omsi.find(KeyCode::Enter, false, false), Some(Cmd::Confirm));
         assert_eq!(omsi.find(KeyCode::Enter, true, false), Some(Cmd::BuildRoad));
         assert_eq!(omsi.find(KeyCode::Delete, false, false), Some(Cmd::Delete));
-        // (the keys openMapper had there are still there, on their own)
+        // (the keys Tramo had there are still there, on their own)
         assert_eq!(omsi.find(KeyCode::KeyV, false, false), None);
         let own = Keymap::of(&BTreeMap::new(), Preset::Mapper);
         assert_eq!(own.find(KeyCode::KeyG, false, false), Some(Cmd::TileGrid));
@@ -629,7 +629,7 @@ mod tests {
         let map = Keymap::of(&changed, Preset::Omsi);
         assert_eq!(map.find(KeyCode::KeyG, false, false), Some(Cmd::XformMove));
         assert_eq!(map.find(KeyCode::KeyV, false, false), None);
-        // (openMapper's own set is not touched by the OMSI one)
+        // (Tramo's own set is not touched by the OMSI one)
         assert_eq!(Keymap::of(&changed, Preset::Mapper).find(KeyCode::KeyV, false, false), Some(Cmd::XformMove));
     }
 
@@ -646,7 +646,7 @@ mod tests {
         assert_eq!(b.find(KeyCode::F3, false, false), Some(Cmd::Commands));
         assert_eq!(b.find(KeyCode::Numpad7, false, false), Some(Cmd::LookDown));
         assert_eq!(b.find(KeyCode::KeyG, false, true), Some(Cmd::TileGrid));
-        // (W A S D and Q E go round, as in openMapper's own set: the camera first. Blender's
+        // (W A S D and Q E go round, as in Tramo's own set: the camera first. Blender's
         // scale is on Shift+S, and its select all is left to the menu)
         assert_eq!(b.find(KeyCode::KeyS, false, false), Some(Cmd::Back));
         assert_eq!(b.find(KeyCode::KeyS, false, true), Some(Cmd::XformScale));
@@ -656,7 +656,7 @@ mod tests {
         for (k, c) in [(KeyCode::KeyW, Cmd::Forward), (KeyCode::KeyD, Cmd::Right), (KeyCode::KeyQ, Cmd::TurnLeft), (KeyCode::KeyE, Cmd::TurnRight)] {
             assert_eq!(b.find(k, false, false), Some(c), "{k:?}");
         }
-        // (openMapper's own set has the same six)
+        // (Tramo's own set has the same six)
         let own = Keymap::of(&BTreeMap::new(), Preset::Mapper);
         assert_eq!(own.find(KeyCode::KeyS, false, false), Some(Cmd::Back));
     }

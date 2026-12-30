@@ -1,7 +1,7 @@
 //! Traffic rules that belong to a road type: a speed limit, the traffic density and who may
 //! drive on its lanes, for all its lanes at once and for each one by itself (by the number of
 //! its `[path]` in the `.sli`, which a path rule counts), kept with the junction styles in
-//! `openMapper\road_styles.json` of the content folder. Roads of the type get them as `[rule]`s
+//! `Tramo\road_styles.json` of the content folder. Roads of the type get them as `[rule]`s
 //! when they are built, and the Road types window puts them on every road of the type already
 //! on the map. A road type of the road maker with a bus pocket has its pocket's lane for buses
 //! only from the start.
@@ -365,7 +365,7 @@ mod tests {
         let spec = RoadSpec { name: "Pocket".into(), lanes_fwd: 2, lanes_back: 1, pocket: 3.0, footway: 2.0, roadway_tex: tex.clone(), footway_tex: tex, ..Default::default() };
         let content = dir.join("content");
         spec.write(&content).unwrap();
-        let s = omsi_scenery::Spline::load(&content.join("Splines/openMapper/Pocket.sli")).unwrap();
+        let s = omsi_scenery::Spline::load(&content.join("Splines/Tramo/Pocket.sli")).unwrap();
         // the path the rules name is the pocket's lane: a car lane past the roadway's right edge
         let bus = bus_paths(&spec);
         assert_eq!(bus.len(), 1);
@@ -382,9 +382,9 @@ mod tests {
     #[test]
     fn rules_keep_in_the_road_styles_and_old_files_load() {
         let dir = std::env::temp_dir().join(format!("om-road-rules-styles-{}", std::process::id()));
-        std::fs::create_dir_all(dir.join("openMapper")).unwrap();
+        std::fs::create_dir_all(dir.join("Tramo")).unwrap();
         // a file of 0.3.3: styles and pieces only
-        std::fs::write(dir.join("openMapper/road_styles.json"), "{\"styles\": {\"splines\\\\a.sli\": {\"corner\": 2.0, \"lights\": true, \"crossings\": false, \"junctions\": true}}, \"pieces\": {}}").unwrap();
+        std::fs::write(dir.join("Tramo/road_styles.json"), "{\"styles\": {\"splines\\\\a.sli\": {\"corner\": 2.0, \"lights\": true, \"crossings\": false, \"junctions\": true}}, \"pieces\": {}}").unwrap();
         let mut st = Styles::load(&dir);
         assert!(st.get("Splines\\A.sli").lights);
         assert!(st.rules.is_empty() && st.rules("splines\\a.sli").is_none());
@@ -402,10 +402,10 @@ mod tests {
     fn editor_with_road(rules_on_road: Vec<MapRule>) -> Editor {
         let mut doc = crate::selection::tests::flat_map(1);
         let t = doc.tiles.get_mut(&(0, 0)).unwrap();
-        t.tile.splines.push(MapSpline { file: "Splines\\openMapper\\Avenue.sli".into(), id: 1, pos: [100.0, 50.0, 0.0], length: 60.0, rules: rules_on_road, ..Default::default() });
+        t.tile.splines.push(MapSpline { file: "Splines\\Tramo\\Avenue.sli".into(), id: 1, pos: [100.0, 50.0, 0.0], length: 60.0, rules: rules_on_road, ..Default::default() });
         let mut ed = Editor::default();
         ed.open(doc);
-        ed.road_styles.set_rules("Splines\\openMapper\\Avenue.sli", avenue_rules());
+        ed.road_styles.set_rules("Splines\\Tramo\\Avenue.sli", avenue_rules());
         // (the frame before the edits: the history starts telling what is built)
         ed.rules_to_built(&mut |_| Some(AVENUE.to_vec()));
         ed
@@ -483,15 +483,15 @@ mod tests {
         let mut ed = editor_with_road(vec![rule(2, "speedlimit", 70.0), rule(0, "priority", 1.0)]);
         let t = ed.doc.as_mut().unwrap().tiles.get_mut(&(0, 0)).unwrap();
         for id in [2, 3] {
-            t.tile.splines.push(MapSpline { file: "splines\\openmapper\\avenue.sli".into(), id, pos: [20.0 * id as f64, 150.0, 0.0], length: 30.0, ..Default::default() });
+            t.tile.splines.push(MapSpline { file: "splines\\tramo\\avenue.sli".into(), id, pos: [20.0 * id as f64, 150.0, 0.0], length: 30.0, ..Default::default() });
         }
         t.tile.splines.push(MapSpline { file: "Splines\\other.sli".into(), id: 4, pos: [10.0, 10.0, 0.0], length: 30.0, ..Default::default() });
-        assert_eq!(ed.type_rules_to_all("Splines\\openMapper\\Avenue.sli", &AVENUE), 3);
+        assert_eq!(ed.type_rules_to_all("Splines\\Tramo\\Avenue.sli", &AVENUE), 3);
         assert_eq!(of(&rules(&ed, 1), 2), vec![("speedlimit".into(), 50.0), ("trucks".into(), 0.0)]);
         assert_eq!(of(&rules(&ed, 1), 0), vec![("priority".into(), 1.0)]);
         assert!(rules(&ed, 4).is_empty());
         // again: nothing to change
-        assert_eq!(ed.type_rules_to_all("Splines\\openMapper\\Avenue.sli", &AVENUE), 0);
+        assert_eq!(ed.type_rules_to_all("Splines\\Tramo\\Avenue.sli", &AVENUE), 0);
         ed.undo();
         assert_eq!(rules(&ed, 1), vec![rule(2, "speedlimit", 70.0), rule(0, "priority", 1.0)]);
         assert!(rules(&ed, 2).is_empty() && rules(&ed, 3).is_empty());

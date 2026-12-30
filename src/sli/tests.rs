@@ -374,12 +374,12 @@ fn a_face_made_wider_pushes_the_road_beyond_it_along() {
     assert_eq!(edit::surface_at(&s, 4.0), 0.0);
 }
 
-/// Every `.sli` under a folder (`OPENMAPPER_SLI_DIR`, e.g. an installation's `Splines`) is
+/// Every `.sli` under a folder (`TRAMO_SLI_DIR`, e.g. an installation's `Splines`) is
 /// written back byte for byte untouched, and read back the same after an edit of each kind.
 #[test]
 #[ignore]
 fn every_spline_of_a_folder_survives_a_round_trip() {
-    let Some(dir) = std::env::var_os("OPENMAPPER_SLI_DIR") else { return };
+    let Some(dir) = std::env::var_os("TRAMO_SLI_DIR") else { return };
     let mut stack = vec![std::path::PathBuf::from(dir)];
     let mut n = 0;
     while let Some(d) = stack.pop() {

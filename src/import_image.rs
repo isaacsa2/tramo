@@ -2,7 +2,7 @@
 //! (a photo, a poster, a drawing), or a standee cut to the outline of its see-through parts.
 
 use glam::{Vec2, Vec3};
-use openmapper_mesh::{Face, Mesh};
+use tramo_mesh::{Face, Mesh};
 
 /// Cells along the longer side of the cut-out grid.
 const GRID: u32 = 96;

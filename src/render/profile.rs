@@ -1,5 +1,5 @@
-//! `OPENMAPPER_PROFILE=1`: how long loading and each part of a frame take, logged every few
-//! seconds (average, 95th percentile, worst). `OPENMAPPER_PROFILE=orbit` also turns the
+//! `TRAMO_PROFILE=1`: how long loading and each part of a frame take, logged every few
+//! seconds (average, 95th percentile, worst). `TRAMO_PROFILE=orbit` also turns the
 //! camera round slowly, so every frame looks at something new. Frames are not held to the
 //! screen's refresh while profiling.
 
@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 fn mode() -> &'static str {
     static MODE: OnceLock<String> = OnceLock::new();
-    MODE.get_or_init(|| std::env::var("OPENMAPPER_PROFILE").unwrap_or_default())
+    MODE.get_or_init(|| std::env::var("TRAMO_PROFILE").unwrap_or_default())
 }
 
 pub fn enabled() -> bool {

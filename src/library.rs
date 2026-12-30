@@ -452,20 +452,16 @@ pub fn roads_for_tests(list: &[(&str, f32)]) -> Library {
     lib
 }
 
-fn describe(root: &Path, path: &Path, kind: Kind, from_content: bool) -> Option<Asset> {
-    let rel = path.strip_prefix(root).ok()?.to_string_lossy().replace('/', "\\");
-    let stem = path.file_stem()?.to_string_lossy().to_string();
-    let folder = path.parent().and_then(|p| p.file_name()).map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
-    let parts: Vec<&str> = rel.split('\\').collect();
-    let dir = if parts.len() > 2 { parts[1..parts.len() - 1].join("\\") } else { String::new() };
-    let mut a = Asset {
+/// An asset nothing is known of yet.
+pub(crate) fn blank(kind: Kind) -> Asset {
+    Asset {
         kind,
-        rel: rel.clone(),
-        name: pretty(&stem),
-        dir,
+        rel: String::new(),
+        name: String::new(),
+        dir: String::new(),
         category: Category::Objects,
         haystack: String::new(),
-        from_content,
+        from_content: false,
         is_bus_stop: false,
         is_entry_point: false,
         is_car_park: false,
@@ -478,7 +474,16 @@ fn describe(root: &Path, path: &Path, kind: Kind, from_content: bool) -> Option<
         half_width: 0.0,
         lanes: (0, 0, 0),
         spline_paths: Vec::new(),
-    };
+    }
+}
+
+fn describe(root: &Path, path: &Path, kind: Kind, from_content: bool) -> Option<Asset> {
+    let rel = path.strip_prefix(root).ok()?.to_string_lossy().replace('/', "\\");
+    let stem = path.file_stem()?.to_string_lossy().to_string();
+    let folder = path.parent().and_then(|p| p.file_name()).map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
+    let parts: Vec<&str> = rel.split('\\').collect();
+    let dir = if parts.len() > 2 { parts[1..parts.len() - 1].join("\\") } else { String::new() };
+    let mut a = Asset { rel: rel.clone(), name: pretty(&stem), dir, from_content, ..blank(kind) };
     let mut groups = String::new();
     match kind {
         Kind::Object => {
@@ -568,7 +573,7 @@ mod tests {
     use super::*;
 
     fn roots(tag: &str) -> Roots {
-        let dir = std::env::temp_dir().join(format!("openmapper-lib-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-lib-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let r = Roots { omsi: dir.join("omsi"), content: dir.join("content") };
         std::fs::create_dir_all(r.omsi.join("Sceneryobjects").join("Old")).unwrap();

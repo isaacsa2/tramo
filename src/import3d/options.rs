@@ -1,4 +1,4 @@
-//! The import's options, and the ones last used for each kind of file (kept beside openMapper's
+//! The import's options, and the ones last used for each kind of file (kept beside Tramo's
 //! settings, so an `.fbx` from 3ds Max comes in as the last one did).
 
 use std::collections::HashMap;
@@ -246,7 +246,7 @@ impl Default for Options {
     }
 }
 
-pub const DEFAULT_FOLDER: &str = "openMapper\\Imported";
+pub const DEFAULT_FOLDER: &str = "Tramo\\Imported";
 
 impl Options {
     /// The first time a kind of file is imported: what suits it.
@@ -294,7 +294,8 @@ pub struct Remembered {
 
 impl Remembered {
     fn path() -> PathBuf {
-        crate::install::openomsi_data_dir().join("openmapper-import.json")
+        let d = crate::install::openomsi_data_dir();
+        crate::own::take_over(&d.join("tramo-import.json"), &d.join(crate::own::before("tramo-import.json")))
     }
 
     pub fn load() -> Remembered {
@@ -302,7 +303,11 @@ impl Remembered {
         if cfg!(test) {
             return Remembered::default();
         }
-        std::fs::read_to_string(Self::path()).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
+        let mut r: Remembered = std::fs::read_to_string(Self::path()).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+        for o in r.by_format.values_mut().filter(|o| o.folder == crate::own::before(DEFAULT_FOLDER)) {
+            o.folder = DEFAULT_FOLDER.into();
+        }
+        r
     }
 
     pub fn get(&self, format: &str) -> Options {
@@ -311,8 +316,8 @@ impl Remembered {
 
     pub fn keep(&mut self, format: &str, o: &Options) {
         self.by_format.insert(format.to_string(), o.clone());
-        // (a check run leaves the settings of whoever uses openMapper alone)
-        if std::env::var_os("OPENMAPPER_SHOT").is_some() || cfg!(test) {
+        // (a check run leaves the settings of whoever uses Tramo alone)
+        if std::env::var_os("TRAMO_SHOT").is_some() || cfg!(test) {
             return;
         }
         let _ = std::fs::create_dir_all(crate::install::openomsi_data_dir());

@@ -2,8 +2,8 @@
 
 use std::time::{Duration, Instant};
 
-use openmapper_collab::client::Event;
-use openmapper_collab::{Again, Client, Host, HostConfig, JoinError, MapInfo, Msg, Part, Presence, Refusal, Role, State, Why, ID_BLOCK};
+use tramo_collab::client::Event;
+use tramo_collab::{Again, Client, Host, HostConfig, JoinError, MapInfo, Msg, Part, Presence, Refusal, Role, State, Why, ID_BLOCK};
 
 fn host(password: &str, max_peers: usize) -> Host {
     // (an empty password: opened on purpose; little work, for the tests' speed)
@@ -14,12 +14,12 @@ fn host(password: &str, max_peers: usize) -> Host {
 
 /// A hello for the challenge read from `r`, as a peer answers it.
 fn hello(r: &mut impl std::io::Read, name: &str, password: &str) -> Msg {
-    let Msg::Challenge { nonce, salt, work, .. } = openmapper_collab::wire::read(r, 0).unwrap() else { panic!() };
-    let proof = openmapper_collab::auth::proof(&openmapper_collab::auth::derive(password, &salt, work), &nonce);
-    Msg::Hello { protocol: openmapper_collab::PROTOCOL, name: name.into(), proof, fresh: true, again: None }
+    let Msg::Challenge { nonce, salt, work, .. } = tramo_collab::wire::read(r, 0).unwrap() else { panic!() };
+    let proof = tramo_collab::auth::proof(&tramo_collab::auth::derive(password, &salt, work), &nonce);
+    Msg::Hello { protocol: tramo_collab::PROTOCOL, name: name.into(), proof, fresh: true, again: None }
 }
 
-fn join(h: &Host, name: &str, password: &str) -> Result<(Client, openmapper_collab::Welcome), JoinError> {
+fn join(h: &Host, name: &str, password: &str) -> Result<(Client, tramo_collab::Welcome), JoinError> {
     Client::connect(&h.addr().to_string(), name, password, true)
 }
 
@@ -213,7 +213,7 @@ fn a_peer_that_does_not_read_is_let_go() {
     let mut s = std::net::TcpStream::connect(h.addr()).unwrap();
     let mut r = std::io::BufReader::new(s.try_clone().unwrap());
     let hello = hello(&mut r, "Slow", "");
-    s.write_all(&openmapper_collab::wire::encode(&hello)).unwrap();
+    s.write_all(&tramo_collab::wire::encode(&hello)).unwrap();
     // Ana's edits keep coming (bytes that do not pack, so the slow peer's socket fills); the
     // host must not wait for the slow one, it lets it go
     let mut version = 1;
@@ -405,7 +405,7 @@ fn files_made_for_the_map_are_kept_and_passed_on() {
     let h = host("pw", 8);
     let (a, wa) = join(&h, "Ana", "pw").unwrap();
     let (b, _) = join(&h, "Bruno", "pw").unwrap();
-    let f = |n: &str, d: &[u8]| Msg::Made(vec![openmapper_collab::MadeFile { name: n.into(), data: Some(d.to_vec()) }]);
+    let f = |n: &str, d: &[u8]| Msg::Made(vec![tramo_collab::MadeFile { name: n.into(), data: Some(d.to_vec()) }]);
     let made = |c: &Client| loop {
         if let Msg::Made(v) = next(c) {
             break v.into_iter().map(|f| (f.name, f.data.unwrap())).collect::<Vec<_>>();
@@ -420,7 +420,7 @@ fn files_made_for_the_map_are_kept_and_passed_on() {
     let (c, _) = join(&h, "Carla", "pw").unwrap();
     assert_eq!(made(&c), [("j.sco".to_string(), b"one".to_vec()), ("k.sco".to_string(), b"two".to_vec())]);
     // (the host may)
-    h.set_role(wa.you.id, openmapper_collab::Role::Host);
+    h.set_role(wa.you.id, tramo_collab::Role::Host);
     a.send(f("k.sco", b"wider"));
     assert_eq!(made(&c), [("k.sco".to_string(), b"wider".to_vec())]);
 }

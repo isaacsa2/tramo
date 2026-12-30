@@ -23,7 +23,7 @@ pub struct Plan {
     /// The installation's folders the map uses (`Sceneryobjects\Generic`), with how many
     /// of their files.
     pub stock: BTreeMap<String, usize>,
-    /// The content folder's folders packed (`Sceneryobjects\openMapper\Town`).
+    /// The content folder's folders packed (`Sceneryobjects\Tramo\Town`).
     pub packed: BTreeSet<String>,
     /// Files the map names that are nowhere.
     pub missing: BTreeSet<String>,
@@ -98,7 +98,7 @@ impl Collector<'_> {
     fn pack(&mut self, p: &Path, rel: &str) {
         let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
         // (half-written files of a save)
-        if name.ends_with(".openmapper-new") {
+        if crate::own::renamed(&name).ends_with(".tramo-new") {
             return;
         }
         self.plan.files.entry(rel.replace('\\', "/")).or_insert_with(|| p.to_path_buf());
@@ -454,7 +454,7 @@ impl Job {
 
     /// Write the zip: the readme, the planned files and the list of them. Its size.
     pub fn write(mut self, out: &Path) -> anyhow::Result<(Plan, u64)> {
-        let tmp = out.with_extension("zip.openmapper-new");
+        let tmp = out.with_extension("zip.tramo-new");
         let mut z = zip::ZipWriter::new(std::io::BufWriter::new(std::fs::File::create(&tmp)?));
         let opts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
         z.start_file("readme.txt", opts)?;
@@ -498,7 +498,7 @@ pub fn install_into(plan: &Plan, omsi: &Path) -> anyhow::Result<(usize, usize)> 
             std::fs::create_dir_all(dir).map_err(|e| anyhow::anyhow!("{}: {e}", dir.display()))?;
         }
         // (under a temporary name first: a program that is reading the file never sees half of it)
-        let tmp = dst.with_extension("openmapper-new");
+        let tmp = dst.with_extension("tramo-new");
         std::fs::copy(src, &tmp).map_err(|e| anyhow::anyhow!("{}: {e}", dst.display()))?;
         std::fs::rename(&tmp, &dst).map_err(|e| anyhow::anyhow!("{}: {e}", dst.display()))?;
         copied += 1;
@@ -539,7 +539,7 @@ pub fn cli_check(path: &Path) -> i32 {
     i32::from(!c.approved())
 }
 
-/// `openmapper --export path/to/global.cfg out.zip`: export a map without a window.
+/// `tramo --export path/to/global.cfg out.zip`: export a map without a window.
 pub fn cli_export(cfg: &Path, out: &Path) -> i32 {
     let Some(omsi) = crate::install::find_omsi_root(&crate::install::Prefs::load()) else {
         eprintln!("no OMSI 2 installation found");
@@ -572,7 +572,7 @@ pub fn cli_export(cfg: &Path, out: &Path) -> i32 {
     }
 }
 
-/// `openmapper --import file`: import a mod, a map's zip or a model into the content folder,
+/// `tramo --import file`: import a mod, a map's zip or a model into the content folder,
 /// as dropping it on the window does.
 pub fn cli_import(path: &Path) -> i32 {
     match crate::import::import(path, &crate::install::content_dir()) {

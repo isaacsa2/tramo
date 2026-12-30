@@ -101,7 +101,7 @@ fn a_snap_is_judged_where_its_circle_is_drawn() {
 
 #[test]
 fn map_picture_is_omsi_sized() {
-    let dir = std::env::temp_dir().join(format!("openmapper-picture-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("tramo-picture-{}", std::process::id()));
     let path = dir.join("picture.jpg");
     let img = image::RgbaImage::from_pixel(1600, 900, image::Rgba([40, 120, 60, 255]));
     super::save_map_picture(img, [200, 50, 1200, 800], &path).unwrap();
@@ -126,7 +126,7 @@ fn a_map_is_copied_under_a_new_name_and_moved_to_the_bin() {
     assert_ne!(again, copy);
     bin_map(&roots.content, &copy).unwrap();
     assert!(!copy.exists());
-    assert!(roots.content.join("openMapper").join("bin").join("maps").join(copy.parent().unwrap().file_name().unwrap()).join("global.cfg").is_file());
+    assert!(roots.content.join("Tramo").join("bin").join("maps").join(copy.parent().unwrap().file_name().unwrap()).join("global.cfg").is_file());
     // never a map outside the content folder
     assert!(bin_map(&roots.content.join("maps"), &roots.omsi.join("maps").join("x").join("global.cfg")).is_err());
     let _ = std::fs::remove_dir_all(&roots.content);

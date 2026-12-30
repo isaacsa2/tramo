@@ -1050,7 +1050,7 @@ mod tests {
 
     #[test]
     fn a_textures_properties_are_written_in_its_cfg() {
-        let dir = std::env::temp_dir().join(format!("openmapper-shapecfg-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-shapecfg-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let mut t = crate::shape::ShapeTex { file: "cobbles.png".into(), moisture: true, puddles: true, surface: Some(2), ..Default::default() };
         write_cfg(&dir, &t).unwrap();
@@ -1066,10 +1066,10 @@ mod tests {
 
     #[test]
     fn the_shape_is_written_as_an_object_omsi_reads() {
-        let dir = std::env::temp_dir().join(format!("openmapper-shape-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-shape-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let roots = Roots { omsi: dir.join("omsi"), content: dir.join("content") };
-        let rel = "Sceneryobjects\\openMapper\\Test\\Shape\\Shape.sco";
+        let rel = "Sceneryobjects\\Tramo\\Test\\Shape\\Shape.sco";
         let mut s = session();
         s.rel = rel.into();
         s.tex_dir = editable::folder_of(&roots, rel).0.join("texture");

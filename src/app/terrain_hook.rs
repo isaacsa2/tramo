@@ -1,4 +1,4 @@
-//! `OPENMAPPER_TERRAIN` (with a map, at the 40th frame): the Terrain tool's newer modes run on
+//! `TRAMO_TERRAIN` (with a map, at the 40th frame): the Terrain tool's newer modes run on
 //! the map from the map's middle, for checks with no one at the screen.
 //!
 //! - `stamp,<dx>,<dy>[,<shape>]`: a stamp (hill, plateau, crater) pressed there; the cursor is
@@ -19,7 +19,7 @@ impl App {
         if self.frames != 40 {
             return;
         }
-        let Ok(h) = std::env::var("OPENMAPPER_TERRAIN") else { return };
+        let Ok(h) = std::env::var("TRAMO_TERRAIN") else { return };
         let mut it = h.split(',');
         let what = it.next().unwrap_or_default().to_string();
         let v: Vec<f64> = it.clone().filter_map(|x| x.trim().parse().ok()).collect();
@@ -61,7 +61,7 @@ impl App {
                 let layers = doc.global.ground_textures.len();
                 self.ed.set_selection(vec![sel]);
                 self.ed.terrain_x.to_ground.layer = layers.saturating_sub(1);
-                self.ed.terrain_x.to_ground.remove = std::env::var_os("OPENMAPPER_TERRAIN_REMOVE").is_some();
+                self.ed.terrain_x.to_ground.remove = std::env::var_os("TRAMO_TERRAIN_REMOVE").is_some();
                 match self.ed.objects_to_ground(assets) {
                     Ok((n, moved)) => log::info!("terrain check: {file} turned into ground ({n} objects, {moved} samples, layer {} of {layers})", self.ed.terrain_x.to_ground.layer),
                     Err(e) => log::warn!("terrain check: {file}: {e}"),

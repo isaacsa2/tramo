@@ -1,5 +1,5 @@
 //! Painted lines for the junction editor: a thin spline whose texture is a line with a
-//! transparent background (`[matl_alpha]`), written into `Splines\openMapper\marks\` so it is laid
+//! transparent background (`[matl_alpha]`), written into `Splines\Tramo\marks\` so it is laid
 //! along a line, an arc or a curve like any spline type, over the asphalt.
 //!
 //! The ribbon is as wide as its paint needs; the texture runs once across it and repeats along it
@@ -179,7 +179,7 @@ impl Paint {
         let hw = p.ribbon() / 2.0;
         let v = 1.0 / p.period();
         format!(
-            "File created with openMapper\n\n[friendlyname]\n{}\n\n[texture]\n{}.tga\n\n[matl_alpha]\n2\n\n[profile]\n0\n\n[profilepnt]\n{:.3}\n0\n0\n{:.4}\n\n[profilepnt]\n{:.3}\n0\n1\n{:.4}\n\n",
+            "File created with Tramo\n\n[friendlyname]\n{}\n\n[texture]\n{}.tga\n\n[matl_alpha]\n2\n\n[profile]\n0\n\n[profilepnt]\n{:.3}\n0\n0\n{:.4}\n\n[profilepnt]\n{:.3}\n0\n1\n{:.4}\n\n",
             p.title(),
             p.stem(),
             -hw,
@@ -190,15 +190,15 @@ impl Paint {
     }
 
     /// Write it into the content folder (the spline and its texture); returns its relative
-    /// path (`Splines\openMapper\marks\<name>.sli`).
+    /// path (`Splines\Tramo\marks\<name>.sli`).
     pub fn write(&self, content: &Path) -> anyhow::Result<String> {
-        let dir = content.join("Splines").join("openMapper").join("marks");
+        let dir = content.join("Splines").join("Tramo").join("marks");
         let tex = dir.join("texture");
         std::fs::create_dir_all(&tex)?;
         let stem = self.stem();
         self.picture().save(tex.join(format!("{stem}.tga")))?;
         crate::doc::safe::write_atomic(&dir.join(format!("{stem}.sli")), &omsi_cfg::encode_text(&self.sli().replace('\n', "\r\n")))?;
-        Ok(format!("Splines\\openMapper\\marks\\{stem}.sli"))
+        Ok(format!("Splines\\Tramo\\marks\\{stem}.sli"))
     }
 }
 
@@ -235,13 +235,13 @@ mod tests {
         let p = Paint::stop_line();
         assert_eq!(p.stem(), Paint::stop_line().stem());
         assert_ne!(p.stem(), Paint::stop_line().yellow().stem());
-        let dir = std::env::temp_dir().join(format!("openmapper-marks-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-marks-{}", std::process::id()));
         let rel = p.write(&dir).unwrap();
         let sli = omsi_scenery::Spline::load(&dir.join(rel.replace('\\', "/"))).unwrap();
         assert_eq!(sli.textures[0].alpha, 2);
         assert_eq!(sli.profiles[0].points.len(), 2);
         assert!((sli.profiles[0].points[1].x - 0.24).abs() < 1e-3, "{}", sli.profiles[0].points[1].x);
-        assert!(dir.join("Splines/openMapper/marks/texture").join(format!("{}.tga", p.stem())).is_file());
+        assert!(dir.join("Splines/Tramo/marks/texture").join(format!("{}.tga", p.stem())).is_file());
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

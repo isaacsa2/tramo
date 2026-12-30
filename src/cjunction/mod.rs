@@ -519,7 +519,7 @@ pub struct Junction {
     pub bends: Vec<(LinkKey, [f64; 2])>,
     /// The last name given to an arm, island or crossing.
     pub last_id: u32,
-    /// Its name, saved as an object of its own (`Sceneryobjects\openMapper\Junctions\<name>`).
+    /// Its name, saved as an object of its own (`Sceneryobjects\Tramo\Junctions\<name>`).
     pub name: String,
     pub control: Control,
     /// The main road's arms (with [`Control::Priority`]).
@@ -601,18 +601,16 @@ impl Default for Junction {
     }
 }
 
-/// Whether an object is a junction the creator wrote (`Sceneryobjects\openMapper\<map>\cj_…`);
-/// the old junction editor's custom junctions (`…\openMapper\Junctions\cj_…`) are not.
+/// Whether an object is a junction the creator wrote (`Sceneryobjects\Tramo\<map>\cj_…`);
+/// the old junction editor's custom junctions (`…\Tramo\Junctions\cj_…`) are not.
 pub fn is_creator_object(file: &str) -> bool {
-    let f = file.to_lowercase();
-    f.contains("\\openmapper\\") && f.contains("\\cj_") && !f.contains("\\openmapper\\junctions\\")
+    crate::own::made(file).is_some_and(|m| m.contains("\\cj_") && !m.starts_with("junctions\\"))
 }
 
 /// Whether an object is a junction saved from the editor under a name
-/// (`Sceneryobjects\openMapper\Junctions\<name>\…`, not the old editor's `cj_…`).
+/// (`Sceneryobjects\Tramo\Junctions\<name>\…`, not the old editor's `cj_…`).
 pub fn is_saved_junction(file: &str) -> bool {
-    let f = file.to_lowercase();
-    f.contains("\\openmapper\\junctions\\") && !f.contains("\\openmapper\\junctions\\cj_")
+    crate::own::made(file).is_some_and(|m| m.starts_with("junctions\\") && !m.starts_with("junctions\\cj_"))
 }
 
 /// The least angle between two neighbouring arms the creator lets them have (degrees).
@@ -762,8 +760,8 @@ mod tests {
         let even = Junction::even(5, 10.0, "r", &Profile::default());
         assert!((even.sharpest() - 72.0).abs() < 1e-9);
         // the creator's own objects, not the old editor's custom junctions or automatic plates
-        assert!(is_creator_object("Sceneryobjects\\openMapper\\My_map\\cj_0a1b\\cj_0a1b.sco"));
-        assert!(!is_creator_object("Sceneryobjects\\openMapper\\Junctions\\cj_My_T\\cj_My_T.sco"));
-        assert!(!is_creator_object("Sceneryobjects\\openMapper\\My_map\\junction_00ff.sco"));
+        assert!(is_creator_object("Sceneryobjects\\Tramo\\My_map\\cj_0a1b\\cj_0a1b.sco"));
+        assert!(!is_creator_object("Sceneryobjects\\Tramo\\Junctions\\cj_My_T\\cj_My_T.sco"));
+        assert!(!is_creator_object("Sceneryobjects\\Tramo\\My_map\\junction_00ff.sco"));
     }
 }

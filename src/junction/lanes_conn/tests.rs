@@ -125,7 +125,7 @@ fn the_options_line_keeps_the_ways() {
     assert_eq!(Options::parse(&none.line()).lanes, Some(Vec::new()));
     // and a junction whose ways are its own says nothing of them: its file is as it was
     assert!(!Options::default().line().contains("lanes") && !Options::default().line().contains("stopping"));
-    assert_eq!(Options::default().line(), "openMapper junction: lights=0 main=30 side=20 crossings= helpers=omsi");
+    assert_eq!(Options::default().line(), "Tramo junction: lights=0 main=30 side=20 crossings= helpers=omsi");
 }
 
 /// Arrows on the lanes coming in show the ways each leads: the right lane's turns right, the

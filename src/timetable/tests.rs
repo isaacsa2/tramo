@@ -18,7 +18,7 @@ pub(crate) fn one_map() -> crate::doc::OneMap {
 }
 
 fn scratch(name: &str) -> std::path::PathBuf {
-    let d = std::env::temp_dir().join(format!("openmapper-tt-{name}-{}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("tramo-tt-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(d.join("TTData")).unwrap();
     d
@@ -185,7 +185,7 @@ fn clock_times() {
     assert_eq!(clock(24.0 * 60.0 + 10.0), "24:10");
 }
 
-/// Grundorf's network as openMapper reads it names the paths of the stock tracks with
+/// Grundorf's network as Tramo reads it names the paths of the stock tracks with
 /// the same numbers OMSI wrote, and the route found through line 76's stops runs where the
 /// stock one does.
 #[test]
@@ -293,7 +293,7 @@ fn a_new_line_on_grundorf_saves_and_reads_back() {
     let _ = std::fs::remove_dir_all(&out);
 }
 
-/// On a map made in openMapper: a straight two-lane road of two linked splines with a stop
+/// On a map made in Tramo: a straight two-lane road of two linked splines with a stop
 /// on either side; the bus keeps right, so the way runs north past the east stops and south
 /// past the west ones.
 #[test]
@@ -461,7 +461,7 @@ fn the_stock_maps_trips_fit_their_roads_as_read() {
         eprintln!("no OMSI 2 installation: skipped");
         return;
     };
-    let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join(format!("openmapper-stale-{}", std::process::id())) };
+    let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join(format!("tramo-stale-{}", std::process::id())) };
     for name in ["Grundorf", "Berlin-Spandau"] {
         let cfg = omsi.join("maps").join(name).join("global.cfg");
         if !cfg.is_file() {

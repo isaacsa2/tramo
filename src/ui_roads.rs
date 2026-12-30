@@ -2,11 +2,11 @@
 //! shown large (in 3D with its textures, across, its width, lanes and textures), opened in
 //! the spline editor to be changed or a new one started there, and how its junctions are
 //! made (per road type: the piece offered first, corners, lights, zebra crossings; kept in
-//! `openMapper\road_styles.json` of the content folder), and the traffic rules and rows of
+//! `Tramo\road_styles.json` of the content folder), and the traffic rules and rows of
 //! objects its roads are built with.
 //!
 //! Road types made with the road maker of earlier versions are ordinary `.sli` files in
-//! `Splines\openMapper`: they are listed, built with and edited as any other spline.
+//! `Splines\Tramo`: they are listed, built with and edited as any other spline.
 
 use egui::{RichText, Vec2};
 

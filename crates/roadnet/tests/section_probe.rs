@@ -1,5 +1,5 @@
 //! Probe (ignored): prints the streets near a point of a fixture, with their lifts.
-use openmapper_roadnet::{design, fixture, Options};
+use tramo_roadnet::{design, fixture, Options};
 
 #[test]
 #[ignore]
@@ -10,7 +10,7 @@ fn probe() {
     let d = design(&input, &Options::default());
     let c = glam::DVec2::new(at[0], at[1]);
     for (i, st) in d.streets.iter().enumerate() {
-        let pts = openmapper_roadnet::geom::chain_points(&st.segs, 2.0);
+        let pts = tramo_roadnet::geom::chain_points(&st.segs, 2.0);
         let near = pts.iter().map(|p| (*p - c).length()).fold(f64::MAX, f64::min);
         let lift = &d.lifts[i];
         if near > at[2] && !(std::env::var("PROBE_LIFTS").is_ok() && !lift.is_empty()) { continue; }
@@ -29,7 +29,7 @@ fn probe_overlaps() {
     let name = std::env::var("PROBE_SITE").unwrap_or("moscow".into());
     let input = fixture::load(&name, 450.0).unwrap();
     let d = design(&input, &Options::default());
-    for i in d.issues.iter().filter(|i| i.kind == openmapper_roadnet::check::IssueKind::Overlap && i.detail.contains(" and ")) {
+    for i in d.issues.iter().filter(|i| i.kind == tramo_roadnet::check::IssueKind::Overlap && i.detail.contains(" and ")) {
         eprintln!("{:?}", i);
     }
     for (k, s) in d.net.streets.iter().enumerate() {

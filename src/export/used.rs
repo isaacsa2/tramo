@@ -187,7 +187,7 @@ impl Used {
 /// (lower case); `top`: the file lies where the tiles do.
 pub fn of_the_map(name: &str, top: bool, tiles: &HashSet<String>) -> bool {
     let n = name.to_lowercase();
-    if n.starts_with('.') || n.ends_with('~') || [".bak", ".old", ".tmp", ".orig", ".openmapper-new"].iter().any(|e| n.ends_with(e)) {
+    if n.starts_with('.') || n.ends_with('~') || [".bak", ".old", ".tmp", ".orig", ".tramo-new"].iter().any(|e| n.ends_with(e) || n.ends_with(&crate::own::before(e))) {
         return false;
     }
     if ["thumbs.db", "desktop.ini", "openomsi_climate_cache.cfg", "laststn.osn"].contains(&n.as_str()) {

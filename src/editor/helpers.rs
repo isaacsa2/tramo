@@ -132,7 +132,7 @@ pub(super) fn chain_far_end(doc: &Document, x: (TileKey, i64, bool)) -> Option<(
 /// few metres of road between two plates looked like a junction cut off between two others.
 pub(super) const SHORTEST_BETWEEN_JUNCTIONS: f64 = 10.0;
 
-/// One of openMapper's junctions that the road running on from `x` ends at, when that road
+/// One of Tramo's junctions that the road running on from `x` ends at, when that road
 /// would be cut back (`back`) to less than [`SHORTEST_BETWEEN_JUNCTIONS`]: a junction made just
 /// beside one made before. Cut back to nothing, the road between them was taken away, and both
 /// were left with two arms and made into bends (#152); to a few metres, a sliver of road stood
@@ -755,6 +755,71 @@ pub(super) fn conform_ground(doc: &mut Document, curves: &[omsi_geometry::Spline
             set_world_sample(doc, &mut dummy, gx, gy, n, h as f32);
         }
     }
+}
+
+/// How far below a road's line the ground must stay (m): `conform_ground` lays it at 0.12.
+const GROUND_BELOW: f64 = 0.08;
+
+/// The ground wherever it shows through one of `points` (on a road's or a junction's surface)
+/// taken down to just under it, never up: the corners of the ground's cell there lowered by
+/// what it stands too high, so what is lowered for one road never lifts it through another.
+/// A bridge has its ground far below already and is left alone. How many places were lowered.
+pub(super) fn ground_under(doc: &mut Document, hist: &mut History, points: impl Iterator<Item = DVec3>) -> usize {
+    let cell = tile_size() / (TERRAIN_SAMPLES - 1) as f64;
+    let n = (TERRAIN_SAMPLES - 1) as i64;
+    let mut lowered = 0;
+    for p in points {
+        let Some(h) = doc.height_at(p.truncate()) else { continue };
+        let over = h as f64 - (p.z - GROUND_BELOW);
+        if over <= 1e-3 {
+            continue;
+        }
+        let (gx, gy) = ((p.x / cell).floor() as i64, (p.y / cell).floor() as i64);
+        for (x, y) in [(gx, gy), (gx + 1, gy), (gx, gy + 1), (gx + 1, gy + 1)] {
+            if let Some(old) = world_sample(doc, x, y, n) {
+                set_world_sample(doc, hist, x, y, n, (old as f64 - over) as f32);
+            }
+        }
+        lowered += 1;
+    }
+    lowered
+}
+
+/// Points over a road's whole width, every metre or so.
+pub(super) fn surface_points(c: &omsi_geometry::SplineCurve, half: f64) -> impl Iterator<Item = DVec3> + '_ {
+    let steps = c.length.ceil().max(1.0) as usize;
+    let across = (half * 2.0 / 1.25).ceil().max(1.0) as usize;
+    (0..=steps).flat_map(move |i| {
+        let s = c.length * i as f64 / steps as f64;
+        let (p, h) = (c.point_at(s), c.heading_at(s).to_radians());
+        let right = DVec2::new(h.cos(), -h.sin());
+        (0..=across).map(move |j| {
+            let q = p.truncate() + right * (half * (2.0 * j as f64 / across as f64 - 1.0));
+            q.extend(p.z)
+        })
+    })
+}
+
+/// Points on the roads within `within` of `curves` that lie above the ground now, but for the
+/// splines `but` (roads of a type whose width is known, see `Editor::half_of`).
+pub(super) fn roads_above(doc: &Document, curves: &[omsi_geometry::SplineCurve], within: f64, but: &[(TileKey, i64)], halves: &std::collections::HashMap<String, f64>) -> Vec<DVec3> {
+    let line: Vec<DVec2> = curves.iter().flat_map(|c| (0..=(c.length / 4.0).ceil() as usize).map(move |i| c.point_at((i as f64 * 4.0).min(c.length)).truncate())).collect();
+    let (lo, hi) = line.iter().fold((DVec2::splat(f64::MAX), DVec2::splat(f64::MIN)), |(a, b), p| (a.min(*p), b.max(*p)));
+    let mut out = Vec::new();
+    for (k, t) in &doc.tiles {
+        let org = tile_origin(*k);
+        for s in t.tile.splines.iter().filter(|s| !s.deleted && !but.contains(&(*k, s.id))) {
+            let start = DVec2::new(org.x + s.pos[0], org.y + s.pos[1]);
+            let far = DVec2::splat(s.length + within + 20.0);
+            if start.cmplt(lo - far).any() || start.cmpgt(hi + far).any() {
+                continue;
+            }
+            let Some(&half) = halves.get(&s.file.to_lowercase()).filter(|h| **h > 0.0) else { continue };
+            let c = omsi_geometry::SplineCurve::from_map(s, org);
+            out.extend(surface_points(&c, half).filter(|p| line.iter().any(|q| q.distance(p.truncate()) <= within) && doc.height_at(p.truncate()).is_some_and(|h| h as f64 <= p.z)));
+        }
+    }
+    out
 }
 
 /// Points along the visible roads within `within` of `c`, every metre: (point, height,

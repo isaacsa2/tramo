@@ -70,7 +70,7 @@ pub struct TrolleyWindow {
     /// The sets the map can use (read when the window opens, again after a change).
     kits: Option<Vec<(KitRef, KitDef)>>,
     edit: Option<SetEditor>,
-    /// A set to open in its window once the map is there (OPENMAPPER_SETTINGS=kit:<id>).
+    /// A set to open in its window once the map is there (TRAMO_SETTINGS=kit:<id>).
     pending_kit: Option<String>,
     /// The chosen set's models, and its pictures.
     models: Models,
@@ -81,7 +81,7 @@ pub struct TrolleyWindow {
     ghost_for: String,
     /// The object or spline selected last: a piece laid for a span picks the span.
     seen_sel: Option<Sel>,
-    /// `OPENMAPPER_TROLLEY` was done, and closes the window once it has laid the wire
+    /// `TRAMO_TROLLEY` was done, and closes the window once it has laid the wire
     /// (checks without a person at the screen).
     env_done: bool,
     close_after: bool,
@@ -136,7 +136,7 @@ impl TrolleyWindow {
         let mut wire = before.clone().unwrap_or_default();
         let mut exists = before.is_some();
         let mut lay_req: Option<Lay2> = None;
-        // OPENMAPPER_TROLLEY=start[,wire:<sli>][,mast:<sco>]...[,roads][,click][,edit][,close]: a
+        // TRAMO_TROLLEY=start[,wire:<sli>][,mast:<sco>]...[,roads][,click][,edit][,close]: a
         // wire started, a set of those files saved and chosen (its window open), laid over every
         // road, roads clicked in the view, the window closed after (checks without a person at
         // the screen; done once the map has roads)
@@ -144,7 +144,7 @@ impl TrolleyWindow {
             self.env_done = true;
             let mut check_set = KitDef::default();
             let mut open_set = false;
-            for w in std::env::var("OPENMAPPER_TROLLEY").unwrap_or_default().split(',') {
+            for w in std::env::var("TRAMO_TROLLEY").unwrap_or_default().split(',') {
                 match w.trim() {
                     "start" if !exists => {
                         exists = true;

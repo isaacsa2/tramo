@@ -45,7 +45,7 @@ fn new_file_name(doc: &Document) -> String {
     (2..).map(|i| format!("{base} {i}")).find(|n| !taken(n)).unwrap()
 }
 
-/// A new depot file made from the map's lines (`OPENMAPPER_TRAFFIC=depots,make`): how
+/// A new depot file made from the map's lines (`TRAMO_TRAFFIC=depots,make`): how
 /// many destinations, stops and routes it got.
 pub fn make_from_lines(doc: &mut Document) -> (usize, usize, usize) {
     let mut h = Hof::new(&new_file_name(doc));

@@ -209,7 +209,7 @@ mod tests {
     }
 
     fn assets() -> Assets {
-        Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"))
+        Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"))
     }
 
     /// A road bending right (radius 40 m) over 60 m, climbing 6 % and banked 8 % into the bend,

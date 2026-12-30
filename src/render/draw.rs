@@ -270,7 +270,7 @@ impl Renderer {
     }
 
     /// The GPU's time for the view, drawn once more into a picture of its own and waited
-    /// for (`OPENMAPPER_PROFILE=gpu`).
+    /// for (`TRAMO_PROFILE=gpu`).
     pub fn time_gpu(&mut self, gpu: &Gpu, cam: &Camera, extras: &FrameExtras, vp: [f32; 4]) {
         let (w, h) = (gpu.config.width, gpu.config.height);
         if self.gpu_target.as_ref().map(|t| (t.width(), t.height()) != (w, h)).unwrap_or(true) {

@@ -11,7 +11,7 @@
 //! UVs are Direct3D's (v runs down the picture), as OMSI reads them.
 
 use glam::{Vec2, Vec3};
-use openmapper_mesh::Mesh;
+use tramo_mesh::Mesh;
 
 /// The picture's right and down on a face of normal `n`: right runs level along it (along
 /// the wall as one looks at it from outside, along the eaves), down runs down its slope

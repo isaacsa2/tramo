@@ -311,10 +311,10 @@ mod tests {
             return;
         }
         let _map = crate::timetable::tests::one_map();
-        let tmp = std::env::temp_dir().join(format!("openmapper-tt-scen-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("tramo-tt-scen-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&tmp);
         crate::doc::save::copy_missing(&src, &tmp).unwrap();
-        let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("openmapper-no-content") };
+        let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("tramo-no-content") };
         let mut doc = Document::load(&roots, &map_dir.join("global.cfg"), |_| {}).unwrap();
         let before = taken_off(&tmp);
         assert!(!before.is_empty());

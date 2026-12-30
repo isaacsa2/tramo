@@ -349,7 +349,7 @@ mod tests {
         ed.open(doc);
         ed.set_tool(Tool::Select);
         ed.follow_ground = false;
-        let assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         (ed, assets, Library::default())
     }
 

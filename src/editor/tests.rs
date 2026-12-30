@@ -294,7 +294,7 @@ fn two_path_ends_join_and_a_gap_gets_a_piece() {
 /// second. The two splines stay unlinked (J is what links them).
 #[test]
 fn two_paths_are_joined_by_a_new_spline_and_the_splines_stay_unlinked() {
-    let dir = std::env::temp_dir().join(format!("openmapper-path-join-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("tramo-path-join-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("Splines")).unwrap();
     std::fs::write(
@@ -356,7 +356,7 @@ fn a_click_takes_the_surface_the_ray_meets_first() {
         eprintln!("no NT_merged_v2: skipped");
         return;
     }
-    let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("openmapper-pick-content") };
+    let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("tramo-pick-content") };
     let doc = crate::doc::Document::load(&roots, &cfg, |_| {}).unwrap();
     // every record of every attachment must answer to a selection of its own and have a first
     // copy to stand at (the record is the object, not the spline it hangs on)
@@ -493,7 +493,7 @@ fn a_click_takes_the_road_the_camera_meets_first_not_the_one_under_it() {
     let mut ed = Editor::default();
     ed.open(doc);
     ed.set_tool(Tool::Select);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     // (where the flyover's deck actually is: its heading decides which way it runs)
     let (x, y, z) = {
         let d = ed.doc.as_ref().unwrap();
@@ -522,7 +522,7 @@ fn an_object_on_high_ground_is_picked() {
     let mut ed = Editor::default();
     ed.open(doc);
     ed.set_tool(Tool::Select);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let wall = omsi_geometry::MeshData {
         positions: vec![Vec3::new(0.0, -4.0, 0.0), Vec3::new(0.0, 4.0, 0.0), Vec3::new(0.0, 4.0, 4.0), Vec3::new(0.0, -4.0, 4.0)],
         normals: Vec::new(),
@@ -553,7 +553,7 @@ fn a_long_spline_is_picked_far_past_its_own_tile() {
     let mut ed = Editor::default();
     ed.open(doc);
     ed.set_tool(Tool::Select);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let road = crate::assets::SplineModel {
         def: omsi_scenery::Spline {
             profiles: vec![omsi_scenery::SplineProfile {
@@ -590,7 +590,7 @@ fn a_spline_in_front_of_an_object_is_picked_and_an_object_on_the_road_keeps_its_
     let mut ed = Editor::default();
     ed.open(doc);
     ed.set_tool(Tool::Select);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let road = crate::assets::SplineModel {
         def: omsi_scenery::Spline {
             profiles: vec![omsi_scenery::SplineProfile {
@@ -711,7 +711,7 @@ fn a_click_on_an_object_along_a_road_picks_that_object() {
     let mut ed = Editor::default();
     ed.open(doc);
     ed.set_tool(Tool::Select);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     // (a model of its own: the record's file is not on this machine, and the pick needs its
     // size; one metre up, its place is nearer the ray than the road under it)
     assets.objects.insert("sceneryobjects\\lamp.sco".into(), crate::assets::Slot::Ready(std::sync::Arc::new(crate::assets::ObjectModel::default())));
@@ -756,7 +756,7 @@ fn a_tree_drawn_as_crossed_cards_is_picked_by_its_crown() {
     let mut ed = Editor::default();
     ed.open(doc);
     ed.set_tool(Tool::Select);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     // (a trunk of one small mesh and a crown of two crossed cards, as a tree is)
     let trunk = omsi_geometry::MeshData {
         positions: vec![Vec3::new(-0.2, -0.2, 0.0), Vec3::new(0.2, -0.2, 0.0), Vec3::new(0.2, 0.2, 0.0), Vec3::new(-0.2, 0.2, 0.0)],
@@ -800,7 +800,7 @@ fn a_footpath_is_drawn_to_a_free_end_without_joining_the_road() {
     ed.open(doc);
     ed.set_tool(Tool::Roads);
     ed.road_type = Some("Splines\\foot.sli".into());
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let road = crate::assets::SplineModel {
         def: omsi_scenery::Spline {
             profiles: vec![omsi_scenery::SplineProfile {
@@ -870,7 +870,7 @@ fn a_kerbs_end_is_caught_where_it_is_drawn() {
     let mut ed = Editor::default();
     ed.open(doc);
     ed.set_tool(Tool::Roads);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let model = |x0: f32, x1: f32| crate::assets::SplineModel {
         def: omsi_scenery::Spline {
             profiles: vec![omsi_scenery::SplineProfile {
@@ -931,7 +931,7 @@ fn a_building_is_what_it_draws_not_the_box_it_was_measured_with() {
     let mut ed = Editor::default();
     ed.open(doc);
     ed.set_tool(Tool::Select);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     // (a lamp: a thin post of two triangles)
     let post = omsi_geometry::MeshData {
         positions: vec![Vec3::new(-0.1, -0.1, 0.0), Vec3::new(0.1, -0.1, 0.0), Vec3::new(0.1, 0.1, 4.0), Vec3::new(-0.1, 0.1, 4.0)],
@@ -985,7 +985,7 @@ fn a_spline_end_is_laid_on_the_face_under_the_cursor() {
     ed.open(doc);
     ed.set_tool(Tool::Select);
     ed.select(Some(Sel::Spline((0, 0), 1)));
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let deck = omsi_geometry::MeshData {
         positions: vec![Vec3::new(-10.0, -10.0, 5.0), Vec3::new(10.0, -10.0, 5.0), Vec3::new(10.0, 10.0, 5.0), Vec3::new(-10.0, 10.0, 5.0)],
         normals: Vec::new(),
@@ -1039,7 +1039,7 @@ fn a_spline_end_is_laid_on_the_edge_of_the_road_beside_it() {
     ed.open(doc);
     ed.set_tool(Tool::Select);
     ed.snap_surface = true;
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     // (a road 8 m wide: its own edges 4 m either side of its line)
     let model = crate::assets::SplineModel {
         def: omsi_scenery::Spline {
@@ -1111,7 +1111,7 @@ fn a_record_lying_on_its_road_is_picked_from_a_slant() {
     let mut ed = Editor::default();
     ed.open(doc);
     ed.set_tool(Tool::Select);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let model = crate::assets::ObjectModel { lo: glam::Vec3::new(-1.0, -2.4, 0.0), hi: glam::Vec3::new(1.0, 2.4, 0.1), ..Default::default() };
     assets.objects.insert("sceneryobjects\\bay.sco".into(), crate::assets::Slot::Ready(std::sync::Arc::new(model)));
     let spots = {
@@ -1142,7 +1142,7 @@ fn a_click_names_the_object_whose_faces_it_meets() {
         eprintln!("no Berlin-Spandau: skipped");
         return;
     }
-    let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("openmapper-pick-content") };
+    let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("tramo-pick-content") };
     let doc = crate::doc::Document::load(&roots, &cfg, |_| {}).unwrap();
     let mut assets = Assets::new(omsi, roots.content);
     let mut ed = Editor::default();
@@ -1226,32 +1226,32 @@ fn a_click_names_the_object_whose_faces_it_meets() {
 
 /// DIAGNOSIS (temporary): one click, in full.
 ///
-/// `OPENMAPPER_POINT` is the eye (`x,y,z`), `OPENMAPPER_AIM` the place aimed at; both in
+/// `TRAMO_POINT` is the eye (`x,y,z`), `TRAMO_AIM` the place aimed at; both in
 /// the map's own coordinates, as the status bar shows them. Prints what the pick answers,
 /// and everything the ray comes near on the way - each with how far along, how far to the
 /// side, and whether it is inside its own width - so a click that answers wrongly says why.
 #[test]
-#[ignore = "one click on a whole map: run by hand with OPENMAPPER_POINT and OPENMAPPER_AIM"]
+#[ignore = "one click on a whole map: run by hand with TRAMO_POINT and TRAMO_AIM"]
 fn diag_one_click() {
     let _map = crate::doc::one_map();
-    let map = std::env::var("OPENMAPPER_SWEEP_MAP").unwrap_or_else(|_| "London".into());
+    let map = std::env::var("TRAMO_SWEEP_MAP").unwrap_or_else(|_| "London".into());
     let parse = |v: &str| -> Option<DVec3> {
         let n: Vec<f64> = v.split(',').filter_map(|q| q.trim().parse().ok()).collect();
         (n.len() == 3).then(|| DVec3::new(n[0], n[1], n[2]))
     };
-    let Some(eye) = std::env::var("OPENMAPPER_POINT").ok().and_then(|v| parse(&v)) else {
-        eprintln!("OPENMAPPER_POINT=x,y,z and OPENMAPPER_AIM=x,y,z: skipped");
+    let Some(eye) = std::env::var("TRAMO_POINT").ok().and_then(|v| parse(&v)) else {
+        eprintln!("TRAMO_POINT=x,y,z and TRAMO_AIM=x,y,z: skipped");
         return;
     };
-    let Some(aim) = std::env::var("OPENMAPPER_AIM").ok().and_then(|v| parse(&v)) else {
-        eprintln!("OPENMAPPER_AIM=x,y,z: skipped");
+    let Some(aim) = std::env::var("TRAMO_AIM").ok().and_then(|v| parse(&v)) else {
+        eprintln!("TRAMO_AIM=x,y,z: skipped");
         return;
     };
     let Some(omsi) = crate::install::find_omsi_root(&crate::install::Prefs::default()) else {
         eprintln!("no OMSI 2: skipped");
         return;
     };
-    let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("openmapper-pick-content") };
+    let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("tramo-pick-content") };
     let cfg = omsi.join("maps").join(&map).join("global.cfg");
     let doc = crate::doc::Document::load(&roots, &cfg, |_| {}).unwrap();
     let mut assets = Assets::new(omsi, roots.content);
@@ -1359,10 +1359,10 @@ fn diag_one_click() {
 /// a tree". Every road running under a crown is aimed at from four sides: what answers must
 /// be the road.
 #[test]
-#[ignore = "sweeps a whole map: run by hand with OPENMAPPER_SWEEP_MAP"]
+#[ignore = "sweeps a whole map: run by hand with TRAMO_SWEEP_MAP"]
 fn diag_under_trees() {
     let _map = crate::doc::one_map();
-    let map = std::env::var("OPENMAPPER_SWEEP_MAP").unwrap_or_else(|_| "London".into());
+    let map = std::env::var("TRAMO_SWEEP_MAP").unwrap_or_else(|_| "London".into());
     let Some(omsi) = crate::install::find_omsi_root(&crate::install::Prefs::default()) else {
         eprintln!("no OMSI 2: skipped");
         return;
@@ -1372,7 +1372,7 @@ fn diag_under_trees() {
         eprintln!("no {map}: skipped");
         return;
     }
-    let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("openmapper-pick-content") };
+    let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("tramo-pick-content") };
     let doc = crate::doc::Document::load(&roots, &cfg, |_| {}).unwrap();
     let mut assets = Assets::new(omsi, roots.content);
     let mut ed = Editor::default();
@@ -1573,10 +1573,10 @@ fn diag_under_trees() {
 /// at from six camera angles (high, eye level, low, from both sides), and what is reported is
 /// per angle, together with the things that answer nothing from any of them.
 #[test]
-#[ignore = "sweeps a whole map: run by hand with OPENMAPPER_SWEEP_MAP"]
+#[ignore = "sweeps a whole map: run by hand with TRAMO_SWEEP_MAP"]
 fn diag_map_sweep() {
     let _map = crate::doc::one_map();
-    let map = std::env::var("OPENMAPPER_SWEEP_MAP").unwrap_or_else(|_| "London".into());
+    let map = std::env::var("TRAMO_SWEEP_MAP").unwrap_or_else(|_| "London".into());
     let Some(omsi) = crate::install::find_omsi_root(&crate::install::Prefs::default()) else {
         eprintln!("no OMSI 2: skipped");
         return;
@@ -1586,7 +1586,7 @@ fn diag_map_sweep() {
         eprintln!("no {map}: skipped");
         return;
     }
-    let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("openmapper-pick-content") };
+    let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("tramo-pick-content") };
     let doc = crate::doc::Document::load(&roots, &cfg, |_| {}).unwrap();
     let mut assets = Assets::new(omsi, roots.content);
     let mut ed = Editor::default();
@@ -1914,7 +1914,7 @@ fn every_copy_of_a_record_on_a_real_map_is_picked_as_that_record() {
         eprintln!("no NT_merged_v2: skipped");
         return;
     }
-    let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("openmapper-pick-content") };
+    let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("tramo-pick-content") };
     let doc = crate::doc::Document::load(&roots, &cfg, |_| {}).unwrap();
     let mut assets = Assets::new(omsi, roots.content);
     let mut ed = Editor::default();
@@ -2083,7 +2083,7 @@ fn an_object_stands_on_the_spline_that_was_clicked() {
     let mut ed = Editor::default();
     ed.open(doc);
     let lib = crate::library::Library::default();
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let road = crate::assets::SplineModel {
         def: omsi_scenery::Spline {
             profiles: vec![omsi_scenery::SplineProfile {
@@ -2157,7 +2157,7 @@ fn the_dropper_reads_the_spline_under_the_cursor() {
     ed.open(doc);
     ed.set_tool(Tool::Roads);
     let lib = crate::library::Library::default();
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let road = crate::assets::SplineModel {
         def: omsi_scenery::Spline {
             profiles: vec![omsi_scenery::SplineProfile {
@@ -2194,7 +2194,7 @@ fn a_polygon_is_clicked_out_and_closed_on_its_first_corner() {
     ed.open(flat_map(1));
     ed.set_tool(Tool::Objects);
     let lib = crate::library::Library::default();
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     ed.poly_draw = true;
     let mut click = |ed: &mut Editor, x: f64, y: f64| {
         ed.hover_ray(&mut assets, &lib, DVec3::new(x, y, 50.0), -DVec3::Z);
@@ -2783,7 +2783,7 @@ fn r_on_an_object_turns_the_axis_pressed() {
 #[test]
 fn a_small_radius_stays_as_typed() {
     let mut ed = editor();
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     ed.shape_request = Some(((0, 0), 3, 1.0, 0.3));
     ed.tick(&mut assets, 0.0, false);
     assert!((ed.doc.as_ref().unwrap().spline((0, 0), 3).unwrap().radius - 0.3).abs() < 1e-9);
@@ -2799,7 +2799,7 @@ fn a_length_typed_carries_the_next_road() {
     add_spline(&mut doc, (0, 0), 3, 50.0, 140.0, 0.0, 20.0, 2, 0);
     let mut ed = Editor::default();
     ed.open(doc);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     ed.shape_request = Some(((0, 0), 1, 40.0, 0.0));
     ed.tick(&mut assets, 0.016, false);
     let doc = ed.doc.as_ref().unwrap();
@@ -2825,7 +2825,7 @@ fn turning_an_end_swings_the_pieces_after_it() {
     add_spline(&mut doc, (0, 0), 2, 100.0, 140.0, 0.0, 40.0, 1, 0);
     let mut ed = Editor::default();
     ed.open(doc);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     ed.heading_request = Some(((0, 0), 1, true, 20.0));
     ed.tick(&mut assets, 0.016, false);
     let doc = ed.doc.as_ref().unwrap();
@@ -2898,7 +2898,7 @@ fn ctrl_while_grabbing_snaps_a_path_and_f9_takes_the_next() {
     let mut ed = Editor::default();
     ed.open(doc);
     ed.snap_grid = false;
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let road = crate::assets::SplineModel {
         def: omsi_scenery::Spline {
             paths: vec![
@@ -2946,7 +2946,7 @@ fn ctrl_while_grabbing_snaps_a_path_and_f9_takes_the_next() {
 /// it always did, and G moves it in every set.
 #[test]
 fn a_press_drags_only_where_the_key_set_says_so() {
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let lib = Library::default();
     for press_drags in [true, false] {
         let mut ed = editor();
@@ -3388,7 +3388,7 @@ fn raising_a_road_brings_the_neighbour_joined_outside_with_it() {
 #[test]
 fn deleting_an_arm_queues_its_junction_to_be_made_again() {
     let mut doc = flat_map(1);
-    let file = "Sceneryobjects\\openMapper\\T\\junction_1.sco";
+    let file = "Sceneryobjects\\Tramo\\T\\junction_1.sco";
     doc.tiles.get_mut(&(0, 0)).unwrap().tile.objects.push(omsi_map::MapObject { file: file.into(), id: 1, pos: [150.0, 150.0, 0.0], ..Default::default() });
     add_spline(&mut doc, (0, 0), 3, 150.0, 160.0, 0.0, 40.0, 0, 0);
     let mut ed = Editor::default();
@@ -3458,12 +3458,12 @@ fn a_point_put_into_an_ai_path_splits_it_and_undoes() {
 /// undo can still bring it back.
 #[test]
 fn junction_files_undo_can_bring_back_are_kept() {
-    let content = std::env::temp_dir().join(format!("openmapper-test-jfiles-{}", std::process::id()));
+    let content = std::env::temp_dir().join(format!("tramo-test-jfiles-{}", std::process::id()));
     let mut doc = flat_map(1);
     doc.dir = content.join("maps").join("J");
-    let file = "Sceneryobjects\\openMapper\\J\\junction_5.sco";
+    let file = "Sceneryobjects\\Tramo\\J\\junction_5.sco";
     doc.tiles.get_mut(&(0, 0)).unwrap().tile.objects.push(omsi_map::MapObject { file: file.into(), id: 5, pos: [150.0, 150.0, 0.0], ..Default::default() });
-    let dir = content.join("Sceneryobjects").join("openMapper").join("J");
+    let dir = content.join("Sceneryobjects").join("Tramo").join("J");
     std::fs::create_dir_all(dir.join("model")).unwrap();
     std::fs::write(dir.join("junction_5.sco"), "x").unwrap();
     let mut ed = Editor::default();
@@ -3484,14 +3484,14 @@ fn junction_files_undo_can_bring_back_are_kept() {
 /// back to that version brings the junction back.
 #[test]
 fn junction_files_an_earlier_version_names_are_kept() {
-    let content = std::env::temp_dir().join(format!("openmapper-test-jbackup-{}", std::process::id()));
+    let content = std::env::temp_dir().join(format!("tramo-test-jbackup-{}", std::process::id()));
     let mut doc = flat_map(1);
     doc.dir = content.join("maps").join("J");
-    let dir = content.join("Sceneryobjects").join("openMapper").join("J");
+    let dir = content.join("Sceneryobjects").join("Tramo").join("J");
     std::fs::create_dir_all(dir.join("model")).unwrap();
     std::fs::write(dir.join("junction_5.sco"), "x").unwrap();
     std::fs::create_dir_all(&doc.dir).unwrap();
-    std::fs::write(doc.dir.join("tile_0_0.map"), "[object]\n0\nSceneryobjects\\openMapper\\J\\junction_5.sco\n5\n").unwrap();
+    std::fs::write(doc.dir.join("tile_0_0.map"), "[object]\n0\nSceneryobjects\\Tramo\\J\\junction_5.sco\n5\n").unwrap();
     // a save that replaced that tile keeps it in a backup
     crate::doc::safe::backup(&doc.dir, &[crate::doc::safe::Op::Write(doc.dir.join("tile_0_0.map"), Vec::new())], &[]).unwrap();
     let mut ed = Editor::default();
@@ -3539,7 +3539,7 @@ fn a_road_runs_level_over_a_slope_with_auto_terrain_off() {
         }
         let seg = roads::straight(DVec2::new(60.0, 120.0), DVec2::new(60.0, 220.0)).unwrap();
         let start = Anchor { pos: DVec3::new(60.0, 120.0, 4.0), heading: 0.0, ..Default::default() };
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let made = ed.build_road(&mut assets, "Splines\\road.sli", &[seg], 4.0, 4.0, start, None, 4.0).unwrap();
         ed.history.commit();
         let doc = ed.doc.as_ref().unwrap();
@@ -3583,7 +3583,7 @@ fn a_road_on_a_surface_keeps_that_height_along_its_length() {
         ed.follow_ground = false;
         ed.auto_terrain = true;
         ed.snap_surface = surface;
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         deck(&mut ed, &mut assets);
         let seg = roads::straight(DVec2::new(100.0, 110.0), DVec2::new(100.0, 210.0)).unwrap();
         let start = Anchor { pos: DVec3::new(100.0, 110.0, 5.0), heading: 0.0, ..Default::default() };
@@ -3616,7 +3616,7 @@ fn a_road_on_a_surface_keeps_that_height_along_its_length() {
         length: 200.0,
         ..Default::default()
     });
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let model = crate::assets::SplineModel {
         def: omsi_scenery::Spline {
             profiles: vec![omsi_scenery::SplineProfile {
@@ -3653,7 +3653,7 @@ fn a_road_from_an_end_that_went_is_not_linked_to_it() {
     ed.follow_ground = false;
     let seg = roads::straight(DVec2::new(50.0, 130.0), DVec2::new(50.0, 160.0)).unwrap();
     let start = Anchor { pos: DVec3::new(50.0, 130.0, 0.0), heading: 0.0, spline: Some(((0, 0), 99, true)), ..Default::default() };
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let made = ed.build_road(&mut assets, "Splines\\road.sli", &[seg], 0.0, 0.0, start, None, 4.0).unwrap();
     ed.history.commit();
     let (k, id) = made[0];
@@ -3671,7 +3671,7 @@ fn a_new_road_does_not_take_an_existing_splines_id_or_its_link() {
     doc.global.next_id_code = 1;
     add_spline(doc, (0, 0), 40, 200.0, 10.0, 0.0, 40.0, 0, 41);
     add_spline(doc, (0, 0), 41, 200.0, 50.0, 0.0, 40.0, 40, 0);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let seg = roads::straight(DVec2::new(20.0, 200.0), DVec2::new(20.0, 230.0)).unwrap();
     let start = Anchor { pos: DVec3::new(20.0, 200.0, 0.0), heading: 0.0, ..Default::default() };
     let made = ed.build_road(&mut assets, "Splines\\road.sli", &[seg], 0.0, 0.0, start, None, 4.0).unwrap();
@@ -3700,7 +3700,7 @@ fn a_new_road_does_not_take_an_existing_splines_id_or_its_link() {
 fn a_road_drawn_from_a_free_end_links_only_that_end() {
     let mut ed = editor();
     ed.follow_ground = false;
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     // spline 3 runs north from (50, 50) for 30 m, so its free end is (50, 80)
     let seg = roads::straight(DVec2::new(50.0, 80.0), DVec2::new(50.0, 110.0)).unwrap();
     let start = Anchor { pos: DVec3::new(50.0, 80.0, 0.0), heading: 0.0, spline: Some(((0, 0), 3, true)), ..Default::default() };
@@ -3722,7 +3722,7 @@ fn a_road_drawn_from_a_free_end_links_only_that_end() {
 fn an_object_put_on_a_road_drawn_on_from_an_end_is_drawn() {
     let mut ed = editor();
     ed.follow_ground = false;
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     // (on from spline 3's free end at (50, 80), 30 m along its chain)
     let seg = roads::straight(DVec2::new(50.0, 80.0), DVec2::new(50.0, 110.0)).unwrap();
     let start = Anchor { pos: DVec3::new(50.0, 80.0, 0.0), heading: 0.0, spline: Some(((0, 0), 3, true)), ..Default::default() };
@@ -3748,7 +3748,7 @@ fn objects_along_a_road_drawn_into_another_all_stand() {
     let mut ed = editor();
     ed.follow_ground = false;
     ed.doc.as_mut().unwrap().tiles.get_mut(&(0, 0)).unwrap().tile.splines[0].map_chain_offset = Some(0.0);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     // (north from (50, 10) into spline 3's start at (50, 50))
     let seg = roads::straight(DVec2::new(50.0, 10.0), DVec2::new(50.0, 50.0)).unwrap();
     let start = Anchor { pos: DVec3::new(50.0, 10.0, 0.0), heading: 0.0, ..Default::default() };
@@ -3783,7 +3783,7 @@ fn a_road_drawn_from_an_end_that_already_continues_stays_unlinked() {
     let mut ed = editor();
     ed.follow_ground = false;
     ed.doc.as_mut().unwrap().tiles.get_mut(&(0, 0)).unwrap().tile.splines.iter_mut().find(|s| s.id == 3).unwrap().next_id = 9;
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let seg = roads::straight(DVec2::new(50.0, 80.0), DVec2::new(50.0, 110.0)).unwrap();
     let start = Anchor { pos: DVec3::new(50.0, 80.0, 0.0), heading: 0.0, spline: Some(((0, 0), 3, true)), ..Default::default() };
     let made = ed.build_road(&mut assets, "Splines\\road.sli", &[seg], 0.0, 0.0, start, None, 4.0).unwrap();
@@ -3801,7 +3801,7 @@ fn a_new_roads_pieces_link_only_each_other() {
     let mut ed = editor();
     ed.follow_ground = false;
     ed.doc.as_mut().unwrap().global.next_id_code = 1;
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let seg = roads::straight(DVec2::new(10.0, 10.0), DVec2::new(10.0, 90.0)).unwrap();
     let start = Anchor { pos: DVec3::new(10.0, 10.0, 0.0), heading: 0.0, ..Default::default() };
     let made = ed.build_road(&mut assets, "Splines\\road.sli", &[seg], 0.0, 0.0, start, None, 4.0).unwrap();
@@ -3830,12 +3830,12 @@ fn a_road_drawn_gets_its_types_traffic_rules() {
     let paths = vec![(1, 2), (0, 1), (0, 0), (1, 2)];
     let mut r = TypeRules { all: LaneRules { speed: Some(40.0), ..Default::default() }, ..Default::default() };
     r.lanes.insert(2, LaneRules { vehicles: Some(Vehicles::BusesOnly), ..Default::default() });
-    ed.road_styles.set_rules("Splines\\openMapper\\Street.sli", r);
+    ed.road_styles.set_rules("Splines\\Tramo\\Street.sli", r);
     ed.rules_to_built(&mut |_| Some(paths.clone()));
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let seg = roads::straight(DVec2::new(10.0, 10.0), DVec2::new(10.0, 120.0)).unwrap();
     let start = Anchor { pos: DVec3::new(10.0, 10.0, 0.0), heading: 0.0, ..Default::default() };
-    let made = ed.build_road(&mut assets, "Splines\\openMapper\\Street.sli", &[seg], 0.0, 0.0, start, None, 4.0).unwrap();
+    let made = ed.build_road(&mut assets, "Splines\\Tramo\\Street.sli", &[seg], 0.0, 0.0, start, None, 4.0).unwrap();
     ed.history.commit();
     let seg = roads::straight(DVec2::new(150.0, 10.0), DVec2::new(150.0, 60.0)).unwrap();
     let start = Anchor { pos: DVec3::new(150.0, 10.0, 0.0), heading: 0.0, ..Default::default() };
@@ -3864,7 +3864,7 @@ fn junction_options_are_not_carried_over_to_another_map() {
 /// The installation's spline, loaded (None without an OMSI 2 here).
 fn installed_spline(rel: &str) -> Option<Assets> {
     let omsi = crate::install::find_omsi_root(&Default::default())?;
-    let mut a = Assets::new(omsi, std::env::temp_dir().join("openmapper-test-empty-content"));
+    let mut a = Assets::new(omsi, std::env::temp_dir().join("tramo-test-empty-content"));
     for _ in 0..500 {
         if a.spline(rel).is_some() {
             return Some(a);
@@ -4032,7 +4032,7 @@ fn a_roads_lanes_become_paths_of_their_own() {
     let t = &ed.doc.as_ref().unwrap().tiles[&(0, 0)].tile;
     assert!(t.splines.iter().find(|s| s.id == 3).unwrap().file.contains("no_lanes"));
     assert!(t.splines.len() >= 5);
-    assert!(content.join("Splines/openMapper/str_2spur_8m_borkumer1_no_lanes.sli").is_file());
+    assert!(content.join("Splines/Tramo/str_2spur_8m_borkumer1_no_lanes.sli").is_file());
     // one undo gives the road its lanes back
     let d = ed.doc.as_mut().unwrap();
     ed.history.undo(d);
@@ -4081,7 +4081,7 @@ fn aligning_the_ground_to_a_spline_follows_its_height() {
     ed.brush_radius = 6.0;
     ed.cursor = Some(DVec3::new(100.0, 90.0, 0.0));
     let lib = crate::library::Library::default();
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     ed.left_press(&mut assets, &lib, false);
     let doc = ed.doc.as_ref().unwrap();
     let a = doc.ground(DVec2::new(100.0, 100.0));
@@ -4100,7 +4100,7 @@ fn rail_lanes_are_drawn_and_a_rail_path_stays_one() {
         materials: Vec::new(),
         half_width: 0.0,
     };
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     assets.splines.insert("splines\\road.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(rail)));
     let mut doc = flat_map(1);
     add_spline(&mut doc, (0, 0), 1, 100.0, 100.0, 0.0, 30.0, 0, 0);
@@ -4130,7 +4130,7 @@ fn the_brush_raises_the_ground_at_a_road_only_when_that_is_turned_off() {
         ed.terrain_mode = TerrainMode::Raise;
         ed.brush_radius = 12.0;
         ed.brush_strength = 1.0;
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let road = crate::assets::SplineModel {
             def: omsi_scenery::Spline {
                 profiles: vec![omsi_scenery::SplineProfile {
@@ -4154,7 +4154,7 @@ fn the_brush_raises_the_ground_at_a_road_only_when_that_is_turned_off() {
 
 #[test]
 fn the_water_brush_digs_a_bed_and_lays_water_on_the_tile() {
-    let mut assets = Assets::new(std::path::PathBuf::new(), std::env::temp_dir().join("openmapper-test-empty-content"));
+    let mut assets = Assets::new(std::path::PathBuf::new(), std::env::temp_dir().join("tramo-test-empty-content"));
     let mut ed = editor();
     ed.set_tool(Tool::Terrain);
     ed.terrain_mode = TerrainMode::Water;
@@ -5250,7 +5250,7 @@ fn what_a_big_selection_costs() {
         eprintln!("no NT_merged_v2: skipped");
         return;
     }
-    let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("openmapper-pick-content") };
+    let roots = crate::install::Roots { omsi: omsi.clone(), content: std::env::temp_dir().join("tramo-pick-content") };
     let doc = crate::doc::Document::load(&roots, &cfg, |_| {}).unwrap();
     let mut assets = Assets::new(omsi, roots.content);
     let mut ed = Editor::default();
@@ -5353,7 +5353,7 @@ fn vertex_and_edge_snap_hit_a_spline_profile() {
     add_spline(&mut doc, (0, 0), 7, 100.0, 100.0, 0.0, 40.0, 0, 0);
     let mut ed = Editor::default();
     ed.open(doc);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let model = crate::assets::SplineModel {
         def: omsi_scenery::Spline {
             profiles: vec![omsi_scenery::SplineProfile {
@@ -5391,7 +5391,7 @@ fn test_vertex_to_vertex_snap() {
     add_object(&mut doc, (0, 0), 2, 120.0, 150.0);
     let mut ed = Editor::default();
     ed.open(doc);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
 
     // Select object 1
     ed.select(Some(Sel::Object((0, 0), 1)));
@@ -5490,7 +5490,7 @@ fn test_edge_to_edge_snap() {
     add_object(&mut doc, (0, 0), 2, 150.0, 200.0);
     let mut ed = Editor::default();
     ed.open(doc);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
 
     // Select object 1
     ed.select(Some(Sel::Object((0, 0), 1)));
@@ -5557,7 +5557,7 @@ fn a_spline_snaps_to_a_vertex_and_an_edge() {
     add_object(&mut doc, (0, 0), 1, 40.0, 40.0);
     let mut ed = Editor::default();
     ed.open(doc);
-    let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     let model = crate::assets::SplineModel {
         def: omsi_scenery::Spline {
             profiles: vec![omsi_scenery::SplineProfile {

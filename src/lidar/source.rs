@@ -297,7 +297,7 @@ mod tests {
 
     #[test]
     fn lidar_text_points_and_scan() {
-        let dir = std::env::temp_dir().join(format!("openmapper-lidar-xyz-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-lidar-xyz-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let p = dir.join("c.xyz");
         std::fs::write(&p, "X,Y,Z,I,C\n100.5,200.5,30.0,50,2\n101,201,31.5,60,5\n102 202 29\n").unwrap();
@@ -318,7 +318,7 @@ mod tests {
 
     #[test]
     fn lidar_las_file_scans_with_its_system() {
-        let dir = std::env::temp_dir().join(format!("openmapper-lidar-las-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-lidar-las-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let p = dir.join("c.las");
         std::fs::write(&p, las::tests::synth(2, 0, &[(500_000.0, 5_800_000.0, 10.0, 1, 2), (500_010.0, 5_800_010.0, 12.0, 1, 1)], 25832)).unwrap();

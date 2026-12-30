@@ -68,7 +68,7 @@ impl Editor {
         };
         // (a track joins tracks, a road roads: rails and asphalt only cross)
         let track = self.drawing_track(assets);
-        // the connectors of openMapper's own junctions: a road's end at one is an arm of the
+        // the connectors of Tramo's own junctions: a road's end at one is an arm of the
         // junction, not a loose end to go on from (a new road from there is drawn out of the
         // plate itself, as a new arm)
         let mut plate_edges: Vec<DVec2> = Vec::new();
@@ -850,7 +850,12 @@ impl Editor {
         }
         // (a road laid on a surface keeps that surface: the ground under it is not raised up to it)
         if !designed && self.follow_ground && self.auto_terrain && !self.keep_height && !self.snap_surface && !(self.tool == Tool::Logic) {
+            // (the roads beside it that lie on the ground go on doing so: brought up to this
+            // one, it came through theirs; one meant to run under the ground stays there)
+            let beside = if self.designing { Vec::new() } else { roads_above(doc, &curves, half + 12.0, &made, &self.known_half) };
             conform_ground(doc, &curves, half);
+            ground_under(doc, &mut self.history, curves.iter().flat_map(|c| surface_points(c, half)));
+            ground_under(doc, &mut self.history, beside.into_iter());
         }
         // (the step stays open: the caller may cut the road it joined, in the same step)
         Some(made)
@@ -1643,7 +1648,7 @@ impl Editor {
         best.map(|b| (b.1, b.2))
     }
 
-    /// openMapper's junctions with an arm no road ends at any more.
+    /// Tramo's junctions with an arm no road ends at any more.
     pub(super) fn orphaned_junctions(&self, assets: &mut Assets) -> Vec<i64> {
         let Some(doc) = self.doc.as_ref() else { return Vec::new() };
         let mut out = Vec::new();

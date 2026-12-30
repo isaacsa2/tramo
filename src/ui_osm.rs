@@ -418,7 +418,7 @@ impl OsmUi {
         }
     }
 
-    /// OPENMAPPER_OSM=open, or <main type>[;<street type>[;<stop object>[;<one-way type>[;<tree>[;<track type>[;<building folders, by commas>[;<water depth>]]]]]]]: downloaded at once and built (checks
+    /// TRAMO_OSM=open, or <main type>[;<street type>[;<stop object>[;<one-way type>[;<tree>[;<track type>[;<building folders, by commas>[;<water depth>]]]]]]]: downloaded at once and built (checks
     /// without a person at the screen).
     pub fn scripted(&mut self, ed: &Editor, lib: &Library, georef: Option<Georef>, arg: &str) {
         let Some(g) = georef else { return };

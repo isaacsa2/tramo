@@ -1,6 +1,6 @@
 //! Editing one map together (File > Multiplayer): this editor hosts the map open now, or
 //! joins one somebody else hosts, on the LAN or through a Cloudflare quick tunnel (openOMSI's
-//! own, `omsi_net::tunnel`). The connection is `openmapper-collab`'s; this puts the map's
+//! own, `omsi_net::tunnel`). The connection is `tramo-collab`'s; this puts the map's
 //! parts in and out of it (`sync`, `codec`) and keeps the session going each frame.
 //!
 //! The tiles, the global settings and the groups are shared. The timetable, the traffic and
@@ -22,8 +22,8 @@ use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use openmapper_collab::gateway::{self, Gateway};
-use openmapper_collab::{Again, Client, Event, Host, HostConfig, JoinError, MapInfo, Msg, Part, Peer, Presence, Refusal, Role, Welcome, Why, DEFAULT_PORT};
+use tramo_collab::gateway::{self, Gateway};
+use tramo_collab::{Again, Client, Event, Host, HostConfig, JoinError, MapInfo, Msg, Part, Peer, Presence, Refusal, Role, Welcome, Why, DEFAULT_PORT};
 
 use crate::doc::{next_rev, Document};
 use crate::editor::Editor;
@@ -134,7 +134,7 @@ enum Held {
     Msg(Msg),
     /// The connection broke and this editor is in again: the map's parts as they are now,
     /// and a new block of IDCodes.
-    Back(Vec<openmapper_collab::State>, (i64, i64)),
+    Back(Vec<tramo_collab::State>, (i64, i64)),
 }
 
 /// A guest's way in, to go back the same way.

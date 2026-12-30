@@ -262,7 +262,7 @@ fn auto_label(on: usize) -> String {
     format!("{} {on}/5", tr("Auto"))
 }
 
-/// The Auto-... switches, what openMapper does by itself while you build, each with what it
+/// The Auto-... switches, what Tramo does by itself while you build, each with what it
 /// does under it (they were a row of check boxes in the status bar, known by their tooltips).
 fn auto_switches(ui: &mut egui::Ui, ed: &mut Editor) {
     ui.set_width(330.0);
@@ -1285,7 +1285,7 @@ pub fn road_entry(ctx: &egui::Context, ed: &mut Editor, view: egui::Rect, action
     });
 }
 
-/// The lights, crossings and lanes through of one of openMapper's junctions (it is made again
+/// The lights, crossings and lanes through of one of Tramo's junctions (it is made again
 /// with them).
 pub fn junction_section(ui: &mut egui::Ui, ed: &mut Editor, k: TileKey, id: i64) {
     let Some(doc) = ed.doc.as_ref() else { return };

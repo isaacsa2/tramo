@@ -1,7 +1,7 @@
 //! Junctions and roundabouts laid by the editor on a flat map with the installation's own road
 //! types, drawn from straight above with their textures into PNG files: how a plate's asphalt
 //! lies against its roads, and how the roads come into a ring, seen without the game or a window.
-//! Run by hand: `OPENMAPPER_VIEWS=<folder> cargo test --release junction_views -- --ignored`.
+//! Run by hand: `TRAMO_VIEWS=<folder> cargo test --release junction_views -- --ignored`.
 
 use super::*;
 
@@ -151,7 +151,7 @@ impl TopView {
 /// made as roads are laid. None without OMSI 2.
 fn views_editor(name: &str) -> Option<(Editor, Assets, PathBuf)> {
     let omsi = crate::install::find_omsi_root(&crate::install::Prefs::default())?;
-    let content = std::env::temp_dir().join(format!("openmapper-views-{name}"));
+    let content = std::env::temp_dir().join(format!("tramo-views-{name}"));
     let _ = std::fs::remove_dir_all(&content);
     std::fs::create_dir_all(content.join("Sceneryobjects")).ok()?;
     let mut doc = crate::selection::tests::flat_map(3);
@@ -205,10 +205,10 @@ fn shoot(ed: &Editor, assets: &mut Assets, centre: DVec2, span: f64, out: &Path,
 }
 
 #[test]
-#[ignore = "draws junctions with the installation's roads: run by hand with OPENMAPPER_VIEWS=<folder>"]
+#[ignore = "draws junctions with the installation's roads: run by hand with TRAMO_VIEWS=<folder>"]
 fn junction_views() {
-    let Ok(out) = std::env::var("OPENMAPPER_VIEWS").map(PathBuf::from) else {
-        eprintln!("OPENMAPPER_VIEWS=<folder>: skipped");
+    let Ok(out) = std::env::var("TRAMO_VIEWS").map(PathBuf::from) else {
+        eprintln!("TRAMO_VIEWS=<folder>: skipped");
         return;
     };
     std::fs::create_dir_all(&out).unwrap();

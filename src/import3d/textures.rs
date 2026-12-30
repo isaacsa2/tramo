@@ -120,6 +120,11 @@ pub fn dds_dxt(img: &image::RgbaImage, alpha: u8) -> Vec<u8> {
         levels.push(next);
     }
     let blocks: Vec<Vec<u8>> = levels.iter().map(|(px, lw, lh)| bc::encode(px, *lw, *lh, format).0).collect();
+    dds_of(w, h, if matches!(format, Bc::Bc3) { b"DXT5" } else { b"DXT1" }, &blocks)
+}
+
+/// A DDS file of block compressed levels, the picture first and each half the one before.
+pub fn dds_of(w: u32, h: u32, code: &[u8; 4], blocks: &[Vec<u8>]) -> Vec<u8> {
     let mut out = Vec::with_capacity(128 + blocks.iter().map(|b| b.len()).sum::<usize>());
     let put = |out: &mut Vec<u8>, v: u32| out.extend_from_slice(&v.to_le_bytes());
     out.extend_from_slice(b"DDS ");
@@ -130,13 +135,13 @@ pub fn dds_dxt(img: &image::RgbaImage, alpha: u8) -> Vec<u8> {
     put(&mut out, w);
     put(&mut out, blocks[0].len() as u32);
     put(&mut out, 0);
-    put(&mut out, levels.len() as u32);
+    put(&mut out, blocks.len() as u32);
     for _ in 0..11 {
         put(&mut out, 0);
     }
     put(&mut out, 32);
     put(&mut out, 0x4); // DDPF_FOURCC
-    out.extend_from_slice(if matches!(format, Bc::Bc3) { b"DXT5" } else { b"DXT1" });
+    out.extend_from_slice(code);
     for _ in 0..5 {
         put(&mut out, 0);
     }
@@ -145,7 +150,7 @@ pub fn dds_dxt(img: &image::RgbaImage, alpha: u8) -> Vec<u8> {
         put(&mut out, 0);
     }
     for b in blocks {
-        out.extend_from_slice(&b);
+        out.extend_from_slice(b);
     }
     out
 }

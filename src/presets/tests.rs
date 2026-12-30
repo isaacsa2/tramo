@@ -10,11 +10,11 @@ use crate::library::Library;
 use crate::selection::tests::{add_object, add_spline, flat_map};
 
 fn no_assets() -> crate::assets::Assets {
-    crate::assets::Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"))
+    crate::assets::Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"))
 }
 
 fn temp(name: &str) -> PathBuf {
-    let d = std::env::temp_dir().join(format!("openmapper-presets-{name}-{}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("tramo-presets-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(&d).unwrap();
     d

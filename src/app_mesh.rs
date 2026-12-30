@@ -1,4 +1,4 @@
-//! The app's side of openMapper's own objects: the selected one's source kept at hand, the
+//! The app's side of Tramo's own objects: the selected one's source kept at hand, the
 //! edit mode's keys, its files written and drawn again after a change, and what needs the
 //! content folder or a file dialog (making objects editable, joining, booleans, export,
 //! textures and materials, baking, signal heads).
@@ -6,8 +6,8 @@
 use std::path::{Path, PathBuf};
 
 use glam::{DVec2, DVec3, Vec2, Vec3};
-use openmapper_mesh::edit::{self, Delete, MergeAt, SelectMode, Selection};
-use openmapper_mesh::{Material, Mesh};
+use tramo_mesh::edit::{self, Delete, MergeAt, SelectMode, Selection};
+use tramo_mesh::{Material, Mesh};
 use winit::keyboard::KeyCode;
 
 use super::App;
@@ -18,7 +18,7 @@ use crate::meshedit::{Session, Sizing};
 use crate::ui_mesh::{BakeChoice, MeshAction, TexSlot};
 
 impl App {
-    /// Each frame: the selected openMapper object's source opened (or let go), where its map
+    /// Each frame: the selected Tramo object's source opened (or let go), where its map
     /// object stands, what the cursor is on in the edit mode, and its files written once a
     /// change has rested.
     pub(super) fn mesh_frame(&mut self) {
@@ -28,7 +28,7 @@ impl App {
                 self.ed.toast(e.to_string());
             }
         }
-        // the object selected alone, if it is openMapper's
+        // the object selected alone, if it is Tramo's
         let want: Option<(String, Sel)> = match (self.ed.selected, self.ed.selection().len()) {
             (Some(s @ Sel::Object(k, id)), 1) => self.ed.doc.as_ref().and_then(|d| d.object(k, id)).map(|o| (o.file.clone(), s)),
             _ => None,
@@ -90,7 +90,7 @@ impl App {
         }
     }
 
-    /// OPENMAPPER_EDIT=vertex|edge|face[,all][,extrude|inset|bevel|subdivide|bool]: the edit
+    /// TRAMO_EDIT=vertex|edge|face[,all][,extrude|inset|bevel|subdivide|bool]: the edit
     /// mode of the selected object, for checks without a person at the screen.
     fn edit_hook(&mut self, h: &str) {
         self.toggle_edit_mode();
@@ -115,16 +115,16 @@ impl App {
                 "modifier" => {
                     m.checkpoint();
                     let pi = m.part;
-                    m.src.model.parts[pi].modifiers.push(openmapper_mesh::Stacked { on: true, modifier: openmapper_mesh::modifiers::Modifier::Subdivision { levels: 2, smooth: true } });
+                    m.src.model.parts[pi].modifiers.push(tramo_mesh::Stacked { on: true, modifier: tramo_mesh::modifiers::Modifier::Subdivision { levels: 2, smooth: true } });
                     m.changed();
                 }
                 w if w.starts_with("mod:") => {
                     // (any modifier by its name's start, with its usual settings)
                     let want = w[4..].to_lowercase();
-                    if let Some(modifier) = openmapper_mesh::modifiers::Modifier::all().into_iter().find(|x| x.name().to_lowercase().starts_with(&want)) {
+                    if let Some(modifier) = tramo_mesh::modifiers::Modifier::all().into_iter().find(|x| x.name().to_lowercase().starts_with(&want)) {
                         m.checkpoint();
                         let pi = m.part;
-                        m.src.model.parts[pi].modifiers.push(openmapper_mesh::Stacked { on: true, modifier });
+                        m.src.model.parts[pi].modifiers.push(tramo_mesh::Stacked { on: true, modifier });
                         m.changed();
                     }
                 }
@@ -158,7 +158,7 @@ impl App {
             let w = place.transform_point3(glam::DVec3::new(p.x as f64, p.y as f64, 0.0));
             doc.map(|d| (d.ground(w.truncate()) - base) as f32).unwrap_or(0.0)
         };
-        let follows = m.src.model.parts.iter().any(|p| p.modifiers.iter().any(|s| s.on && matches!(s.modifier, openmapper_mesh::modifiers::Modifier::Ground { .. })));
+        let follows = m.src.model.parts.iter().any(|p| p.modifiers.iter().any(|s| s.on && matches!(s.modifier, tramo_mesh::modifiers::Modifier::Ground { .. })));
         let written = m.write_if_due(&roots, now, if follows { Some(&ground) } else { None });
         match written {
             Ok(true) => self.forget_object(&m.rel),
@@ -208,7 +208,7 @@ impl App {
     }
 
     /// Into the edit mode of the selected object (reading a copy of its own if it is not one of
-    /// openMapper's yet), or out of it. A Tab pressed by mistake leaves nothing behind: the map
+    /// Tramo's yet), or out of it. A Tab pressed by mistake leaves nothing behind: the map
     /// object is handed the copy at the first change, and the copy goes if there was none.
     pub(super) fn toggle_edit_mode(&mut self) {
         if self.shape_toggle() {
@@ -471,7 +471,7 @@ impl App {
         m.changed();
         let mut one = editable::Source { name: format!("{} (2)", m.src.name), abs_height: m.src.abs_height, ..Default::default() };
         one.model.materials = m.src.model.materials.clone();
-        one.model.parts.push(openmapper_mesh::Part::new(&m.src.model.parts[m.part].name, piece));
+        one.model.parts.push(tramo_mesh::Part::new(&m.src.model.parts[m.part].name, piece));
         editable::merge_materials(&mut one.model);
         let (from, _) = editable::folder_of(&roots, &m.rel);
         let place = m.place;
@@ -520,7 +520,7 @@ impl App {
     /// `simple`: the formats of the right-click menu (O3D, OBJ, FBX, GLB, X as text or binary)
     /// and a single object written as the model is made, not turned as it stands on the map.
     fn export_selection(&mut self, simple: bool) -> anyhow::Result<()> {
-        use openmapper_mesh::export::{ExportObject, Format, Scene};
+        use tramo_mesh::export::{ExportObject, Format, Scene};
         let sels = self.ed.selection();
         if sels.is_empty() {
             anyhow::bail!("{}", tr("select what to export (objects, roads)"));
@@ -612,7 +612,7 @@ impl App {
 
     /// Every object, road and row of objects on the tiles chosen with the Tiles tool, as one OBJ.
     pub(super) fn export_tiles(&mut self) -> anyhow::Result<()> {
-        use openmapper_mesh::export::{ExportObject, Format, Scene};
+        use tramo_mesh::export::{ExportObject, Format, Scene};
         let mut keys = self.ed.tile_marks.clone();
         keys.retain(|k| self.ed.doc.as_ref().map(|d| d.tiles.contains_key(k)).unwrap_or(false));
         if keys.is_empty() {
@@ -712,14 +712,14 @@ impl App {
     }
 
     /// Write a gathered scene. Pictures that are not PNG or JPEG become PNG when the format needs it.
-    fn write_scene(&mut self, mut scene: openmapper_mesh::export::Scene, mut textures: std::collections::HashMap<String, PathBuf>, waiting: usize, format: openmapper_mesh::export::Format, path: PathBuf) -> anyhow::Result<()> {
-        use openmapper_mesh::export::Format;
+    fn write_scene(&mut self, mut scene: tramo_mesh::export::Scene, mut textures: std::collections::HashMap<String, PathBuf>, waiting: usize, format: tramo_mesh::export::Format, path: PathBuf) -> anyhow::Result<()> {
+        use tramo_mesh::export::Format;
         if scene.objects.is_empty() {
             anyhow::bail!("{}", if waiting > 0 { tr("the models are still loading: try again in a moment") } else { tr("nothing there has a model to export") });
         }
         // (glTF, USD and 3MF take only PNG and JPEG: the others go in as PNG)
         let needs_png = matches!(format, Format::Gltf | Format::Glb | Format::Usda | Format::ThreeMf);
-        let tmp = std::env::temp_dir().join(format!("openmapper-export-{}", std::process::id()));
+        let tmp = std::env::temp_dir().join(format!("tramo-export-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&tmp);
         if needs_png {
             for m in &mut scene.materials {
@@ -737,7 +737,7 @@ impl App {
                 }
             }
         }
-        let written = openmapper_mesh::export::export(&scene, format, &path, &|name| textures.get(name).cloned())?;
+        let written = tramo_mesh::export::export(&scene, format, &path, &|name| textures.get(name).cloned())?;
         let _ = std::fs::remove_dir_all(&tmp);
         let note = if waiting > 0 { format!(" ({} {})", waiting, tr("still loading, left out")) } else { String::new() };
         self.ed.toast(format!("{} {} ({} {}){note}", tr("Exported:"), path.display(), written.len(), tr("files")));
@@ -853,7 +853,7 @@ impl App {
     /// at night as a light map. Every face then takes that one material: fewer draw calls in
     /// the game, and the shading painted in.
     fn bake(&mut self, choice: BakeChoice) -> anyhow::Result<()> {
-        use openmapper_mesh::bake::{self, BakeKind, Image, PointLight};
+        use tramo_mesh::bake::{self, BakeKind, Image, PointLight};
         let Some(roots) = self.roots.clone() else { return Ok(()) };
         let Some(m) = self.ed.mesh.as_mut() else { return Ok(()) };
         let (dir, stem) = editable::folder_of(&roots, &m.rel);
@@ -928,7 +928,7 @@ impl App {
         Ok(())
     }
 
-    /// The selected splines' shape as one openMapper object standing at the first one's
+    /// The selected splines' shape as one Tramo object standing at the first one's
     /// start, its textures copied beside it; the splines taken away with `replace`.
     fn splines_to_object(&mut self, replace: bool) -> anyhow::Result<()> {
         let Some(roots) = self.roots.clone() else { return Ok(()) };
@@ -953,7 +953,7 @@ impl App {
             let mut mesh = mesh_of(&md, &model.materials, &mut src.model.materials, &mut textures);
             mesh.transform(glam::Mat4::from_translation(Vec3::new((org.x - origin.x) as f32, (org.y - origin.y) as f32, -origin.z as f32)));
             let name = src.model.free_name(&src.name.clone());
-            src.model.parts.push(openmapper_mesh::Part::new(&name, mesh));
+            src.model.parts.push(tramo_mesh::Part::new(&name, mesh));
         }
         if src.model.parts.is_empty() {
             anyhow::bail!("{}", tr("these splines have no shape to see"));
@@ -1224,7 +1224,7 @@ pub(crate) fn ground_mesh(t: &omsi_map::Terrain, corner: DVec2, base: f64, mater
             let at = |i: usize, j: usize| (j * s + i) as u32;
             // (counter-clockwise seen from above: the ground faces up)
             for tri in [[(i, j), (i + 1, j), (i + 1, j + 1)], [(i, j), (i + 1, j + 1), (i, j + 1)]] {
-                let mut f = openmapper_mesh::Face::new(tri.iter().map(|&(x, y)| at(x, y)).collect(), tri.iter().map(|&(x, y)| uv(x, y)).collect(), material);
+                let mut f = tramo_mesh::Face::new(tri.iter().map(|&(x, y)| at(x, y)).collect(), tri.iter().map(|&(x, y)| uv(x, y)).collect(), material);
                 f.smooth = true;
                 mesh.faces.push(f);
             }
@@ -1264,7 +1264,7 @@ pub(crate) fn mesh_of(md: &omsi_geometry::MeshData, mats: &[crate::assets::Mater
                 continue;
             }
             let uv = |i: usize| md.uvs.get(i).copied().unwrap_or(Vec2::ZERO);
-            let mut f = openmapper_mesh::Face::new(t.to_vec(), idx.iter().map(|&i| uv(i)).collect(), material);
+            let mut f = tramo_mesh::Face::new(t.to_vec(), idx.iter().map(|&i| uv(i)).collect(), material);
             // (the drawn triangles wind as their file has them: their normals say which side is out)
             let p: Vec<Vec3> = idx.iter().map(|&i| md.positions[i]).collect();
             let n: Vec3 = idx.iter().filter_map(|&i| md.normals.get(i)).sum();

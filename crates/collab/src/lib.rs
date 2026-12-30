@@ -1,4 +1,4 @@
-//! Editing one map together: one openMapper hosts it, the others join over TCP.
+//! Editing one map together: one Tramo hosts it, the others join over TCP.
 //!
 //! The map is cut into parts (each tile, the global settings, the timetable, the traffic, the
 //! descriptions, the groups), each kept by the host as bytes with a version. An editor sends

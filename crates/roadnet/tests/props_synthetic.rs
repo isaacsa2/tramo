@@ -4,24 +4,24 @@
 //!
 //! `ROADNET_PROPS_SVG=<dir>` writes `props.svg` there for looking at.
 
-use openmapper_roadnet::design::{DPath, DStreet, Design, Zebra};
-use openmapper_roadnet::geom::{self, Bbox, Seg, V2};
-use openmapper_roadnet::input::{Input, Point, Tags, Way};
-use openmapper_roadnet::junction::{Arm, Control, EndAt, Junction, JunctionKind, Layout};
-use openmapper_roadnet::props::{self, Keepout, Prop, PropKind};
-use openmapper_roadnet::section::{Markings, Median, Section, Side, Surface};
-use openmapper_roadnet::streets::{Sidewalk, Street, StreetNet};
-use openmapper_roadnet::topo::Kind;
+use tramo_roadnet::design::{DPath, DStreet, Design, Zebra};
+use tramo_roadnet::geom::{self, Bbox, Seg, V2};
+use tramo_roadnet::input::{Input, Point, Tags, Way};
+use tramo_roadnet::junction::{Arm, Control, EndAt, Junction, JunctionKind, Layout};
+use tramo_roadnet::props::{self, Keepout, Prop, PropKind};
+use tramo_roadnet::section::{Markings, Median, Section, Side, Surface};
+use tramo_roadnet::streets::{Sidewalk, Street, StreetNet};
+use tramo_roadnet::topo::Kind;
 
 // ---------------------------------------------------------------------------------------
 // Builders.
 
 fn side(verge: f64, sidewalk: f64) -> Side {
-    Side { shoulder: 0.0, kerb: 0.15, verge, verge_surface: Surface::Grass, sidewalk, sidewalk_surface: Surface::PavingStones }
+    Side { shoulder: 0.0, kerb: 0.15, verge, verge_surface: Surface::Grass, sidewalk, sidewalk_surface: Surface::PavingStones, ..Default::default() }
 }
 
 fn section(lanes: (u8, u8), lane_width: f64, median: Median, median_width: f64, sides: [Side; 2]) -> Section {
-    Section { lanes_fwd: lanes.0, lanes_back: lanes.1, lane_width, median, median_width, sides, surface: Surface::Asphalt, markings: Markings::default(), style: "test".into() }
+    Section { lanes_fwd: lanes.0, lanes_back: lanes.1, lane_width, median, median_width, sides, bus: [0; 2], surface: Surface::Asphalt, markings: Markings::default(), style: "test".into() }
 }
 
 fn street(kind: Kind, name: &str, axis: Vec<V2>, divided: Option<f64>) -> Street {
@@ -36,6 +36,8 @@ fn street(kind: Kind, name: &str, axis: Vec<V2>, divided: Option<f64>) -> Street
         lanes: None,
         width: None,
         sidewalk: [Sidewalk::Unknown; 2],
+        kerbside: Default::default(),
+        bus: [0; 2],
         ring: None,
         layer: 0,
         bridge: false,

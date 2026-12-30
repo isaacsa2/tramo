@@ -291,13 +291,13 @@ fn a_message_lists_the_steps_since() {
 }
 
 /// A measurement, not a check: how long the first version of a big map takes, and what it keeps
-/// (`OPENMAPPER_BIG_MAP=<a map folder, copied first> cargo test --release what_a_big_maps_first_version_costs
+/// (`TRAMO_BIG_MAP=<a map folder, copied first> cargo test --release what_a_big_maps_first_version_costs
 /// -- --ignored --nocapture`).
 #[test]
 #[ignore]
 fn what_a_big_maps_first_version_costs() {
-    let Some(map) = std::env::var_os("OPENMAPPER_BIG_MAP").map(std::path::PathBuf::from) else {
-        eprintln!("OPENMAPPER_BIG_MAP not set: skipped");
+    let Some(map) = std::env::var_os("TRAMO_BIG_MAP").map(std::path::PathBuf::from) else {
+        eprintln!("TRAMO_BIG_MAP not set: skipped");
         return;
     };
     let repo = Repo::of(&map);

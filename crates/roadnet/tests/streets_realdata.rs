@@ -5,15 +5,15 @@
 use std::collections::BTreeMap;
 use std::fmt::Write;
 
-use openmapper_roadnet::geom::{self, Bbox, V2};
-use openmapper_roadnet::streets::{self, StreetNet};
-use openmapper_roadnet::topo::{self, Kind};
+use tramo_roadnet::geom::{self, Bbox, V2};
+use tramo_roadnet::streets::{self, StreetNet};
+use tramo_roadnet::topo::{self, Kind};
 
-fn nets() -> Vec<(String, openmapper_roadnet::Input, StreetNet)> {
-    openmapper_roadnet::fixture::names()
+fn nets() -> Vec<(String, tramo_roadnet::Input, StreetNet)> {
+    tramo_roadnet::fixture::names()
         .into_iter()
         .filter_map(|n| {
-            let i = openmapper_roadnet::fixture::load(&n, 450.0)?;
+            let i = tramo_roadnet::fixture::load(&n, 450.0)?;
             let g = topo::build(&i);
             let net = streets::build(&g, &i);
             Some((n, i, net))
@@ -245,7 +245,7 @@ fn footways_never_split_roads() {
 
 #[test]
 fn deterministic() {
-    if let Some(i) = openmapper_roadnet::fixture::load("evry", 450.0) {
+    if let Some(i) = tramo_roadnet::fixture::load("evry", 450.0) {
         let a = serde_json::to_string(&streets::build(&topo::build(&i), &i)).unwrap();
         let b = serde_json::to_string(&streets::build(&topo::build(&i), &i)).unwrap();
         assert_eq!(a, b);
@@ -328,7 +328,7 @@ fn dump_near() {
     let p: Vec<&str> = v.split(',').collect();
     let (name, at) = (p[0], V2::new(p[1].parse().unwrap(), p[2].parse().unwrap()));
     let r: f64 = p.get(3).and_then(|x| x.parse().ok()).unwrap_or(40.0);
-    let i = openmapper_roadnet::fixture::load(name, 450.0).unwrap();
+    let i = tramo_roadnet::fixture::load(name, 450.0).unwrap();
     let g = topo::build(&i);
     for (k, e) in g.edges.iter().enumerate() {
         if geom::dist_to_line(&e.pts, at) < r && e.kind.is_road() {
@@ -368,9 +368,9 @@ fn dump_rings() {
 /// the same guarantees.
 #[test]
 fn survives_damaged_and_small_inputs() {
-    for name in openmapper_roadnet::fixture::names() {
+    for name in tramo_roadnet::fixture::names() {
         for (half, skip) in [(450.0, 3i64), (450.0, 5), (120.0, 0), (60.0, 0)] {
-            let Some(mut i) = openmapper_roadnet::fixture::load(&name, half) else { continue };
+            let Some(mut i) = tramo_roadnet::fixture::load(&name, half) else { continue };
             if skip > 0 {
                 i.ways.retain(|w| w.id % skip != 1);
             }

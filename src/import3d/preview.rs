@@ -1,4 +1,4 @@
-//! The import dialog's preview: the object as it will come out, drawn by openMapper itself
+//! The import dialog's preview: the object as it will come out, drawn by Tramo itself
 //! into a picture (no GPU scene needed): a depth buffer, its textures, cut-out and see-through
 //! materials as the game treats them, the normals the export writes, back faces left out as
 //! the game leaves them out, on a metre grid with its front marked. Dragged to turn it,
@@ -27,7 +27,7 @@ pub struct Preview {
     shown: Option<egui::TextureHandle>,
     shown_for: Option<(usize, [u32; 3], [u32; 2])>,
     /// The built object's triangles with their normals, by part.
-    tris: Option<(usize, Vec<openmapper_mesh::TriMesh>)>,
+    tris: Option<(usize, Vec<tramo_mesh::TriMesh>)>,
 }
 
 impl Default for Preview {

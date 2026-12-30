@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Make assets/fonts/MaterialSymbolsSubset.ttf: the Material Symbols (Rounded) glyphs
-openMapper uses, as a small static font (weight 400, outlined, optical size 20).
+Tramo uses, as a small static font (weight 400, outlined, optical size 20).
 
 The full variable font and its codepoint table are kept in assets/fonts (Apache 2.0, from
 github.com/google/material-design-icons). To add an icon: put its name in ICONS, run

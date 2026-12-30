@@ -252,7 +252,7 @@ fn buildings_are_written_once_and_exported() {
     assert_eq!(files[0], files[2]);
     assert_ne!(files[0], files[1]);
     let rel = files[0].clone().unwrap();
-    assert!(rel.starts_with("Sceneryobjects\\openMapper\\Buildings\\My_Map\\B"), "{rel}");
+    assert!(rel.starts_with("Sceneryobjects\\Tramo\\Buildings\\My_Map\\B"), "{rel}");
     assert!(is_generated(&rel));
     assert!(crate::editable::is_editable(&roots, &rel));
     let (folder, _) = crate::editable::folder_of(&roots, &rel);

@@ -403,7 +403,7 @@ mod tests {
         let mut ed = Editor::default();
         ed.open(doc);
         ed.selected = Some(crate::doc::Sel::Object((0, 0), 2));
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut deck = crate::assets::ObjectModel::default();
         deck.abs_height = true;
         deck.lo = Vec3::new(-10.0, -10.0, 0.0);
@@ -483,7 +483,7 @@ mod tests {
         let mut ed = Editor::default();
         ed.open(doc);
         ed.selected = Some(crate::doc::Sel::Object((0, 0), 1));
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         let mut prop_model = crate::assets::ObjectModel::default();
         prop_model.abs_height = true;
         assets.objects.insert("sceneryobjects/prop.sco".into(), crate::assets::Slot::Ready(std::sync::Arc::new(prop_model)));
@@ -517,7 +517,7 @@ mod tests {
         let mut ed = Editor::default();
         ed.open(doc);
         ed.selected = Some(crate::doc::Sel::Object((0, 0), 1));
-        let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+        let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
         assert_eq!(ed.lean_objects_to_surface(&mut assets), 0);
     }
 
@@ -544,7 +544,7 @@ mod tests {
             let mut ed = Editor::default();
             ed.open(doc);
             ed.selected = Some(crate::doc::Sel::Attached((0, 0), 50));
-            let mut assets = Assets::new(std::env::temp_dir().join("openmapper-no-omsi"), std::env::temp_dir().join("openmapper-no-content"));
+            let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
             let mut prop_model = crate::assets::ObjectModel::default();
             prop_model.lo = Vec3::new(-1.0, -1.0, 0.0);
             prop_model.hi = Vec3::new(1.0, 1.0, 2.0);

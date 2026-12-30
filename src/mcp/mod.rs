@@ -1,4 +1,4 @@
-//! A bridge from openMapper to other programs: `openmapper --mcp [path/to/global.cfg]` is a
+//! A bridge from Tramo to other programs: `tramo --mcp [path/to/global.cfg]` is a
 //! Model Context Protocol server (https://modelcontextprotocol.io) on stdin / stdout, with no
 //! window. It holds the editor itself (the same `Editor` the window drives, with its undo and
 //! redo), the catalogue and the models, so an agent works on a map as a person does:
@@ -93,7 +93,7 @@ pub(crate) struct Server {
 /// A tile's objects' and (not deleted) splines' IDCodes, at a revision of it.
 type TileIds = (u64, std::sync::Arc<(Vec<i64>, Vec<i64>)>);
 
-/// `openmapper --mcp`: serve until stdin closes. Returns the exit code.
+/// `tramo --mcp`: serve until stdin closes. Returns the exit code.
 pub fn cli(cfg: Option<&Path>, allow_edit: bool) -> i32 {
     let prefs = crate::install::Prefs::load();
     let Some(omsi) = crate::install::find_omsi_root(&prefs) else {

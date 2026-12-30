@@ -1,4 +1,4 @@
-//! `OPENMAPPER_FLICKER=1`: what of the scene the view can draw in a frame, logged each frame.
+//! `TRAMO_FLICKER=1`: what of the scene the view can draw in a frame, logged each frame.
 //! A reload, or a custom shape being moved, is seen to keep everything drawn (or not) frame
 //! by frame, with no one at the screen.
 
@@ -21,7 +21,7 @@ pub struct Drawable {
 
 pub fn on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("OPENMAPPER_FLICKER").is_some())
+    *ON.get_or_init(|| std::env::var_os("TRAMO_FLICKER").is_some())
 }
 
 impl Renderer {

@@ -99,7 +99,7 @@ static SCRATCH: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new
 /// Compile `osc` with the variables `vars` and the texts `strvars` declared and the constant
 /// files `consts`, as the game would; the problems it finds.
 pub fn check_osc(osc: &str, vars: &[String], strvars: &[String], consts: &[PathBuf]) -> Vec<Diag> {
-    let dir = std::env::temp_dir().join(format!("openmapper-osc-{}-{}", std::process::id(), SCRATCH.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
+    let dir = std::env::temp_dir().join(format!("tramo-osc-{}-{}", std::process::id(), SCRATCH.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
     if std::fs::create_dir_all(&dir).is_err() {
         return Vec::new();
     }
@@ -180,7 +180,7 @@ pub fn add_script(roots: &crate::install::Roots, rel: &str, lua: bool) -> anyhow
         (path, format!("[script]\n1\n{osc}\n\n[varnamelist]\n1\n{vars}\n"))
     };
     match editable::load(roots, rel) {
-        // (an openMapper object: its .sco is written from its source, so the lines go there)
+        // (a Tramo object: its .sco is written from its source, so the lines go there)
         Some(mut src) => {
             src.extra.push_str(&format!("\n{lines}"));
             editable::save(roots, rel, &src)?;

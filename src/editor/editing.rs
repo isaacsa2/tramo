@@ -664,7 +664,7 @@ impl Editor {
             let Sel::Object(_, id) = sel else { continue };
             let Some(doc) = self.doc.as_mut() else { break };
             let Some((k, o)) = selection::object_by_id(doc, id) else { continue };
-            // (openMapper's own objects take the size into their meshes, a copy of their own)
+            // (Tramo's own objects take the size into their meshes, a copy of their own)
             let made = if crate::editable::is_editable(roots, &o.file) { crate::editable::scaled_copy(roots, &o.file, f) } else { crate::scaled::variant(roots, &o.file, f) };
             match made {
                 Ok(rel) => {

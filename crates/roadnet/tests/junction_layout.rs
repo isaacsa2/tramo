@@ -4,9 +4,9 @@
 mod junction_scenarios;
 
 use junction_scenarios as sc;
-use openmapper_roadnet::geom::{self, Bbox, V2};
-use openmapper_roadnet::junction::{self, ArmKit, Control, EndAt, Junction, JunctionKind, Layout};
-use openmapper_roadnet::streets::StreetNet;
+use tramo_roadnet::geom::{self, Bbox, V2};
+use tramo_roadnet::junction::{self, ArmKit, Control, EndAt, Junction, JunctionKind, Layout};
+use tramo_roadnet::streets::StreetNet;
 
 fn lay(n: &sc::Net) -> Layout {
     junction::layout(&n.net, &n.sections, &n.input)
@@ -69,13 +69,13 @@ pub fn guarantees(net: &StreetNet, l: &Layout) -> Vec<String> {
                 bad.push(format!("junction {ji} arm {k}: reach {:.2} under the plan's need {:.2}", a.reach, a.need));
             }
             for m in k + 1..n {
-                if openmapper_roadnet::junction::testing::rings_overlap(&band(j, k, a.reach, a.reach + 40.0), &band(j, m, j.arms[m].reach, j.arms[m].reach + 40.0)) {
+                if tramo_roadnet::junction::testing::rings_overlap(&band(j, k, a.reach, a.reach + 40.0), &band(j, m, j.arms[m].reach, j.arms[m].reach + 40.0)) {
                     bad.push(format!("junction {ji}: arms {k} and {m} overlap beyond their reach"));
                 }
             }
         }
         for (ki, o) in l.junctions.iter().enumerate().skip(ji + 1) {
-            if openmapper_roadnet::junction::testing::rings_overlap(&j.outline, &o.outline) {
+            if tramo_roadnet::junction::testing::rings_overlap(&j.outline, &o.outline) {
                 bad.push(format!("junctions {ji} and {ki} overlap"));
             }
         }

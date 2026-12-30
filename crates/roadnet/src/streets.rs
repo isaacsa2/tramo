@@ -25,6 +25,30 @@ pub enum Sidewalk {
     Yes(Option<f64>),
 }
 
+/// How cars stand in a parking strip.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum Bays {
+    /// One behind the other along the kerb.
+    #[default]
+    Parallel,
+    /// Slanting.
+    Diagonal,
+    /// Square to the kerb.
+    Perpendicular,
+}
+
+/// What OSM says is at the kerb on one side of a street, on the roadway: a cycle lane, a
+/// parking lane. (A bus lane is one of the street's lanes: [`Street::bus`].)
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Kerbside {
+    /// A cycle lane, this wide when tagged.
+    pub bike: Option<Option<f64>>,
+    /// The cycle lane's colour when tagged (`cycleway:*:surface:colour`); `Some(None)`: plain.
+    pub bike_colour: Option<Option<[u8; 3]>>,
+    /// Cars parked on the roadway: how; `Some(None)`: none there. None: nothing said.
+    pub parking: Option<Option<Bays>>,
+}
+
 /// A street node: a junction, a dead end, or where a street leaves the map.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct SNode {
@@ -60,6 +84,13 @@ pub struct Street {
     pub width: Option<f64>,
     /// Sidewalks left and right (looking from → to).
     pub sidewalk: [Sidewalk; 2],
+    /// What is at the kerb left and right, on the roadway.
+    #[serde(default)]
+    pub kerbside: [Kerbside; 2],
+    /// The bus lanes among the lanes forward and back: bit i, the i-th from the left as its
+    /// drivers see it.
+    #[serde(default)]
+    pub bus: [u16; 2],
     /// Part of a roundabout's ring (index into [`StreetNet::rings`]); the ring is built as a
     /// junction, so such streets are not laid as roads.
     pub ring: Option<usize>,
@@ -183,6 +214,8 @@ struct Info {
     lanes: Option<(u8, u8)>,
     width: Option<f64>,
     sidewalk: [Sidewalk; 2],
+    kerbside: [Kerbside; 2],
+    bus: [u16; 2],
     lit: Option<bool>,
     surface: String,
     maxspeed: Option<f64>,
@@ -196,6 +229,8 @@ impl Info {
         let mut i = self.clone();
         i.lanes = i.lanes.map(|(f, b)| (b, f));
         i.sidewalk.swap(0, 1);
+        i.kerbside.swap(0, 1);
+        i.bus.swap(0, 1);
         i
     }
 }
@@ -272,8 +307,114 @@ fn sidewalks(t: &Tags) -> [Sidewalk; 2] {
     s
 }
 
+/// A side's value of a tag that may be given for both, for one side, or bare.
+fn sided<'a>(t: &'a Tags, key: &str, side: usize, rest: &str) -> &'a str {
+    let name = ["left", "right"][side];
+    let join = |mid: &str| if rest.is_empty() { format!("{key}:{mid}") } else { format!("{key}:{mid}:{rest}") };
+    let v = tag(t, &join(name));
+    if v.is_empty() { tag(t, &join("both")) } else { v }
+}
+
+/// A colour as OSM names it, as road paint of that name looks.
+fn paint(v: &str) -> Option<Option<[u8; 3]>> {
+    Some(Some(match v {
+        "red" | "darkred" | "brown" | "maroon" => [150, 58, 48],
+        "green" | "darkgreen" => [58, 118, 78],
+        "blue" | "lightblue" | "darkblue" => [58, 96, 148],
+        "yellow" => [196, 164, 64],
+        "orange" => [186, 104, 48],
+        "none" | "no" | "grey" | "gray" | "black" => return Some(None),
+        _ => return None,
+    }))
+}
+
+/// What a way's tags say is at its kerbs (left, right looking along the way). `oneway`: a
+/// bare `cycleway=lane` of a one-way street is on its right (its left where traffic keeps
+/// left), of any other on both sides.
+fn kerbsides(t: &Tags, oneway: bool, left_hand: bool) -> [Kerbside; 2] {
+    let near = usize::from(!left_hand);
+    let mut k = [Kerbside::default(); 2];
+    for (i, s) in k.iter_mut().enumerate() {
+        let mut v = sided(t, "cycleway", i, "");
+        if v.is_empty() && (!oneway || i == near) {
+            v = tag(t, "cycleway");
+        }
+        // (`opposite_lane`: against a one-way street, on the other side)
+        if v == "lane" || (oneway && i != near && tag(t, "cycleway") == "opposite_lane") {
+            let width = num(sided(t, "cycleway", i, "width")).or(num(tag(t, "cycleway:width"))).filter(|w| (0.8..=4.0).contains(w));
+            s.bike = Some(width);
+            let c = sided(t, "cycleway", i, "surface:colour");
+            s.bike_colour = paint(if c.is_empty() { tag(t, "cycleway:surface:colour") } else { c });
+        }
+        // `parking:*` as mapped since 2022, else `parking:lane:*` as before
+        let new = sided(t, "parking", i, "");
+        let old = sided(t, "parking:lane", i, "");
+        let bays = |v: &str| match v {
+            "diagonal" => Bays::Diagonal,
+            "perpendicular" => Bays::Perpendicular,
+            _ => Bays::Parallel,
+        };
+        s.parking = match (new, old) {
+            // (half on the kerb takes the roadway's edge too; a bay cut into the kerb is
+            // beside it, and as wide)
+            ("lane" | "half_on_kerb" | "street_side" | "yes", _) => Some(Some(bays(sided(t, "parking", i, "orientation")))),
+            ("", "parallel" | "diagonal" | "perpendicular" | "marked") => Some(Some(bays(old))),
+            ("no" | "separate" | "on_kerb" | "shoulder", _) => Some(None),
+            ("", "no" | "no_parking" | "no_stopping" | "fire_lane" | "separate" | "on_kerb") => Some(None),
+            _ => None,
+        };
+    }
+    k
+}
+
+/// The bus lanes a way's tags say, forward and back: bit i, the i-th lane from the left as its
+/// drivers see it.
+fn bus_lanes(t: &Tags, lanes: Option<(u8, u8)>, oneway: bool, left_hand: bool) -> [u16; 2] {
+    let mut out = [0u16; 2];
+    // each lane said
+    let list = |v: &str| v.split('|').take(16).enumerate().filter(|(_, x)| *x == "designated").fold(0u16, |b, (i, _)| b | 1 << i);
+    for key in ["bus:lanes", "psv:lanes"] {
+        out[0] |= list(tag(t, &format!("{key}:forward")));
+        out[1] |= list(tag(t, &format!("{key}:backward")));
+        if oneway {
+            out[0] |= list(tag(t, key));
+        }
+    }
+    if out != [0; 2] {
+        return out;
+    }
+    // a side of the road said, or how many
+    let n = |d: usize| lanes.map_or(1, |l| if d == 0 { l.0 } else { l.1 }).clamp(1, 16);
+    let edge = |d: usize, left: bool| if left { 1u16 } else { 1 << (n(d) - 1) };
+    let bare = tag(t, "busway");
+    for side in 0..2 {
+        let v = sided(t, "busway", side, "");
+        let near = side == usize::from(!left_hand);
+        if v == "lane" || (bare == "lane" && (!oneway || near)) {
+            if oneway {
+                out[0] |= edge(0, side == 0);
+            } else {
+                // (each direction's kerb lane)
+                out[usize::from(!near)] |= edge(usize::from(!near), left_hand);
+            }
+        }
+    }
+    if out == [0; 2] {
+        let c = |k: &str| count(tag(t, &format!("lanes:bus{k}"))).or(count(tag(t, &format!("lanes:psv{k}")))).filter(|c| *c > 0);
+        let both = c("");
+        let (f, b) = (c(":forward").or(both), c(":backward").or(if both >= Some(2) { both } else { None }));
+        if f.is_some() {
+            out[0] |= edge(0, left_hand);
+        }
+        if !oneway && b.is_some() {
+            out[1] |= edge(1, left_hand);
+        }
+    }
+    out
+}
+
 /// What an edge's tags say, seen along it (a → b).
-fn edge_info(e: &Edge) -> Info {
+fn edge_info(e: &Edge, left_hand: bool) -> Info {
     let t = &e.tags;
     let lanes = if e.oneway {
         count(tag(t, "lanes:forward")).or(count(tag(t, "lanes"))).map(|n| (n, 0))
@@ -293,6 +434,8 @@ fn edge_info(e: &Edge) -> Info {
         lanes,
         width: num(tag(t, "width")).filter(|w| *w >= 2.0 && *w <= 60.0),
         sidewalk: sidewalks(t),
+        kerbside: kerbsides(t, e.oneway, left_hand),
+        bus: bus_lanes(t, lanes, e.oneway, left_hand),
         lit: match tag(t, "lit") {
             "yes" | "24/7" | "automatic" | "sunset-sunrise" => Some(true),
             "no" | "disused" => Some(false),
@@ -349,7 +492,7 @@ impl Chain {
 /// The graph's road edges chained through the nodes where exactly two road edges meet and
 /// agree (kind, link, roundabout, one-way sense, layer, bridge, tunnel). Paths are not
 /// counted: a footway touching a road never breaks it.
-fn chains(g: &Graph) -> Vec<Chain> {
+fn chains(g: &Graph, left_hand: bool) -> Vec<Chain> {
     let inc = g.incidence();
     let road_inc: Vec<Vec<usize>> = inc.iter().map(|v| v.iter().copied().filter(|&e| g.edges[e].kind.is_road()).collect()).collect();
     let same = |x: &Edge, y: &Edge| (x.kind, x.link, x.roundabout, x.oneway, x.layer, x.bridge, x.tunnel) == (y.kind, y.link, y.roundabout, y.oneway, y.layer, y.bridge, y.tunnel);
@@ -415,7 +558,7 @@ fn chains(g: &Graph) -> Vec<Chain> {
         let (a, b) = (ends(list[0]).0, ends(list[list.len() - 1]).1);
         let &(main, main_rev) = list.iter().max_by(|x, y| geom::length(&g.edges[x.0].pts).total_cmp(&geom::length(&g.edges[y.0].pts)).then(y.0.cmp(&x.0))).unwrap_or(&list[0]);
         let e = &g.edges[main];
-        let info = if main_rev { edge_info(e).reversed() } else { edge_info(e) };
+        let info = if main_rev { edge_info(e, left_hand).reversed() } else { edge_info(e, left_hand) };
         let mut ways: Vec<i64> = Vec::new();
         for &(e, _) in &list {
             if !ways.contains(&g.edges[e].way) {
@@ -1323,6 +1466,8 @@ fn corridor_drafts(cor: &Corridor, chains: &mut [Chain], uf: &mut Uf, pos: &[V2]
         };
         // (each carriageway's outer side)
         info.sidewalk = if a_right { [ib.sidewalk[1], ia.sidewalk[1]] } else { [ia.sidewalk[0], ib.sidewalk[0]] };
+        info.kerbside = if a_right { [ib.kerbside[1], ia.kerbside[1]] } else { [ia.kerbside[0], ib.kerbside[0]] };
+        info.bus = [ia.bus[0], ib.bus[0]];
         if info.name.is_empty() {
             info.name = ib.name.clone();
         }
@@ -1364,7 +1509,8 @@ fn corridor_drafts(cor: &Corridor, chains: &mut [Chain], uf: &mut Uf, pos: &[V2]
 /// The streets of a graph: see `docs/roadnet.md`, stage B.
 pub fn build(g: &Graph, input: &Input) -> StreetNet {
     let mut notes: Vec<String> = Vec::new();
-    let mut chains = chains(g);
+    let left_hand = input.left_hand || input.region == crate::input::Region::British;
+    let mut chains = chains(g, left_hand);
     // the nodes: the graph's, and those made here; which are one place
     let mut uf = Uf::default();
     let mut pos: Vec<V2> = Vec::with_capacity(g.nodes.len());
@@ -1387,7 +1533,6 @@ pub fn build(g: &Graph, input: &Input) -> StreetNet {
     }
 
     // divided roads
-    let left_hand = input.left_hand || input.region == crate::input::Region::British;
     let cors = find_corridors(&mut chains, &mut uf, &mut pos, left_hand);
     let mut placed: Vec<(usize, V2)> = Vec::new();
     let mut drafts: Vec<Draft> = Vec::new();
@@ -1658,6 +1803,8 @@ pub fn build(g: &Graph, input: &Input) -> StreetNet {
             lanes: d.info.lanes,
             width: d.info.width,
             sidewalk: d.info.sidewalk,
+            kerbside: d.info.kerbside,
+            bus: d.info.bus,
             ring: d.ring,
             layer: d.layer,
             bridge: d.bridge,
@@ -1793,6 +1940,8 @@ fn pair_opposite(drafts: &mut Vec<Draft>) {
         };
         // (each one's outer side: the island between them)
         x.info.sidewalk = [back_info.sidewalk[0], x.info.sidewalk[1]];
+        x.info.kerbside = [back_info.kerbside[0], x.info.kerbside[1]];
+        x.info.bus = [x.info.bus[0], back_info.bus[1]];
         for w in y.ways {
             if !x.ways.contains(&w) {
                 x.ways.push(w);
@@ -1866,6 +2015,7 @@ fn fuse(x: &Draft, y: &Draft, axis: Vec<V2>, same_way: bool) -> Draft {
             (None, None) => None,
             (a, b) => Some((a.or(b).unwrap_or(1), b.or(a).unwrap_or(1))),
         };
+        z.info.bus = [x.info.bus[0], y.info.bus[0]];
     }
     z.divided = top.divided;
     for w in &other.ways {

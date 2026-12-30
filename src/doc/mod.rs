@@ -208,7 +208,7 @@ pub struct Document {
     pub source: Option<PathBuf>,
     /// The global settings changed since the last save.
     pub global_dirty: bool,
-    /// The map was never saved (made in openMapper).
+    /// The map was never saved (made in Tramo).
     pub fresh: bool,
     pub global_rev: u64,
     /// Lines, trips and tours (`TTData`).
@@ -217,7 +217,7 @@ pub struct Document {
     pub traffic: crate::traffic::Traffic,
     /// The name and description in other languages (`global_<LANG>.dsc`).
     pub descriptions: crate::descriptions::Descriptions,
-    /// Things kept together (openMapper's own: `openMapper/groups.json` beside the map).
+    /// Things kept together (Tramo's own: `Tramo/groups.json` beside the map).
     pub groups: Vec<crate::mapgroups::MapGroup>,
     /// The blocks of global.cfg the editor does not write itself, kept as they were read and
     /// written back in their places.

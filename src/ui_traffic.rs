@@ -69,7 +69,7 @@ fn pick<'a>(ui: &mut egui::Ui, id: &str, label: &str, items: &'a [Item], filter:
 }
 
 impl TrafficUi {
-    /// Open the window on a tab (`OPENMAPPER_TRAFFIC=day|groups|lists`, for checks).
+    /// Open the window on a tab (`TRAMO_TRAFFIC=day|groups|lists`, for checks).
     pub fn open_at(&mut self, tab: &str) {
         self.open = true;
         self.tab = match tab {

@@ -6,8 +6,8 @@
 use std::fmt::Write as _;
 use std::time::Instant;
 
-use openmapper_roadnet::align::{fit, fit_checked, Fit, Problem};
-use openmapper_roadnet::geom::{self, dir, hash01, right, turn, Frame, Seg, V2};
+use tramo_roadnet::align::{fit, fit_checked, Fit, Problem};
+use tramo_roadnet::geom::{self, dir, hash01, right, turn, Frame, Seg, V2};
 
 // ---------------------------------------------------------------------------------------------
 // helpers
@@ -63,7 +63,7 @@ fn assert_valid(segs: &[Seg], line: &[V2], start: Option<Frame>, end: Option<Fra
 
 /// A checked fit: Ok chains valid and sane (no loops the frames forced); Err chains as their
 /// problem says.
-fn assert_checked(r: &Result<Vec<Seg>, openmapper_roadnet::align::Rejected>, line: &[V2], start: Option<Frame>, end: Option<Frame>, what: &str) {
+fn assert_checked(r: &Result<Vec<Seg>, tramo_roadnet::align::Rejected>, line: &[V2], start: Option<Frame>, end: Option<Frame>, what: &str) {
     let pa = start.map_or(line[0], |f| f.at);
     let pb = end.map_or(line[line.len() - 1], |f| f.at);
     match r {
@@ -533,8 +533,8 @@ fn fuzz_never_fails() {
 
 #[test]
 fn real_ways() {
-    for name in openmapper_roadnet::fixture::names() {
-        let Some(input) = openmapper_roadnet::fixture::load(&name, 450.0) else { continue };
+    for name in tramo_roadnet::fixture::names() {
+        let Some(input) = tramo_roadnet::fixture::load(&name, 450.0) else { continue };
         let (mut n, mut pieces, mut nodes, mut worst_dev, mut short, mut wob, mut sharp) = (0, 0, 0, 0.0f64, 0, 0, 0);
         let mut devs: Vec<f64> = Vec::new();
         let t = Instant::now();

@@ -1,5 +1,5 @@
 //! Saved views: places of a map to come back to (a busy junction, the depot, a stop),
-//! each a camera as it was, kept with the map in `<map>/openMapper/views.json` (the game
+//! each a camera as it was, kept with the map in `<map>/Tramo/views.json` (the game
 //! ignores the folder). `Ctrl+1…9` goes to the first nine, `Ctrl+Shift+1…9` keeps the
 //! view there.
 
@@ -167,7 +167,7 @@ mod tests {
 
     #[test]
     fn views_are_kept_with_the_map_and_gone_to() {
-        let dir = std::env::temp_dir().join(format!("openmapper-views-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("tramo-views-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let mut v = Views::default();
         v.follow(Some(&dir));

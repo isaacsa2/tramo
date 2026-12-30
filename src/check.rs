@@ -62,7 +62,7 @@ pub enum Fix {
     /// Give a line's tour (line, tour number) the map's depot, or a depot of OMSI 2's MAN
     /// buses where the map has none (true: their files are there).
     TourDepot(String, String, bool),
-    /// Make one of openMapper's junction plates again whose file is gone (by its IDCode).
+    /// Make one of Tramo's junction plates again whose file is gone (by its IDCode).
     RemakeJunction(i64),
     /// Move a bus stop to the kerb of the lane nearest it, facing along it (the content
     /// folder and the installation, where the roads' files are).
@@ -527,7 +527,7 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
         match find_file(&name, &roots) {
             None => {
                 let (kind, sev) = if *is_spline { (Kind::MissingSpline, Severity::Error) } else { (Kind::MissingObject, Severity::Error) };
-                // (openMapper's own junction plates are made again for their roads)
+                // (Tramo's own junction plates are made again for their roads)
                 let fix = match sel {
                     Sel::Object(_, id) if crate::editor::is_own_junction(&name) => Some(Fix::RemakeJunction(*id)),
                     _ => None,
@@ -545,7 +545,7 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
             }
         }
     }
-    // openMapper's junctions whose ways are chosen by hand, with lanes coming in that lead on to
+    // Tramo's junctions whose ways are chosen by hand, with lanes coming in that lead on to
     // none (their plates write them down as they are made)
     let mut nowhere: HashMap<String, Vec<(f64, usize)>> = HashMap::new();
     for o in s.objects.iter().filter(|o| crate::editor::is_own_junction(&o.file)) {
@@ -1441,7 +1441,7 @@ pub fn issues(doc: &Document, lib: &Library) -> Vec<Issue> {
     run(snapshot(doc, lib), omsi_cfg::content_roots())
 }
 
-/// `openmapper --check path/to/global.cfg`: read the map, check it and print what was
+/// `tramo --check path/to/global.cfg`: read the map, check it and print what was
 /// found, without a window. The exit code is 1 when there are errors.
 pub fn cli(cfg: &Path) -> i32 {
     let prefs = crate::install::Prefs::load();

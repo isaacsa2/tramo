@@ -4,8 +4,8 @@
 //! lights the ground at night.
 
 use glam::{Mat4, Vec3};
-use openmapper_mesh::primitives::Primitive;
-use openmapper_mesh::{Material, Mesh, Model, Part};
+use tramo_mesh::primitives::Primitive;
+use tramo_mesh::{Material, Mesh, Model, Part};
 
 use crate::editable::{Lamp, Light, LightKind, PartVar, Signal, Source, When};
 

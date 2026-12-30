@@ -41,8 +41,11 @@ impl App {
         let gap = (now - self.last).as_secs_f64();
         // (a frame that took far longer than a frame: the first ones build the map's picture
         // and its models, so only those after them are worth a word)
-        if gap > 0.4 && self.frames > 10 {
-            log::warn!("a frame took {gap:.2} s (frame {})", self.frames);
+        // (less the rest the window was meant to take, see `pace`: a window left alone is drawn
+        // every few seconds, and that is no slow frame)
+        let took = gap - self.rested.as_secs_f64();
+        if took > 0.4 && self.frames > 10 {
+            log::warn!("a frame took {took:.2} s (frame {})", self.frames);
         }
         let dt = (now - self.last).as_secs_f64().min(0.1);
         self.last = now;
@@ -258,9 +261,9 @@ impl App {
         if let Some(r) = raw.screen_rect.as_mut() {
             r.max.y = (r.max.y - crate::android::keyboard_height() as f32 / g.egui_ctx.pixels_per_point()).max(r.min.y + 120.0);
         }
-        // OPENMAPPER_CLICK=x,y[;x,y…]: a click at each of those window points, ten frames
+        // TRAMO_CLICK=x,y[;x,y…]: a click at each of those window points, ten frames
         // apart from the 40th (a menu opened for a picture with no one at the screen)
-        if let Ok(v) = std::env::var("OPENMAPPER_CLICK") {
+        if let Ok(v) = std::env::var("TRAMO_CLICK") {
             let n = self.frames.wrapping_sub(40);
             let at = v.split(';').nth((n / 10) as usize).and_then(|p| p.split_once(',')).and_then(|(x, y)| Some(egui::pos2(x.trim().parse().ok()?, y.trim().parse().ok()?)));
             if let (true, Some(pos)) = (self.frames >= 40, at) {
@@ -450,6 +453,9 @@ impl App {
                 }
                 self.ui.views.follow(self.ed.doc.as_ref().map(|d| d.dir.as_path()));
                 self.ui.views.window(&ctx, &mut self.cam);
+                if let Some(p) = self.assets.as_mut().and_then(|a| self.ui.weight.window(&ctx, self.ed.doc.as_ref(), a)) {
+                    actions.push(Action::LookAt(p));
+                }
                 self.osm.window(&ctx, &mut self.ed, &self.lib, self.geo.georef());
                 self.gtfs.window(&ctx, &mut self.ed, &self.lib, self.geo.georef());
                 self.trace.window(&ctx, &mut self.ed, &self.lib, self.geo.georef());
@@ -729,17 +735,17 @@ impl App {
             if self.frames == 3 {
                 crate::logging::busy("");
             }
-            // OPENMAPPER_SAVE=1: what the checks above did saved at the third frame (a larger
+            // TRAMO_SAVE=1: what the checks above did saved at the third frame (a larger
             // number: at that frame, after what is built a few frames in)
-            let save_at = std::env::var("OPENMAPPER_SAVE").ok().map(|v| v.parse::<u64>().ok().filter(|n| *n > 1).unwrap_or(3));
+            let save_at = std::env::var("TRAMO_SAVE").ok().map(|v| v.parse::<u64>().ok().filter(|n| *n > 1).unwrap_or(3));
             if save_at == Some(self.frames as u64) {
                 self.save();
             }
-            // OPENMAPPER_PRESS=G:Y:2:Enter: those keys pressed one a frame, from
-            // OPENMAPPER_PRESS_AT (the frame, 30 unless given), what it came to logged: the
+            // TRAMO_PRESS=G:Y:2:Enter: those keys pressed one a frame, from
+            // TRAMO_PRESS_AT (the frame, 30 unless given), what it came to logged: the
             // keys checked with no one at the screen
-            if let Ok(s) = std::env::var("OPENMAPPER_PRESS") {
-                let at = std::env::var("OPENMAPPER_PRESS_AT").ok().and_then(|v| v.parse::<u64>().ok()).unwrap_or(30);
+            if let Ok(s) = std::env::var("TRAMO_PRESS") {
+                let at = std::env::var("TRAMO_PRESS_AT").ok().and_then(|v| v.parse::<u64>().ok()).unwrap_or(30);
                 let n = self.frames.wrapping_sub(at);
                 if self.frames >= at && n % 2 == 0 {
                     if let Some(code) = s.split(':').filter(|x| !x.is_empty()).nth((n / 2) as usize).map(|x| if x.eq_ignore_ascii_case("Escape") || x.eq_ignore_ascii_case("Esc") { Some(KeyCode::Escape) } else { crate::controls::code_of(x) }).unwrap_or(None) {
@@ -754,10 +760,10 @@ impl App {
                     }
                 }
             }
-            // OPENMAPPER_DRAG=dx,dy: with a grab going, the pointer walked that many points a
+            // TRAMO_DRAG=dx,dy: with a grab going, the pointer walked that many points a
             // frame and the cursor with it (a drag with no one at the screen: what a grab of
             // a big selection costs is seen in the frame times it logs)
-            if let Ok(d) = std::env::var("OPENMAPPER_DRAG").map(|c| c.split(',').filter_map(|x| x.trim().parse::<f32>().ok()).collect::<Vec<_>>()).map_err(|_| ()).and_then(|v| if v.len() == 2 { Ok(v) } else { Err(()) }) {
+            if let Ok(d) = std::env::var("TRAMO_DRAG").map(|c| c.split(',').filter_map(|x| x.trim().parse::<f32>().ok()).collect::<Vec<_>>()).map_err(|_| ()).and_then(|v| if v.len() == 2 { Ok(v) } else { Err(()) }) {
                 if self.ed.grab.is_some() {
                     self.mouse.pos.0 += d[0];
                     self.mouse.pos.1 += d[1];
@@ -769,10 +775,10 @@ impl App {
                     }
                 }
             }
-            // OPENMAPPER_SELECT_ALL=o|s|*: every object (o), every road (s) or both selected at
+            // TRAMO_SELECT_ALL=o|s|*: every object (o), every road (s) or both selected at
             // the second frame (a check of a move of a whole map, with no one at the screen)
             if self.frames == 2 {
-                if let Ok(what) = std::env::var("OPENMAPPER_SELECT_ALL") {
+                if let Ok(what) = std::env::var("TRAMO_SELECT_ALL") {
                     if let Some(doc) = self.ed.doc.as_ref() {
                         let mut v = Vec::new();
                         for (k, t) in &doc.tiles {
@@ -789,25 +795,25 @@ impl App {
                 }
             }
             if self.frames == 3 {
-                if let Ok(d) = std::env::var("OPENMAPPER_DEMO") {
+                if let Ok(d) = std::env::var("TRAMO_DEMO") {
                     if d == "T" {
                         self.demo_t();
                     } else if d.starts_with("SAMPLE:") {
-                        // OPENMAPPER_DEMO=SAMPLE:<name>: a new map with the sample, saved
+                        // TRAMO_DEMO=SAMPLE:<name>: a new map with the sample, saved
                         let name = d.trim_start_matches("SAMPLE:").to_string();
                         while self.lib.scanning {
                             self.lib.poll();
                             std::thread::sleep(std::time::Duration::from_millis(20));
                         }
-                        self.new_map(&name, &name, 3, &crate::ui_newmap::NewMapOptions { left_hand: std::env::var_os("OPENMAPPER_LHT").is_some(), seasons: crate::ui_newmap::Seasons::Summer, ..Default::default() });
+                        self.new_map(&name, &name, 3, &crate::ui_newmap::NewMapOptions { left_hand: std::env::var_os("TRAMO_LHT").is_some(), seasons: crate::ui_newmap::Seasons::Summer, ..Default::default() });
                         self.sample();
-                        // OPENMAPPER_POCKET=<dx>,<dy>[,<pocket width>]: a bus pocket pressed that far from
+                        // TRAMO_POCKET=<dx>,<dy>[,<pocket width>]: a bus pocket pressed that far from
                         // the map's middle (a bay of 3 m or the width)
-                        if let Ok(p) = std::env::var("OPENMAPPER_POCKET") {
+                        if let Ok(p) = std::env::var("TRAMO_POCKET") {
                             self.demo_pocket(&p);
                         }
-                        // OPENMAPPER_MULTI: a set of splines drawn side by side (`multi_check`)
-                        if let Ok(m) = std::env::var("OPENMAPPER_MULTI") {
+                        // TRAMO_MULTI: a set of splines drawn side by side (`multi_check`)
+                        if let Ok(m) = std::env::var("TRAMO_MULTI") {
                             self.demo_multi(&m);
                         }
                         self.save();
@@ -817,18 +823,18 @@ impl App {
                         self.demo_join();
                     } else {
                         self.demo(&d);
-                        // OPENMAPPER_TIMETABLE with the demo: stops and a line on its roads
-                        if std::env::var_os("OPENMAPPER_TIMETABLE").is_some() {
+                        // TRAMO_TIMETABLE with the demo: stops and a line on its roads
+                        if std::env::var_os("TRAMO_TIMETABLE").is_some() {
                             self.tt.demo(&mut self.ed, self.roots.as_ref());
                             self.save();
                         }
                     }
                 }
             }
-            // OPENMAPPER_RELOAD=<frame>[,<frame>…]: the content read again at those frames, as
+            // TRAMO_RELOAD=<frame>[,<frame>…]: the content read again at those frames, as
             // the hot reload and the import do; `map@<frame>`: the map opened again from disk, as
-            // Reload from disk does (what the view keeps drawing meanwhile: OPENMAPPER_FLICKER)
-            if let Ok(v) = std::env::var("OPENMAPPER_RELOAD") {
+            // Reload from disk does (what the view keeps drawing meanwhile: TRAMO_FLICKER)
+            if let Ok(v) = std::env::var("TRAMO_RELOAD") {
                 for f in v.split(',').map(str::trim) {
                     let (map, at) = f.strip_prefix("map@").map_or((false, f), |a| (true, a));
                     if at.parse::<u64>().ok() != Some(self.frames) {
@@ -842,7 +848,7 @@ impl App {
                     }
                 }
             }
-            if self.frames == 4 && std::env::var_os("OPENMAPPER_NOGUIDE").is_some() {
+            if self.frames == 4 && std::env::var_os("TRAMO_NOGUIDE").is_some() {
                 self.guide.open = false;
             }
             if self.snapshot {
@@ -877,8 +883,8 @@ impl App {
             if let Some((path, at)) = &self.shot {
                 // (a running imagery load is waited for: it ends by itself)
                 let ready = !self.geo.busy() && (self.frames >= *at && self.assets.as_ref().map(|a| a.pending == 0).unwrap_or(true) || self.frames >= at * 6);
-                // OPENMAPPER_SNAPSHOT=1: View > Save a picture of the view taken first (checks)
-                if ready && std::env::var_os("OPENMAPPER_SNAPSHOT").is_some() && !self.snapshot_done {
+                // TRAMO_SNAPSHOT=1: View > Save a picture of the view taken first (checks)
+                if ready && std::env::var_os("TRAMO_SNAPSHOT").is_some() && !self.snapshot_done {
                     self.snapshot_done = true;
                     self.snapshot = true;
                 } else if ready {
@@ -960,7 +966,7 @@ impl App {
         }
     }
 
-    /// A scripted session (`OPENMAPPER_DEMO=<map name>`): a new map with roads, objects and
+    /// A scripted session (`TRAMO_DEMO=<map name>`): a new map with roads, objects and
     /// paint, saved; shows that every tool works without a hand on the mouse.
     pub(super) fn demo(&mut self, name: &str) {
         while self.lib.scanning {
@@ -1055,11 +1061,11 @@ impl App {
         self.cam.pitch = 42.0;
     }
 
-    /// OPENMAPPER_HILL=x,y,radius,seconds: a hill raised with the terrain brush (before the
-    /// roads are drawn, or after them with OPENMAPPER_HILL_AFTER).
+    /// TRAMO_HILL=x,y,radius,seconds: a hill raised with the terrain brush (before the
+    /// roads are drawn, or after them with TRAMO_HILL_AFTER).
     pub(super) fn demo_hill(&mut self) {
         let Some(assets) = self.assets.as_mut() else { return };
-        if let Some(v) = std::env::var("OPENMAPPER_HILL").ok().map(|c| c.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 4) {
+        if let Some(v) = std::env::var("TRAMO_HILL").ok().map(|c| c.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 4) {
             self.ed.set_tool(Tool::Terrain);
             self.ed.brush_radius = v[2] as f32;
             self.ed.terrain_mode = crate::editor::TerrainMode::Raise;
@@ -1072,19 +1078,19 @@ impl App {
         }
     }
 
-    /// `OPENMAPPER_DEMO=T`: one short road and another one run into its middle.
+    /// `TRAMO_DEMO=T`: one short road and another one run into its middle.
     pub(super) fn demo_t(&mut self) {
         while self.lib.scanning {
             self.lib.poll();
             std::thread::sleep(std::time::Duration::from_millis(20));
         }
         self.new_map("T check", "T check", 1, &Default::default());
-        if std::env::var_os("OPENMAPPER_HILL_AFTER").is_none() {
+        if std::env::var_os("TRAMO_HILL_AFTER").is_none() {
             self.demo_hill();
         }
         let Some(assets) = self.assets.as_mut() else { return };
         self.ed.set_tool(Tool::Roads);
-        let want = std::env::var("OPENMAPPER_ROAD").unwrap_or_else(|_| "Splines\\Marcel\\str_2spur_8m_borkumer1.sli".into());
+        let want = std::env::var("TRAMO_ROAD").unwrap_or_else(|_| "Splines\\Marcel\\str_2spur_8m_borkumer1.sli".into());
         self.ed.road_type = self.lib.find(&want).map(|a| a.rel.clone());
         while self.ed.road_type.as_deref().map(|r| assets.spline(r).is_none()).unwrap_or(false) {
             assets.poll();
@@ -1095,14 +1101,14 @@ impl App {
             ed.left_press(assets, lib, false);
             ed.tick(assets, 0.0, false);
         };
-        let main: Vec<(f64, f64)> = std::env::var("OPENMAPPER_MAIN").ok().map(|v| v.split(';').filter_map(|p| { let mut it = p.split(','); Some((it.next()?.parse().ok()?, it.next()?.parse().ok()?)) }).collect()).unwrap_or(vec![(60.0, 150.0), (240.0, 150.0)]);
-        let branch: Vec<(f64, f64)> = std::env::var("OPENMAPPER_BRANCH").ok().map(|v| v.split(';').filter_map(|p| { let mut it = p.split(','); Some((it.next()?.parse().ok()?, it.next()?.parse().ok()?)) }).collect()).unwrap_or(vec![(150.0, 260.0), (150.0, 151.0)]);
+        let main: Vec<(f64, f64)> = std::env::var("TRAMO_MAIN").ok().map(|v| v.split(';').filter_map(|p| { let mut it = p.split(','); Some((it.next()?.parse().ok()?, it.next()?.parse().ok()?)) }).collect()).unwrap_or(vec![(60.0, 150.0), (240.0, 150.0)]);
+        let branch: Vec<(f64, f64)> = std::env::var("TRAMO_BRANCH").ok().map(|v| v.split(';').filter_map(|p| { let mut it = p.split(','); Some((it.next()?.parse().ok()?, it.next()?.parse().ok()?)) }).collect()).unwrap_or(vec![(150.0, 260.0), (150.0, 151.0)]);
         for (x, y) in main {
             click(&mut self.ed, assets, &self.lib, x, y);
         }
         self.ed.right_click();
-        // OPENMAPPER_BRANCH_ROAD: the branch of another road type
-        if let Some(b) = std::env::var("OPENMAPPER_BRANCH_ROAD").ok().and_then(|b| self.lib.find(&b).map(|a| a.rel.clone())) {
+        // TRAMO_BRANCH_ROAD: the branch of another road type
+        if let Some(b) = std::env::var("TRAMO_BRANCH_ROAD").ok().and_then(|b| self.lib.find(&b).map(|a| a.rel.clone())) {
             while assets.spline(&b).is_none() && !assets.spline_failed(&b) {
                 assets.poll();
                 std::thread::sleep(std::time::Duration::from_millis(10));
@@ -1114,11 +1120,11 @@ impl App {
             click(&mut self.ed, assets, &self.lib, x, y);
         }
         self.ed.right_click();
-        if std::env::var_os("OPENMAPPER_HILL_AFTER").is_some() {
+        if std::env::var_os("TRAMO_HILL_AFTER").is_some() {
             self.demo_hill();
         }
-        // OPENMAPPER_PATH=x,y;x,y...: an AI car path drawn with the Logic tool
-        if let Ok(v) = std::env::var("OPENMAPPER_PATH") {
+        // TRAMO_PATH=x,y;x,y...: an AI car path drawn with the Logic tool
+        if let Ok(v) = std::env::var("TRAMO_PATH") {
             let pts: Vec<(f64, f64)> = v.split(';').filter_map(|p| { let mut it = p.split(','); Some((it.next()?.parse().ok()?, it.next()?.parse().ok()?)) }).collect();
             let Some(assets) = self.assets.as_mut() else { return };
             let file = "Splines\\Marcel\\invis_street.sli";
@@ -1147,17 +1153,17 @@ impl App {
                 }
             }
         }
-        // OPENMAPPER_CAM=x,y,distance,yaw,pitch: where to look at the result
-        if let Some(v) = std::env::var("OPENMAPPER_CAM").ok().map(|c| c.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 5) {
+        // TRAMO_CAM=x,y,distance,yaw,pitch: where to look at the result
+        if let Some(v) = std::env::var("TRAMO_CAM").ok().map(|c| c.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 5) {
             self.cam.jump_to(DVec3::new(v[0], v[1], 0.0), v[2]);
             self.cam.yaw = v[3];
             self.cam.pitch = v[4];
         }
     }
 
-    /// `OPENMAPPER_DEMO=JOIN` (with a map on the command line): a road run into the middle
+    /// `TRAMO_DEMO=JOIN` (with a map on the command line): a road run into the middle
     /// of one of the map's own roads.
-    /// `OPENMAPPER_DEMO=RING`: a new map with two roads crossing and a roundabout laid on
+    /// `TRAMO_DEMO=RING`: a new map with two roads crossing and a roundabout laid on
     /// their crossing (checks of the roundabout, also in openOMSI).
     pub(super) fn demo_ring(&mut self) {
         while self.lib.scanning {
@@ -1244,7 +1250,7 @@ impl App {
             ed.tick(assets, 0.0, false);
         };
         self.ed.road_type = Some(file.clone());
-        if std::env::var_os("OPENMAPPER_JOIN_DRY").is_none() {
+        if std::env::var_os("TRAMO_JOIN_DRY").is_none() {
             click(&mut self.ed, assets, &self.lib, from);
             click(&mut self.ed, assets, &self.lib, p + crate::roads::right(h) * 1.0);
         }

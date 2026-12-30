@@ -2,7 +2,7 @@
 //! here): a road drawn by one person ends in a junction nobody else has the file of, so those
 //! go to the others with the edit.
 //!
-//! Only what this editor made, below `Sceneryobjects\openMapper` and `Splines\openMapper`: an
+//! Only what this editor made, below `Sceneryobjects\Tramo` and `Splines\Tramo`: an
 //! imported model or a mod's object is somebody's work and is never sent (the window names
 //! what is missing instead). And what comes is only written there, never over a file that was
 //! there before the session.
@@ -11,12 +11,11 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime};
 
-use openmapper_collab::MadeFile;
+use tramo_collab::MadeFile;
 
 use crate::doc::{Document, TileKey};
 use crate::install::Roots;
 
-const ROOTS: [&str; 2] = ["sceneryobjects\\openmapper\\", "splines\\openmapper\\"];
 /// The kinds of files such an object or road is made of.
 const KINDS: [&str; 11] = ["sco", "sli", "x", "o3d", "cfg", "surf", "bmp", "png", "jpg", "tga", "dds"];
 /// How often the files sent are looked at again (a road type made wider keeps its name).
@@ -58,7 +57,7 @@ fn stamp(p: &Path) -> Option<Stamp> {
 pub fn is_made(rel: &str) -> bool {
     let low = rel.replace('/', "\\").to_lowercase();
     let plain = |part: &str| !part.trim().is_empty() && !part.starts_with('.') && !part.ends_with(['.', ' ']) && !part.contains([':', '*', '?', '"', '<', '>', '|']) && !part.chars().any(char::is_control) && !device(part);
-    ROOTS.iter().any(|r| low.starts_with(r)) && !low.contains("\\openmapper\\imported\\") && low.len() < 240 && low.split('\\').all(plain) && low.rsplit_once('.').is_some_and(|(_, e)| KINDS.contains(&e))
+    crate::own::made(&low).is_some_and(|m| !m.starts_with("imported\\")) && low.len() < 240 && low.split('\\').all(plain) && low.rsplit_once('.').is_some_and(|(_, e)| KINDS.contains(&e))
 }
 
 /// Names Windows keeps for devices, with any ending.
@@ -180,21 +179,22 @@ mod tests {
 
     #[test]
     fn only_what_the_editor_made_goes_and_comes() {
-        for ok in ["Sceneryobjects\\openMapper\\Town\\junction_1.sco", "Splines/openMapper/Avenue.sli", "Sceneryobjects\\openMapper\\Town\\texture\\a.bmp.cfg"] {
+        for ok in ["Sceneryobjects\\Tramo\\Town\\junction_1.sco", "Splines/Tramo/Avenue.sli", "Splines/openMapper/Avenue.sli", "Sceneryobjects\\Tramo\\Town\\texture\\a.bmp.cfg"] {
             assert!(is_made(ok), "{ok}");
         }
         for no in [
             "Sceneryobjects\\Generic\\a.sco",
+            "Sceneryobjects\\Tramo\\Imported\\House\\House.sco",
             "Sceneryobjects\\openMapper\\Imported\\House\\House.sco",
-            "Sceneryobjects\\openMapper\\..\\Generic\\a.sco",
-            "Sceneryobjects\\openMapper\\a.exe",
-            "Sceneryobjects\\openMapper\\a.sco:x.bmp",
-            "Sceneryobjects\\openMapper\\\\a.sco",
-            "Splines\\openMapper\\con.sli",
-            "Splines\\openMapper\\lpt1.x\\a.sli",
-            "Splines\\openMapper\\a \\b.sli",
-            "C:\\Splines\\openMapper\\a.sli",
-            "Vehicles\\openMapper\\a.bmp",
+            "Sceneryobjects\\Tramo\\..\\Generic\\a.sco",
+            "Sceneryobjects\\Tramo\\a.exe",
+            "Sceneryobjects\\Tramo\\a.sco:x.bmp",
+            "Sceneryobjects\\Tramo\\\\a.sco",
+            "Splines\\Tramo\\con.sli",
+            "Splines\\Tramo\\lpt1.x\\a.sli",
+            "Splines\\Tramo\\a \\b.sli",
+            "C:\\Splines\\Tramo\\a.sli",
+            "Vehicles\\Tramo\\a.bmp",
         ] {
             assert!(!is_made(no), "{no}");
         }
@@ -203,8 +203,8 @@ mod tests {
     #[test]
     fn what_was_here_before_is_never_written_over() {
         let d = dir("keep");
-        let road = "Splines\\openMapper\\Avenue.sli";
-        let path = d.join("Splines").join("openMapper").join("Avenue.sli");
+        let road = "Splines\\Tramo\\Avenue.sli";
+        let path = d.join("Splines").join("Tramo").join("Avenue.sli");
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, b"mine").unwrap();
         let mut m = Made::default();
@@ -219,9 +219,9 @@ mod tests {
     #[test]
     fn what_came_is_replaced_by_a_newer_one_unless_it_was_changed_here() {
         let d = dir("newer");
-        let road = "Splines\\openMapper\\Avenue.sli";
+        let road = "Splines\\Tramo\\Avenue.sli";
         let mut m = Made::default();
-        let w = m.take(vec![file(road, b"one"), file("Splines\\openMapper\\..\\x.sli", b"no")], &d);
+        let w = m.take(vec![file(road, b"one"), file("Splines\\Tramo\\..\\x.sli", b"no")], &d);
         assert_eq!(w.len(), 1);
         assert_eq!(m.take(vec![file(road, b"two!")], &d), w);
         assert_eq!(std::fs::read(&w[0]).unwrap(), b"two!");
@@ -234,7 +234,7 @@ mod tests {
     #[test]
     fn a_junction_goes_with_its_mesh_and_texture_once() {
         let d = dir("goes");
-        let at = d.join("Sceneryobjects").join("openMapper").join("Town");
+        let at = d.join("Sceneryobjects").join("Tramo").join("Town");
         std::fs::create_dir_all(at.join("model")).unwrap();
         std::fs::write(at.join("j.sco"), "[friendlyname]\r\nJ\r\n\r\n[mesh]\r\nj.x\r\n").unwrap();
         std::fs::write(at.join("model").join("j.x"), MESH).unwrap();
@@ -244,7 +244,7 @@ mod tests {
         let roots = Roots { omsi: d.clone(), content: d.clone() };
         let mut doc = crate::selection::tests::flat_map(1);
         crate::selection::tests::add_object(&mut doc, (0, 0), 50, 1.0, 1.0);
-        doc.tiles.get_mut(&(0, 0)).unwrap().tile.objects.last_mut().unwrap().file = "Sceneryobjects\\openMapper\\Town\\j.sco".into();
+        doc.tiles.get_mut(&(0, 0)).unwrap().tile.objects.last_mut().unwrap().file = "Sceneryobjects\\Tramo\\Town\\j.sco".into();
         let mut m = Made::default();
         let names = |v: Vec<Vec<MadeFile>>| v.into_iter().flatten().map(|f| f.name.rsplit('\\').next().unwrap().to_string()).collect::<Vec<_>>();
         assert_eq!(names(m.news(&doc, &roots, None)), ["j.sco", "j.x", "road.bmp"]);

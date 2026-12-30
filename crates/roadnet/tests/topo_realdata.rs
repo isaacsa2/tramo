@@ -1,14 +1,14 @@
 //! Stage A on the real OSM extracts (skipped without them): the graph is planar on each
 //! level, clipped, its edges join their nodes, footways never split roads.
 
-use openmapper_roadnet::geom::{self, V2};
-use openmapper_roadnet::topo::{self, Graph};
+use tramo_roadnet::geom::{self, V2};
+use tramo_roadnet::topo::{self, Graph};
 
-fn graphs() -> Vec<(String, openmapper_roadnet::Input, Graph)> {
-    openmapper_roadnet::fixture::names()
+fn graphs() -> Vec<(String, tramo_roadnet::Input, Graph)> {
+    tramo_roadnet::fixture::names()
         .into_iter()
         .filter_map(|n| {
-            let i = openmapper_roadnet::fixture::load(&n, 450.0)?;
+            let i = tramo_roadnet::fixture::load(&n, 450.0)?;
             let g = topo::build(&i);
             Some((n, i, g))
         })
@@ -84,7 +84,7 @@ fn graph_is_clean_on_every_extract() {
 
 #[test]
 fn deterministic() {
-    if let Some(i) = openmapper_roadnet::fixture::load("moscow", 450.0) {
+    if let Some(i) = tramo_roadnet::fixture::load("moscow", 450.0) {
         let a = serde_json::to_string(&topo::build(&i)).unwrap();
         let b = serde_json::to_string(&topo::build(&i)).unwrap();
         assert_eq!(a, b);

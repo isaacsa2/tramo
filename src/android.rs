@@ -39,7 +39,7 @@ fn android_main(app: AndroidApp) {
         set("LANG", Path::new(&format!("{lang}_{}", config.country().unwrap_or_default())));
     }
     // (an app is replaced by the system's installer, not by itself)
-    set("OPENMAPPER_NO_UPDATE", Path::new("1"));
+    set("TRAMO_NO_UPDATE", Path::new("1"));
     crate::logging::init("info,wgpu_core=warn,wgpu_hal=warn,naga=warn");
     log::info!("content folder {}", content.display());
     match winit::event_loop::EventLoop::builder().with_android_app(app).build() {

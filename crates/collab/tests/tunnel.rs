@@ -3,8 +3,8 @@
 
 use std::time::{Duration, Instant};
 
-use openmapper_collab::gateway::{self, Gateway};
-use openmapper_collab::{Client, Event, Host, HostConfig, MapInfo, Msg, Part, State};
+use tramo_collab::gateway::{self, Gateway};
+use tramo_collab::{Client, Event, Host, HostConfig, MapInfo, Msg, Part, State};
 
 #[test]
 fn a_peer_joins_and_edits_through_the_gateway() {

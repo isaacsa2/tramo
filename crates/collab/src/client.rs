@@ -46,7 +46,7 @@ pub enum JoinError {
     /// Nobody answered, or the connection broke.
     Io(io::Error),
     Refused(Refusal),
-    /// Something that is not an openMapper host.
+    /// Something that is not a Tramo host.
     NotAHost,
 }
 
@@ -55,7 +55,7 @@ impl std::fmt::Display for JoinError {
         match self {
             JoinError::Io(e) => write!(f, "{e}"),
             JoinError::Refused(r) => write!(f, "turned away: {r:?}"),
-            JoinError::NotAHost => write!(f, "not an openMapper host"),
+            JoinError::NotAHost => write!(f, "not a Tramo host"),
         }
     }
 }

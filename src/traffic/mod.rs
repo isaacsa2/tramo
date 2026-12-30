@@ -257,7 +257,7 @@ fn num(v: f32) -> String {
 }
 
 pub fn ailists_text(groups: &[AiGroup]) -> String {
-    let mut o = format!("File created with openMapper {}\n\n", env!("CARGO_PKG_VERSION"));
+    let mut o = format!("File created with Tramo {}\n\n", env!("CARGO_PKG_VERSION"));
     for g in groups {
         if g.is_depot {
             o.push_str(&format!("[aigroup_depot]\n{}\n{}\n\n", g.name, g.hof.as_deref().unwrap_or("")));
@@ -412,8 +412,8 @@ pub fn share_depots(t: &Traffic, map_dir: &Path, gone: &[(String, Vec<u8>)]) {
         let p = crate::doc::safe::own_path(&hofs, &h.file_name());
         // (a file of the name from elsewhere, another map's or a mod's, stays)
         if let Ok(b) = std::fs::read(&p) {
-            if !omsi_cfg::decode_text(&b).contains(crate::hof::MARK) {
-                log::warn!("{}: not openMapper's, left as it is (the map's depot file is not copied)", p.display());
+            if !crate::own::says(&omsi_cfg::decode_text(&b), crate::hof::MARK) {
+                log::warn!("{}: not Tramo's, left as it is (the map's depot file is not copied)", p.display());
                 continue;
             }
         }
@@ -480,7 +480,7 @@ pub fn car_group(name: &str) -> AiGroup {
     AiGroup { name: name.to_string(), ..Default::default() }
 }
 
-/// The bus openMapper's own depot runs: OMSI 2's MAN city bus, in the Grundorf depot's
+/// The bus Tramo's own depot runs: OMSI 2's MAN city bus, in the Grundorf depot's
 /// livery.
 pub const DEPOT_BUS: &str = "Vehicles\\MAN_NL_NG\\MAN_GN92_main.bus";
 

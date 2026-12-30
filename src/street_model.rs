@@ -2145,7 +2145,7 @@ mod tests;
 
 #[cfg(test)]
 /// The model of a list of ways in world metres (JSON: [{id, tags, nodes, pts}]) as JSON, for
-/// looking at it (`OPENMAPPER_MODEL_IN` / `OPENMAPPER_MODEL_OUT`, see the ignored test).
+/// looking at it (`TRAMO_MODEL_IN` / `TRAMO_MODEL_OUT`, see the ignored test).
 pub fn model_json(input: &str) -> Result<String, String> {
     let v: serde_json::Value = serde_json::from_str(input).map_err(|e| e.to_string())?;
     let ways: Vec<RawWay> = v.as_array().ok_or("a list")?.iter().filter_map(|w| {

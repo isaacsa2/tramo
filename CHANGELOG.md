@@ -5,7 +5,7 @@ Releases are tagged `v<version>`; the downloads are on the
 version from this file. Up to 0.3.15 the program was
 [openMapper](https://github.com/turbo-devv/openMapper), and those notes are its own.
 
-## Unreleased
+## 0.6.0 - 2026-12-30
 
 ### Changed
 - **Translations are gettext `.po` files** (`locales/`), which Poedit, Weblate and Crowdin read. The
@@ -20,12 +20,32 @@ version from this file. Up to 0.3.15 the program was
   each meaning.
 - The command search finds a command by its Portuguese name too, in any interface language.
 - The program keeps its translations packed.
+- **Generate map builds more real streets**: parking lanes with painted bays and cars in them,
+  cycle lanes, bus lanes with their word on the road, and fourteen street styles of Brazil (chosen
+  by where the map lies).
+- **Generate map knows the installed objects better**: it reads their names in many languages (also
+  Portuguese and Spanish) and checks their sizes, prefers those of the map's own country, uses up to
+  six models of a kind in turn, and puts twenty-two kinds of street furniture.
+- **Generate map is quicker and lighter on the disk**: the streets' pictures are painted side by side
+  and kept compressed.
+- What Tramo writes goes into folders called `Tramo`. Maps, objects and settings of the earlier
+  name are still read, and a map's own data folder goes on under the new one. Environment
+  variables are `TRAMO_*`.
+- Everyone in a group editing session needs this version.
 
 ### Added
+- **Weight of the map** (View menu): which objects and which tiles put the most triangles on the map,
+  with the size of their textures; a click goes there.
 - Searches find a word written without its accents ("horario" finds "Horário").
 - `TRAMO_LOCALES=<folder>` shows a translator's own files without building the program.
 
 ### Fixed
+- **Generated roads stay above the ground** on hills and beside each other; only bridges leave the
+  ground as it was. Lamps and furniture stand on the road as built, on bridges too.
+- Generating a map stopped the program where a junction at the map's edge had one road left.
+- Generating a map no longer makes the editor read all its own new files again.
+- The test drive did not start where a coordinate of the place was negative.
+- Resting was logged as slow frames.
 - Eleven long hints had no Portuguese translation, unnoticed by the check.
 
 ## 0.5.0 - 2026-12-30

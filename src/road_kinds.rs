@@ -14,7 +14,7 @@
 //! A lane put in beside the others makes room for itself: what lies beyond the place it goes
 //! in (a kerb, a footway, their lanes and height profiles) moves out by its width. Its parts are
 //! written with a comment naming them ("Parking lane:"), so the kind is read back from the file.
-//! The pictures it is drawn with are made here (`openMapper_*.bmp`, the lines as the junction
+//! The pictures it is drawn with are made here (`Tramo_*.bmp`, the lines as the junction
 //! editor's markings, `mark_*.tga`) and saved beside the spline with it.
 
 use crate::mark_spline::{Paint, PaintStyle};
@@ -204,7 +204,7 @@ pub fn bike_picture(colour: Colour, symbol: bool) -> Picture {
             }
         }
     }
-    Picture { name: format!("openMapper_bike_{}{}.bmp", colour.key(), if symbol { "_bike" } else { "" }), img: image::DynamicImage::ImageRgb8(img), alpha: None }
+    Picture { name: format!("Tramo_bike_{}{}.bmp", colour.key(), if symbol { "_bike" } else { "" }), img: image::DynamicImage::ImageRgb8(img), alpha: None }
 }
 
 /// Plain asphalt, for a lane where the road has none to run on.
@@ -213,7 +213,7 @@ pub fn asphalt_picture() -> Picture {
         let g = 74 + grain(x, y);
         image::Rgb([g as u8, g as u8, (g + 2) as u8])
     });
-    Picture { name: "openMapper_asphalt.bmp".into(), img: image::DynamicImage::ImageRgb8(img), alpha: None }
+    Picture { name: "Tramo_asphalt.bmp".into(), img: image::DynamicImage::ImageRgb8(img), alpha: None }
 }
 
 /// A grooved rail seen from above: the steel of its head from u 0, the dark groove to u 1,
@@ -223,7 +223,7 @@ pub fn groove_picture() -> Picture {
     let (w, h) = (20u32, 4u32);
     let head = (w as f64 * HEAD / (HEAD + GROOVE)).round() as u32;
     let img = image::RgbImage::from_fn(w, h, |x, _| if x < head { image::Rgb([180, 184, 188]) } else { image::Rgb([36, 34, 34]) });
-    Picture { name: "openMapper_rail_groove.bmp".into(), img: image::DynamicImage::ImageRgb8(img), alpha: None }
+    Picture { name: "Tramo_rail_groove.bmp".into(), img: image::DynamicImage::ImageRgb8(img), alpha: None }
 }
 
 /// The paint of a lane's line.
@@ -558,7 +558,7 @@ mod tests {
         // its side towards the roadway
         let found = lanes_of(&s);
         assert_eq!(found, vec![Found { kind: Kind::Bike, x0: 3.5, x1: 5.35, h: 0.1 }]);
-        assert!(made.iter().any(|n| n == "openMapper_bike_red_bike.bmp"));
+        assert!(made.iter().any(|n| n == "Tramo_bike_red_bike.bmp"));
         let line = s.profiles.iter().find(|p| p.label() == Some(LINE)).unwrap();
         assert_eq!(line.pts[0].x, 3.5);
         assert!(line.pts[0].h > 0.1);
@@ -616,8 +616,8 @@ mod tests {
         let found = lanes_of(&Sli::parse(&s.to_text()));
         assert_eq!(found.len(), 1);
         assert!((found[0].x0 - (x - GAUGE / 2.0 - HEAD)).abs() < 1e-9 && (found[0].x1 - (x + GAUGE / 2.0 + HEAD)).abs() < 1e-9);
-        assert_eq!(made, vec!["openMapper_rail_groove.bmp"], "one picture for both rails");
-        assert_eq!(s.textures.iter().filter(|t| t.file == "openMapper_rail_groove.bmp").count(), 1, "one texture for both rails");
+        assert_eq!(made, vec!["Tramo_rail_groove.bmp"], "one picture for both rails");
+        assert_eq!(s.textures.iter().filter(|t| t.file == "Tramo_rail_groove.bmp").count(), 1, "one texture for both rails");
         // a track of its own in the middle of the road, against the spline, cars on it too
         let n = s.paths.len();
         let spec = Spec { at: 0.0, right: true, dir: 1, cars: true, ..Spec::new(Kind::Tram) };

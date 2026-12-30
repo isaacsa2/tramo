@@ -520,7 +520,7 @@ impl Server {
             let files: Vec<Value> = p.files().into_iter().map(|f| json!({ "file": f.rel, "kind": format!("{:?}", f.kind).to_lowercase(), "on": f.on })).collect();
             let templates: Vec<Value> = project::templates().into_iter().map(|t| json!({ "name": t.name, "title": t.title, "text": t.text })).collect();
             return Ok(json!({ "folder": p.dir, "exists": p.exists(), "files": files, "templates": templates, "api_version": crate::script::api::api().version,
-                "notes": "scripts/*.lua start in order when the map is played (main.lua, made by openMapper, starts them; one that fails leaves the others running); modules/*.lua are required as require(\"modules.name\"). In scripts use map.on(event, fn), map.every(seconds, fn), map.after(seconds, fn), map.watch(...): like omsi.on etc. but only while this map is played. omsi.* is openOMSI's plugin API." }).into());
+                "notes": "scripts/*.lua start in order when the map is played (main.lua, made by Tramo, starts them; one that fails leaves the others running); modules/*.lua are required as require(\"modules.name\"). In scripts use map.on(event, fn), map.every(seconds, fn), map.after(seconds, fn), map.watch(...): like omsi.on etc. but only while this map is played. omsi.* is openOMSI's plugin API." }).into());
         };
         if a.bool("delete").unwrap_or(false) {
             write(self)?;

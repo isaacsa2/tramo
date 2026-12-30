@@ -1,5 +1,5 @@
-use openmapper_roadnet::{fixture, geom, design, Options};
-use openmapper_roadnet::junction::EndAt;
+use tramo_roadnet::{fixture, geom, design, Options};
+use tramo_roadnet::junction::EndAt;
 fn main() {
     let name = std::env::args().nth(1).unwrap_or("spandau".into());
     let input = fixture::load(&name, 450.0).unwrap();

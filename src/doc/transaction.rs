@@ -36,7 +36,7 @@ impl Drop for Staging {
 fn directory(parent: &Path) -> io::Result<PathBuf> {
     loop {
         let n = SERIAL.fetch_add(1, Ordering::Relaxed);
-        let dir = parent.join(format!(".openmapper-save-{}-{n}", std::process::id()));
+        let dir = parent.join(format!(".tramo-save-{}-{n}", std::process::id()));
         match std::fs::create_dir(&dir) {
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
             Ok(()) => return Ok(dir),
@@ -184,7 +184,7 @@ mod tests {
     /// and no staging folder is left behind.
     #[test]
     fn many_files_staged_at_once_each_land_in_place() {
-        let root = std::env::temp_dir().join(format!("openmapper-many-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("tramo-many-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("sub")).unwrap();
         for i in (0..200).step_by(3) {
@@ -195,14 +195,14 @@ mod tests {
         for (i, op) in ops.iter().enumerate() {
             assert_eq!(std::fs::read_to_string(op.path()).unwrap(), format!("new {i}"));
         }
-        let left = |d: &Path| std::fs::read_dir(d).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().starts_with(".openmapper-save")).count();
+        let left = |d: &Path| std::fs::read_dir(d).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().starts_with(".tramo-save")).count();
         assert_eq!(left(&root) + left(&root.join("sub")), 0);
         let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]
     fn a_late_failure_restores_replaced_removed_and_new_files() {
-        let root = std::env::temp_dir().join(format!("openmapper-rollback-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("tramo-rollback-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         std::fs::write(root.join("replace"), b"old").unwrap();
@@ -241,7 +241,7 @@ mod tests {
     /// (#163: the copy used to be synced through a read-only handle, which Windows refuses).
     #[test]
     fn a_read_only_original_is_staged_and_replaced() {
-        let root = std::env::temp_dir().join(format!("openmapper-readonly-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("tramo-readonly-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         let file = root.join("map.ter");
@@ -262,7 +262,7 @@ mod tests {
 
     #[test]
     fn preparation_failure_cleans_up_without_changing_files() {
-        let root = std::env::temp_dir().join(format!("openmapper-stage-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("tramo-stage-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("blocked")).unwrap();
         std::fs::write(root.join("first"), b"old").unwrap();
@@ -275,7 +275,7 @@ mod tests {
 
     #[test]
     fn a_failed_rollback_keeps_the_original_for_manual_recovery() {
-        let root = std::env::temp_dir().join(format!("openmapper-rollback-failed-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("tramo-rollback-failed-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         let first = root.join("first");

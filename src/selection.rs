@@ -747,7 +747,7 @@ pub mod tests {
             global: omsi_map::GlobalCfg { next_id_code: 100, ..Default::default() },
             tiles: Default::default(),
             order: Vec::new(),
-            dir: std::env::temp_dir().join("openmapper-test"),
+            dir: std::env::temp_dir().join("tramo-test"),
             source: None,
             global_dirty: false,
             fresh: true,
