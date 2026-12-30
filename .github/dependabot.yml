@@ -1,6 +1,5 @@
-# Dependency updates, once a week. Minor and patch versions of the crates come together in one
-# pull request; a new major version (winit, wgpu...) comes on its own, as it usually needs code
-# changes. Security fixes come whenever an advisory is published, whatever the schedule.
+# Only security fixes come as pull requests by themselves. The weekly updates are switched off (a
+# limit of 0): each one is a full build, and the crates move together with openOMSI's own.
 version: 2
 updates:
   - package-ecosystem: cargo
@@ -12,7 +11,7 @@ updates:
     # yanked by then (security fixes do not wait)
     cooldown:
       default-days: 7
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     ignore:
       # glam's types go straight into openOMSI's crates (omsi-geometry, omsi-world...): it moves
       # when openOMSI's own glam does, together with the openOMSI revision, never on its own
@@ -28,6 +27,7 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
+    open-pull-requests-limit: 0
     schedule:
       interval: weekly
       day: monday
