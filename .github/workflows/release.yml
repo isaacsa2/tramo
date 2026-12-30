@@ -1,4 +1,4 @@
-# Builds openMapper for Windows, macOS and Linux, each for x64 and ARM64, with the
+# Builds Tramo for Windows, macOS and Linux, each for x64 and ARM64, with the
 # tools/package-* scripts. A tag v<version> publishes the packages as that release on GitHub, with
 # the notes of that version from CHANGELOG.md (Windows also gets a setup.exe, macOS a .dmg); run by hand, the packages are only kept with the run.
 name: Release
@@ -93,21 +93,21 @@ jobs:
         if: matrix.name == 'windows-x64'
         shell: pwsh
         run: |
-          $dir = "$env:RUNNER_TEMP\openMapper"
-          $lnk = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\openMapper.lnk"
-          $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\openMapper"
+          $dir = "$env:RUNNER_TEMP\Tramo"
+          $lnk = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Tramo.lnk"
+          $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Tramo"
           $setup = (Get-ChildItem target/package/*-setup.exe | Select-Object -First 1).FullName
           Start-Process -Wait $setup -ArgumentList "/S", "/D=$dir"
-          foreach ($p in "$dir\openmapper.exe", "$dir\uninstall.exe", $lnk, $key) {
+          foreach ($p in "$dir\tramo.exe", "$dir\uninstall.exe", $lnk, $key) {
             if (-not (Test-Path $p)) { throw "the installer did not make $p" }
           }
           Start-Process -Wait "$dir\uninstall.exe" -ArgumentList "/S", "_?=$dir"
-          foreach ($p in "$dir\openmapper.exe", $lnk, $key) {
+          foreach ($p in "$dir\tramo.exe", $lnk, $key) {
             if (Test-Path $p) { throw "the uninstaller left $p" }
           }
       - uses: actions/upload-artifact@v7
         with:
-          name: openMapper-${{ matrix.name }}
+          name: Tramo-${{ matrix.name }}
           path: |
             target/package/*.zip
             target/package/*.tar.gz
@@ -138,7 +138,7 @@ jobs:
           ls -l packages
       - uses: softprops/action-gh-release@v3
         with:
-          name: openMapper ${{ github.ref_name }}
+          name: Tramo ${{ github.ref_name }}
           body_path: notes.md
           files: packages/*
           fail_on_unmatched_files: true
@@ -156,7 +156,7 @@ jobs:
       - name: Point the README at this release
         run: |
           version="${GITHUB_REF_NAME#v}"
-          sed -i -E "s/openMapper-[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?-(windows|macos|linux)/openMapper-${version}-\2/g" README.md
+          sed -i -E "s/Tramo-[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?-(windows|macos|linux)/Tramo-${version}-\2/g" README.md
           if git diff --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds openMapper.app, a zip of it and a disk image (openMapper-<version>-macos-<arch>.dmg) in
+# Builds Tramo.app, a zip of it and a disk image (Tramo-<version>-macos-<arch>.dmg) in
 # target/package (macOS), for the Mac it runs on or,
 # given a target, for the other one: `sh tools/package-macos.sh x86_64-apple-darwin`
 # (Intel) or `aarch64-apple-darwin` (Apple silicon).
@@ -14,24 +14,24 @@ case "$TARGET" in
 esac
 cargo build --release --locked --target "$TARGET"
 OUT=target/package
-APP="$OUT/openMapper.app"
+APP="$OUT/Tramo.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "target/$TARGET/release/openmapper" "$APP/Contents/MacOS/openmapper"
+cp "target/$TARGET/release/tramo" "$APP/Contents/MacOS/tramo"
 # the icon made by tools/make-icons.py
-cp assets/icons/app/openmapper.icns "$APP/Contents/Resources/openMapper.icns"
+cp assets/icons/app/tramo.icns "$APP/Contents/Resources/Tramo.icns"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>openMapper</string>
-  <key>CFBundleDisplayName</key><string>openMapper</string>
-  <key>CFBundleIdentifier</key><string>org.openomsi.openmapper</string>
+  <key>CFBundleName</key><string>Tramo</string>
+  <key>CFBundleDisplayName</key><string>Tramo</string>
+  <key>CFBundleIdentifier</key><string>org.openomsi.tramo</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
-  <key>CFBundleExecutable</key><string>openmapper</string>
-  <key>CFBundleIconFile</key><string>openMapper</string>
+  <key>CFBundleExecutable</key><string>tramo</string>
+  <key>CFBundleIconFile</key><string>Tramo</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>NSHighResolutionCapable</key><true/>
@@ -39,7 +39,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 codesign --force --deep --sign - "$APP" 2>/dev/null || true
-(cd "$OUT" && rm -f "openMapper-$VERSION-macos-$ARCH.zip" && ditto -c -k --keepParent openMapper.app "openMapper-$VERSION-macos-$ARCH.zip")
-sh tools/make-dmg.sh "$APP" "$OUT/openMapper-$VERSION-macos-$ARCH.dmg"
-echo "$OUT/openMapper-$VERSION-macos-$ARCH.zip"
-echo "$OUT/openMapper-$VERSION-macos-$ARCH.dmg"
+(cd "$OUT" && rm -f "Tramo-$VERSION-macos-$ARCH.zip" && ditto -c -k --keepParent Tramo.app "Tramo-$VERSION-macos-$ARCH.zip")
+sh tools/make-dmg.sh "$APP" "$OUT/Tramo-$VERSION-macos-$ARCH.dmg"
+echo "$OUT/Tramo-$VERSION-macos-$ARCH.zip"
+echo "$OUT/Tramo-$VERSION-macos-$ARCH.dmg"

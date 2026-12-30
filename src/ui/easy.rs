@@ -218,7 +218,7 @@ fn segmented<T: PartialEq + Copy>(ui: &mut egui::Ui, now: T, all: &[(T, Option<I
             let backwards = ui.layout().prefer_right_to_left();
             for i in 0..all.len() {
                 let (v, icon, text) = &all[if backwards { all.len() - 1 - i } else { i }];
-                if pill(ui, *icon, text, *v == now).clicked() && *v != now {
+                if pill(ui, *icon, text, *v == now, 28.0).clicked() && *v != now {
                     chosen = Some(*v);
                 }
             }
@@ -227,12 +227,12 @@ fn segmented<T: PartialEq + Copy>(ui: &mut egui::Ui, now: T, all: &[(T, Option<I
     chosen
 }
 
-fn pill(ui: &mut egui::Ui, icon: Option<Icon>, text: &str, on: bool) -> egui::Response {
+fn pill(ui: &mut egui::Ui, icon: Option<Icon>, text: &str, on: bool, height: f32) -> egui::Response {
     let p = pal();
     let color = if on { p.accent } else { p.text };
     let galley = ui.painter().layout_no_wrap(text.to_string(), egui::FontId::proportional(13.0), color);
     let left = if icon.is_some() { 24.0 } else { 0.0 };
-    let (rect, resp) = ui.allocate_exact_size(Vec2::new(galley.size().x + left + 20.0, 28.0), Sense::click());
+    let (rect, resp) = ui.allocate_exact_size(Vec2::new(galley.size().x + left + 20.0, height), Sense::click());
     let fill = if on { p.pressed } else if resp.hovered() { p.hover } else { Color32::TRANSPARENT };
     ui.painter().rect_filled(rect, CornerRadius::same(6), fill);
     if let Some(i) = icon {
@@ -244,11 +244,29 @@ fn pill(ui: &mut egui::Ui, icon: Option<Icon>, text: &str, on: bool) -> egui::Re
     resp
 }
 
+/// The Advanced mode's panels leave no map to see on a window narrower than this (a phone).
+const ROOM: f32 = 820.0;
+
+/// Whether the Easy mode's screen is the one to show.
+pub(super) fn shown(root: &egui::Ui, prefs: &Prefs) -> bool {
+    prefs.easy() || root.max_rect().width() < ROOM
+}
+
 /// The Easy | Advanced switch, the same in both modes' top bars.
 pub(super) fn mode_switch(ui: &mut egui::Ui, easy: bool, actions: &mut Vec<Action>) {
-    if let Some(e) = segmented(ui, easy, &[(true, None, tr("Easy", "Просто")), (false, None, tr("Advanced", "Полный"))]) {
-        actions.push(Action::SetEasy(e));
-    }
+    let all = [(true, tr("Easy", "Просто")), (false, tr("Advanced", "Полный"))];
+    let backwards = ui.layout().prefer_right_to_left();
+    ui.scope(|ui| {
+        ui.spacing_mut().item_spacing.x = 2.0;
+        ui.horizontal(|ui| {
+            for i in 0..2 {
+                let (e, text) = all[if backwards { 1 - i } else { i }];
+                if pill(ui, None, text, e == easy, 24.0).clicked() && e != easy {
+                    actions.push(Action::SetEasy(e));
+                }
+            }
+        });
+    });
 }
 
 fn round_button(ui: &mut egui::Ui, icon: Icon, tip: String, enabled: bool) -> bool {
@@ -264,6 +282,7 @@ fn round_button(ui: &mut egui::Ui, icon: Icon, tip: String, enabled: bool) -> bo
 fn top_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, f: super::quick_bar::BarFacts, prefs: &Prefs, actions: &mut Vec<Action>) {
     use crate::controls::{key_hint, Cmd};
     let p = pal();
+    let root_width = root.max_rect().width();
     egui::Panel::top("easy top").exact_size(48.0).frame(Frame::new().fill(p.bar).inner_margin(Margin::symmetric(10, 0)).stroke(Stroke::new(1.0, p.border))).show(root, |ui| {
         ui.horizontal_centered(|ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
@@ -296,7 +315,6 @@ fn top_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, f: super::qui
                 }
                 ui.separator();
                 lang_menu(ui, actions);
-                ui.menu_button(icons::labelled(Icon::Contrast, tr("Theme", "Тема")), |ui| theme_choice(ui, actions));
                 if menu_item(ui, Icon::Settings, tr("Settings…", "Настройки…"), "", true) {
                     st.help_open = true;
                 }
@@ -330,7 +348,7 @@ fn top_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, f: super::qui
             }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let running = crate::drive::running();
-                let (icon, text) = if running { (Icon::Stop, tr("Close test drive", "Закрыть тест-драйв")) } else { (Icon::Play, tr("Test drive", "Тест-драйв")) };
+                let (icon, text) = if running { (Icon::Stop, tr("Close", "Закрыть")) } else { (Icon::Play, tr("Test drive", "Тест-драйв")) };
                 let r = ui.scope(|ui| {
                     if f.game_found {
                         ui.visuals_mut().override_text_color = Some(theme::ink_on(p.accent));
@@ -341,8 +359,10 @@ fn top_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, f: super::qui
                 if r.inner.on_disabled_hover_text(tr("openOMSI was not found: install it to test maps", "openOMSI не найден: установите его, чтобы проверять карты")).clicked() {
                     actions.push(Action::Play);
                 }
-                ui.add_space(6.0);
-                mode_switch(ui, prefs.easy(), actions);
+                if root_width >= ROOM {
+                    ui.add_space(6.0);
+                    mode_switch(ui, prefs.easy(), actions);
+                }
             });
         });
     });
@@ -406,12 +426,12 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
     egui::Area::new(Id::new("easy tray")).order(egui::Order::Middle).pivot(egui::Align2::CENTER_BOTTOM).fixed_pos(egui::pos2(view.center().x, above - 8.0)).show(ctx, |ui| {
         card_frame().show(ui, |ui| {
             match tab {
-                Tab::Ground | Tab::Water | Tab::Land => {}
+                Tab::Ground | Tab::Water | Tab::Land => ui.set_max_width(width),
                 _ => ui.set_width(width),
             }
             match tab {
                 Tab::Roads => {
-                    ui.horizontal_wrapped(|ui| {
+                    row(ui, |ui| {
                         road_ways(ui, st, ed, shelf.lib);
                         chip_row(ui, st, ed);
                         search(ui, st);
@@ -419,7 +439,7 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
                     pictures(ui, st, ed, shelf, actions);
                 }
                 Tab::Buildings | Tab::Nature | Tab::Stops => {
-                    ui.horizontal_wrapped(|ui| {
+                    row(ui, |ui| {
                         chip_row(ui, st, ed);
                         match tab {
                             Tab::Nature => brush_choice(ui, ed),
@@ -434,7 +454,7 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
                 }
                 Tab::Ground => {
                     let all: Vec<_> = [TerrainMode::Raise, TerrainMode::Lower, TerrainMode::Smooth, TerrainMode::Flatten, TerrainMode::Ramp].map(|m| (m, Some(m.icon()), m.label())).to_vec();
-                    ui.horizontal_wrapped(|ui| {
+                    row(ui, |ui| {
                         if let Some(m) = segmented(ui, ed.terrain_mode, &all) {
                             ed.terrain_mode = m;
                         }
@@ -442,7 +462,7 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
                     sliders(ui, ed, true);
                 }
                 Tab::Water => {
-                    ui.horizontal_wrapped(|ui| {
+                    row(ui, |ui| {
                         let all = [(WaterShape::Lake, Some(Icon::Drop), tr("Lake", "Озеро")), (WaterShape::River, Some(Icon::Water), tr("River", "Река")), (WaterShape::Brush, Some(Icon::Brush), tr("Brush", "Кисть"))];
                         if let Some(s) = segmented(ui, ed.water_shape, &all) {
                             ed.water_shape = s;
@@ -461,7 +481,7 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
                     sliders(ui, ed, true);
                 }
                 Tab::Land => {
-                    ui.horizontal_wrapped(|ui| {
+                    row(ui, |ui| {
                         ui.label(tr("Click beside the map to add a piece of land, 300 × 300 m.", "Щёлкните рядом с картой, чтобы добавить участок 300 × 300 м."));
                         if ui.button(icons::labelled(Icon::Add, tr("Land all round the map", "Участки вокруг всей карты"))).clicked() {
                             let added = ed.grow_map();
@@ -473,6 +493,12 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
             }
         });
     });
+}
+
+/// A row of choices: scrolled sideways where the window is too narrow for all of them.
+fn row(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui)) {
+    let id = ui.next_auto_id();
+    egui::ScrollArea::horizontal().id_salt(id).show(ui, |ui| ui.horizontal(|ui| add(ui)));
 }
 
 fn chip_row(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor) {
@@ -495,7 +521,7 @@ fn search(ui: &mut egui::Ui, st: &mut UiState) {
 }
 
 fn sliders(ui: &mut egui::Ui, ed: &mut Editor, strength: bool) {
-    ui.horizontal_wrapped(|ui| {
+    row(ui, |ui| {
         ui.label(tr("Size", "Размер"));
         ui.add(egui::Slider::new(&mut ed.brush_radius, 3.0..=150.0).suffix(" m").fixed_decimals(0).logarithmic(true));
         if strength && ed.terrain_mode != TerrainMode::Ramp {

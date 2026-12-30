@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds openMapper and a tar.gz of it in target/package (Linux): the program, its icon, a
+# Builds Tramo and a tar.gz of it in target/package (Linux): the program, its icon, a
 # desktop entry to put in ~/.local/share/applications, the README and the tutorial (in docs,
 # where the README links it).
 set -e
@@ -12,23 +12,23 @@ case "$(uname -m)" in
 esac
 cargo build --release --locked
 OUT=target/package
-NAME="openMapper-$VERSION-linux-$ARCH"
+NAME="Tramo-$VERSION-linux-$ARCH"
 DIR="$OUT/$NAME"
 rm -rf "$DIR"
 mkdir -p "$DIR/docs"
-cp target/release/openmapper "$DIR/openmapper"
-strip "$DIR/openmapper" 2>/dev/null || true
-cp assets/icons/app/openmapper-256.png "$DIR/openmapper.png"
+cp target/release/tramo "$DIR/tramo"
+strip "$DIR/tramo" 2>/dev/null || true
+cp assets/icons/app/tramo-256.png "$DIR/tramo.png"
 cp README.md "$DIR/"
 cp docs/TUTORIAL.md "$DIR/docs/"
 [ -f LICENSE ] && cp LICENSE "$DIR/"
-cat > "$DIR/openmapper.desktop" <<DESKTOP
+cat > "$DIR/tramo.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=openMapper
+Name=Tramo
 Comment=A simple map editor for openOMSI
-Exec=openmapper %f
-Icon=openmapper
+Exec=tramo %f
+Icon=tramo
 Terminal=false
 Categories=Game;Simulation;
 DESKTOP

@@ -16,8 +16,8 @@ use crate::icons::{self, Icon};
 use crate::install::Prefs;
 use crate::theme::pal;
 
-const LATEST: &str = "https://api.github.com/repos/turbo-devv/openMapper/releases/latest";
-const PAGE: &str = "https://github.com/turbo-devv/openMapper/releases/latest";
+const LATEST: &str = "https://api.github.com/repos/isaacsa2/tramo/releases/latest";
+const PAGE: &str = "https://github.com/isaacsa2/tramo/releases/latest";
 
 /// What to do about new versions (`Prefs::update_mode`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -206,7 +206,7 @@ impl Updater {
                 State::Installed(v) => {
                     ui.label(format!("{} {v}", tr("Installed version", "Установлена версия")));
                     if unsaved {
-                        ui.label(RichText::new(tr("openMapper restarts when you save the map.", "openMapper перезапустится, когда вы сохраните карту.")).color(pal().text_dim));
+                        ui.label(RichText::new(tr("Tramo restarts when you save the map.", "Tramo перезапустится, когда вы сохраните карту.")).color(pal().text_dim));
                     }
                 }
                 State::Checking(_) => {
@@ -315,7 +315,7 @@ pub fn pick(body: &str, current: &str, os: &str, arch: &str, ext: &str) -> Resul
         return Ok(None);
     }
     let version = tag.trim_start_matches('v').to_string();
-    let wanted = format!("openMapper-{version}-{os}-{arch}.{ext}");
+    let wanted = format!("Tramo-{version}-{os}-{arch}.{ext}");
     let assets = v.get("assets").and_then(|a| a.as_array()).cloned().unwrap_or_default();
     let find = |name: &str| assets.iter().find(|a| a.get("name").and_then(|n| n.as_str()) == Some(name)).and_then(|a| a.get("browser_download_url")).and_then(|u| u.as_str()).map(String::from);
     let Some(url) = find(&wanted) else {
@@ -326,7 +326,11 @@ pub fn pick(body: &str, current: &str, os: &str, arch: &str, ext: &str) -> Resul
 
 fn latest() -> Result<Option<Release>, String> {
     let (os, arch, ext) = platform().ok_or_else(|| tr("No automatic updates for this system.", "Для этой системы нет автообновления.").to_string())?;
-    let mut r = agent().get(LATEST).header("Accept", "application/vnd.github+json").call().map_err(net)?;
+    let mut r = match agent().get(LATEST).header("Accept", "application/vnd.github+json").call() {
+        // (nothing published yet, or not for everyone)
+        Err(ureq::Error::StatusCode(404)) => return Ok(None),
+        r => r.map_err(net)?,
+    };
     let body = r.body_mut().read_to_string().map_err(net)?;
     pick(&body, env!("CARGO_PKG_VERSION"), os, arch, ext)
 }
@@ -364,13 +368,13 @@ fn download_and_replace(r: &Release) -> Result<(), String> {
 
 /// The program's file out of the package.
 fn extract_program(asset: &str, bytes: &[u8]) -> Result<Vec<u8>, String> {
-    let exe = if cfg!(windows) { "openmapper.exe" } else { "openmapper" };
+    let exe = if cfg!(windows) { "tramo.exe" } else { "tramo" };
     if asset.ends_with(".zip") {
         let mut z = zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(|e| e.to_string())?;
         for i in 0..z.len() {
             let mut f = z.by_index(i).map_err(|e| e.to_string())?;
             let name = f.name().map_err(|e| e.to_string())?.replace('\\', "/");
-            let ok = name.rsplit('/').next() == Some(exe) && (!cfg!(target_os = "macos") || name.ends_with("Contents/MacOS/openmapper"));
+            let ok = name.rsplit('/').next() == Some(exe) && (!cfg!(target_os = "macos") || name.ends_with("Contents/MacOS/tramo"));
             if f.is_file() && ok {
                 let mut out = Vec::new();
                 f.read_to_end(&mut out).map_err(|e| e.to_string())?;
@@ -380,7 +384,7 @@ fn extract_program(asset: &str, bytes: &[u8]) -> Result<Vec<u8>, String> {
         return Err(tr("The package has no program in it.", "В пакете нет программы.").to_string());
     }
     // a tar.gz (Linux): unpacked by the system's tar into a folder of its own
-    let dir = std::env::temp_dir().join(format!("openmapper-update-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("tramo-update-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let tarball = dir.join("package.tar.gz");
@@ -485,7 +489,7 @@ mod tests {
     #[test]
     fn release_for_a_platform() {
         let body = r#"{"tag_name":"v0.1.1","body":"notes","assets":[
-            {"name":"openMapper-0.1.1-windows-x64.zip","browser_download_url":"https://x/w.zip"},
+            {"name":"Tramo-0.1.1-windows-x64.zip","browser_download_url":"https://x/w.zip"},
             {"name":"SHA256SUMS","browser_download_url":"https://x/sums"}]}"#;
         let r = pick(body, "0.1.0", "windows", "x64", "zip").unwrap().unwrap();
         assert_eq!(r.version, "0.1.1");
@@ -497,8 +501,8 @@ mod tests {
 
     #[test]
     fn sums() {
-        let s = "AB12  openMapper-0.1.1-windows-x64.zip\ncd34 *other.zip\n";
-        assert_eq!(hash_in(s, "openMapper-0.1.1-windows-x64.zip").as_deref(), Some("ab12"));
+        let s = "AB12  Tramo-0.1.1-windows-x64.zip\ncd34 *other.zip\n";
+        assert_eq!(hash_in(s, "Tramo-0.1.1-windows-x64.zip").as_deref(), Some("ab12"));
         assert_eq!(hash_in(s, "other.zip").as_deref(), Some("cd34"));
         assert_eq!(hash_in(s, "none"), None);
     }

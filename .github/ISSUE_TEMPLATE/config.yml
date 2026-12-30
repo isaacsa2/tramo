@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security problem
-    url: https://github.com/turbo-devv/openMapper/security/advisories/new
+    url: https://github.com/isaacsa2/tramo/security/advisories/new
     about: A vulnerability in the editor or its packages - report it privately, not as an issue (see SECURITY.md).
   - name: Your first map
-    url: https://github.com/turbo-devv/openMapper/blob/main/docs/TUTORIAL.md
+    url: https://github.com/isaacsa2/tramo/blob/main/docs/TUTORIAL.md
     about: A walk from an empty window to a map you can drive in service.

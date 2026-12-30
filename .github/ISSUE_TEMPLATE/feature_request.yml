@@ -1,12 +1,12 @@
 name: Feature Request
-description: An idea for openMapper
+description: An idea for Tramo
 labels: [ "enhancement" ]
 body:
   - type: markdown
     attributes:
       value: |
         Thanks for the idea! Write in English, one idea per issue, and check the
-        [roadmap](https://github.com/turbo-devv/openMapper/blob/main/docs/ROADMAP.md) and the open issues first.
+        [roadmap](https://github.com/isaacsa2/tramo/blob/main/docs/ROADMAP.md) and the open issues first.
 
   - type: textarea
     id: problem

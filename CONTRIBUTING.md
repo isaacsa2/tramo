@@ -1,4 +1,4 @@
-# Contributing to openMapper
+# Contributing to Tramo
 
 Thank you for helping. A few rules keep the project easy to work on.
 

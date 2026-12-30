@@ -38,7 +38,7 @@ fn launcher_cfg() -> LauncherCfg {
         .unwrap_or_default()
 }
 
-/// The editor's own settings (`~/.openomsi/openmapper.json`).
+/// The editor's own settings (`~/.openomsi/tramo.json`).
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Prefs {
     /// The OMSI 2 folder chosen by hand (empty: found by itself).
@@ -242,9 +242,9 @@ impl Default for SnapBar {
 }
 
 /// Where egui keeps the windows' places and sizes, the panels' widths and what is folded
-/// between runs (`~/.openomsi/openmapper_ui.ron`).
+/// between runs (`~/.openomsi/tramo_ui.ron`).
 fn ui_memory_path() -> PathBuf {
-    openomsi_data_dir().join("openmapper_ui.ron")
+    openomsi_data_dir().join("tramo_ui.ron")
 }
 
 /// The windows and panels as they were left; the options (theme, zoom) stay as the settings
@@ -281,11 +281,13 @@ impl Prefs {
     }
 
     fn path() -> PathBuf {
-        openomsi_data_dir().join("openmapper.json")
+        openomsi_data_dir().join("tramo.json")
     }
 
     pub fn load() -> Prefs {
+        // (the first start takes over openMapper's settings, where it was used before)
         let mut p: Prefs = std::fs::read_to_string(Self::path())
+            .or_else(|_| std::fs::read_to_string(openomsi_data_dir().join("openmapper.json")))
             .ok()
             .and_then(|s| serde_json::from_str(&s).ok())
             .unwrap_or_default();
@@ -296,7 +298,7 @@ impl Prefs {
 
     pub fn save(&self) {
         // a screenshot run (checks without a person at the screen) leaves the settings of
-        // whoever uses openMapper alone: its maps are not theirs to see among the recent ones
+        // whoever uses Tramo alone: its maps are not theirs to see among the recent ones
         if std::env::var_os("OPENMAPPER_SHOT").is_some() {
             return;
         }

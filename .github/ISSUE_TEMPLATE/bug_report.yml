@@ -16,7 +16,7 @@ body:
     attributes:
       label: Before you start
       options:
-        - label: I searched the [open and closed issues](https://github.com/turbo-devv/openMapper/issues?q=is%3Aissue) and this is not a duplicate.
+        - label: I searched the [open and closed issues](https://github.com/isaacsa2/tramo/issues?q=is%3Aissue) and this is not a duplicate.
           required: true
         - label: It still happens on the latest release.
           required: true
@@ -84,7 +84,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: openMapper version
+      label: Tramo version
       placeholder: "0.1.0"
     validations:
       required: true

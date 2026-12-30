@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity type="win32" name="org.openomsi.openmapper" version="1.0.0.0" processorArchitecture="*"/>
-  <description>openMapper, a map editor for openOMSI</description>
+  <assemblyIdentity type="win32" name="org.openomsi.tramo" version="1.0.0.0" processorArchitecture="*"/>
+  <description>Tramo, a map editor for openOMSI</description>
   <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
     <application>
       <!-- Windows 10 and 11 (the 10 / 11 id) and 8.1, so no compatibility mode is applied -->

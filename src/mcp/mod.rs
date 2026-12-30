@@ -47,7 +47,7 @@ const PROTOCOL: &str = "2025-06-18";
 const KNOWN: [&str; 3] = ["2024-11-05", "2025-03-26", "2025-06-18"];
 
 /// What the server says about itself to an agent at the start.
-const INSTRUCTIONS: &str = "openMapper: an editor of openOMSI / OMSI 2 maps, driven as a person drives it.\n\
+const INSTRUCTIONS: &str = "Tramo: an editor of openOMSI / OMSI 2 maps, driven as a person drives it.\n\
 Positions are world metres (x east, y north): give a point as [x, y], {x, y}, {lat, lon} or {tile: [tx, ty], local: [x, y]}. Headings are degrees clockwise from north.\n\
 Start with `map_info`, look with `render` (a picture from above) and `query`; find files to build with in `catalogue` (roads, objects, trees, stops...).\n\
 Build with the one-call tools (`draw_road`, `roundabout`, `place_objects`, `bus_stop`, `make_line`, `terrain_brush`, `paint`, `plant`, `water`...) or drive the editor's tools like a person (`set_editor`, `click`, `stroke`, `command`, `select`).\n\
@@ -237,7 +237,7 @@ impl Server {
                 json!({
                     "protocolVersion": version,
                     "capabilities": { "tools": { "listChanged": false } },
-                    "serverInfo": { "name": "openMapper", "version": env!("CARGO_PKG_VERSION") },
+                    "serverInfo": { "name": "Tramo", "version": env!("CARGO_PKG_VERSION") },
                     "instructions": INSTRUCTIONS,
                 })
             }

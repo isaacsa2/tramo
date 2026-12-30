@@ -1,20 +1,20 @@
 #!/bin/sh
 # Makes the macOS disk image (the app and an Applications folder to drag it onto, on a picture
-# that says so) from openMapper.app. Needs macOS (hdiutil, Finder).
-#   sh tools/make-dmg.sh target/package/openMapper.app target/package/openMapper.dmg
+# that says so) from Tramo.app. Needs macOS (hdiutil, Finder).
+#   sh tools/make-dmg.sh target/package/Tramo.app target/package/Tramo.dmg
 set -eu
 cd "$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
-app="${1:-target/package/openMapper.app}"
-out="${2:-target/package/openMapper.dmg}"
+app="${1:-target/package/Tramo.app}"
+out="${2:-target/package/Tramo.dmg}"
 tmp=$(mktemp -d)
 trap 'hdiutil detach -force "${device:-$tmp/mnt}" >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
 mkdir "$tmp/stage" "$tmp/mnt"
-ditto "$app" "$tmp/stage/openMapper.app"
+ditto "$app" "$tmp/stage/Tramo.app"
 ln -s /Applications "$tmp/stage/Applications"
 mkdir "$tmp/stage/.background"
 tiffutil -cathidpicheck assets/icons/app/dmg-background.png assets/icons/app/dmg-background@2x.png -out "$tmp/stage/.background/background.tiff" >/dev/null
 for try in 1 2 3; do
-  hdiutil create -volname openMapper -srcfolder "$tmp/stage" -fs HFS+ -format UDRW -ov "$tmp/rw.dmg" && break
+  hdiutil create -volname Tramo -srcfolder "$tmp/stage" -fs HFS+ -format UDRW -ov "$tmp/rw.dmg" && break
   [ "$try" = 3 ] && exit 1
   sleep 5
 done
@@ -38,7 +38,7 @@ on run argv
     set icon size of o to 128
     set text size of o to 13
     set background picture of o to file ".background:background.tiff" of d
-    set position of item "openMapper.app" of d to {140, 180}
+    set position of item "Tramo.app" of d to {140, 180}
     set position of item "Applications" of d to {400, 180}
     update d without registering applications
     delay 2
@@ -47,7 +47,7 @@ on run argv
   end timeout
 end run
 APPLESCRIPT
-cp assets/icons/app/openmapper.icns "$tmp/mnt/.VolumeIcon.icns"
+cp assets/icons/app/tramo.icns "$tmp/mnt/.VolumeIcon.icns"
 xattr -wx com.apple.FinderInfo "0000000000000000040000000000000000000000000000000000000000000000" "$tmp/mnt"
 sync
 # Finder may keep the image busy briefly, even after its mount point disappears.

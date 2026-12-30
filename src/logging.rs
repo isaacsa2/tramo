@@ -1,6 +1,6 @@
-//! The log: every line also goes to `logs/openmapper.log` in openOMSI's data folder (a
+//! The log: every line also goes to `logs/tramo.log` in openOMSI's data folder (a
 //! program without a console, as on Windows, would otherwise lose it), the last run's log is
-//! kept as `openmapper.previous.log`, and a crash writes its message, place and backtrace
+//! kept as `tramo.previous.log`, and a crash writes its message, place and backtrace
 //! there before the program ends.
 
 use std::io::Write;
@@ -48,8 +48,8 @@ fn open() {
     if std::fs::create_dir_all(&dir).is_err() {
         return;
     }
-    let path = dir.join("openmapper.log");
-    let _ = std::fs::rename(&path, dir.join("openmapper.previous.log"));
+    let path = dir.join("tramo.log");
+    let _ = std::fs::rename(&path, dir.join("tramo.previous.log"));
     if let Ok(f) = std::fs::File::create(&path) {
         let _ = FILE.set(Mutex::new(f));
         let _ = PATH.set(path);
@@ -60,7 +60,7 @@ fn open() {
 pub fn init(filter: &str) {
     open();
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or(filter)).target(env_logger::Target::Pipe(Box::new(Tee))).init();
-    log::info!("openMapper {} on {} {}", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH);
+    log::info!("Tramo {} on {} {}", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH);
     std::panic::set_hook(Box::new(|info| {
         let thread = std::thread::current();
         let place = info.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default();
@@ -74,8 +74,8 @@ pub fn init(filter: &str) {
             if let Some(p) = path() {
                 rfd::MessageDialog::new()
                     .set_level(rfd::MessageLevel::Error)
-                    .set_title("openMapper")
-                    .set_description(format!("{} {message}\n\n{} {}", crate::i18n::tr("openMapper has stopped:", "openMapper остановился:"), crate::i18n::tr("The log with the details:", "Журнал с подробностями:"), p.display()))
+                    .set_title("Tramo")
+                    .set_description(format!("{} {message}\n\n{} {}", crate::i18n::tr("Tramo has stopped:", "Tramo остановился:"), crate::i18n::tr("The log with the details:", "Журнал с подробностями:"), p.display()))
                     .show();
             }
         }

@@ -1,4 +1,4 @@
-# Builds and tests openMapper on Linux for every push to main and every pull request, and checks
+# Builds and tests Tramo on Linux for every push to main and every pull request, and checks
 # that it still compiles on Windows. The packages for every system are built by release.yml.
 name: CI
 

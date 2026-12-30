@@ -1,8 +1,8 @@
 //! The program's icon: the logo drawn by `tools/make-icons.py` (assets/icons/app), built
 //! into the program, at any size (the window's, and the packages' through
-//! `openmapper --icon out.png <size>`).
+//! `tramo --icon out.png <size>`).
 
-const PNG: &[u8] = include_bytes!("../assets/icons/app/openmapper-512.png");
+const PNG: &[u8] = include_bytes!("../assets/icons/app/tramo-512.png");
 
 /// The icon as RGBA pixels, `size` × `size`.
 pub fn rgba(size: u32) -> Vec<u8> {
@@ -13,12 +13,12 @@ pub fn rgba(size: u32) -> Vec<u8> {
     image::imageops::resize(&img, size, size, image::imageops::FilterType::Lanczos3).into_raw()
 }
 
-/// `openmapper --icon out.png [size]`: the icon written as a PNG (for the packages).
+/// `tramo --icon out.png [size]`: the icon written as a PNG (for the packages).
 pub fn cli(out: &std::path::Path, size: u32) -> i32 {
     match image::RgbaImage::from_raw(size, size, rgba(size)).map(|img| img.save(out)) {
         Some(Ok(())) => 0,
         Some(Err(e)) => {
-            eprintln!("openmapper --icon: {e}");
+            eprintln!("tramo --icon: {e}");
             1
         }
         None => 1,

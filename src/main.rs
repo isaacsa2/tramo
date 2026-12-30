@@ -264,7 +264,7 @@ fn main() {
     let event_loop = match winit::event_loop::EventLoop::new() {
         Ok(e) => e,
         Err(e) => {
-            eprintln!("openMapper: {e}");
+            eprintln!("Tramo: {e}");
             std::process::exit(1);
         }
     };
@@ -273,7 +273,7 @@ fn main() {
     logging::stage("opening the window");
     let ran = event_loop.run_app(&mut app);
     if let Err(e) = &ran {
-        eprintln!("openMapper: {e}");
+        eprintln!("Tramo: {e}");
     }
     // The end of the program: everything that needed saving was saved in `App::exiting`.
     // Tearing the rest down in order (worker threads joined while one of them lets go of its

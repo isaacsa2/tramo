@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please do not open a public issue for a security problem. Report it privately through GitHub
-instead: **[Report a vulnerability](https://github.com/turbo-devv/openMapper/security/advisories/new)**
+instead: **[Report a vulnerability](https://github.com/isaacsa2/tramo/security/advisories/new)**
 (the *Security* tab of the repository). Only the maintainers see it.
 
 Say what is affected, how to reproduce it and what an attacker could do with it. A small example (a
@@ -16,7 +16,7 @@ Only the latest release.
 ## What counts
 
 * **Files the editor opens**: a map, model, mod, zip, GPX / KML / GeoJSON or picture that makes
-  openMapper read or write files outside the folders it works in, or run code, just by being
+  Tramo read or write files outside the folders it works in, or run code, just by being
   opened or dropped on the window.
 * **Downloads**: imagery, terrain, place search and OpenStreetMap requests going to a host the user
   did not choose, or keys for a user's own imagery source being sent anywhere else.

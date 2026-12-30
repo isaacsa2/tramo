@@ -2917,65 +2917,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "openmapper"
-version = "0.3.15"
-dependencies = [
- "ab_glyph",
- "anyhow",
- "base64 0.23.1",
- "bytemuck",
- "data-url",
- "egui",
- "egui-wgpu",
- "egui-winit",
- "embed-resource",
- "env_logger",
- "flate2",
- "full_moon",
- "glam",
- "gltf",
- "image",
- "laz",
- "libc",
- "log",
- "lyon_tessellation",
- "mlua",
- "omsi-cfg",
- "omsi-content",
- "omsi-geometry",
- "omsi-map",
- "omsi-model",
- "omsi-net",
- "omsi-o3d",
- "omsi-scenery",
- "omsi-script",
- "omsi-texture",
- "omsi-timetable",
- "omsi-world",
- "oop-format",
- "oopc",
- "openmapper-collab",
- "openmapper-mesh",
- "openmapper-roadnet",
- "pollster",
- "rfd",
- "ron",
- "roxmltree",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "spade",
- "tiff",
- "tiny-skia 0.12.0",
- "ufbx",
- "ureq 3.5.2",
- "usvg",
- "wgpu",
- "winit",
- "zip",
-]
-
-[[package]]
 name = "openmapper-collab"
 version = "0.1.0"
 dependencies = [
@@ -4255,6 +4196,65 @@ name = "tracing-core"
 version = "0.1.36"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "db97caf9d906fbde555dd62fa95ddba9eecfd14cb388e4f491a66d74cd5fb79a"
+
+[[package]]
+name = "tramo"
+version = "0.4.0"
+dependencies = [
+ "ab_glyph",
+ "anyhow",
+ "base64 0.23.1",
+ "bytemuck",
+ "data-url",
+ "egui",
+ "egui-wgpu",
+ "egui-winit",
+ "embed-resource",
+ "env_logger",
+ "flate2",
+ "full_moon",
+ "glam",
+ "gltf",
+ "image",
+ "laz",
+ "libc",
+ "log",
+ "lyon_tessellation",
+ "mlua",
+ "omsi-cfg",
+ "omsi-content",
+ "omsi-geometry",
+ "omsi-map",
+ "omsi-model",
+ "omsi-net",
+ "omsi-o3d",
+ "omsi-scenery",
+ "omsi-script",
+ "omsi-texture",
+ "omsi-timetable",
+ "omsi-world",
+ "oop-format",
+ "oopc",
+ "openmapper-collab",
+ "openmapper-mesh",
+ "openmapper-roadnet",
+ "pollster",
+ "rfd",
+ "ron",
+ "roxmltree",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "spade",
+ "tiff",
+ "tiny-skia 0.12.0",
+ "ufbx",
+ "ureq 3.5.2",
+ "usvg",
+ "wgpu",
+ "winit",
+ "zip",
+]
 
 [[package]]
 name = "ttf-parser"

@@ -316,7 +316,7 @@ fn menus() -> Vec<Command> {
             st.settings_tab = 3;
         }),
         cmd!(Icon::Update, "Updates…", "Обновления…", "new version upgrade новая версия", "", |_, _, a| a.push(Action::Updates)),
-        cmd!(Icon::Info, "About openMapper", "О программе", "version licence версия лицензия", "", |st, _, _| st.about_open = true),
+        cmd!(Icon::Info, "About Tramo", "О программе", "version licence версия лицензия", "", |st, _, _| st.about_open = true),
         // (a language is named in itself: the list does not change with the one chosen)
         lang_cmd!(En, "English", "english"),
         lang_cmd!(De, "Deutsch", "german"),
@@ -388,7 +388,7 @@ fn menus() -> Vec<Command> {
         }),
         cmd!(Icon::Traffic, "Traffic lights and zebra crossings", "Светофоры и зебры", "junction crossing перекрёсток переход", "", |_, ed, _| {
             ed.set_tool(Tool::Select);
-            ed.toast(tr("Select one of openMapper's junctions: its properties have Traffic lights and crossings", "Выберите перекрёсток openMapper: в его свойствах светофоры и переходы"));
+            ed.toast(tr("Select one of Tramo's junctions: its properties have Traffic lights and crossings", "Выберите перекрёсток Tramo: в его свойствах светофоры и переходы"));
         }),
         cmd!(Icon::Link, "Link a signal head to its crossing", "Связать светофор с перекрёстком", "varparent link parent signal head display связь родитель табло головка", "", |_, ed, _| {
             ed.set_tool(Tool::Select);

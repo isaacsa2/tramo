@@ -263,7 +263,7 @@ pub fn readme(doc: &Document, plan: &Plan) -> String {
     }
     let tt = &doc.timetable;
     o.push_str(&format!("Map folder: maps\\{folder}\n{} tiles, {} lines, {} trips.\n\n", doc.tiles.len(), tt.lines.len(), tt.trips.len()));
-    o.push_str("Install\n-------\nDrop this .zip onto openMapper's window (or use its Import button), or unpack it into\nthe OMSI 2 folder (or openOMSI's content folder). Then choose the map in openOMSI.\n\n");
+    o.push_str("Install\n-------\nDrop this .zip onto Tramo's window (or use its Import button), or unpack it into\nthe OMSI 2 folder (or openOMSI's content folder). Then choose the map in openOMSI.\n\n");
     o.push_str("Needs\n-----\nOMSI 2 with these folders of its own (not included):\n");
     for (f, n) in &plan.stock {
         o.push_str(&format!("  {f}  ({n} file{})\n", if *n == 1 { "" } else { "s" }));
@@ -275,7 +275,7 @@ pub fn readme(doc: &Document, plan: &Plan) -> String {
         }
     }
     if plan.packed.iter().any(|f| f.to_lowercase().starts_with("plugins\\")) {
-        o.push_str("\nThe map has a Lua script for openOMSI (plugins\\map_...). It is code, so openMapper's Import does not install it: read it, and copy that folder into openOMSI's plugins folder if you trust it.\n");
+        o.push_str("\nThe map has a Lua script for openOMSI (plugins\\map_...). It is code, so Tramo's Import does not install it: read it, and copy that folder into openOMSI's plugins folder if you trust it.\n");
     }
     if !plan.missing.is_empty() {
         o.push_str("\nNamed by the map but not found when it was exported (they will be missing):\n");
@@ -283,7 +283,7 @@ pub fn readme(doc: &Document, plan: &Plan) -> String {
             o.push_str(&format!("  {f}\n"));
         }
     }
-    o.push_str(&format!("\nExported with openMapper {} ({} files).\n", env!("CARGO_PKG_VERSION"), plan.files.len()));
+    o.push_str(&format!("\nExported with Tramo {} ({} files).\n", env!("CARGO_PKG_VERSION"), plan.files.len()));
     o.replace('\n', "\r\n")
 }
 
@@ -357,7 +357,7 @@ pub fn cli_export(cfg: &Path, out: &Path) -> i32 {
         }
     };
     if doc.source.is_some() {
-        eprintln!("{}: save the map into the content folder first (open and save it in openMapper)", cfg.display());
+        eprintln!("{}: save the map into the content folder first (open and save it in Tramo)", cfg.display());
         return 2;
     }
     match export(&doc, &roots, out) {
