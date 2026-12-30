@@ -344,7 +344,7 @@ impl App {
     fn export_layout(&mut self) -> anyhow::Result<()> {
         let Some(s) = self.ed.shape.as_ref() else { return Ok(()) };
         let stem = std::path::Path::new(&s.rel.replace('\\', "/")).file_stem().map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "Shape".into());
-        let Some(path) = rfd::FileDialog::new()
+        let Some(path) = crate::dialogs::FileDialog::new()
             .set_title(tr("Export UV layout", "Экспорт развёртки UV"))
             .set_file_name(format!("{stem}_uv.png"))
             .add_filter("PNG", &["png"])
@@ -369,7 +369,7 @@ impl App {
     /// The UV test grid as a picture, where the user says.
     fn export_grid(&mut self) -> anyhow::Result<()> {
         let size = self.ed.shape.as_ref().map_or(1024, |s| crate::uv_grid::size_of(s.export_size));
-        let Some(path) = rfd::FileDialog::new().set_title(tr("Export UV grid", "Экспорт UV-сетки")).set_file_name(format!("uvgrid_{size}.png")).add_filter("PNG", &["png"]).save_file() else { return Ok(()) };
+        let Some(path) = crate::dialogs::FileDialog::new().set_title(tr("Export UV grid", "Экспорт UV-сетки")).set_file_name(format!("uvgrid_{size}.png")).add_filter("PNG", &["png"]).save_file() else { return Ok(()) };
         crate::uv_grid::grid(size).save(path.with_extension("png"))?;
         self.ed.toast(tr("UV grid written", "UV-сетка записана"));
         Ok(())
@@ -477,7 +477,7 @@ impl App {
     fn export_o3d(&mut self) -> anyhow::Result<()> {
         let Some(s) = self.ed.shape.as_ref() else { return Ok(()) };
         let stem = std::path::Path::new(&s.rel.replace('\\', "/")).file_stem().map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "Shape".into());
-        let Some(path) = rfd::FileDialog::new().set_title(tr("Export to o3d", "Экспорт в o3d")).set_file_name(format!("{stem}.o3d")).add_filter("O3D", &["o3d"]).save_file() else { return Ok(()) };
+        let Some(path) = crate::dialogs::FileDialog::new().set_title(tr("Export to o3d", "Экспорт в o3d")).set_file_name(format!("{stem}.o3d")).add_filter("O3D", &["o3d"]).save_file() else { return Ok(()) };
         let path = path.with_extension("o3d");
         let model = &s.src.model;
         let Some(part) = model.parts.first() else { return Ok(()) };
@@ -501,7 +501,7 @@ impl App {
 
 /// A picture chosen from a file.
 fn pick_picture(title: &str) -> Option<std::path::PathBuf> {
-    rfd::FileDialog::new().set_title(title).add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file()
+    crate::dialogs::FileDialog::new().set_title(title).add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file()
 }
 
 /// Where the texture mapping presets are kept (for every map).

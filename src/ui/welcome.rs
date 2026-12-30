@@ -75,6 +75,11 @@ pub fn welcome(root: &mut egui::Ui, st: &mut UiState, prefs: &Prefs, omsi: Optio
                     if omsi.is_none() {
                         ui.label(tr("Tramo builds maps from the content of an installed OMSI 2. Choose its folder (the one with Omsi.exe, maps and Vehicles).", "Tramo строит карты из контента установленной OMSI 2. Укажите её папку (где лежат Omsi.exe, maps и Vehicles)."));
                         ui.add_space(8.0);
+                        if cfg!(target_os = "android") {
+                            ui.label(tr("Copy the whole folder to here, then open Tramo again:", "Скопируйте всю папку сюда и откройте Tramo снова:"));
+                            ui.label(RichText::new(crate::install::content_dir().join("OMSI 2").to_string_lossy()).monospace().color(pal().text_strong));
+                            return;
+                        }
                         if ui.button(icons::labelled(Icon::Open, tr("Choose OMSI 2 folder…", "Выбрать папку OMSI 2…"))).clicked() {
                             actions.push(Action::ChooseOmsi);
                         }

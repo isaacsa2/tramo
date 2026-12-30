@@ -299,13 +299,13 @@ impl PlanWindow {
         let name = ed.doc.as_ref().and_then(|d| d.dir.file_name()).map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "map".into());
         ui.horizontal(|ui| {
             if ui.add_enabled(ready, egui::Button::new(icons::labelled(Icon::UploadFile, tr("Save SVG…", "Сохранить SVG…")))).on_hover_text(tr("Save the plan as an SVG drawing: each layer a group of its own to edit in Inkscape or Illustrator, at its size on paper", "Сохранить план как рисунок SVG: каждый слой своей группой для правки в Inkscape или Illustrator, в размер на бумаге")).clicked()
-                && let Some(out) = rfd::FileDialog::new().add_filter("SVG", &["svg"]).set_file_name(format!("{name} plan.svg")).set_title(tr("Export a plan of the map", "Экспорт плана карты")).save_file()
+                && let Some(out) = crate::dialogs::FileDialog::new().add_filter("SVG", &["svg"]).set_file_name(format!("{name} plan.svg")).set_title(tr("Export a plan of the map", "Экспорт плана карты")).save_file()
             {
                 let sc = self.scene();
                 self.saved_to(ed, &out, std::fs::write(&out, crate::plan::svg::write(&sc)).map_err(|e| e.to_string()));
             }
             if ui.add_enabled(ready, egui::Button::new(icons::labelled(Icon::Image, tr("Save PNG…", "Сохранить PNG…")))).on_hover_text(tr("Save the plan as a picture at the resolution beside", "Сохранить план как картинку в разрешении справа")).clicked()
-                && let Some(out) = rfd::FileDialog::new().add_filter("PNG", &["png"]).set_file_name(format!("{name} plan.png")).set_title(tr("Export a plan of the map", "Экспорт плана карты")).save_file()
+                && let Some(out) = crate::dialogs::FileDialog::new().add_filter("PNG", &["png"]).set_file_name(format!("{name} plan.png")).set_title(tr("Export a plan of the map", "Экспорт плана карты")).save_file()
             {
                 let sc = self.scene();
                 let r = raster::png(&sc, self.dpi()).and_then(|b| std::fs::write(&out, b).map_err(|e| e.to_string()));

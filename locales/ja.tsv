@@ -6043,3 +6043,85 @@ The pictures are loaded, the terrain heights are not:	画像は読み込まれ�
 junctions	交差点
 roundabouts	ラウンドアバウト
 Design check:	設計チェック:
+The map is saved: choose it in openOMSI	マップを保存しました。openOMSI で選んでください
+openOMSI is not installed on this phone	このスマートフォンに openOMSI はインストールされていません
+Back in the session	セッションに戻りました
+The connection broke: joining again. You can go on; it is sent then.	接続が切れたため、再参加しています。作業は続けられ、あとで送信されます。
+The host lets you look on, not edit	ホストは閲覧のみを許可しています(編集不可)
+The host lets you edit now	ホストが編集を許可しました
+The host took you out of the session. The map stays open; it can be saved as a copy.	ホストがあなたをセッションから外しました。マップは開いたままで、コピーとして保存できます。
+The host ended the session. The map stays open; it can be saved as a copy.	ホストがセッションを終了しました。マップは開いたままで、コピーとして保存できます。
+You have another file of this name; yours stays	同じ名前の別のファイルがあります。あなたのファイルが残ります
+has this selected too	もこれを選択中です
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	このマップにはここにインストールされていないオブジェクトや道路があり、表示されません。一覧はファイル > マルチプレイにあります
+Somebody changed the same thing first: your edit was put back	ほかの人が先に同じものを変更したため、あなたの編集は元に戻されました
+The host lets you look on, not edit: your edit was put back	ホストは閲覧のみを許可しているため、あなたの編集は元に戻されました
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	同じ地面をほかの人が整形・ペイントした所はその人の内容が残り、残りのあなたの編集は反映されました
+The connection to the host was lost	ホストとの接続が切れました
+The host took you out of this session	ホストがあなたをこのセッションから外しました
+That session is over	そのセッションは終了しています
+The newest file is taken	最新のファイルを使います
+Put the file into this folder and try again:	ファイルをこのフォルダーに入れて、もう一度試してください:
+Click farther away: a block needs at least 20 m	もっと離れた所をクリックしてください。街区には 20 m 以上必要です
+No street fits there: the grid lies off the map, or on roads already there	そこには道路が収まりません。グリッドがマップの外か、既存の道路の上にあります
+Grid of streets	街路グリッド
+A junction goes with its roads: take away one of them	交差点は道路の一部です。道路のどれかを取り除いてください
+Land	土地
+Bulldozer	ブルドーザー
+Easy	かんたん
+Advanced	詳細
+Click beside the map to add a piece of land, 300 × 300 m.	マップの横をクリックすると、300 × 300 m の土地が追加されます。
+Land all round the map	マップの周囲全体に土地を追加
+One by one	一つずつ
+Block	街区
+Nothing of this kind in the content yet: try another group, or import some	この種類はまだコンテンツにありません。別のグループを試すか、インポートしてください
+Nothing found: try fewer letters	見つかりません。文字数を減らしてください
+Another…	その他…
+Choose below what to build, or click something on the map to change it	下から建てるものを選ぶか、マップ上のものをクリックして変更します
+Choose a road below	下から道路を選んでください
+Click the first corner of the blocks	街区の最初の角をクリック
+Click where their front street ends	手前の通りの終わりをクリック
+Click how deep they go: the streets and junctions are built	奥行きをクリックすると、通りと交差点が作られます
+Click the middle of the roundabout, then how big it is	ロータリーの中心、次に大きさをクリック
+Click the side of a road: the bay and its stop are built there	道路の脇をクリックすると、そこにバスベイと停留所が作られます
+Tap where it ends. Hold a finger on the map to stop	終点をタップ。マップを長押しすると終了
+Click where it ends. Shift: straight. Right-click: stop	終点をクリック。Shift: 直線。右クリック: 終了
+Click where the road starts	道路の始点をクリック
+Choose a building below	下から建物を選んでください
+Choose a tree below	下から木を選んでください
+Choose what to place below	下から配置するものを選んでください
+Drag over the ground to plant the trees	地面をドラッグして木を植えます
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	置く場所をクリック。自動で道路の方を向きます。Ctrl + ホイールで回転
+Click where the slope starts, then where it ends	傾斜の始まり、次に終わりをクリック
+Drag over the ground to shape it	地面をドラッグして整形します
+Click the shore round, and the first point again to fill it	岸に沿ってクリックし、最初の点をもう一度クリックすると水が入ります
+Click along the river, and the last point again to dig it	川に沿ってクリックし、最後の点をもう一度クリックすると掘られます
+Drag over the ground to dig the water's bed	地面をドラッグして水底を掘ります
+Drag over the ground to paint it	地面をドラッグしてペイントします
+Click an empty square beside the map	マップの横の空いたマスをクリック
+Click what is to go. A road goes up to the next junction	取り除くものをクリック。道路は次の交差点まで取り除かれます
+Drag it to move it	ドラッグして移動
+All its settings	すべての設定
+Goes to the Advanced mode with it selected	これを選択した状態で詳細モードに切り替えます
+Copy the whole folder to here, then open Tramo again:	フォルダー全体をここにコピーしてから、Tramo をもう一度開いてください:
+How to build	作り方
+As in a city builder: pick a picture, click on the map.	街づくりゲームのように、絵を選んでマップをクリックします。
+Every panel and setting, with the keys of OMSI's editor or of Blender.	すべてのパネルと設定。キーは OMSI のエディターまたは Blender 式です。
+Place buildings and trees	建物と木を配置する
+Add bus stops and a start point	バス停と出発点を追加する
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	turbo-devv と貢献者による openMapper から作られました。AGPL-3.0 のフリーソフトウェアです。
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	一つのマップを一緒に編集します。一人がホストになり、ほかの人が参加します。道路、オブジェクト、地面、ペイントはその場で共有されます。時刻表、交通、説明はホストのもので、マップの保存もホストが行います。作った交差点と道路の種類も一緒に送られます。全員に同じ MOD が必要です。
+Those who join only look on until I let them edit	参加者は、私が編集を許可するまで閲覧のみ
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	編集できる人はマップ全体を変更できます。名前の横で、編集する人と閲覧だけの人を決めます。
+The connection broke: joining again…	接続が切れたため、再参加しています…
+host	ホスト
+edits	編集
+looks on	閲覧のみ
+Look at where they work	作業している場所を見る
+Take out of the session…	セッションから外す…
+Not installed here, so not seen	ここにインストールされていないため表示されません
+The map keeps them, and the others see them. Install the mods they belong to and join again.	マップには残っており、ほかの人には見えます。元の MOD をインストールして、参加し直してください。
+Copy the list	一覧をコピー
+Take out of the session:	セッションから外す:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	その名前では再参加できません。新しいパスワードにすると、別の名前での再参加も防げます(任意)。
+New password	新しいパスワード

@@ -278,7 +278,7 @@ impl Picker {
                                 done = self.picked.clone().map(Opened::Rel);
                             }
                             if ui.button(icons::labelled(Icon::Folder, tr("From a file…", "Из файла…"))).on_hover_text(tr("Choose a .sli file anywhere on the disk", "Выбрать файл .sli в любом месте на диске")).clicked() {
-                                let mut d = rfd::FileDialog::new().add_filter("OMSI spline", &["sli"]);
+                                let mut d = crate::dialogs::FileDialog::new().add_filter("OMSI spline", &["sli"]);
                                 if let Some(r) = shelf.roots {
                                     d = d.set_directory(r.content.join("Splines"));
                                 }

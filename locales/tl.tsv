@@ -6043,3 +6043,85 @@ The pictures are loaded, the terrain heights are not:	Na-load ang mga larawan, a
 junctions	mga junction
 roundabouts	mga rotonda
 Design check:	Pagsusuri ng disenyo:
+The map is saved: choose it in openOMSI	Na-save na ang mapa: piliin ito sa openOMSI
+openOMSI is not installed on this phone	Hindi naka-install ang openOMSI sa teleponong ito
+Back in the session	Nakabalik na sa session
+The connection broke: joining again. You can go on; it is sent then.	Naputol ang koneksyon: sumasali muli. Puwede kang magpatuloy; ipapadala ito pagkatapos.
+The host lets you look on, not edit	Pinapayagan ka ng host na tumingin, hindi mag-edit
+The host lets you edit now	Pinapayagan ka na ng host na mag-edit
+The host took you out of the session. The map stays open; it can be saved as a copy.	Inalis ka ng host sa session. Nananatiling bukas ang mapa; maaari itong i-save bilang kopya.
+The host ended the session. The map stays open; it can be saved as a copy.	Tinapos ng host ang session. Nananatiling bukas ang mapa; maaari itong i-save bilang kopya.
+You have another file of this name; yours stays	May iba kang file na ganito ang pangalan; mananatili ang sa iyo
+has this selected too	ay napili rin ito
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	May mga bagay at kalsada ng mapang ito na hindi naka-install dito: hindi mo sila nakikita. Nasa File > Multiplayer ang listahan
+Somebody changed the same thing first: your edit was put back	May naunang nagbago ng parehong bagay: ibinalik ang edit mo
+The host lets you look on, not edit: your edit was put back	Pinapayagan ka ng host na tumingin, hindi mag-edit: ibinalik ang edit mo
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	Kung saan may humubog o nagpintura sa parehong lupa, nanatili ang sa kanila; pasok ang natitira mong edit
+The connection to the host was lost	Nawala ang koneksyon sa host
+The host took you out of this session	Inalis ka ng host sa session na ito
+That session is over	Tapos na ang session na iyon
+The newest file is taken	Kinuha ang pinakabagong file
+Put the file into this folder and try again:	Ilagay ang file sa folder na ito at subukang muli:
+Click farther away: a block needs at least 20 m	Mag-click nang mas malayo: kailangan ng bloke ng hindi bababa sa 20 m
+No street fits there: the grid lies off the map, or on roads already there	Walang kalyeng kasya roon: nasa labas ng mapa ang grid o nasa mga kalsadang naroon na
+Grid of streets	Grid ng mga kalye
+A junction goes with its roads: take away one of them	Kasama ng junction ang mga kalsada nito: alisin ang isa sa mga iyon
+Land	Lupain
+Bulldozer	Bulldozer
+Easy	Madali
+Advanced	Advanced
+Click beside the map to add a piece of land, 300 × 300 m.	Mag-click sa tabi ng mapa para magdagdag ng lupain na 300 × 300 m.
+Land all round the map	Lupain sa buong paligid ng mapa
+One by one	Isa-isa
+Block	Bloke
+Nothing of this kind in the content yet: try another group, or import some	Wala pang ganitong uri sa content: subukan ang ibang grupo o mag-import
+Nothing found: try fewer letters	Walang nakita: subukan ang mas kaunting letra
+Another…	Iba pa…
+Choose below what to build, or click something on the map to change it	Pumili sa ibaba ng itatayo, o i-click ang anuman sa mapa para baguhin ito
+Choose a road below	Pumili ng kalsada sa ibaba
+Click the first corner of the blocks	I-click ang unang kanto ng mga bloke
+Click where their front street ends	I-click kung saan nagtatapos ang harapang kalye
+Click how deep they go: the streets and junctions are built	I-click kung gaano kalalim: itatayo ang mga kalye at junction
+Click the middle of the roundabout, then how big it is	I-click ang gitna ng rotonda, pagkatapos ang laki nito
+Click the side of a road: the bay and its stop are built there	I-click ang gilid ng kalsada: doon itatayo ang bay at ang hintuan
+Tap where it ends. Hold a finger on the map to stop	I-tap kung saan ito nagtatapos. Pindutin nang matagal ang mapa para huminto
+Click where it ends. Shift: straight. Right-click: stop	I-click kung saan ito nagtatapos. Shift: tuwid. Right-click: huminto
+Click where the road starts	I-click kung saan nagsisimula ang kalsada
+Choose a building below	Pumili ng gusali sa ibaba
+Choose a tree below	Pumili ng puno sa ibaba
+Choose what to place below	Pumili sa ibaba ng ilalagay
+Drag over the ground to plant the trees	I-drag sa lupa para magtanim ng mga puno
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	I-click kung saan ilalagay: kusa itong haharap sa kalsada. Pinipihit ito ng gulong na may Ctrl
+Click where the slope starts, then where it ends	I-click kung saan nagsisimula ang slope, saka kung saan ito nagtatapos
+Drag over the ground to shape it	I-drag sa lupa para hubugin ito
+Click the shore round, and the first point again to fill it	I-click ang paligid ng pampang, saka muli ang unang punto para punuin
+Click along the river, and the last point again to dig it	I-click ang kahabaan ng ilog, saka muli ang huling punto para hukayin
+Drag over the ground to dig the water's bed	I-drag sa lupa para hukayin ang ilalim ng tubig
+Drag over the ground to paint it	I-drag sa lupa para pinturahan ito
+Click an empty square beside the map	I-click ang bakanteng parisukat sa tabi ng mapa
+Click what is to go. A road goes up to the next junction	I-click ang aalisin. Nawawala ang kalsada hanggang sa susunod na junction
+Drag it to move it	I-drag para ilipat
+All its settings	Lahat ng setting nito
+Goes to the Advanced mode with it selected	Pumupunta sa Advanced mode na napili ito
+Copy the whole folder to here, then open Tramo again:	Kopyahin ang buong folder dito, saka buksan muli ang Tramo:
+How to build	Paano magtayo
+As in a city builder: pick a picture, click on the map.	Gaya ng larong pagtatayo ng lungsod: pumili ng larawan, mag-click sa mapa.
+Every panel and setting, with the keys of OMSI's editor or of Blender.	Lahat ng panel at setting, gamit ang mga key ng editor ng OMSI o ng Blender.
+Place buildings and trees	Maglagay ng mga gusali at puno
+Add bus stops and a start point	Magdagdag ng mga hintuan ng bus at panimulang punto
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	Gawa mula sa openMapper, ni turbo-devv at mga kontribyutor. Malayang software sa ilalim ng AGPL-3.0.
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	Mag-edit ng isang mapa nang magkakasama: isa ang host, sasali ang iba. Ibinabahagi agad ang mga kalsada, bagay, lupa at pintura; nananatili sa host ang timetable, trapiko at mga paglalarawan, at ang host ang nagse-save ng mapa. Kasama ang mga junction at uri ng kalsadang ginagawa ninyo; kailangan ng lahat ang parehong mga mod.
+Those who join only look on until I let them edit	Titingin lang ang mga sumasali hanggang payagan ko silang mag-edit
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	Mababago ng mga nag-e-edit ang buong mapa. Sa tabi ng bawat pangalan, sinasabi mo kung sino ang nag-e-edit at sino ang tumitingin lang.
+The connection broke: joining again…	Naputol ang koneksyon: sumasali muli…
+host	host
+edits	nag-e-edit
+looks on	tumitingin
+Look at where they work	Tingnan kung saan siya gumagawa
+Take out of the session…	Alisin sa session…
+Not installed here, so not seen	Hindi naka-install dito, kaya hindi nakikita
+The map keeps them, and the others see them. Install the mods they belong to and join again.	Pinananatili sila ng mapa at nakikita ng iba. I-install ang mga mod na pinagmulan nila at sumali muli.
+Copy the list	Kopyahin ang listahan
+Take out of the session:	Alisin sa session:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	Hindi na makakasali ang pangalang iyon. Pinipigilan ng bagong password ang pagbalik gamit ang iba (opsyonal).
+New password	Bagong password

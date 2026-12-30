@@ -6043,3 +6043,85 @@ The pictures are loaded, the terrain heights are not:	โหลดภาพแ�
 junctions	ทางแยก
 roundabouts	วงเวียน
 Design check:	ตรวจสอบการออกแบบ:
+The map is saved: choose it in openOMSI	บันทึกแผนที่แล้ว: เลือกแผนที่ใน openOMSI
+openOMSI is not installed on this phone	ไม่ได้ติดตั้ง openOMSI ในโทรศัพท์นี้
+Back in the session	กลับเข้าเซสชันแล้ว
+The connection broke: joining again. You can go on; it is sent then.	การเชื่อมต่อหลุด: กำลังเข้าร่วมใหม่ ทำงานต่อได้ แล้วจะส่งภายหลัง
+The host lets you look on, not edit	โฮสต์ให้คุณดูได้ แต่แก้ไขไม่ได้
+The host lets you edit now	ตอนนี้โฮสต์ให้คุณแก้ไขได้แล้ว
+The host took you out of the session. The map stays open; it can be saved as a copy.	โฮสต์นำคุณออกจากเซสชัน แผนที่ยังเปิดอยู่ บันทึกเป็นสำเนาได้
+The host ended the session. The map stays open; it can be saved as a copy.	โฮสต์จบเซสชันแล้ว แผนที่ยังเปิดอยู่ บันทึกเป็นสำเนาได้
+You have another file of this name; yours stays	คุณมีไฟล์อื่นที่ใช้ชื่อนี้ ไฟล์ของคุณจะคงอยู่
+has this selected too	เลือกสิ่งนี้อยู่ด้วย
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	วัตถุและถนนบางส่วนของแผนที่นี้ไม่ได้ติดตั้งที่นี่ คุณจึงไม่เห็น ดูรายการที่ ไฟล์ > ผู้เล่นหลายคน
+Somebody changed the same thing first: your edit was put back	มีคนเปลี่ยนสิ่งเดียวกันไปก่อน: การแก้ไขของคุณถูกย้อนกลับ
+The host lets you look on, not edit: your edit was put back	โฮสต์ให้คุณดูได้ แต่แก้ไขไม่ได้: การแก้ไขของคุณถูกย้อนกลับ
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	จุดที่มีคนปั้นหรือระบายสีพื้นดินเดียวกัน ของเขายังอยู่ ส่วนที่เหลือของคุณเข้าไปแล้ว
+The connection to the host was lost	ขาดการเชื่อมต่อกับโฮสต์
+The host took you out of this session	โฮสต์นำคุณออกจากเซสชันนี้
+That session is over	เซสชันนั้นจบแล้ว
+The newest file is taken	ใช้ไฟล์ล่าสุด
+Put the file into this folder and try again:	วางไฟล์ในโฟลเดอร์นี้แล้วลองอีกครั้ง:
+Click farther away: a block needs at least 20 m	คลิกให้ไกลขึ้น: บล็อกต้องกว้างอย่างน้อย 20 ม.
+No street fits there: the grid lies off the map, or on roads already there	ไม่มีถนนใดลงตรงนั้นได้: ตารางอยู่นอกแผนที่หรือทับถนนที่มีอยู่
+Grid of streets	ตารางถนน
+A junction goes with its roads: take away one of them	ทางแยกอยู่คู่กับถนนของมัน: เอาถนนออกหนึ่งเส้น
+Land	ที่ดิน
+Bulldozer	รถดันดิน
+Easy	ง่าย
+Advanced	ขั้นสูง
+Click beside the map to add a piece of land, 300 × 300 m.	คลิกข้างแผนที่เพื่อเพิ่มที่ดิน 300 × 300 ม.
+Land all round the map	ที่ดินรอบแผนที่ทั้งหมด
+One by one	ทีละอัน
+Block	บล็อก
+Nothing of this kind in the content yet: try another group, or import some	ยังไม่มีชนิดนี้ในเนื้อหา: ลองกลุ่มอื่นหรือนำเข้า
+Nothing found: try fewer letters	ไม่พบอะไร: ลองใช้ตัวอักษรน้อยลง
+Another…	อื่น…
+Choose below what to build, or click something on the map to change it	เลือกสิ่งที่จะสร้างด้านล่าง หรือคลิกสิ่งใดบนแผนที่เพื่อเปลี่ยน
+Choose a road below	เลือกถนนด้านล่าง
+Click the first corner of the blocks	คลิกมุมแรกของบล็อก
+Click where their front street ends	คลิกจุดที่ถนนด้านหน้าสิ้นสุด
+Click how deep they go: the streets and junctions are built	คลิกความลึกของบล็อก: ถนนและทางแยกจะถูกสร้าง
+Click the middle of the roundabout, then how big it is	คลิกกลางวงเวียน แล้วคลิกขนาด
+Click the side of a road: the bay and its stop are built there	คลิกข้างถนน: ช่องจอดและป้ายจะถูกสร้างตรงนั้น
+Tap where it ends. Hold a finger on the map to stop	แตะจุดสิ้นสุด แตะแผนที่ค้างไว้เพื่อหยุด
+Click where it ends. Shift: straight. Right-click: stop	คลิกจุดสิ้นสุด Shift: ตรง คลิกขวา: หยุด
+Click where the road starts	คลิกจุดเริ่มต้นของถนน
+Choose a building below	เลือกอาคารด้านล่าง
+Choose a tree below	เลือกต้นไม้ด้านล่าง
+Choose what to place below	เลือกสิ่งที่จะวางด้านล่าง
+Drag over the ground to plant the trees	ลากบนพื้นดินเพื่อปลูกต้นไม้
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	คลิกตำแหน่ง: มันจะหันเข้าหาถนนเอง ล้อเมาส์กับ Ctrl ใช้หมุน
+Click where the slope starts, then where it ends	คลิกจุดเริ่มของความลาด แล้วคลิกจุดสิ้นสุด
+Drag over the ground to shape it	ลากบนพื้นดินเพื่อปั้นรูป
+Click the shore round, and the first point again to fill it	คลิกไปตามฝั่ง แล้วคลิกจุดแรกอีกครั้งเพื่อเติมน้ำ
+Click along the river, and the last point again to dig it	คลิกไปตามแม่น้ำ แล้วคลิกจุดสุดท้ายอีกครั้งเพื่อขุด
+Drag over the ground to dig the water's bed	ลากบนพื้นดินเพื่อขุดท้องน้ำ
+Drag over the ground to paint it	ลากบนพื้นดินเพื่อระบายสี
+Click an empty square beside the map	คลิกช่องว่างข้างแผนที่
+Click what is to go. A road goes up to the next junction	คลิกสิ่งที่จะเอาออก ถนนจะหายไปจนถึงทางแยกถัดไป
+Drag it to move it	ลากเพื่อย้าย
+All its settings	การตั้งค่าทั้งหมด
+Goes to the Advanced mode with it selected	ไปที่โหมดขั้นสูงโดยเลือกสิ่งนี้ไว้
+Copy the whole folder to here, then open Tramo again:	คัดลอกทั้งโฟลเดอร์มาที่นี่ แล้วเปิด Tramo อีกครั้ง:
+How to build	วิธีสร้าง
+As in a city builder: pick a picture, click on the map.	เหมือนเกมสร้างเมือง: เลือกรูปแล้วคลิกบนแผนที่
+Every panel and setting, with the keys of OMSI's editor or of Blender.	ทุกแผงและทุกการตั้งค่า ใช้ปุ่มของโปรแกรมแก้ไข OMSI หรือ Blender
+Place buildings and trees	วางอาคารและต้นไม้
+Add bus stops and a start point	เพิ่มป้ายรถเมล์และจุดเริ่มต้น
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	สร้างจาก openMapper โดย turbo-devv และผู้ร่วมพัฒนา ซอฟต์แวร์เสรีภายใต้ AGPL-3.0
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	แก้ไขแผนที่เดียวกันด้วยกัน: คนหนึ่งเป็นโฮสต์ คนอื่นเข้าร่วม ถนน วัตถุ พื้นดิน และสีแชร์กันทันที ตารางเวลา การจราจร และคำอธิบายเป็นของโฮสต์ และโฮสต์เป็นผู้บันทึกแผนที่ ทางแยกและชนิดถนนที่คุณสร้างจะส่งไปด้วย ทุกคนต้องติดตั้งม็อดเดียวกัน
+Those who join only look on until I let them edit	ผู้เข้าร่วมดูได้อย่างเดียวจนกว่าฉันจะให้แก้ไข
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	ผู้แก้ไขเปลี่ยนได้ทั้งแผนที่ ข้างชื่อแต่ละคนคุณกำหนดได้ว่าใครแก้ไขและใครดูอย่างเดียว
+The connection broke: joining again…	การเชื่อมต่อหลุด: กำลังเข้าร่วมใหม่…
+host	โฮสต์
+edits	แก้ไข
+looks on	ดูอย่างเดียว
+Look at where they work	ดูจุดที่เขากำลังทำงาน
+Take out of the session…	นำออกจากเซสชัน…
+Not installed here, so not seen	ไม่ได้ติดตั้งที่นี่ จึงมองไม่เห็น
+The map keeps them, and the others see them. Install the mods they belong to and join again.	แผนที่ยังเก็บไว้และคนอื่นมองเห็น ติดตั้งม็อดที่เกี่ยวข้องแล้วเข้าร่วมใหม่
+Copy the list	คัดลอกรายการ
+Take out of the session:	นำออกจากเซสชัน:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	ชื่อนั้นเข้าร่วมอีกไม่ได้ รหัสผ่านใหม่ช่วยไม่ให้กลับมาด้วยชื่ออื่น (ไม่บังคับ)
+New password	รหัสผ่านใหม่

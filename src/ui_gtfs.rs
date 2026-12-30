@@ -115,7 +115,7 @@ impl GtfsUi {
     }
 
     fn pick(&mut self, ed: &Editor, georef: &Georef, folder: bool) {
-        let dialog = rfd::FileDialog::new().set_title(tr("Import GTFS", "Импорт GTFS"));
+        let dialog = crate::dialogs::FileDialog::new().set_title(tr("Import GTFS", "Импорт GTFS"));
         let path = if folder { dialog.pick_folder() } else { dialog.add_filter("GTFS", &["zip"]).pick_file() };
         let Some(path) = path else { return };
         // (only what lies within a kilometre or so of the map's tiles is kept)

@@ -50,16 +50,21 @@ impl App {
         if self.prefs.tile_streaming.is_some() || self.shot.is_some() || std::env::var_os("OPENMAPPER_SHOT").is_some() {
             return;
         }
-        let yes = rfd::MessageDialog::new()
-            .set_level(rfd::MessageLevel::Info)
+        // (a phone has no memory to spare)
+        if cfg!(target_os = "android") {
+            self.prefs.tile_streaming = Some(true);
+            return;
+        }
+        let yes = crate::dialogs::MessageDialog::new()
+            .set_level(crate::dialogs::MessageLevel::Info)
             .set_title("Tramo")
-            .set_buttons(rfd::MessageButtons::YesNo)
+            .set_buttons(crate::dialogs::MessageButtons::YesNo)
             .set_description(tr(
                 "Load a big map 100 tiles at a time, as OMSI 2's own editor does?\n\nOnly the 100 tiles round the camera are kept in graphics memory; the others load as you go there. It keeps very big maps light. You can change it any time in View > Load all tiles at once (off).",
                 "Загружать большую карту по 100 тайлов, как в редакторе OMSI 2?\n\nВ графической памяти остаются только 100 тайлов вокруг камеры, остальные загружаются, когда вы туда доходите. Это сильно облегчает очень большие карты. Можно изменить в любой момент: Вид > Загружать все тайлы сразу (выключено).",
             ))
             .show();
-        self.prefs.tile_streaming = Some(yes == rfd::MessageDialogResult::Yes);
+        self.prefs.tile_streaming = Some(yes == crate::dialogs::MessageDialogResult::Yes);
         self.prefs.save();
     }
 
@@ -686,7 +691,7 @@ impl App {
         }
         let (Some(doc), Some(roots)) = (&self.ed.doc, &self.roots) else { return };
         let folder = doc.dir.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "map".into());
-        let Some(out) = rfd::FileDialog::new().add_filter("zip", &["zip"]).set_file_name(format!("{folder}.zip")).set_title(tr("Export the map for sharing", "Экспорт карты для обмена")).save_file() else { return };
+        let Some(out) = crate::dialogs::FileDialog::new().add_filter("zip", &["zip"]).set_file_name(format!("{folder}.zip")).set_title(tr("Export the map for sharing", "Экспорт карты для обмена")).save_file() else { return };
         match crate::export::export(doc, roots, &out) {
             Ok((plan, bytes)) => {
                 self.ed.toast(format!("{} {} ({} {}, {:.1} MB)", tr("Exported:", "Экспортировано:"), out.display(), plan.files.len(), tr("files", "файлов"), bytes as f64 / 1e6));
@@ -994,6 +999,7 @@ impl App {
         Some(vec!["--view".into(), "free".into(), "--cam".into(), format!("{:.2},{:.2},{:.2},{:.1},{:.1}", eye.x, eye.y, eye.z, self.cam.yaw, -self.cam.pitch)])
     }
 
+    #[cfg_attr(target_os = "android", allow(unreachable_code))]
     pub(super) fn play(&mut self, extra: Vec<String>) -> bool {
         // (one session at a time: a second click or key press must not start another)
         if self.drive.is_running() {
@@ -1002,6 +1008,16 @@ impl App {
         }
         if !self.save() {
             return false;
+        }
+        #[cfg(target_os = "android")]
+        {
+            let _ = &extra;
+            let opened = crate::android::open_game();
+            match opened {
+                true => self.ed.toast(tr("The map is saved: choose it in openOMSI", "Карта сохранена: выберите её в openOMSI")),
+                false => self.ed.error(tr("openOMSI is not installed on this phone", "openOMSI не установлен на этом телефоне")),
+            }
+            return opened;
         }
         // (openOMSI installed since openMapper started is found now, not after a restart)
         if self.game.as_ref().map(|g| !g.is_file()).unwrap_or(true) {
@@ -1057,17 +1073,17 @@ impl App {
             return;
         }
         if !self.prefs.omsi2_copy_ok {
-            let yes = rfd::MessageDialog::new()
-                .set_level(rfd::MessageLevel::Warning)
+            let yes = crate::dialogs::MessageDialog::new()
+                .set_level(crate::dialogs::MessageLevel::Warning)
                 .set_title("Tramo")
-                .set_buttons(rfd::MessageButtons::YesNo)
+                .set_buttons(crate::dialogs::MessageButtons::YesNo)
                 .set_description(format!(
                     "{}\n\n{}",
                     tr("To drive the map in OMSI 2 itself it has to be copied into the OMSI 2 folder (Maps, and the objects, roads and textures made for it). Nothing that is there is replaced except earlier copies of this map. Copy it there?", "Чтобы проехать карту в самом OMSI 2, её нужно скопировать в папку OMSI 2 (Maps, а также объекты, дороги и текстуры, сделанные для неё). Ничего из имеющегося не заменяется, кроме прежних копий этой карты. Копировать?"),
                     root.display()
                 ))
                 .show();
-            if yes != rfd::MessageDialogResult::Yes {
+            if yes != crate::dialogs::MessageDialogResult::Yes {
                 return;
             }
             self.prefs.omsi2_copy_ok = true;
@@ -1286,7 +1302,7 @@ impl App {
             Action::Open(p) => self.open_map(&p),
             Action::OpenDialog => {
                 let start = self.roots.as_ref().map(|r| r.content.join("maps"));
-                let mut dlg = rfd::FileDialog::new().add_filter("OMSI map", &["cfg"]).set_title(tr("Open a map (its global.cfg)", "Открыть карту (её global.cfg)"));
+                let mut dlg = crate::dialogs::FileDialog::new().add_filter("OMSI map", &["cfg"]).set_title(tr("Open a map (its global.cfg)", "Открыть карту (её global.cfg)"));
                 if let Some(s) = start {
                     dlg = dlg.set_directory(s);
                 }
@@ -1411,10 +1427,10 @@ impl App {
                 }
             },
             Action::Import => {
-                let files = rfd::FileDialog::new().add_filter(tr("Mods, models and pictures", "Моды, модели и картинки"), &["zip", "obj", "gltf", "glb", "fbx", "stl", "ply", "x", "o3d", "sco", "sli", "svg", "png", "jpg", "jpeg", "webp", "bmp", "tga", "dds", "tif", "tiff"]).set_title(tr("Import assets", "Импорт ассетов")).pick_files();
+                let files = crate::dialogs::FileDialog::new().add_filter(tr("Mods, models and pictures", "Моды, модели и картинки"), &["zip", "obj", "gltf", "glb", "fbx", "stl", "ply", "x", "o3d", "sco", "sli", "svg", "png", "jpg", "jpeg", "webp", "bmp", "tga", "dds", "tif", "tiff"]).set_title(tr("Import assets", "Импорт ассетов")).pick_files();
                 if let Some(f) = files {
                     self.import(f);
-                } else if let Some(d) = rfd::FileDialog::new().set_title(tr("…or choose a mod folder", "…или выберите папку мода")).pick_folder() {
+                } else if let Some(d) = crate::dialogs::FileDialog::new().set_title(tr("…or choose a mod folder", "…или выберите папку мода")).pick_folder() {
                     self.import(vec![d]);
                 }
             }
@@ -1437,7 +1453,7 @@ impl App {
                 }
             }
             Action::ChooseOmsi => {
-                if let Some(d) = rfd::FileDialog::new().set_title(tr("Choose the OMSI 2 folder", "Выберите папку OMSI 2")).pick_folder() {
+                if let Some(d) = crate::dialogs::FileDialog::new().set_title(tr("Choose the OMSI 2 folder", "Выберите папку OMSI 2")).pick_folder() {
                     let ok = omsi_cfg::install_search::root_guesses(&d).into_iter().find(|g| install::is_omsi_root(g));
                     match ok {
                         Some(r) => {
@@ -1490,7 +1506,7 @@ impl App {
             Action::ExportBuilding { rel, uv } => {
                 let stem = rel.rsplit('\\').next().unwrap_or("Building").trim_end_matches(".sco").to_string();
                 let (ext, name, title) = if uv { ("png", format!("{stem}_uv.png"), tr("UV layout of the building", "UV-развёртка здания")) } else { ("obj", format!("{stem}.obj"), tr("Export the building", "Экспорт здания")) };
-                let path = self.roots.is_some().then(|| rfd::FileDialog::new().add_filter(ext, &[ext]).set_file_name(name).set_title(title).save_file()).flatten();
+                let path = self.roots.is_some().then(|| crate::dialogs::FileDialog::new().add_filter(ext, &[ext]).set_file_name(name).set_title(title).save_file()).flatten();
                 // (the UV layout: the selected building becomes a copy of its own to paint, the
                 // others of its kind stay as they are)
                 let done = path.zip(self.roots.clone()).map(|(path, roots)| {
@@ -1759,7 +1775,7 @@ impl App {
                 }
             }
             Action::PbrMaker => {
-                if let (Some(f), Some(r)) = (rfd::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds"]).pick_file(), &self.roots) {
+                if let (Some(f), Some(r)) = (crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds"]).pick_file(), &self.roots) {
                     self.pbr.open_for(vec![f], r);
                 }
             }
@@ -1951,7 +1967,7 @@ impl App {
                 self.ui.recent_assets = self.prefs.recent_assets.clone();
             }
             Action::ImportMapPicture => {
-                let Some(file) = rfd::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "webp", "gif"]).set_title(tr("Import the map's thumbnail", "Импорт картинки карты")).pick_file() else { return };
+                let Some(file) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "webp", "gif"]).set_title(tr("Import the map's thumbnail", "Импорт картинки карты")).pick_file() else { return };
                 if let Some(doc) = &self.ed.doc {
                     let done = image::open(&file).map_err(anyhow::Error::from).and_then(|img| {
                         let img = img.to_rgba8();

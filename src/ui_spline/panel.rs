@@ -395,7 +395,7 @@ fn texture(ed: &mut SplineEditor, ui: &mut egui::Ui, roots: Option<&Roots>, acti
                 }
                 let folder = season.folder().unwrap_or_default();
                 let hint = format!("{} {folder}. {}", tr("Choose the picture OMSI shows in this season: it is copied into", "Выбрать картинку, которую OMSI показывает в этом сезоне: она копируется в"), tr("Written with the next save", "Будет записано при сохранении"));
-                if ui.small_button(season.label()).on_hover_text(hint).clicked() && let Some(p) = rfd::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["bmp", "dds", "png", "jpg", "jpeg", "tga"]).pick_file() {
+                if ui.small_button(season.label()).on_hover_text(hint).clicked() && let Some(p) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["bmp", "dds", "png", "jpg", "jpeg", "tga"]).pick_file() {
                     ed.extra.seasons.insert((key.clone(), season), p);
                 }
             });

@@ -66,7 +66,7 @@ impl TraceWindow {
                 ui.colored_label(pal().warn, tr("Place the map on the Earth first (Map > Real place)", "Сначала поместите карту на Землю (Карта > Реальное место)"));
             }
             if ui.button(icons::labelled(Icon::Open, tr("Load a file…", "Загрузить файл…"))).clicked() {
-                if let Some(files) = rfd::FileDialog::new().add_filter("GPX, KML, GeoJSON", &["gpx", "kml", "geojson", "json"]).set_title(tr("GPS tracks to trace", "GPS-треки для обводки")).pick_files() {
+                if let Some(files) = crate::dialogs::FileDialog::new().add_filter("GPX, KML, GeoJSON", &["gpx", "kml", "geojson", "json"]).set_title(tr("GPS tracks to trace", "GPS-треки для обводки")).pick_files() {
                     for f in files {
                         self.add_file(&f);
                     }

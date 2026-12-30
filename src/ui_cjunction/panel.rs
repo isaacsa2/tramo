@@ -174,7 +174,7 @@ fn picture(ui: &mut egui::Ui, id: &str, label: &str, v: &mut Option<String>, hin
         let shown = v.as_deref().and_then(|f| std::path::Path::new(f).file_name()).map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| tr("as given", "по умолчанию").to_string());
         let r = ui.button(icons::labelled(Icon::Image, &shown)).on_hover_text(hint);
         if r.clicked()
-            && let Some(f) = rfd::FileDialog::new().add_filter(tr("Pictures", "Изображения"), &["dds", "png", "jpg", "jpeg", "bmp", "tga"]).pick_file()
+            && let Some(f) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Изображения"), &["dds", "png", "jpg", "jpeg", "bmp", "tga"]).pick_file()
         {
             *v = Some(f.to_string_lossy().to_string());
         }

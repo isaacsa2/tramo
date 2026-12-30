@@ -566,11 +566,30 @@ impl ApplicationHandler for App {
         if self.gfx.is_none() {
             if let Err(e) = self.init_gfx(el) {
                 log::error!("could not open the window: {e:#}");
-                let _ = rfd::MessageDialog::new().set_title("Tramo").set_description(format!("{}\n\n{e:#}", tr("The graphics could not be started.", "Не удалось запустить графику."))).set_level(rfd::MessageLevel::Error).show();
+                let _ = crate::dialogs::MessageDialog::new().set_title("Tramo").set_description(format!("{}\n\n{e:#}", tr("The graphics could not be started.", "Не удалось запустить графику."))).set_level(crate::dialogs::MessageLevel::Error).show();
+                el.exit();
+            }
+        }
+        if let Some(g) = self.gfx.as_mut().filter(|g| g.gpu.surface.is_none()) {
+            if let Err(e) = g.gpu.surface_again(g.window.clone()) {
+                log::error!("the window's surface: {e:#}");
                 el.exit();
             }
         }
         el.set_control_flow(ControlFlow::Poll);
+    }
+
+    /// Android: another app is in front. The window's surface goes (it must), and what is not
+    /// saved is kept, since the system may end this app without another word.
+    fn suspended(&mut self, _: &ActiveEventLoop) {
+        if self.recover.is_none() {
+            self.autosave.now(self.ed.doc.as_ref(), self.roots.as_ref().map(|r| r.content.as_path()));
+        }
+        self.prefs.save();
+        if let Some(g) = self.gfx.as_mut() {
+            install::save_ui_memory(&g.egui_ctx);
+            g.gpu.surface = None;
+        }
     }
 
     fn window_event(&mut self, el: &ActiveEventLoop, id: WindowId, event: WindowEvent) {

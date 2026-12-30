@@ -986,7 +986,7 @@ impl GeoUi {
                     .color(pal().text_dim),
                 );
                 if ui.button(icons::labelled(Icon::Import, tr("Choose a folder of them…", "Выбрать папку с ними…"))).clicked() {
-                    if let Some(p) = rfd::FileDialog::new().set_title(tr("A folder of aerial photos", "Папка аэроснимков")).pick_folder() {
+                    if let Some(p) = crate::dialogs::FileDialog::new().set_title(tr("A folder of aerial photos", "Папка аэроснимков")).pick_folder() {
                         self.import_aerial(ed, &p);
                     }
                 }
@@ -1094,7 +1094,7 @@ impl GeoUi {
     // -------------------------------------------------------------- own pictures
 
     fn pick_picture(&mut self, ed: &mut Editor, rect: [i32; 4]) {
-        let Some(p) = rfd::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &PICTURES).set_title(tr("A picture for the tiles", "Картинка для тайлов")).pick_file() else { return };
+        let Some(p) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &PICTURES).set_title(tr("A picture for the tiles", "Картинка для тайлов")).pick_file() else { return };
         self.own_picture(ed, &p, rect);
     }
 

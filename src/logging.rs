@@ -72,8 +72,8 @@ pub fn init(filter: &str) {
         // no one to click the dialog away, and the server hung on it instead of ending)
         if thread.name() == Some("main") && WINDOWED.load(std::sync::atomic::Ordering::Relaxed) {
             if let Some(p) = path() {
-                rfd::MessageDialog::new()
-                    .set_level(rfd::MessageLevel::Error)
+                crate::dialogs::MessageDialog::new()
+                    .set_level(crate::dialogs::MessageLevel::Error)
                     .set_title("Tramo")
                     .set_description(format!("{} {message}\n\n{} {}", crate::i18n::tr("Tramo has stopped:", "Tramo остановился:"), crate::i18n::tr("The log with the details:", "Журнал с подробностями:"), p.display()))
                     .show();

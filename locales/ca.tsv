@@ -6043,3 +6043,85 @@ The pictures are loaded, the terrain heights are not:	Les imatges s'han carregat
 junctions	cruïlles
 roundabouts	rotondes
 Design check:	Comprovació del disseny:
+The map is saved: choose it in openOMSI	El mapa està desat: tria'l a openOMSI
+openOMSI is not installed on this phone	openOMSI no està instal·lat en aquest telèfon
+Back in the session	De nou a la sessió
+The connection broke: joining again. You can go on; it is sent then.	S'ha tallat la connexió: tornant a entrar. Pots continuar; s'envia després.
+The host lets you look on, not edit	L'amfitrió et deixa mirar, no editar
+The host lets you edit now	Ara l'amfitrió et deixa editar
+The host took you out of the session. The map stays open; it can be saved as a copy.	L'amfitrió t'ha tret de la sessió. El mapa continua obert; es pot desar com a còpia.
+The host ended the session. The map stays open; it can be saved as a copy.	L'amfitrió ha acabat la sessió. El mapa continua obert; es pot desar com a còpia.
+You have another file of this name; yours stays	Tens un altre fitxer amb aquest nom; es queda el teu
+has this selected too	també té això seleccionat
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	Hi ha objectes i carreteres d'aquest mapa que no estan instal·lats aquí: no els veus. La llista és a Fitxer > Multijugador
+Somebody changed the same thing first: your edit was put back	Algú ha canviat el mateix abans: la teva edició s'ha desfet
+The host lets you look on, not edit: your edit was put back	L'amfitrió et deixa mirar, no editar: la teva edició s'ha desfet
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	On algú ha modelat o pintat el mateix terreny s'ha quedat el seu; la resta de la teva edició hi és
+The connection to the host was lost	S'ha perdut la connexió amb l'amfitrió
+The host took you out of this session	L'amfitrió t'ha tret d'aquesta sessió
+That session is over	Aquesta sessió s'ha acabat
+The newest file is taken	S'agafa el fitxer més nou
+Put the file into this folder and try again:	Posa el fitxer en aquesta carpeta i torna-ho a provar:
+Click farther away: a block needs at least 20 m	Fes clic més lluny: una illa necessita almenys 20 m
+No street fits there: the grid lies off the map, or on roads already there	Aquí no hi cap cap carrer: la quadrícula queda fora del mapa o sobre carreteres que ja hi són
+Grid of streets	Quadrícula de carrers
+A junction goes with its roads: take away one of them	Un creuament depèn de les seves carreteres: treu-ne una
+Land	Terreny
+Bulldozer	Excavadora
+Easy	Fàcil
+Advanced	Avançat
+Click beside the map to add a piece of land, 300 × 300 m.	Fes clic al costat del mapa per afegir un tros de terreny de 300 × 300 m.
+Land all round the map	Terreny al voltant de tot el mapa
+One by one	Un a un
+Block	Illa
+Nothing of this kind in the content yet: try another group, or import some	Encara no hi ha res d'aquest tipus al contingut: prova un altre grup o importa'n
+Nothing found: try fewer letters	No s'ha trobat res: prova amb menys lletres
+Another…	Un altre…
+Choose below what to build, or click something on the map to change it	Tria a sota què vols construir o fes clic en alguna cosa del mapa per canviar-la
+Choose a road below	Tria una carretera a sota
+Click the first corner of the blocks	Fes clic a la primera cantonada de les illes
+Click where their front street ends	Fes clic on acaba el carrer del davant
+Click how deep they go: the streets and junctions are built	Fes clic fins on arriben: es construeixen els carrers i els creuaments
+Click the middle of the roundabout, then how big it is	Fes clic al centre de la rotonda i després a la seva mida
+Click the side of a road: the bay and its stop are built there	Fes clic al costat d'una carretera: allà es construeixen l'andana i la parada
+Tap where it ends. Hold a finger on the map to stop	Toca on acaba. Mantén un dit al mapa per parar
+Click where it ends. Shift: straight. Right-click: stop	Fes clic on acaba. Maj: recta. Clic dret: parar
+Click where the road starts	Fes clic on comença la carretera
+Choose a building below	Tria un edifici a sota
+Choose a tree below	Tria un arbre a sota
+Choose what to place below	Tria a sota què vols col·locar
+Drag over the ground to plant the trees	Arrossega sobre el terreny per plantar els arbres
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	Fes clic on va: es gira sol cap a la carretera. La roda amb Ctrl el gira
+Click where the slope starts, then where it ends	Fes clic on comença el pendent i després on acaba
+Drag over the ground to shape it	Arrossega sobre el terreny per donar-li forma
+Click the shore round, and the first point again to fill it	Fes clic al voltant de la riba i altre cop al primer punt per omplir-la
+Click along the river, and the last point again to dig it	Fes clic al llarg del riu i altre cop a l'últim punt per excavar-lo
+Drag over the ground to dig the water's bed	Arrossega sobre el terreny per excavar el llit de l'aigua
+Drag over the ground to paint it	Arrossega sobre el terreny per pintar-lo
+Click an empty square beside the map	Fes clic en un quadrat buit al costat del mapa
+Click what is to go. A road goes up to the next junction	Fes clic al que ha de marxar. Una carretera se'n va fins al creuament següent
+Drag it to move it	Arrossega-ho per moure-ho
+All its settings	Tots els seus ajustos
+Goes to the Advanced mode with it selected	Passa al mode Avançat amb això seleccionat
+Copy the whole folder to here, then open Tramo again:	Copia la carpeta sencera aquí i torna a obrir Tramo:
+How to build	Com construir
+As in a city builder: pick a picture, click on the map.	Com en un joc de construir ciutats: tria una imatge i fes clic al mapa.
+Every panel and setting, with the keys of OMSI's editor or of Blender.	Tots els panells i ajustos, amb les tecles de l'editor d'OMSI o de Blender.
+Place buildings and trees	Col·loca edificis i arbres
+Add bus stops and a start point	Afegeix parades d'autobús i un punt de sortida
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	Fet a partir d'openMapper, de turbo-devv i els seus col·laboradors. Programari lliure sota l'AGPL-3.0.
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	Editeu un mapa junts: un fa d'amfitrió i els altres hi entren. Les carreteres, els objectes, el terreny i la pintura es comparteixen a l'instant; els horaris, el trànsit i les descripcions són de l'amfitrió, que també desa el mapa. Els creuaments i tipus de carretera que feu hi van inclosos; tothom necessita els mateixos mods instal·lats.
+Those who join only look on until I let them edit	Qui entra només mira fins que jo li deixi editar
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	Qui edita pot canviar tot el mapa. Al costat de cada nom dius qui edita i qui només mira.
+The connection broke: joining again…	S'ha tallat la connexió: tornant a entrar…
+host	amfitrió
+edits	edita
+looks on	només mira
+Look at where they work	Mira on treballa
+Take out of the session…	Treu de la sessió…
+Not installed here, so not seen	No instal·lat aquí, per això no es veu
+The map keeps them, and the others see them. Install the mods they belong to and join again.	El mapa els conserva i els altres els veuen. Instal·la els mods als quals pertanyen i torna a entrar.
+Copy the list	Copia la llista
+Take out of the session:	Treu de la sessió:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	Aquest nom no pot tornar a entrar. Una contrasenya nova evita que torni amb un altre (opcional).
+New password	Contrasenya nova

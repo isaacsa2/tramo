@@ -6041,3 +6041,85 @@ The pictures are loaded, the terrain heights are not:	Die Bilder sind geladen, d
 junctions	Kreuzungen
 roundabouts	Kreisverkehre
 Design check:	Entwurfsprüfung:
+The map is saved: choose it in openOMSI	Die Karte ist gespeichert: in openOMSI auswählen
+openOMSI is not installed on this phone	openOMSI ist auf diesem Handy nicht installiert
+Back in the session	Wieder in der Sitzung
+The connection broke: joining again. You can go on; it is sent then.	Die Verbindung ist abgebrochen: Es wird neu beigetreten. Du kannst weitermachen; es wird danach gesendet.
+The host lets you look on, not edit	Der Host lässt dich zuschauen, nicht bearbeiten
+The host lets you edit now	Der Host lässt dich jetzt bearbeiten
+The host took you out of the session. The map stays open; it can be saved as a copy.	Der Host hat dich aus der Sitzung genommen. Die Karte bleibt offen; sie kann als Kopie gespeichert werden.
+The host ended the session. The map stays open; it can be saved as a copy.	Der Host hat die Sitzung beendet. Die Karte bleibt offen; sie kann als Kopie gespeichert werden.
+You have another file of this name; yours stays	Du hast eine andere Datei dieses Namens; deine bleibt
+has this selected too	hat das auch ausgewählt
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	Objekte und Straßen dieser Karte sind hier nicht installiert: Du siehst sie nicht. Die Liste steht unter Datei > Mehrspieler
+Somebody changed the same thing first: your edit was put back	Jemand hat dasselbe zuerst geändert: Deine Änderung wurde zurückgesetzt
+The host lets you look on, not edit: your edit was put back	Der Host lässt dich zuschauen, nicht bearbeiten: Deine Änderung wurde zurückgesetzt
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	Wo jemand denselben Boden geformt oder bemalt hat, blieb dessen Stand; der Rest deiner Änderung ist drin
+The connection to the host was lost	Die Verbindung zum Host ging verloren
+The host took you out of this session	Der Host hat dich aus dieser Sitzung genommen
+That session is over	Diese Sitzung ist vorbei
+The newest file is taken	Die neueste Datei wird genommen
+Put the file into this folder and try again:	Lege die Datei in diesen Ordner und versuche es erneut:
+Click farther away: a block needs at least 20 m	Weiter weg klicken: Ein Häuserblock braucht mindestens 20 m
+No street fits there: the grid lies off the map, or on roads already there	Dort passt keine Straße hin: Das Raster liegt außerhalb der Karte oder auf vorhandenen Straßen
+Grid of streets	Straßenraster
+A junction goes with its roads: take away one of them	Eine Kreuzung gehört zu ihren Straßen: Entferne eine davon
+Land	Land
+Bulldozer	Bulldozer
+Easy	Einfach
+Advanced	Erweitert
+Click beside the map to add a piece of land, 300 × 300 m.	Neben die Karte klicken, um ein Stück Land von 300 × 300 m hinzuzufügen.
+Land all round the map	Land rund um die Karte
+One by one	Einzeln
+Block	Block
+Nothing of this kind in the content yet: try another group, or import some	Noch nichts dieser Art in den Inhalten: Probiere eine andere Gruppe oder importiere etwas
+Nothing found: try fewer letters	Nichts gefunden: Versuche es mit weniger Buchstaben
+Another…	Andere…
+Choose below what to build, or click something on the map to change it	Wähle unten, was du bauen willst, oder klicke etwas auf der Karte an, um es zu ändern
+Choose a road below	Wähle unten eine Straße
+Click the first corner of the blocks	Klicke die erste Ecke der Blöcke
+Click where their front street ends	Klicke, wo ihre vordere Straße endet
+Click how deep they go: the streets and junctions are built	Klicke, wie tief sie reichen: Straßen und Kreuzungen werden gebaut
+Click the middle of the roundabout, then how big it is	Klicke die Mitte des Kreisverkehrs, dann seine Größe
+Click the side of a road: the bay and its stop are built there	Klicke den Straßenrand: Dort werden die Bucht und ihre Haltestelle gebaut
+Tap where it ends. Hold a finger on the map to stop	Tippe, wo sie endet. Finger auf der Karte halten: aufhören
+Click where it ends. Shift: straight. Right-click: stop	Klicke, wo sie endet. Umschalt: gerade. Rechtsklick: aufhören
+Click where the road starts	Klicke, wo die Straße beginnt
+Choose a building below	Wähle unten ein Gebäude
+Choose a tree below	Wähle unten einen Baum
+Choose what to place below	Wähle unten, was du platzieren willst
+Drag over the ground to plant the trees	Ziehe über den Boden, um die Bäume zu pflanzen
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	Klicke, wo es hin soll: Es dreht sich von selbst zur Straße. Das Mausrad mit Strg dreht es
+Click where the slope starts, then where it ends	Klicke, wo die Neigung beginnt, dann, wo sie endet
+Drag over the ground to shape it	Ziehe über den Boden, um ihn zu formen
+Click the shore round, and the first point again to fill it	Klicke das Ufer entlang und zum Füllen noch einmal den ersten Punkt
+Click along the river, and the last point again to dig it	Klicke den Fluss entlang und zum Graben noch einmal den letzten Punkt
+Drag over the ground to dig the water's bed	Ziehe über den Boden, um das Gewässerbett zu graben
+Drag over the ground to paint it	Ziehe über den Boden, um ihn zu bemalen
+Click an empty square beside the map	Klicke ein leeres Quadrat neben der Karte an
+Click what is to go. A road goes up to the next junction	Klicke an, was weg soll. Eine Straße verschwindet bis zur nächsten Kreuzung
+Drag it to move it	Zum Verschieben ziehen
+All its settings	Alle Einstellungen dazu
+Goes to the Advanced mode with it selected	Wechselt in den erweiterten Modus, mit diesem ausgewählt
+Copy the whole folder to here, then open Tramo again:	Kopiere den ganzen Ordner hierhin und öffne Tramo dann erneut:
+How to build	Wie gebaut wird
+As in a city builder: pick a picture, click on the map.	Wie in einem Städtebauspiel: Bild wählen, auf die Karte klicken.
+Every panel and setting, with the keys of OMSI's editor or of Blender.	Alle Fenster und Einstellungen, mit den Tasten des OMSI-Editors oder von Blender.
+Place buildings and trees	Gebäude und Bäume platzieren
+Add bus stops and a start point	Bushaltestellen und einen Startpunkt hinzufügen
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	Aus openMapper von turbo-devv und den Mitwirkenden entstanden. Freie Software unter der AGPL-3.0.
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	Bearbeitet eine Karte gemeinsam: Einer ist Host, die anderen treten bei. Straßen, Objekte, Boden und Bemalung werden sofort geteilt; Fahrplan, Verkehr und Beschreibungen bleiben beim Host, der auch die Karte speichert. Selbst gemachte Kreuzungen und Straßentypen kommen mit; alle brauchen dieselben Mods.
+Those who join only look on until I let them edit	Wer beitritt, schaut nur zu, bis ich das Bearbeiten erlaube
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	Wer bearbeitet, kann die ganze Karte ändern. Neben jedem Namen legst du fest, wer bearbeitet und wer nur zuschaut.
+The connection broke: joining again…	Die Verbindung ist abgebrochen: Es wird neu beigetreten…
+host	Host
+edits	bearbeitet
+looks on	schaut zu
+Look at where they work	Zeigen, wo gearbeitet wird
+Take out of the session…	Aus der Sitzung nehmen…
+Not installed here, so not seen	Hier nicht installiert, daher nicht zu sehen
+The map keeps them, and the others see them. Install the mods they belong to and join again.	Die Karte behält sie und die anderen sehen sie. Installiere die zugehörigen Mods und tritt erneut bei.
+Copy the list	Liste kopieren
+Take out of the session:	Aus der Sitzung nehmen:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	Dieser Name kann nicht wieder beitreten. Ein neues Passwort verhindert die Rückkehr unter einem anderen (optional).
+New password	Neues Passwort

@@ -6043,3 +6043,85 @@ The pictures are loaded, the terrain heights are not:	As imagens foram carregada
 junctions	cruzamentos
 roundabouts	rotundas
 Design check:	Verificação do desenho:
+The map is saved: choose it in openOMSI	O mapa foi guardado: escolha-o no openOMSI
+openOMSI is not installed on this phone	O openOMSI não está instalado neste telemóvel
+Back in the session	De volta à sessão
+The connection broke: joining again. You can go on; it is sent then.	A ligação caiu: a entrar de novo. Pode continuar; tudo é enviado depois.
+The host lets you look on, not edit	O anfitrião deixa-o ver, não editar
+The host lets you edit now	Agora o anfitrião deixa-o editar
+The host took you out of the session. The map stays open; it can be saved as a copy.	O anfitrião retirou-o da sessão. O mapa continua aberto; pode ser guardado como cópia.
+The host ended the session. The map stays open; it can be saved as a copy.	O anfitrião terminou a sessão. O mapa continua aberto; pode ser guardado como cópia.
+You have another file of this name; yours stays	Tem outro ficheiro com este nome; o seu fica
+has this selected too	também tem isto selecionado
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	Há objetos e estradas deste mapa que não estão instalados aqui: não os vê. A lista está em Ficheiro > Multijogador
+Somebody changed the same thing first: your edit was put back	Alguém mudou a mesma coisa antes: a sua edição foi desfeita
+The host lets you look on, not edit: your edit was put back	O anfitrião deixa-o ver, não editar: a sua edição foi desfeita
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	Onde alguém moldou ou pintou o mesmo terreno, ficou o dessa pessoa; o resto da sua edição entrou
+The connection to the host was lost	A ligação ao anfitrião perdeu-se
+The host took you out of this session	O anfitrião retirou-o desta sessão
+That session is over	Essa sessão terminou
+The newest file is taken	Foi usado o ficheiro mais recente
+Put the file into this folder and try again:	Coloque o ficheiro nesta pasta e tente de novo:
+Click farther away: a block needs at least 20 m	Clique mais longe: um quarteirão precisa de pelo menos 20 m
+No street fits there: the grid lies off the map, or on roads already there	Nenhuma rua cabe ali: a malha sai do mapa ou fica sobre estradas que já existem
+Grid of streets	Malha de ruas
+A junction goes with its roads: take away one of them	Um cruzamento depende das suas estradas: retire uma delas
+Land	Terra
+Bulldozer	Escavadora
+Easy	Fácil
+Advanced	Avançado
+Click beside the map to add a piece of land, 300 × 300 m.	Clique ao lado do mapa para acrescentar um pedaço de terra de 300 × 300 m.
+Land all round the map	Terra à volta de todo o mapa
+One by one	Um a um
+Block	Quarteirão
+Nothing of this kind in the content yet: try another group, or import some	Ainda não há nada deste tipo no conteúdo: experimente outro grupo ou importe algo
+Nothing found: try fewer letters	Nada encontrado: experimente com menos letras
+Another…	Outro…
+Choose below what to build, or click something on the map to change it	Escolha em baixo o que construir ou clique em algo no mapa para o alterar
+Choose a road below	Escolha uma estrada em baixo
+Click the first corner of the blocks	Clique no primeiro canto dos quarteirões
+Click where their front street ends	Clique onde termina a rua da frente
+Click how deep they go: the streets and junctions are built	Clique até onde vão: as ruas e os cruzamentos são construídos
+Click the middle of the roundabout, then how big it is	Clique no centro da rotunda e depois no tamanho dela
+Click the side of a road: the bay and its stop are built there	Clique na berma de uma estrada: a baía e a paragem são construídas ali
+Tap where it ends. Hold a finger on the map to stop	Toque onde ela termina. Mantenha o dedo no mapa para parar
+Click where it ends. Shift: straight. Right-click: stop	Clique onde ela termina. Shift: reta. Botão direito: parar
+Click where the road starts	Clique onde a estrada começa
+Choose a building below	Escolha um edifício em baixo
+Choose a tree below	Escolha uma árvore em baixo
+Choose what to place below	Escolha em baixo o que colocar
+Drag over the ground to plant the trees	Arraste pelo terreno para plantar as árvores
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	Clique onde fica: vira-se sozinho para a estrada. A roda com Ctrl roda-o
+Click where the slope starts, then where it ends	Clique onde a rampa começa e depois onde termina
+Drag over the ground to shape it	Arraste pelo terreno para o moldar
+Click the shore round, and the first point again to fill it	Clique à volta da margem e de novo no primeiro ponto para encher
+Click along the river, and the last point again to dig it	Clique ao longo do rio e de novo no último ponto para o escavar
+Drag over the ground to dig the water's bed	Arraste pelo terreno para escavar o leito da água
+Drag over the ground to paint it	Arraste pelo terreno para o pintar
+Click an empty square beside the map	Clique num quadrado vazio ao lado do mapa
+Click what is to go. A road goes up to the next junction	Clique no que deve sair. Uma estrada sai até ao próximo cruzamento
+Drag it to move it	Arraste para mover
+All its settings	Todas as suas definições
+Goes to the Advanced mode with it selected	Passa ao modo Avançado com ele selecionado
+Copy the whole folder to here, then open Tramo again:	Copie a pasta inteira para aqui e abra o Tramo de novo:
+How to build	Como construir
+As in a city builder: pick a picture, click on the map.	Como num jogo de construir cidades: escolha uma imagem e clique no mapa.
+Every panel and setting, with the keys of OMSI's editor or of Blender.	Todos os painéis e definições, com as teclas do editor do OMSI ou do Blender.
+Place buildings and trees	Coloque edifícios e árvores
+Add bus stops and a start point	Acrescente paragens de autocarro e um ponto de partida
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	Feito a partir do openMapper, de turbo-devv e dos seus colaboradores. Software livre sob a AGPL-3.0.
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	Editem um mapa em conjunto: um de vocês é o anfitrião, os outros entram. Estradas, objetos, terreno e pintura são partilhados à medida que são feitos; os horários, o tráfego e as descrições ficam com o anfitrião, que também guarda o mapa. Os cruzamentos e tipos de estrada que fizerem vão junto; todos precisam dos mesmos mods instalados.
+Those who join only look on until I let them edit	Quem entra só vê até eu permitir a edição
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	Quem edita pode alterar o mapa inteiro. Ao lado de cada nome diz quem edita e quem só vê.
+The connection broke: joining again…	A ligação caiu: a entrar de novo…
+host	anfitrião
+edits	edita
+looks on	só vê
+Look at where they work	Ver onde a pessoa está a trabalhar
+Take out of the session…	Retirar da sessão…
+Not installed here, so not seen	Não instalado aqui, por isso não se vê
+The map keeps them, and the others see them. Install the mods they belong to and join again.	O mapa mantém-nos e os outros veem-nos. Instale os mods a que pertencem e entre de novo.
+Copy the list	Copiar a lista
+Take out of the session:	Retirar da sessão:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	Esse nome não pode voltar a entrar. Uma palavra-passe nova impede que a pessoa volte com outro nome (opcional).
+New password	Nova palavra-passe

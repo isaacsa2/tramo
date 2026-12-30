@@ -144,7 +144,7 @@ pub(crate) fn pick_picture(ed: &mut SplineEditor, ui: &mut egui::Ui, roots: Opti
     }
     ui.separator();
     if ui.button(icons::labelled(Icon::Folder, tr("Other picture…", "Другая картинка…"))).on_hover_text(tr("Any picture: it is copied into the spline's texture folder", "Любая картинка: она копируется в папку texture сплайна")).clicked() {
-        out = rfd::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["bmp", "dds", "png", "jpg", "jpeg", "tga"]).pick_file();
+        out = crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["bmp", "dds", "png", "jpg", "jpeg", "tga"]).pick_file();
     }
     out
 }

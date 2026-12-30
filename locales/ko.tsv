@@ -6043,3 +6043,85 @@ The pictures are loaded, the terrain heights are not:	이미지는 불러왔지�
 junctions	교차로
 roundabouts	회전교차로
 Design check:	설계 검사:
+The map is saved: choose it in openOMSI	맵을 저장했습니다. openOMSI에서 선택하세요
+openOMSI is not installed on this phone	이 휴대폰에 openOMSI가 설치되어 있지 않습니다
+Back in the session	세션에 다시 들어왔습니다
+The connection broke: joining again. You can go on; it is sent then.	연결이 끊겨 다시 참가하는 중입니다. 계속 작업해도 되며, 나중에 전송됩니다.
+The host lets you look on, not edit	호스트가 보기만 허용하고 편집은 허용하지 않습니다
+The host lets you edit now	이제 호스트가 편집을 허용합니다
+The host took you out of the session. The map stays open; it can be saved as a copy.	호스트가 세션에서 내보냈습니다. 맵은 열린 채로 있으며 사본으로 저장할 수 있습니다.
+The host ended the session. The map stays open; it can be saved as a copy.	호스트가 세션을 끝냈습니다. 맵은 열린 채로 있으며 사본으로 저장할 수 있습니다.
+You have another file of this name; yours stays	같은 이름의 다른 파일이 있어 내 파일을 그대로 둡니다
+has this selected too	님도 이것을 선택했습니다
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	이 맵의 일부 오브젝트와 도로가 여기에 설치되어 있지 않아 보이지 않습니다. 목록은 파일 > 멀티플레이에 있습니다
+Somebody changed the same thing first: your edit was put back	다른 사람이 같은 것을 먼저 바꿔서 내 편집이 되돌려졌습니다
+The host lets you look on, not edit: your edit was put back	호스트가 보기만 허용하여 내 편집이 되돌려졌습니다
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	다른 사람이 같은 지면을 다듬거나 칠한 곳은 그 사람의 것이 남았고, 나머지 내 편집은 반영되었습니다
+The connection to the host was lost	호스트와 연결이 끊겼습니다
+The host took you out of this session	호스트가 이 세션에서 내보냈습니다
+That session is over	그 세션은 끝났습니다
+The newest file is taken	가장 새 파일을 사용합니다
+Put the file into this folder and try again:	파일을 이 폴더에 넣고 다시 시도하세요:
+Click farther away: a block needs at least 20 m	더 멀리 클릭하세요. 블록에는 최소 20 m가 필요합니다
+No street fits there: the grid lies off the map, or on roads already there	그곳에는 도로가 들어가지 않습니다. 격자가 맵 밖이거나 기존 도로 위에 있습니다
+Grid of streets	도로 격자
+A junction goes with its roads: take away one of them	교차로는 도로에 딸려 있습니다. 도로 중 하나를 없애세요
+Land	땅
+Bulldozer	불도저
+Easy	쉬움
+Advanced	고급
+Click beside the map to add a piece of land, 300 × 300 m.	맵 옆을 클릭하면 300 × 300 m 땅이 추가됩니다.
+Land all round the map	맵 둘레 전체에 땅 추가
+One by one	하나씩
+Block	블록
+Nothing of this kind in the content yet: try another group, or import some	아직 이런 종류의 콘텐츠가 없습니다. 다른 그룹을 보거나 가져오세요
+Nothing found: try fewer letters	찾지 못했습니다. 글자 수를 줄여 보세요
+Another…	다른 것…
+Choose below what to build, or click something on the map to change it	아래에서 지을 것을 고르거나, 맵에 있는 것을 클릭해 바꾸세요
+Choose a road below	아래에서 도로를 고르세요
+Click the first corner of the blocks	블록의 첫 모서리를 클릭하세요
+Click where their front street ends	앞쪽 도로가 끝나는 곳을 클릭하세요
+Click how deep they go: the streets and junctions are built	깊이를 클릭하면 도로와 교차로가 지어집니다
+Click the middle of the roundabout, then how big it is	로터리의 중심, 그다음 크기를 클릭하세요
+Click the side of a road: the bay and its stop are built there	도로 옆을 클릭하면 그곳에 정차대와 정류장이 지어집니다
+Tap where it ends. Hold a finger on the map to stop	끝나는 곳을 탭하세요. 맵을 길게 누르면 멈춥니다
+Click where it ends. Shift: straight. Right-click: stop	끝나는 곳을 클릭하세요. Shift: 직선. 오른쪽 클릭: 멈춤
+Click where the road starts	도로가 시작되는 곳을 클릭하세요
+Choose a building below	아래에서 건물을 고르세요
+Choose a tree below	아래에서 나무를 고르세요
+Choose what to place below	아래에서 놓을 것을 고르세요
+Drag over the ground to plant the trees	지면을 드래그해 나무를 심으세요
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	놓을 곳을 클릭하면 저절로 도로 쪽을 향합니다. Ctrl + 휠로 돌립니다
+Click where the slope starts, then where it ends	경사가 시작되는 곳, 그다음 끝나는 곳을 클릭하세요
+Drag over the ground to shape it	지면을 드래그해 모양을 다듬으세요
+Click the shore round, and the first point again to fill it	물가를 따라 클릭하고 첫 점을 다시 클릭하면 채워집니다
+Click along the river, and the last point again to dig it	강을 따라 클릭하고 마지막 점을 다시 클릭하면 파입니다
+Drag over the ground to dig the water's bed	지면을 드래그해 물바닥을 파세요
+Drag over the ground to paint it	지면을 드래그해 칠하세요
+Click an empty square beside the map	맵 옆의 빈 칸을 클릭하세요
+Click what is to go. A road goes up to the next junction	없앨 것을 클릭하세요. 도로는 다음 교차로까지 없어집니다
+Drag it to move it	드래그해 옮기기
+All its settings	모든 설정
+Goes to the Advanced mode with it selected	이것을 선택한 채 고급 모드로 갑니다
+Copy the whole folder to here, then open Tramo again:	폴더 전체를 여기에 복사한 뒤 Tramo를 다시 여세요:
+How to build	짓는 방법
+As in a city builder: pick a picture, click on the map.	도시 건설 게임처럼 그림을 고르고 맵을 클릭합니다.
+Every panel and setting, with the keys of OMSI's editor or of Blender.	모든 패널과 설정, OMSI 편집기나 Blender의 키를 사용합니다.
+Place buildings and trees	건물과 나무 놓기
+Add bus stops and a start point	버스 정류장과 출발점 추가하기
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	turbo-devv와 기여자들의 openMapper로 만들었습니다. AGPL-3.0 자유 소프트웨어입니다.
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	맵 하나를 함께 편집합니다. 한 사람이 호스트가 되고 나머지가 참가합니다. 도로, 오브젝트, 지면, 칠은 바로 공유되고, 시간표, 교통, 설명은 호스트의 것이며 맵도 호스트가 저장합니다. 만든 교차로와 도로 종류도 함께 전송됩니다. 모두 같은 모드를 설치해야 합니다.
+Those who join only look on until I let them edit	참가자는 내가 편집을 허용할 때까지 보기만 합니다
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	편집하는 사람은 맵 전체를 바꿀 수 있습니다. 이름 옆에서 누가 편집하고 누가 보기만 하는지 정합니다.
+The connection broke: joining again…	연결이 끊겨 다시 참가하는 중…
+host	호스트
+edits	편집
+looks on	보기만
+Look at where they work	작업 중인 곳 보기
+Take out of the session…	세션에서 내보내기…
+Not installed here, so not seen	여기에 설치되지 않아 보이지 않음
+The map keeps them, and the others see them. Install the mods they belong to and join again.	맵에는 남아 있고 다른 사람들에게는 보입니다. 해당 모드를 설치하고 다시 참가하세요.
+Copy the list	목록 복사
+Take out of the session:	세션에서 내보내기:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	그 이름으로는 다시 참가할 수 없습니다. 새 비밀번호를 쓰면 다른 이름으로 돌아오는 것도 막습니다(선택).
+New password	새 비밀번호

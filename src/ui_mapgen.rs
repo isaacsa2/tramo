@@ -108,7 +108,7 @@ impl MapgenUi {
                     ui.spinner();
                 }
                 if ui.button(tr("Open a file (.osm, .json)…", "Открыть файл (.osm, .json)…")).clicked() {
-                    if let Some(p) = rfd::FileDialog::new().add_filter("OpenStreetMap", &["osm", "xml", "json"]).pick_file() {
+                    if let Some(p) = crate::dialogs::FileDialog::new().add_filter("OpenStreetMap", &["osm", "xml", "json"]).pick_file() {
                         self.load_file(p);
                     }
                 }

@@ -6043,3 +6043,85 @@ The pictures are loaded, the terrain heights are not:	A képek betöltődtek, a 
 junctions	kereszteződések
 roundabouts	körforgalmak
 Design check:	Terv ellenőrzése:
+The map is saved: choose it in openOMSI	A térkép mentve: válaszd ki az openOMSI-ban
+openOMSI is not installed on this phone	Az openOMSI nincs telepítve ezen a telefonon
+Back in the session	Újra a munkamenetben
+The connection broke: joining again. You can go on; it is sent then.	A kapcsolat megszakadt: újracsatlakozás. Folytathatod; utána elküldjük.
+The host lets you look on, not edit	A hoszt nézni enged, szerkeszteni nem
+The host lets you edit now	A hoszt most már enged szerkeszteni
+The host took you out of the session. The map stays open; it can be saved as a copy.	A hoszt kivett a munkamenetből. A térkép nyitva marad; másolatként menthető.
+The host ended the session. The map stays open; it can be saved as a copy.	A hoszt befejezte a munkamenetet. A térkép nyitva marad; másolatként menthető.
+You have another file of this name; yours stays	Van egy másik ilyen nevű fájlod; a tiéd marad
+has this selected too	is kijelölte ezt
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	A térkép néhány objektuma és útja itt nincs telepítve: nem látod őket. A lista: Fájl > Többjátékos
+Somebody changed the same thing first: your edit was put back	Valaki előbb változtatta meg ugyanezt: a módosításod visszaállt
+The host lets you look on, not edit: your edit was put back	A hoszt nézni enged, szerkeszteni nem: a módosításod visszaállt
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	Ahol valaki ugyanazt a talajt formálta vagy festette, az övé maradt; a módosításod többi része bekerült
+The connection to the host was lost	A kapcsolat a hoszttal megszakadt
+The host took you out of this session	A hoszt kivett ebből a munkamenetből
+That session is over	Ez a munkamenet véget ért
+The newest file is taken	A legújabb fájlt használjuk
+Put the file into this folder and try again:	Tedd a fájlt ebbe a mappába, és próbáld újra:
+Click farther away: a block needs at least 20 m	Kattints távolabb: egy háztömbhöz legalább 20 m kell
+No street fits there: the grid lies off the map, or on roads already there	Oda nem fér utca: a rács a térképen kívül vagy meglévő utakon fekszik
+Grid of streets	Utcarács
+A junction goes with its roads: take away one of them	A csomópont az útjaihoz tartozik: vedd ki az egyiket
+Land	Terület
+Bulldozer	Buldózer
+Easy	Egyszerű
+Advanced	Haladó
+Click beside the map to add a piece of land, 300 × 300 m.	Kattints a térkép mellé egy 300 × 300 m-es terület hozzáadásához.
+Land all round the map	Terület a térkép körül mindenhol
+One by one	Egyenként
+Block	Háztömb
+Nothing of this kind in the content yet: try another group, or import some	Ilyen még nincs a tartalmak között: próbálj másik csoportot, vagy importálj
+Nothing found: try fewer letters	Nincs találat: próbáld kevesebb betűvel
+Another…	Másik…
+Choose below what to build, or click something on the map to change it	Válaszd ki lent, mit építesz, vagy kattints valamire a térképen a módosításához
+Choose a road below	Válassz lent egy utat
+Click the first corner of the blocks	Kattints a háztömbök első sarkára
+Click where their front street ends	Kattints oda, ahol az elülső utcájuk véget ér
+Click how deep they go: the streets and junctions are built	Kattints, milyen mélyek legyenek: az utcák és csomópontok megépülnek
+Click the middle of the roundabout, then how big it is	Kattints a körforgalom közepére, majd a méretére
+Click the side of a road: the bay and its stop are built there	Kattints az út szélére: ott épül meg az öböl és a megálló
+Tap where it ends. Hold a finger on the map to stop	Koppints oda, ahol véget ér. Tartsd az ujjad a térképen a befejezéshez
+Click where it ends. Shift: straight. Right-click: stop	Kattints oda, ahol véget ér. Shift: egyenes. Jobb gomb: befejezés
+Click where the road starts	Kattints oda, ahol az út kezdődik
+Choose a building below	Válassz lent egy épületet
+Choose a tree below	Válassz lent egy fát
+Choose what to place below	Válaszd ki lent, mit helyezel el
+Drag over the ground to plant the trees	Húzd végig a talajon a fák ültetéséhez
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	Kattints a helyére: magától az út felé fordul. A görgő Ctrl-lal forgatja
+Click where the slope starts, then where it ends	Kattints oda, ahol a lejtés kezdődik, majd ahol véget ér
+Drag over the ground to shape it	Húzd végig a talajon a formálásához
+Click the shore round, and the first point again to fill it	Kattints végig a parton, majd újra az első pontra a feltöltéshez
+Click along the river, and the last point again to dig it	Kattints végig a folyón, majd újra az utolsó pontra a kiásásához
+Drag over the ground to dig the water's bed	Húzd végig a talajon a meder kiásásához
+Drag over the ground to paint it	Húzd végig a talajon a festéséhez
+Click an empty square beside the map	Kattints egy üres négyzetre a térkép mellett
+Click what is to go. A road goes up to the next junction	Kattints arra, aminek mennie kell. Az út a következő csomópontig tűnik el
+Drag it to move it	Húzd az áthelyezéshez
+All its settings	Minden beállítása
+Goes to the Advanced mode with it selected	Átvált a haladó módba, ezzel kijelölve
+Copy the whole folder to here, then open Tramo again:	Másold ide az egész mappát, majd nyisd meg újra a Tramót:
+How to build	Hogyan építs
+As in a city builder: pick a picture, click on the map.	Mint egy városépítő játékban: válassz egy képet, kattints a térképre.
+Every panel and setting, with the keys of OMSI's editor or of Blender.	Minden panel és beállítás, az OMSI szerkesztőjének vagy a Blendernek a billentyűivel.
+Place buildings and trees	Helyezz el épületeket és fákat
+Add bus stops and a start point	Adj hozzá buszmegállókat és egy kezdőpontot
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	Az openMapperből készült, amelyet turbo-devv és közreműködői írtak. Szabad szoftver, AGPL-3.0.
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	Szerkesszetek együtt egy térképet: egyikőtök a hoszt, a többiek csatlakoznak. Az utak, objektumok, a talaj és a festés azonnal megosztásra kerül; a menetrend, a forgalom és a leírások a hosztnál maradnak, és ő menti a térképet. Az általatok készített csomópontok és úttípusok is átmennek; mindenkinek ugyanazok a modok kellenek.
+Those who join only look on until I let them edit	Aki csatlakozik, csak néz, amíg nem engedem szerkeszteni
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	Aki szerkeszt, az egész térképet módosíthatja. Minden név mellett megadod, ki szerkeszt és ki néz csak.
+The connection broke: joining again…	A kapcsolat megszakadt: újracsatlakozás…
+host	hoszt
+edits	szerkeszt
+looks on	néz
+Look at where they work	Megnézem, hol dolgozik
+Take out of the session…	Kivétel a munkamenetből…
+Not installed here, so not seen	Itt nincs telepítve, ezért nem látszik
+The map keeps them, and the others see them. Install the mods they belong to and join again.	A térkép megőrzi őket, és a többiek látják. Telepítsd a hozzájuk tartozó modokat, és csatlakozz újra.
+Copy the list	Lista másolása
+Take out of the session:	Kivétel a munkamenetből:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	Ez a név nem csatlakozhat újra. Egy új jelszó megakadályozza a visszatérést más néven (nem kötelező).
+New password	Új jelszó

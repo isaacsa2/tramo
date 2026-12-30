@@ -40,7 +40,7 @@ pub fn window(ctx: &egui::Context, c: &mut Collab, ed: &mut Editor) {
 fn start(ui: &mut egui::Ui, c: &mut Collab, ed: &mut Editor) {
     if let Some(doc) = ed.doc.as_mut() {
         if ui.button(icons::labelled(Icon::Backup, tr("Recover a conflicting edit…", "Восстановить конфликтующую правку…"))).clicked() {
-            if let Some(path) = rfd::FileDialog::new().set_directory(doc.dir.join("openMapper").join("conflicts")).add_filter("openMapper recovery", &["json"]).pick_file() {
+            if let Some(path) = crate::dialogs::FileDialog::new().set_directory(doc.dir.join("openMapper").join("conflicts")).add_filter("openMapper recovery", &["json"]).pick_file() {
                 match crate::collab::recovery::restore(&path, doc, &mut ed.history) {
                     Ok(()) => {
                         ed.selected = None;

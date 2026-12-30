@@ -6043,3 +6043,85 @@ The pictures are loaded, the terrain heights are not:	Đã tải ảnh, chưa t�
 junctions	giao lộ
 roundabouts	bùng binh
 Design check:	Kiểm tra thiết kế:
+The map is saved: choose it in openOMSI	Đã lưu bản đồ: hãy chọn nó trong openOMSI
+openOMSI is not installed on this phone	openOMSI chưa được cài trên điện thoại này
+Back in the session	Đã trở lại phiên
+The connection broke: joining again. You can go on; it is sent then.	Mất kết nối: đang vào lại. Bạn có thể làm tiếp; sẽ gửi sau.
+The host lets you look on, not edit	Chủ phòng cho bạn xem, không cho sửa
+The host lets you edit now	Chủ phòng nay cho bạn sửa
+The host took you out of the session. The map stays open; it can be saved as a copy.	Chủ phòng đã đưa bạn ra khỏi phiên. Bản đồ vẫn mở; có thể lưu thành bản sao.
+The host ended the session. The map stays open; it can be saved as a copy.	Chủ phòng đã kết thúc phiên. Bản đồ vẫn mở; có thể lưu thành bản sao.
+You have another file of this name; yours stays	Bạn có tệp khác cùng tên; tệp của bạn được giữ
+has this selected too	cũng đang chọn cái này
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	Một số vật thể và đường của bản đồ này chưa được cài ở đây: bạn không thấy chúng. Danh sách ở Tệp > Nhiều người chơi
+Somebody changed the same thing first: your edit was put back	Có người đã đổi cùng thứ đó trước: thay đổi của bạn bị hoàn lại
+The host lets you look on, not edit: your edit was put back	Chủ phòng cho bạn xem, không cho sửa: thay đổi của bạn bị hoàn lại
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	Chỗ người khác đã nặn hoặc sơn cùng mặt đất thì giữ của họ; phần còn lại của bạn đã được nhận
+The connection to the host was lost	Mất kết nối tới chủ phòng
+The host took you out of this session	Chủ phòng đã đưa bạn ra khỏi phiên này
+That session is over	Phiên đó đã kết thúc
+The newest file is taken	Dùng tệp mới nhất
+Put the file into this folder and try again:	Đặt tệp vào thư mục này rồi thử lại:
+Click farther away: a block needs at least 20 m	Nhấp xa hơn: một ô phố cần ít nhất 20 m
+No street fits there: the grid lies off the map, or on roads already there	Không có phố nào vừa ở đó: lưới nằm ngoài bản đồ hoặc đè lên đường đã có
+Grid of streets	Lưới phố
+A junction goes with its roads: take away one of them	Nút giao đi cùng các đường của nó: hãy bỏ một đường
+Land	Đất
+Bulldozer	Máy ủi
+Easy	Dễ
+Advanced	Nâng cao
+Click beside the map to add a piece of land, 300 × 300 m.	Nhấp cạnh bản đồ để thêm một mảnh đất 300 × 300 m.
+Land all round the map	Thêm đất quanh bản đồ
+One by one	Từng cái một
+Block	Ô phố
+Nothing of this kind in the content yet: try another group, or import some	Chưa có loại này trong nội dung: thử nhóm khác hoặc nhập thêm
+Nothing found: try fewer letters	Không tìm thấy gì: thử ít chữ hơn
+Another…	Khác…
+Choose below what to build, or click something on the map to change it	Chọn thứ cần xây bên dưới, hoặc nhấp vào thứ gì đó trên bản đồ để đổi
+Choose a road below	Chọn một con đường bên dưới
+Click the first corner of the blocks	Nhấp góc đầu tiên của các ô phố
+Click where their front street ends	Nhấp nơi phố phía trước kết thúc
+Click how deep they go: the streets and junctions are built	Nhấp độ sâu: phố và nút giao sẽ được xây
+Click the middle of the roundabout, then how big it is	Nhấp tâm vòng xuyến, rồi độ lớn của nó
+Click the side of a road: the bay and its stop are built there	Nhấp bên lề đường: vịnh dừng và trạm được xây ở đó
+Tap where it ends. Hold a finger on the map to stop	Chạm nơi nó kết thúc. Giữ ngón tay trên bản đồ để dừng
+Click where it ends. Shift: straight. Right-click: stop	Nhấp nơi nó kết thúc. Shift: thẳng. Nhấp phải: dừng
+Click where the road starts	Nhấp nơi đường bắt đầu
+Choose a building below	Chọn một tòa nhà bên dưới
+Choose a tree below	Chọn một cái cây bên dưới
+Choose what to place below	Chọn thứ cần đặt bên dưới
+Drag over the ground to plant the trees	Kéo trên mặt đất để trồng cây
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	Nhấp chỗ đặt: nó tự quay về phía đường. Con lăn với Ctrl để xoay
+Click where the slope starts, then where it ends	Nhấp nơi dốc bắt đầu, rồi nơi kết thúc
+Drag over the ground to shape it	Kéo trên mặt đất để nặn địa hình
+Click the shore round, and the first point again to fill it	Nhấp quanh bờ, rồi nhấp lại điểm đầu để đổ nước
+Click along the river, and the last point again to dig it	Nhấp dọc sông, rồi nhấp lại điểm cuối để đào
+Drag over the ground to dig the water's bed	Kéo trên mặt đất để đào lòng nước
+Drag over the ground to paint it	Kéo trên mặt đất để sơn
+Click an empty square beside the map	Nhấp một ô trống cạnh bản đồ
+Click what is to go. A road goes up to the next junction	Nhấp thứ cần bỏ. Đường được bỏ tới nút giao kế tiếp
+Drag it to move it	Kéo để di chuyển
+All its settings	Mọi thiết lập của nó
+Goes to the Advanced mode with it selected	Sang chế độ Nâng cao với mục này đang chọn
+Copy the whole folder to here, then open Tramo again:	Chép cả thư mục vào đây, rồi mở lại Tramo:
+How to build	Cách xây
+As in a city builder: pick a picture, click on the map.	Như trò chơi xây thành phố: chọn hình, nhấp lên bản đồ.
+Every panel and setting, with the keys of OMSI's editor or of Blender.	Mọi bảng và thiết lập, với phím của trình sửa OMSI hoặc của Blender.
+Place buildings and trees	Đặt nhà và cây
+Add bus stops and a start point	Thêm trạm xe buýt và điểm xuất phát
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	Làm từ openMapper của turbo-devv và những người đóng góp. Phần mềm tự do theo AGPL-3.0.
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	Cùng sửa một bản đồ: một người làm chủ phòng, những người khác vào. Đường, vật thể, mặt đất và sơn được chia sẻ ngay; thời gian biểu, giao thông và mô tả thuộc chủ phòng, người cũng lưu bản đồ. Nút giao và loại đường bạn làm được gửi kèm; mọi người cần cài cùng các mod.
+Those who join only look on until I let them edit	Người vào chỉ xem cho tới khi tôi cho sửa
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	Người sửa có thể đổi cả bản đồ. Cạnh mỗi tên, bạn định ai sửa và ai chỉ xem.
+The connection broke: joining again…	Mất kết nối: đang vào lại…
+host	chủ phòng
+edits	sửa
+looks on	chỉ xem
+Look at where they work	Xem nơi họ đang làm
+Take out of the session…	Đưa ra khỏi phiên…
+Not installed here, so not seen	Chưa cài ở đây nên không thấy
+The map keeps them, and the others see them. Install the mods they belong to and join again.	Bản đồ vẫn giữ chúng và người khác thấy chúng. Cài các mod chứa chúng rồi vào lại.
+Copy the list	Chép danh sách
+Take out of the session:	Đưa ra khỏi phiên:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	Tên đó không thể vào lại. Mật khẩu mới ngăn họ trở lại bằng tên khác (tùy chọn).
+New password	Mật khẩu mới

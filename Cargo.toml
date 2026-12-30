@@ -49,7 +49,6 @@ anyhow = "1"
 libc = "0.2"
 log = "0.4"
 env_logger = "0.11"
-rfd = "0.18"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
@@ -84,6 +83,25 @@ mlua = { version = "0.12", features = ["lua54", "vendored", "serialize"] }
 # compiled map scripts (.oop, Lua or Rust): the compiler of the openOMSI Development Tools
 oopc = { git = "https://github.com/openOMSI-org/openOMSI-Development-Tools", rev = "433930ba365833b70724c3f648c92fb24f3f1875" }
 oop-format = { git = "https://github.com/openOMSI-org/openOMSI-Development-Tools", rev = "433930ba365833b70724c3f648c92fb24f3f1875" }
+
+# the desktop's file dialogs (a phone has none that can be waited for: src/dialogs.rs)
+[target.'cfg(not(target_os = "android"))'.dependencies]
+rfd = "0.18"
+
+[target.'cfg(target_os = "android")'.dependencies]
+winit = { version = "0.30", features = ["android-native-activity"] }
+jni = "0.21"
+
+[features]
+# the library Android's NativeActivity loads (tools/package-android.sh)
+android = []
+
+# (the same program as a library; an example, so that nothing else builds it)
+[[example]]
+name = "tramo_android"
+path = "src/main.rs"
+crate-type = ["cdylib"]
+required-features = ["android"]
 
 [build-dependencies]
 embed-resource = "3"

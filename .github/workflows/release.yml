@@ -1,4 +1,4 @@
-# Builds Tramo for Windows, macOS and Linux, each for x64 and ARM64, with the
+# Builds Tramo for Windows, macOS and Linux, each for x64 and ARM64, and for Android, with the
 # tools/package-* scripts. A tag v<version> publishes the packages as that release on GitHub, with
 # the notes of that version from CHANGELOG.md (Windows also gets a setup.exe, macOS a .dmg); run by hand, the packages are only kept with the run.
 name: Release
@@ -65,6 +65,10 @@ jobs:
             os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
             run: sh tools/package-linux.sh
+          - name: android
+            os: ubuntu-latest
+            target: aarch64-linux-android
+            run: sh tools/package-android.sh
     name: package (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
     steps:
@@ -88,6 +92,17 @@ jobs:
             choco install nsis -y --no-progress || sleep 30
           done
           echo "C:\\Program Files (x86)\\NSIS" >> "$GITHUB_PATH"
+      # (the key an update must be signed with to install over the last version)
+      - name: Android signing key
+        if: matrix.name == 'android'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          [ -n "$KEYSTORE_B64" ] || { echo "::warning::no ANDROID_KEYSTORE_B64: signed with a key for tests, a later version will not install over it"; exit 0; }
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/tramo.keystore"
+          echo "ANDROID_KEYSTORE=$RUNNER_TEMP/tramo.keystore" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
       - run: ${{ matrix.run }}
       - name: Installer installs and uninstalls
         if: matrix.name == 'windows-x64'
@@ -113,6 +128,7 @@ jobs:
             target/package/*.tar.gz
             target/package/*-setup.exe
             target/package/*.dmg
+            dist/*.apk
           if-no-files-found: error
 
   release:
@@ -142,24 +158,3 @@ jobs:
           body_path: notes.md
           files: packages/*
           fail_on_unmatched_files: true
-
-  readme:
-    # the download table in README.md names the files of the latest release
-    needs: release
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: main
-      - name: Point the README at this release
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          sed -i -E "s/Tramo-[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?-(windows|macos|linux)/Tramo-${version}-\2/g" README.md
-          if git diff --quiet; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "README: downloads of ${version}"
-          git pull --rebase origin main
-          git push origin main

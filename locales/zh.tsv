@@ -6039,3 +6039,85 @@ The pictures are loaded, the terrain heights are not:	图片已加载，地形�
 junctions	路口
 roundabouts	环岛
 Design check:	设计检查：
+The map is saved: choose it in openOMSI	地图已保存：请在 openOMSI 中选择它
+openOMSI is not installed on this phone	此手机未安装 openOMSI
+Back in the session	已回到会话
+The connection broke: joining again. You can go on; it is sent then.	连接已断开：正在重新加入。你可以继续，之后会发送。
+The host lets you look on, not edit	主机只允许你查看，不能编辑
+The host lets you edit now	主机现在允许你编辑
+The host took you out of the session. The map stays open; it can be saved as a copy.	主机已将你移出会话。地图仍保持打开，可另存为副本。
+The host ended the session. The map stays open; it can be saved as a copy.	主机已结束会话。地图仍保持打开，可另存为副本。
+You have another file of this name; yours stays	你已有另一个同名文件；保留你的文件
+has this selected too	也选中了此项
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	此地图的部分物体和道路未在这里安装，因此你看不到。列表见 文件 > 多人模式
+Somebody changed the same thing first: your edit was put back	有人先更改了同一处：你的编辑已还原
+The host lets you look on, not edit: your edit was put back	主机只允许你查看，不能编辑：你的编辑已还原
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	他人塑形或涂绘过的同一地面保留其结果；你的其余编辑已生效
+The connection to the host was lost	与主机的连接已断开
+The host took you out of this session	主机已将你移出此会话
+That session is over	该会话已结束
+The newest file is taken	已使用最新的文件
+Put the file into this folder and try again:	请将文件放入此文件夹后重试：
+Click farther away: a block needs at least 20 m	请点击更远处：街区至少需要 20 米
+No street fits there: the grid lies off the map, or on roads already there	那里放不下街道：网格在地图之外，或压在已有道路上
+Grid of streets	街道网格
+A junction goes with its roads: take away one of them	路口随道路而存在：请移除其中一条道路
+Land	土地
+Bulldozer	推土机
+Easy	简单
+Advanced	高级
+Click beside the map to add a piece of land, 300 × 300 m.	点击地图旁边可添加一块 300 × 300 米的土地。
+Land all round the map	在地图四周添加土地
+One by one	逐个
+Block	街区
+Nothing of this kind in the content yet: try another group, or import some	内容中还没有此类项目：试试其他分组，或导入一些
+Nothing found: try fewer letters	未找到：请减少输入的字
+Another…	其他…
+Choose below what to build, or click something on the map to change it	在下方选择要建造的内容，或点击地图上的项目进行更改
+Choose a road below	在下方选择道路
+Click the first corner of the blocks	点击街区的第一个角
+Click where their front street ends	点击前侧街道的终点
+Click how deep they go: the streets and junctions are built	点击街区的深度：街道和路口会自动建成
+Click the middle of the roundabout, then how big it is	点击环岛中心，再点击其大小
+Click the side of a road: the bay and its stop are built there	点击道路一侧：港湾和站点会建在那里
+Tap where it ends. Hold a finger on the map to stop	轻触终点。长按地图可停止
+Click where it ends. Shift: straight. Right-click: stop	点击终点。Shift：直线。右键：停止
+Click where the road starts	点击道路起点
+Choose a building below	在下方选择建筑
+Choose a tree below	在下方选择树木
+Choose what to place below	在下方选择要放置的内容
+Drag over the ground to plant the trees	在地面上拖动以种树
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	点击放置位置：它会自动朝向道路。Ctrl + 滚轮可旋转
+Click where the slope starts, then where it ends	点击坡的起点，再点击终点
+Drag over the ground to shape it	在地面上拖动以塑形
+Click the shore round, and the first point again to fill it	沿岸边点击，再次点击第一个点即可注水
+Click along the river, and the last point again to dig it	沿河流点击，再次点击最后一个点即可开挖
+Drag over the ground to dig the water's bed	在地面上拖动以挖掘水底
+Drag over the ground to paint it	在地面上拖动以涂绘
+Click an empty square beside the map	点击地图旁边的空白方格
+Click what is to go. A road goes up to the next junction	点击要移除的内容。道路会移除到下一个路口
+Drag it to move it	拖动以移动
+All its settings	它的全部设置
+Goes to the Advanced mode with it selected	选中此项并进入高级模式
+Copy the whole folder to here, then open Tramo again:	请将整个文件夹复制到这里，然后重新打开 Tramo：
+How to build	建造方式
+As in a city builder: pick a picture, click on the map.	像城市建造游戏一样：选一张图，点击地图。
+Every panel and setting, with the keys of OMSI's editor or of Blender.	所有面板和设置，使用 OMSI 编辑器或 Blender 的按键。
+Place buildings and trees	放置建筑和树木
+Add bus stops and a start point	添加公交站和起点
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	基于 turbo-devv 及贡献者的 openMapper 制作。采用 AGPL-3.0 的自由软件。
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	一起编辑同一张地图：一人做主机，其他人加入。道路、物体、地面和涂绘即时共享；时刻表、交通和说明归主机所有，地图也由主机保存。你们制作的路口和道路类型会一并发送；每个人都需要安装相同的模组。
+Those who join only look on until I let them edit	加入者只能查看，直到我允许编辑
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	编辑者可以更改整张地图。你可以在每个名字旁设定谁能编辑、谁只能查看。
+The connection broke: joining again…	连接已断开：正在重新加入…
+host	主机
+edits	可编辑
+looks on	仅查看
+Look at where they work	查看其工作位置
+Take out of the session…	移出会话…
+Not installed here, so not seen	未在此安装，因此看不到
+The map keeps them, and the others see them. Install the mods they belong to and join again.	地图会保留它们，其他人能看到。请安装所属的模组后重新加入。
+Copy the list	复制列表
+Take out of the session:	移出会话：
+That name cannot join again. A new password keeps them from coming back under another one (optional).	该名字无法再次加入。设置新密码可防止其换名回来（可选）。
+New password	新密码

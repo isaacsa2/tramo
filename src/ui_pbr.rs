@@ -83,7 +83,7 @@ impl PbrWindow {
                     }
                 });
                 if ui.button(icons::labelled(Icon::Open, tr("Own picture…", "Своя картинка…"))).clicked() {
-                    if let Some(f) = rfd::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds"]).pick_file() {
+                    if let Some(f) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds"]).pick_file() {
                         self.textures.push(f.clone());
                         pick = Some(f);
                     }

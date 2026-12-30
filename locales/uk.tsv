@@ -6041,3 +6041,85 @@ The pictures are loaded, the terrain heights are not:	Знімки завант�
 junctions	перехрестя
 roundabouts	кільця
 Design check:	Перевірка проєкту:
+The map is saved: choose it in openOMSI	Карту збережено: виберіть її в openOMSI
+openOMSI is not installed on this phone	openOMSI не встановлено на цьому телефоні
+Back in the session	Знову в сеансі
+The connection broke: joining again. You can go on; it is sent then.	Зв'язок обірвався: приєднуємося знову. Можна продовжувати, усе надішлеться потім.
+The host lets you look on, not edit	Хост дозволяє дивитися, але не редагувати
+The host lets you edit now	Тепер хост дозволяє редагувати
+The host took you out of the session. The map stays open; it can be saved as a copy.	Хост вилучив вас із сеансу. Карта лишається відкритою, її можна зберегти як копію.
+The host ended the session. The map stays open; it can be saved as a copy.	Хост завершив сеанс. Карта лишається відкритою, її можна зберегти як копію.
+You have another file of this name; yours stays	У вас є інший файл із цією назвою; ваш лишається
+has this selected too	теж вибрав(-ла) це
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	Деякі об'єкти й дороги цієї карти тут не встановлені: ви їх не бачите. Список у меню Файл > Спільне редагування
+Somebody changed the same thing first: your edit was put back	Хтось змінив те саме раніше: вашу правку скасовано
+The host lets you look on, not edit: your edit was put back	Хост дозволяє дивитися, але не редагувати: вашу правку скасовано
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	Де хтось змінив або пофарбував ту саму землю, лишилося чуже; решту вашої правки прийнято
+The connection to the host was lost	Зв'язок із хостом втрачено
+The host took you out of this session	Хост вилучив вас із цього сеансу
+That session is over	Цей сеанс завершено
+The newest file is taken	Узято найновіший файл
+Put the file into this folder and try again:	Покладіть файл у цю папку й спробуйте ще раз:
+Click farther away: a block needs at least 20 m	Клацніть далі: кварталу потрібно щонайменше 20 м
+No street fits there: the grid lies off the map, or on roads already there	Там не вміститься жодна вулиця: сітка виходить за карту або лежить на наявних дорогах
+Grid of streets	Сітка вулиць
+A junction goes with its roads: take away one of them	Перехрестя належить своїм дорогам: приберіть одну з них
+Land	Земля
+Bulldozer	Бульдозер
+Easy	Простий
+Advanced	Розширений
+Click beside the map to add a piece of land, 300 × 300 m.	Клацніть поруч із картою, щоб додати ділянку землі 300 × 300 м.
+Land all round the map	Земля навколо всієї карти
+One by one	По одному
+Block	Квартал
+Nothing of this kind in the content yet: try another group, or import some	У контенті ще немає нічого такого: спробуйте іншу групу або імпортуйте
+Nothing found: try fewer letters	Нічого не знайдено: спробуйте менше літер
+Another…	Інше…
+Choose below what to build, or click something on the map to change it	Виберіть унизу, що будувати, або клацніть щось на карті, щоб змінити
+Choose a road below	Виберіть дорогу внизу
+Click the first corner of the blocks	Клацніть перший кут кварталів
+Click where their front street ends	Клацніть, де закінчується їхня передня вулиця
+Click how deep they go: the streets and junctions are built	Клацніть, наскільки глибокі квартали: вулиці й перехрестя збудуються
+Click the middle of the roundabout, then how big it is	Клацніть середину кільця, потім його розмір
+Click the side of a road: the bay and its stop are built there	Клацніть край дороги: там збудуються кишеня й зупинка
+Tap where it ends. Hold a finger on the map to stop	Торкніться, де вона закінчується. Утримуйте палець на карті, щоб зупинити
+Click where it ends. Shift: straight. Right-click: stop	Клацніть, де вона закінчується. Shift: прямо. Права кнопка: зупинити
+Click where the road starts	Клацніть, де починається дорога
+Choose a building below	Виберіть будівлю внизу
+Choose a tree below	Виберіть дерево внизу
+Choose what to place below	Виберіть унизу, що поставити
+Drag over the ground to plant the trees	Ведіть по землі, щоб посадити дерева
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	Клацніть місце: об'єкт сам повернеться до дороги. Коліщатко з Ctrl повертає його
+Click where the slope starts, then where it ends	Клацніть, де починається ухил, потім де він закінчується
+Drag over the ground to shape it	Ведіть по землі, щоб змінити її форму
+Click the shore round, and the first point again to fill it	Клацайте вздовж берега і знову першу точку, щоб заповнити
+Click along the river, and the last point again to dig it	Клацайте вздовж річки і знову останню точку, щоб викопати її
+Drag over the ground to dig the water's bed	Ведіть по землі, щоб викопати дно
+Drag over the ground to paint it	Ведіть по землі, щоб пофарбувати її
+Click an empty square beside the map	Клацніть порожній квадрат поруч із картою
+Click what is to go. A road goes up to the next junction	Клацніть те, що треба прибрати. Дорога прибирається до наступного перехрестя
+Drag it to move it	Перетягніть, щоб перемістити
+All its settings	Усі налаштування
+Goes to the Advanced mode with it selected	Переходить у розширений режим із цим об'єктом
+Copy the whole folder to here, then open Tramo again:	Скопіюйте всю папку сюди й відкрийте Tramo знову:
+How to build	Як будувати
+As in a city builder: pick a picture, click on the map.	Як у містобудівній грі: виберіть картинку й клацніть на карті.
+Every panel and setting, with the keys of OMSI's editor or of Blender.	Усі панелі й налаштування, з клавішами редактора OMSI або Blender.
+Place buildings and trees	Поставте будівлі й дерева
+Add bus stops and a start point	Додайте зупинки й точку старту
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	Зроблено на основі openMapper від turbo-devv та учасників. Вільна програма за ліцензією AGPL-3.0.
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	Редагуйте одну карту разом: один із вас хост, решта приєднується. Дороги, об'єкти, земля й фарба передаються одразу; розклад, рух і описи лишаються за хостом, він же зберігає карту. Зроблені вами перехрестя й типи доріг передаються також; усім потрібні однакові моди.
+Those who join only look on until I let them edit	Хто приєднується, лише дивиться, доки я не дозволю редагувати
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	Хто редагує, може змінити всю карту. Поруч із кожним ім'ям ви визначаєте, хто редагує, а хто лише дивиться.
+The connection broke: joining again…	Зв'язок обірвався: приєднуємося знову…
+host	хост
+edits	редагує
+looks on	дивиться
+Look at where they work	Подивитися, де працює учасник
+Take out of the session…	Вилучити із сеансу…
+Not installed here, so not seen	Не встановлено тут, тому не видно
+The map keeps them, and the others see them. Install the mods they belong to and join again.	Карта їх зберігає, й інші їх бачать. Установіть потрібні моди й приєднайтеся знову.
+Copy the list	Скопіювати список
+Take out of the session:	Вилучити із сеансу:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	Це ім'я більше не приєднається. Новий пароль не дасть повернутися під іншим ім'ям (необов'язково).
+New password	Новий пароль

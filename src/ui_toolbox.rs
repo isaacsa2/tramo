@@ -384,7 +384,7 @@ impl Toolbox {
                 self.save_selection(ed, lib, None);
             }
             let import = icons::button(ui, Icon::Import, tr("Take in presets shared as .ompreset files", "Взять пресеты из файлов .ompreset")).clicked();
-            let files = if import { rfd::FileDialog::new().add_filter(tr("Tramo preset", "Пресет Tramo"), &[presets::EXT]).pick_files() } else { None };
+            let files = if import { crate::dialogs::FileDialog::new().add_filter(tr("Tramo preset", "Пресет Tramo"), &[presets::EXT]).pick_files() } else { None };
             if let Some(files) = files {
                 let mut n = 0;
                 for f in files {
@@ -560,7 +560,7 @@ impl Toolbox {
             if ui.button(icons::labelled(Icon::Share, tr("Export…", "Экспорт…"))).on_hover_text(tr("Save it as one .ompreset file to share", "Сохранить одним файлом .ompreset, чтобы поделиться")).clicked() {
                 ui.close();
                 let name = format!("{}.{}", presets::folder_name(&p.meta.name), presets::EXT);
-                if let Some(out) = rfd::FileDialog::new().set_file_name(&name).add_filter(tr("Tramo preset", "Пресет Tramo"), &[presets::EXT]).save_file() {
+                if let Some(out) = crate::dialogs::FileDialog::new().set_file_name(&name).add_filter(tr("Tramo preset", "Пресет Tramo"), &[presets::EXT]).save_file() {
                     match presets::export(&p.dir, &out) {
                         Ok(()) => ed.toast(format!("{} {}", tr("Preset saved:", "Пресет сохранён:"), out.display())),
                         Err(e) => ed.error(format!("{}: {e}", out.display())),

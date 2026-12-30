@@ -99,7 +99,7 @@ fn stamp_options(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor) {
 }
 
 fn choose_picture(ed: &mut Editor) {
-    let Some(path) = rfd::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "tif", "tiff", "bmp", "jpg", "jpeg"]).set_title(tr("A picture for the stamp", "Картинка для штампа")).pick_file() else { return };
+    let Some(path) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "tif", "tiff", "bmp", "jpg", "jpeg"]).set_title(tr("A picture for the stamp", "Картинка для штампа")).pick_file() else { return };
     match crate::heightmap::Picture::load(&path) {
         Ok(mut pic) => {
             // (an 8-bit picture steps: a little smoothing takes the steps away)

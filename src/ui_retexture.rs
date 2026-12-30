@@ -381,7 +381,7 @@ impl RetextureWindow {
             r.dirty = true;
         }
         if pick {
-            if let Some(f) = rfd::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file() {
+            if let Some(f) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file() {
                 self.put_picture(i, f);
             }
         }

@@ -248,6 +248,11 @@ impl App {
         let t_ui = Instant::now();
         // the interface
         let mut raw = g.egui_state.take_egui_input(&g.window);
+        // (the interface stands above the keyboard on the screen, its fields with it)
+        #[cfg(target_os = "android")]
+        if let Some(r) = raw.screen_rect.as_mut() {
+            r.max.y = (r.max.y - crate::android::keyboard_height() as f32 / g.egui_ctx.pixels_per_point()).max(r.min.y + 120.0);
+        }
         // OPENMAPPER_CLICK=x,y[;x,y…]: a click at each of those window points, ten frames
         // apart from the 40th (a menu opened for a picture with no one at the screen)
         if let Ok(v) = std::env::var("OPENMAPPER_CLICK") {
@@ -600,9 +605,10 @@ impl App {
         g.renderer.profile.add("ui", crate::render::profile::ms(t_ui));
         let t_acquire = Instant::now();
         // draw
-        let frame = match g.gpu.surface.as_ref().expect("the window's surface").get_current_texture() {
-            wgpu::CurrentSurfaceTexture::Success(f) | wgpu::CurrentSurfaceTexture::Suboptimal(f) => Some(f),
-            wgpu::CurrentSurfaceTexture::Outdated | wgpu::CurrentSurfaceTexture::Lost => {
+        // (no surface: Android has another app in front)
+        let frame = match g.gpu.surface.as_ref().map(|s| s.get_current_texture()) {
+            Some(wgpu::CurrentSurfaceTexture::Success(f) | wgpu::CurrentSurfaceTexture::Suboptimal(f)) => Some(f),
+            Some(wgpu::CurrentSurfaceTexture::Outdated | wgpu::CurrentSurfaceTexture::Lost) => {
                 let s = g.window.inner_size();
                 g.gpu.resize(s.width, s.height);
                 None

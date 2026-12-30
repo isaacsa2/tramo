@@ -84,7 +84,7 @@ impl MergeWindow {
                     }
                 });
                 if ui.button(icons::labelled(Icon::Open, tr("Other…", "Другая…"))).clicked() {
-                    pick = rfd::FileDialog::new().add_filter("OMSI map", &["cfg"]).set_title(tr("A map to take tiles from (its global.cfg)", "Карта, из которой взять тайлы (её global.cfg)")).pick_file();
+                    pick = crate::dialogs::FileDialog::new().add_filter("OMSI map", &["cfg"]).set_title(tr("A map to take tiles from (its global.cfg)", "Карта, из которой взять тайлы (её global.cfg)")).pick_file();
                 }
             });
             if let Some(p) = pick {

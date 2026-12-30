@@ -242,7 +242,7 @@ impl SetEditor {
             }
             if icons::small(ui, Icon::Folder, tr("Choose the file", "Выбрать файл")).clicked() {
                 let ext = if role.spline() { "sli" } else { "sco" };
-                if let Some(p) = rfd::FileDialog::new().add_filter(ext, &[ext]).set_directory(&roots.content).pick_file() {
+                if let Some(p) = crate::dialogs::FileDialog::new().add_filter(ext, &[ext]).set_directory(&roots.content).pick_file() {
                     match roots.all().iter().find_map(|r| p.strip_prefix(r).ok()) {
                         Some(rel) => *self.def.file_mut(role) = rel.to_string_lossy().replace('/', "\\"),
                         None => *message = Some(tr("The file must lie in the content folder or in OMSI 2's", "Файл должен лежать в папке контента или OMSI 2").into()),

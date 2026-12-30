@@ -6043,3 +6043,85 @@ The pictures are loaded, the terrain heights are not:	Bilderna är inlästa, ter
 junctions	korsningar
 roundabouts	cirkulationsplatser
 Design check:	Designkontroll:
+The map is saved: choose it in openOMSI	Kartan är sparad: välj den i openOMSI
+openOMSI is not installed on this phone	openOMSI är inte installerat på den här telefonen
+Back in the session	Tillbaka i sessionen
+The connection broke: joining again. You can go on; it is sent then.	Anslutningen bröts: går med igen. Du kan fortsätta; det skickas sedan.
+The host lets you look on, not edit	Värden låter dig titta på, inte redigera
+The host lets you edit now	Värden låter dig redigera nu
+The host took you out of the session. The map stays open; it can be saved as a copy.	Värden tog bort dig från sessionen. Kartan förblir öppen; den kan sparas som en kopia.
+The host ended the session. The map stays open; it can be saved as a copy.	Värden avslutade sessionen. Kartan förblir öppen; den kan sparas som en kopia.
+You have another file of this name; yours stays	Du har en annan fil med det här namnet; din blir kvar
+has this selected too	har också markerat detta
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	Vissa objekt och vägar på kartan är inte installerade här: du ser dem inte. Listan finns i Arkiv > Multiplayer
+Somebody changed the same thing first: your edit was put back	Någon ändrade samma sak först: din ändring togs tillbaka
+The host lets you look on, not edit: your edit was put back	Värden låter dig titta på, inte redigera: din ändring togs tillbaka
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	Där någon format eller målat samma mark blev deras kvar; resten av din ändring är med
+The connection to the host was lost	Anslutningen till värden förlorades
+The host took you out of this session	Värden tog bort dig från den här sessionen
+That session is over	Den sessionen är över
+The newest file is taken	Den nyaste filen används
+Put the file into this folder and try again:	Lägg filen i den här mappen och försök igen:
+Click farther away: a block needs at least 20 m	Klicka längre bort: ett kvarter behöver minst 20 m
+No street fits there: the grid lies off the map, or on roads already there	Ingen gata får plats där: rutnätet ligger utanför kartan eller på befintliga vägar
+Grid of streets	Rutnät av gator
+A junction goes with its roads: take away one of them	En korsning hör till sina vägar: ta bort en av dem
+Land	Land
+Bulldozer	Bulldozer
+Easy	Enkelt
+Advanced	Avancerat
+Click beside the map to add a piece of land, 300 × 300 m.	Klicka bredvid kartan för att lägga till en bit land, 300 × 300 m.
+Land all round the map	Land runt hela kartan
+One by one	En och en
+Block	Kvarter
+Nothing of this kind in the content yet: try another group, or import some	Inget av det här slaget i innehållet än: prova en annan grupp eller importera
+Nothing found: try fewer letters	Inget hittades: prova färre bokstäver
+Another…	Annan…
+Choose below what to build, or click something on the map to change it	Välj nedan vad du vill bygga, eller klicka på något på kartan för att ändra det
+Choose a road below	Välj en väg nedan
+Click the first corner of the blocks	Klicka på kvarterens första hörn
+Click where their front street ends	Klicka där deras främre gata slutar
+Click how deep they go: the streets and junctions are built	Klicka hur djupa de är: gatorna och korsningarna byggs
+Click the middle of the roundabout, then how big it is	Klicka på rondellens mitt och sedan på storleken
+Click the side of a road: the bay and its stop are built there	Klicka på vägens sida: fickan och hållplatsen byggs där
+Tap where it ends. Hold a finger on the map to stop	Tryck där den slutar. Håll ett finger på kartan för att sluta
+Click where it ends. Shift: straight. Right-click: stop	Klicka där den slutar. Skift: rak. Högerklick: sluta
+Click where the road starts	Klicka där vägen börjar
+Choose a building below	Välj en byggnad nedan
+Choose a tree below	Välj ett träd nedan
+Choose what to place below	Välj nedan vad du vill placera
+Drag over the ground to plant the trees	Dra över marken för att plantera träden
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	Klicka där det ska stå: det vänder sig självt mot vägen. Hjulet med Ctrl vrider det
+Click where the slope starts, then where it ends	Klicka där lutningen börjar och sedan där den slutar
+Drag over the ground to shape it	Dra över marken för att forma den
+Click the shore round, and the first point again to fill it	Klicka runt stranden och på första punkten igen för att fylla
+Click along the river, and the last point again to dig it	Klicka längs floden och på sista punkten igen för att gräva den
+Drag over the ground to dig the water's bed	Dra över marken för att gräva vattnets botten
+Drag over the ground to paint it	Dra över marken för att måla den
+Click an empty square beside the map	Klicka på en tom ruta bredvid kartan
+Click what is to go. A road goes up to the next junction	Klicka på det som ska bort. En väg försvinner fram till nästa korsning
+Drag it to move it	Dra för att flytta
+All its settings	Alla dess inställningar
+Goes to the Advanced mode with it selected	Går till avancerat läge med detta markerat
+Copy the whole folder to here, then open Tramo again:	Kopiera hela mappen hit och öppna sedan Tramo igen:
+How to build	Så bygger du
+As in a city builder: pick a picture, click on the map.	Som i ett stadsbyggarspel: välj en bild och klicka på kartan.
+Every panel and setting, with the keys of OMSI's editor or of Blender.	Alla paneler och inställningar, med tangenterna från OMSI:s redigerare eller Blender.
+Place buildings and trees	Placera byggnader och träd
+Add bus stops and a start point	Lägg till busshållplatser och en startpunkt
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	Gjord av openMapper, av turbo-devv och bidragsgivare. Fri programvara under AGPL-3.0.
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	Redigera en karta tillsammans: en av er är värd, de andra går med. Vägar, objekt, mark och målning delas direkt; tidtabellen, trafiken och beskrivningarna stannar hos värden, som också sparar kartan. Korsningar och vägtyper ni gör följer med; alla behöver samma moddar.
+Those who join only look on until I let them edit	De som går med tittar bara på tills jag låter dem redigera
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	De som redigerar kan ändra hela kartan. Bredvid varje namn anger du vem som redigerar och vem som bara tittar på.
+The connection broke: joining again…	Anslutningen bröts: går med igen…
+host	värd
+edits	redigerar
+looks on	tittar på
+Look at where they work	Titta på var personen arbetar
+Take out of the session…	Ta bort från sessionen…
+Not installed here, so not seen	Inte installerat här, därför syns det inte
+The map keeps them, and the others see them. Install the mods they belong to and join again.	Kartan behåller dem och de andra ser dem. Installera moddarna de hör till och gå med igen.
+Copy the list	Kopiera listan
+Take out of the session:	Ta bort från sessionen:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	Det namnet kan inte gå med igen. Ett nytt lösenord hindrar återkomst under ett annat (valfritt).
+New password	Nytt lösenord

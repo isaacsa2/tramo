@@ -6043,3 +6043,85 @@ The pictures are loaded, the terrain heights are not:	Snímky jsou načteny, vý
 junctions	křižovatky
 roundabouts	kruhové objezdy
 Design check:	Kontrola návrhu:
+The map is saved: choose it in openOMSI	Mapa je uložena: vyberte ji v openOMSI
+openOMSI is not installed on this phone	openOMSI není v tomto telefonu nainstalováno
+Back in the session	Zpět v relaci
+The connection broke: joining again. You can go on; it is sent then.	Spojení se přerušilo: probíhá nové připojení. Můžete pokračovat; vše se odešle potom.
+The host lets you look on, not edit	Hostitel vás nechá dívat se, ne upravovat
+The host lets you edit now	Hostitel vám teď dovoluje upravovat
+The host took you out of the session. The map stays open; it can be saved as a copy.	Hostitel vás odebral z relace. Mapa zůstává otevřená; lze ji uložit jako kopii.
+The host ended the session. The map stays open; it can be saved as a copy.	Hostitel ukončil relaci. Mapa zůstává otevřená; lze ji uložit jako kopii.
+You have another file of this name; yours stays	Máte jiný soubor tohoto jména; váš zůstává
+has this selected too	má toto také vybrané
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	Některé objekty a silnice této mapy zde nejsou nainstalované: nevidíte je. Seznam je v nabídce Soubor > Multiplayer
+Somebody changed the same thing first: your edit was put back	Někdo změnil totéž dříve: vaše úprava byla vrácena
+The host lets you look on, not edit: your edit was put back	Hostitel vás nechá dívat se, ne upravovat: vaše úprava byla vrácena
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	Kde někdo tvaroval nebo maloval stejnou zem, zůstalo jeho; zbytek vaší úpravy je přijat
+The connection to the host was lost	Spojení s hostitelem bylo ztraceno
+The host took you out of this session	Hostitel vás odebral z této relace
+That session is over	Tato relace skončila
+The newest file is taken	Bere se nejnovější soubor
+Put the file into this folder and try again:	Vložte soubor do této složky a zkuste to znovu:
+Click farther away: a block needs at least 20 m	Klikněte dál: blok potřebuje alespoň 20 m
+No street fits there: the grid lies off the map, or on roads already there	Žádná ulice se tam nevejde: síť leží mimo mapu nebo na stávajících silnicích
+Grid of streets	Síť ulic
+A junction goes with its roads: take away one of them	Křižovatka patří ke svým silnicím: odeberte jednu z nich
+Land	Pozemek
+Bulldozer	Buldozer
+Easy	Snadný
+Advanced	Pokročilý
+Click beside the map to add a piece of land, 300 × 300 m.	Kliknutím vedle mapy přidáte kus pozemku 300 × 300 m.
+Land all round the map	Pozemek kolem celé mapy
+One by one	Po jednom
+Block	Blok
+Nothing of this kind in the content yet: try another group, or import some	V obsahu zatím nic takového není: zkuste jinou skupinu nebo něco importujte
+Nothing found: try fewer letters	Nic nenalezeno: zkuste méně písmen
+Another…	Jiné…
+Choose below what to build, or click something on the map to change it	Vyberte dole, co stavět, nebo klikněte na něco na mapě a změňte to
+Choose a road below	Vyberte dole silnici
+Click the first corner of the blocks	Klikněte na první roh bloků
+Click where their front street ends	Klikněte, kde končí jejich přední ulice
+Click how deep they go: the streets and junctions are built	Klikněte, jak hluboko sahají: ulice a křižovatky se postaví
+Click the middle of the roundabout, then how big it is	Klikněte na střed kruhového objezdu, pak na jeho velikost
+Click the side of a road: the bay and its stop are built there	Klikněte na okraj silnice: tam se postaví záliv a zastávka
+Tap where it ends. Hold a finger on the map to stop	Ťukněte, kde končí. Podržením prstu na mapě skončíte
+Click where it ends. Shift: straight. Right-click: stop	Klikněte, kde končí. Shift: rovně. Pravé tlačítko: konec
+Click where the road starts	Klikněte, kde silnice začíná
+Choose a building below	Vyberte dole budovu
+Choose a tree below	Vyberte dole strom
+Choose what to place below	Vyberte dole, co umístit
+Drag over the ground to plant the trees	Tažením po zemi vysázíte stromy
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	Klikněte na místo: objekt se sám natočí k silnici. Kolečko s Ctrl jím otáčí
+Click where the slope starts, then where it ends	Klikněte, kde sklon začíná, pak kde končí
+Drag over the ground to shape it	Tažením po zemi ji tvarujete
+Click the shore round, and the first point again to fill it	Klikejte podél břehu a znovu na první bod, tím se naplní
+Click along the river, and the last point again to dig it	Klikejte podél řeky a znovu na poslední bod, tím se vyhloubí
+Drag over the ground to dig the water's bed	Tažením po zemi vyhloubíte dno
+Drag over the ground to paint it	Tažením po zemi ji pomalujete
+Click an empty square beside the map	Klikněte na prázdný čtverec vedle mapy
+Click what is to go. A road goes up to the next junction	Klikněte na to, co má zmizet. Silnice zmizí až k další křižovatce
+Drag it to move it	Tažením přesunete
+All its settings	Všechna jeho nastavení
+Goes to the Advanced mode with it selected	Přejde do pokročilého režimu s tímto vybraným
+Copy the whole folder to here, then open Tramo again:	Zkopírujte sem celou složku a pak Tramo znovu otevřete:
+How to build	Jak stavět
+As in a city builder: pick a picture, click on the map.	Jako ve hře o stavění měst: vyberte obrázek a klikněte na mapu.
+Every panel and setting, with the keys of OMSI's editor or of Blender.	Všechny panely a nastavení, s klávesami editoru OMSI nebo Blenderu.
+Place buildings and trees	Umístěte budovy a stromy
+Add bus stops and a start point	Přidejte zastávky a výchozí bod
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	Vzniklo z openMapperu od turbo-devv a přispěvatelů. Svobodný software pod licencí AGPL-3.0.
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	Upravujte jednu mapu společně: jeden je hostitel, ostatní se připojí. Silnice, objekty, země a malba se sdílejí průběžně; jízdní řád, provoz a popisy zůstávají hostiteli, který také ukládá mapu. Křižovatky a typy silnic, které vytvoříte, se přenášejí také; všichni potřebují stejné mody.
+Those who join only look on until I let them edit	Kdo se připojí, jen se dívá, dokud mu nedovolím upravovat
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	Kdo upravuje, může změnit celou mapu. U každého jména určíte, kdo upravuje a kdo se jen dívá.
+The connection broke: joining again…	Spojení se přerušilo: probíhá nové připojení…
+host	hostitel
+edits	upravuje
+looks on	dívá se
+Look at where they work	Podívat se, kde pracuje
+Take out of the session…	Odebrat z relace…
+Not installed here, so not seen	Zde nenainstalováno, proto není vidět
+The map keeps them, and the others see them. Install the mods they belong to and join again.	Mapa je zachovává a ostatní je vidí. Nainstalujte mody, ke kterým patří, a připojte se znovu.
+Copy the list	Kopírovat seznam
+Take out of the session:	Odebrat z relace:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	Toto jméno se už nepřipojí. Nové heslo zabrání návratu pod jiným (volitelné).
+New password	Nové heslo

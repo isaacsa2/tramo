@@ -131,7 +131,7 @@ impl LidarUi {
     }
 
     fn choose(&mut self) {
-        let Some(files) = rfd::FileDialog::new().add_filter("LiDAR", source::EXTENSIONS).set_title(tr("LiDAR point clouds or elevation rasters", "Облака точек LiDAR или растры высот")).pick_files() else { return };
+        let Some(files) = crate::dialogs::FileDialog::new().add_filter("LiDAR", source::EXTENSIONS).set_title(tr("LiDAR point clouds or elevation rasters", "Облака точек LiDAR или растры высот")).pick_files() else { return };
         self.scan(files);
     }
 

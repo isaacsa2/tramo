@@ -6043,3 +6043,85 @@ The pictures are loaded, the terrain heights are not:	Resimler yüklendi, arazi 
 junctions	kavşaklar
 roundabouts	dönel kavşaklar
 Design check:	Tasarım denetimi:
+The map is saved: choose it in openOMSI	Harita kaydedildi: openOMSI'de seçin
+openOMSI is not installed on this phone	openOMSI bu telefonda kurulu değil
+Back in the session	Yeniden oturumdasınız
+The connection broke: joining again. You can go on; it is sent then.	Bağlantı koptu: yeniden katılınıyor. Devam edebilirsiniz; sonra gönderilir.
+The host lets you look on, not edit	Ana bilgisayar izlemenize izin veriyor, düzenlemenize değil
+The host lets you edit now	Ana bilgisayar artık düzenlemenize izin veriyor
+The host took you out of the session. The map stays open; it can be saved as a copy.	Ana bilgisayar sizi oturumdan çıkardı. Harita açık kalır; kopya olarak kaydedilebilir.
+The host ended the session. The map stays open; it can be saved as a copy.	Ana bilgisayar oturumu bitirdi. Harita açık kalır; kopya olarak kaydedilebilir.
+You have another file of this name; yours stays	Bu adda başka bir dosyanız var; sizinki kalır
+has this selected too	de bunu seçti
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	Bu haritanın bazı nesneleri ve yolları burada kurulu değil: onları görmüyorsunuz. Liste: Dosya > Çok oyunculu
+Somebody changed the same thing first: your edit was put back	Aynı şeyi önce başkası değiştirdi: düzenlemeniz geri alındı
+The host lets you look on, not edit: your edit was put back	Ana bilgisayar izlemenize izin veriyor, düzenlemenize değil: düzenlemeniz geri alındı
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	Aynı zemini başkasının şekillendirdiği veya boyadığı yerde onunki kaldı; düzenlemenizin geri kalanı işlendi
+The connection to the host was lost	Ana bilgisayarla bağlantı koptu
+The host took you out of this session	Ana bilgisayar sizi bu oturumdan çıkardı
+That session is over	O oturum bitti
+The newest file is taken	En yeni dosya alındı
+Put the file into this folder and try again:	Dosyayı bu klasöre koyup yeniden deneyin:
+Click farther away: a block needs at least 20 m	Daha uzağa tıklayın: bir ada en az 20 m ister
+No street fits there: the grid lies off the map, or on roads already there	Oraya sokak sığmıyor: ızgara haritanın dışında veya var olan yolların üzerinde
+Grid of streets	Sokak ızgarası
+A junction goes with its roads: take away one of them	Kavşak, yollarına bağlıdır: yollardan birini kaldırın
+Land	Arazi
+Bulldozer	Buldozer
+Easy	Kolay
+Advanced	Gelişmiş
+Click beside the map to add a piece of land, 300 × 300 m.	300 × 300 m'lik arazi eklemek için haritanın yanına tıklayın.
+Land all round the map	Haritanın çevresine arazi
+One by one	Tek tek
+Block	Ada
+Nothing of this kind in the content yet: try another group, or import some	İçerikte bu türden bir şey henüz yok: başka bir grup deneyin veya içe aktarın
+Nothing found: try fewer letters	Bir şey bulunamadı: daha az harf deneyin
+Another…	Başka…
+Choose below what to build, or click something on the map to change it	Ne inşa edeceğinizi aşağıdan seçin veya değiştirmek için haritada bir şeye tıklayın
+Choose a road below	Aşağıdan bir yol seçin
+Click the first corner of the blocks	Adaların ilk köşesine tıklayın
+Click where their front street ends	Ön sokaklarının bittiği yere tıklayın
+Click how deep they go: the streets and junctions are built	Ne kadar derin olacaklarına tıklayın: sokaklar ve kavşaklar inşa edilir
+Click the middle of the roundabout, then how big it is	Dönel kavşağın ortasına, sonra büyüklüğüne tıklayın
+Click the side of a road: the bay and its stop are built there	Yolun kenarına tıklayın: cep ve durağı oraya yapılır
+Tap where it ends. Hold a finger on the map to stop	Bittiği yere dokunun. Durmak için parmağınızı haritada basılı tutun
+Click where it ends. Shift: straight. Right-click: stop	Bittiği yere tıklayın. Shift: düz. Sağ tık: dur
+Click where the road starts	Yolun başladığı yere tıklayın
+Choose a building below	Aşağıdan bir bina seçin
+Choose a tree below	Aşağıdan bir ağaç seçin
+Choose what to place below	Ne yerleştireceğinizi aşağıdan seçin
+Drag over the ground to plant the trees	Ağaç dikmek için zemin üzerinde sürükleyin
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	Yerine tıklayın: kendiliğinden yola döner. Ctrl ile tekerlek onu döndürür
+Click where the slope starts, then where it ends	Eğimin başladığı, sonra bittiği yere tıklayın
+Drag over the ground to shape it	Şekillendirmek için zemin üzerinde sürükleyin
+Click the shore round, and the first point again to fill it	Kıyı boyunca, doldurmak için de yeniden ilk noktaya tıklayın
+Click along the river, and the last point again to dig it	Irmak boyunca, kazmak için de yeniden son noktaya tıklayın
+Drag over the ground to dig the water's bed	Su yatağını kazmak için zemin üzerinde sürükleyin
+Drag over the ground to paint it	Boyamak için zemin üzerinde sürükleyin
+Click an empty square beside the map	Haritanın yanındaki boş bir kareye tıklayın
+Click what is to go. A road goes up to the next junction	Gidecek olana tıklayın. Yol bir sonraki kavşağa kadar kaldırılır
+Drag it to move it	Taşımak için sürükleyin
+All its settings	Tüm ayarları
+Goes to the Advanced mode with it selected	Bu seçili olarak Gelişmiş moda geçer
+Copy the whole folder to here, then open Tramo again:	Klasörün tamamını buraya kopyalayın, sonra Tramo'yu yeniden açın:
+How to build	Nasıl inşa edilir
+As in a city builder: pick a picture, click on the map.	Şehir kurma oyunlarındaki gibi: bir resim seçin, haritaya tıklayın.
+Every panel and setting, with the keys of OMSI's editor or of Blender.	Tüm paneller ve ayarlar, OMSI düzenleyicisinin veya Blender'ın tuşlarıyla.
+Place buildings and trees	Binalar ve ağaçlar yerleştirin
+Add bus stops and a start point	Otobüs durakları ve bir başlangıç noktası ekleyin
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	turbo-devv ve katkıda bulunanların openMapper'ından yapıldı. AGPL-3.0 altında özgür yazılım.
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	Bir haritayı birlikte düzenleyin: biriniz sunucu olur, diğerleri katılır. Yollar, nesneler, zemin ve boya anında paylaşılır; tarife, trafik ve açıklamalar haritayı kaydeden ana bilgisayarda kalır. Yaptığınız kavşaklar ve yol türleri de gelir; herkeste aynı modlar kurulu olmalıdır.
+Those who join only look on until I let them edit	Katılanlar, ben düzenlemelerine izin verene kadar yalnızca izler
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	Düzenleyenler tüm haritayı değiştirebilir. Her adın yanında kimin düzenlediğini, kimin yalnızca izlediğini belirlersiniz.
+The connection broke: joining again…	Bağlantı koptu: yeniden katılınıyor…
+host	ana bilgisayar
+edits	düzenliyor
+looks on	izliyor
+Look at where they work	Çalıştığı yere bak
+Take out of the session…	Oturumdan çıkar…
+Not installed here, so not seen	Burada kurulu değil, bu yüzden görünmüyor
+The map keeps them, and the others see them. Install the mods they belong to and join again.	Harita onları korur, diğerleri de görür. Ait oldukları modları kurup yeniden katılın.
+Copy the list	Listeyi kopyala
+Take out of the session:	Oturumdan çıkar:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	Bu ad yeniden katılamaz. Yeni bir parola başka adla dönmesini önler (isteğe bağlı).
+New password	Yeni parola

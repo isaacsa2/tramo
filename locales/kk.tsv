@@ -6043,3 +6043,85 @@ The pictures are loaded, the terrain heights are not:	Суреттер жүкт�
 junctions	қиылыстар
 roundabouts	айналма жолдар
 Design check:	Жобаны тексеру:
+The map is saved: choose it in openOMSI	Карта сақталды: оны openOMSI ішінен таңдаңыз
+openOMSI is not installed on this phone	Бұл телефонда openOMSI орнатылмаған
+Back in the session	Сеансқа қайта қосылдыңыз
+The connection broke: joining again. You can go on; it is sent then.	Байланыс үзілді: қайта қосылуда. Жалғастыра беріңіз; кейін жіберіледі.
+The host lets you look on, not edit	Хост қарауға рұқсат береді, өңдеуге емес
+The host lets you edit now	Хост енді өңдеуге рұқсат берді
+The host took you out of the session. The map stays open; it can be saved as a copy.	Хост сізді сеанстан шығарды. Карта ашық қалады; оны көшірме ретінде сақтауға болады.
+The host ended the session. The map stays open; it can be saved as a copy.	Хост сеансты аяқтады. Карта ашық қалады; оны көшірме ретінде сақтауға болады.
+You have another file of this name; yours stays	Сізде осындай атты басқа файл бар; сіздікі қалады
+has this selected too	де мұны таңдады
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	Бұл картаның кейбір объектілері мен жолдары мұнда орнатылмаған: сіз оларды көрмейсіз. Тізім: Файл > Бірлескен өңдеу
+Somebody changed the same thing first: your edit was put back	Дәл соны біреу бұрын өзгертті: сіздің өңдеуіңіз қайтарылды
+The host lets you look on, not edit: your edit was put back	Хост қарауға рұқсат береді, өңдеуге емес: сіздің өңдеуіңіз қайтарылды
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	Сол жерді біреу пішіндеген немесе бояған жерде онікі қалды; өңдеуіңіздің қалғаны енгізілді
+The connection to the host was lost	Хостпен байланыс үзілді
+The host took you out of this session	Хост сізді бұл сеанстан шығарды
+That session is over	Ол сеанс аяқталған
+The newest file is taken	Ең жаңа файл алынды
+Put the file into this folder and try again:	Файлды осы қалтаға салып, қайталап көріңіз:
+Click farther away: a block needs at least 20 m	Алысырақ басыңыз: кварталға кемінде 20 м керек
+No street fits there: the grid lies off the map, or on roads already there	Онда ешбір көше сыймайды: тор картадан тыс немесе бар жолдардың үстінде жатыр
+Grid of streets	Көшелер торы
+A junction goes with its roads: take away one of them	Қиылыс өз жолдарына тиесілі: солардың бірін алып тастаңыз
+Land	Жер телімі
+Bulldozer	Бульдозер
+Easy	Оңай
+Advanced	Кеңейтілген
+Click beside the map to add a piece of land, 300 × 300 m.	300 × 300 м жер қосу үшін картаның жанын басыңыз.
+Land all round the map	Картаның айналасына жер
+One by one	Бір-бірлеп
+Block	Квартал
+Nothing of this kind in the content yet: try another group, or import some	Контентте мұндай әлі жоқ: басқа топты көріңіз немесе импорттаңыз
+Nothing found: try fewer letters	Ештеңе табылмады: азырақ әріп теріңіз
+Another…	Басқа…
+Choose below what to build, or click something on the map to change it	Төменнен не салатыныңызды таңдаңыз немесе өзгерту үшін картадағы бір нәрсені басыңыз
+Choose a road below	Төменнен жол таңдаңыз
+Click the first corner of the blocks	Кварталдардың бірінші бұрышын басыңыз
+Click where their front street ends	Алдыңғы көшесі бітетін жерді басыңыз
+Click how deep they go: the streets and junctions are built	Тереңдігін басыңыз: көшелер мен қиылыстар салынады
+Click the middle of the roundabout, then how big it is	Айналманың ортасын, сосын өлшемін басыңыз
+Click the side of a road: the bay and its stop are built there	Жолдың шетін басыңыз: сонда қалта мен аялдама салынады
+Tap where it ends. Hold a finger on the map to stop	Бітетін жерін түртіңіз. Тоқтату үшін картада саусағыңызды ұстап тұрыңыз
+Click where it ends. Shift: straight. Right-click: stop	Бітетін жерін басыңыз. Shift: түзу. Оң жақ түйме: тоқтату
+Click where the road starts	Жол басталатын жерді басыңыз
+Choose a building below	Төменнен ғимарат таңдаңыз
+Choose a tree below	Төменнен ағаш таңдаңыз
+Choose what to place below	Төменнен не қоятыныңызды таңдаңыз
+Drag over the ground to plant the trees	Ағаш отырғызу үшін жер бетімен сүйреңіз
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	Орнын басыңыз: ол өзі жолға бұрылады. Ctrl мен дөңгелек оны бұрады
+Click where the slope starts, then where it ends	Еңіс басталатын, сосын бітетін жерді басыңыз
+Drag over the ground to shape it	Пішіндеу үшін жер бетімен сүйреңіз
+Click the shore round, and the first point again to fill it	Жағаны бойлай басып, толтыру үшін бірінші нүктені қайта басыңыз
+Click along the river, and the last point again to dig it	Өзенді бойлай басып, қазу үшін соңғы нүктені қайта басыңыз
+Drag over the ground to dig the water's bed	Су түбін қазу үшін жер бетімен сүйреңіз
+Drag over the ground to paint it	Бояу үшін жер бетімен сүйреңіз
+Click an empty square beside the map	Картаның жанындағы бос шаршыны басыңыз
+Click what is to go. A road goes up to the next junction	Кететін нәрсені басыңыз. Жол келесі қиылысқа дейін алынады
+Drag it to move it	Жылжыту үшін сүйреңіз
+All its settings	Барлық параметрлері
+Goes to the Advanced mode with it selected	Осыны таңдап, кеңейтілген режимге өтеді
+Copy the whole folder to here, then open Tramo again:	Бүкіл қалтаны осында көшіріп, Tramo-ны қайта ашыңыз:
+How to build	Қалай салу керек
+As in a city builder: pick a picture, click on the map.	Қала салу ойынындағыдай: суретті таңдап, картаны басыңыз.
+Every panel and setting, with the keys of OMSI's editor or of Blender.	Барлық панельдер мен параметрлер, OMSI редакторының немесе Blender пернелерімен.
+Place buildings and trees	Ғимараттар мен ағаштар қойыңыз
+Add bus stops and a start point	Аялдамалар мен бастау нүктесін қосыңыз
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	turbo-devv пен қатысушылардың openMapper бағдарламасынан жасалған. AGPL-3.0 бойынша еркін бағдарлама.
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	Бір картаны бірге өңдеңіз: бірің хост болады, қалғандары қосылады. Жолдар, объектілер, жер мен бояу бірден бөлісіледі; кесте, қозғалыс және сипаттамалар хостта қалады, картаны да хост сақтайды. Сіз жасаған қиылыстар мен жол түрлері бірге жіберіледі; бәріне бірдей модтар керек.
+Those who join only look on until I let them edit	Қосылғандар мен рұқсат бергенше тек қарайды
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	Өңдейтіндер бүкіл картаны өзгерте алады. Әр аттың жанында кім өңдейтінін, кім тек қарайтынын белгілейсіз.
+The connection broke: joining again…	Байланыс үзілді: қайта қосылуда…
+host	хост
+edits	өңдейді
+looks on	қарайды
+Look at where they work	Қай жерде жұмыс істеп жатқанын көру
+Take out of the session…	Сеанстан шығару…
+Not installed here, so not seen	Мұнда орнатылмаған, сондықтан көрінбейді
+The map keeps them, and the others see them. Install the mods they belong to and join again.	Карта оларды сақтайды, басқалар көреді. Тиісті модтарды орнатып, қайта қосылыңыз.
+Copy the list	Тізімді көшіру
+Take out of the session:	Сеанстан шығару:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	Бұл ат қайта қосыла алмайды. Жаңа құпиясөз басқа атпен оралуға жол бермейді (міндетті емес).
+New password	Жаңа құпиясөз

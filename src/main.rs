@@ -1,4 +1,4 @@
-//! openMapper: a simple map editor for openOMSI.
+//! Tramo: a map editor for openOMSI and OMSI 2, made from openMapper.
 //!
 //! Needs an installed OMSI 2. Maps are read with openOMSI's own readers and saved in OMSI's
 //! format into openOMSI's content folder; the original installation is never written to.
@@ -7,6 +7,8 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod ai_cube;
+#[cfg(target_os = "android")]
+mod android;
 mod app;
 mod assets;
 mod autopaint;
@@ -19,6 +21,7 @@ mod clipboard;
 mod complete;
 mod collab;
 mod descriptions;
+mod dialogs;
 mod doc;
 mod drive;
 mod draw;
@@ -225,37 +228,38 @@ fn attach_console() {
     }
 }
 
+#[cfg_attr(target_os = "android", allow(dead_code))]
 fn main() {
     #[cfg(windows)]
     attach_console();
     logging::init("info,wgpu_core=warn,wgpu_hal=warn,naga=warn");
-    // `openmapper --check path/to/global.cfg` checks a map and prints what it found
+    // `tramo --check path/to/global.cfg` checks a map and prints what it found
     let args: Vec<std::ffi::OsString> = std::env::args_os().collect();
     if args.get(1).map(|a| a == "--check").unwrap_or(false) {
         let Some(cfg) = args.get(2) else {
-            eprintln!("openmapper --check path/to/global.cfg");
+            eprintln!("tramo --check path/to/global.cfg");
             std::process::exit(2);
         };
         std::process::exit(check::cli(std::path::Path::new(cfg)));
     }
-    // `openmapper --mcp [path/to/global.cfg] [--allow-edit]`: an MCP server on stdin / stdout
+    // `tramo --mcp [path/to/global.cfg] [--allow-edit]`: an MCP server on stdin / stdout
     // (with no map named, one is opened or made with its `open_map` / `new_map` tools)
     if args.get(1).map(|a| a == "--mcp").unwrap_or(false) {
         let rest: Vec<String> = args.iter().skip(2).map(|a| a.to_string_lossy().to_string()).collect();
         let cfg = rest.iter().find(|a| !a.starts_with("--")).map(std::path::PathBuf::from);
         std::process::exit(mcp::cli(cfg.as_deref(), rest.iter().any(|a| a == "--allow-edit")));
     }
-    // `openmapper --export path/to/global.cfg out.zip` / `--import file` (no window)
+    // `tramo --export path/to/global.cfg out.zip` / `--import file` (no window)
     match (args.get(1).and_then(|a| a.to_str()), args.get(2), args.get(3)) {
         (Some("--export"), Some(cfg), Some(out)) => std::process::exit(export::cli_export(std::path::Path::new(cfg), std::path::Path::new(out))),
         (Some("--import"), Some(f), _) => std::process::exit(export::cli_import(std::path::Path::new(f))),
-        // `openmapper --plan path/to/global.cfg out.svg`: a plan of the map
+        // `tramo --plan path/to/global.cfg out.svg`: a plan of the map
         (Some("--plan"), Some(cfg), Some(out)) => std::process::exit(plan::cli(std::path::Path::new(cfg), std::path::Path::new(out))),
-        // `openmapper --icon out.png [size]`: the program's icon (for the packages)
+        // `tramo --icon out.png [size]`: the program's icon (for the packages)
         (Some("--icon"), Some(out), size) => std::process::exit(icon::cli(std::path::Path::new(out), size.and_then(|s| s.to_str()?.parse().ok()).unwrap_or(512))),
         _ => {}
     }
-    // `openmapper path/to/global.cfg` opens that map
+    // `tramo path/to/global.cfg` opens that map
     logging::windowed();
     logging::watchdog();
     logging::stage("cleaning up after an update");
@@ -269,6 +273,11 @@ fn main() {
             std::process::exit(1);
         }
     };
+    run(event_loop, open)
+}
+
+/// The window, until it is closed.
+fn run(event_loop: winit::event_loop::EventLoop<()>, open: Option<std::path::PathBuf>) {
     logging::stage("reading the settings and the installation");
     let mut app = app::App::new(open);
     logging::stage("opening the window");

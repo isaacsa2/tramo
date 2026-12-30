@@ -435,6 +435,15 @@ impl Timer {
         }));
     }
 
+    /// Now, and not in a while.
+    pub fn now(&mut self, doc: Option<&Document>, content: Option<&Path>) {
+        self.last = Instant::now().checked_sub(every()).unwrap_or(self.last);
+        self.tick(doc, content, false);
+        if let Some(h) = self.running.take() {
+            let _ = h.join();
+        }
+    }
+
     /// Start counting again (just saved).
     pub fn reset(&mut self) {
         self.last = Instant::now();

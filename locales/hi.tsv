@@ -6043,3 +6043,85 @@ The pictures are loaded, the terrain heights are not:	तस्वीरें �
 junctions	चौराहे
 roundabouts	गोल चक्कर
 Design check:	डिज़ाइन जाँच:
+The map is saved: choose it in openOMSI	मैप सेव हो गया: इसे openOMSI में चुनें
+openOMSI is not installed on this phone	इस फ़ोन पर openOMSI इंस्टॉल नहीं है
+Back in the session	फिर से सेशन में
+The connection broke: joining again. You can go on; it is sent then.	कनेक्शन टूट गया: दोबारा जुड़ रहे हैं। आप काम जारी रख सकते हैं; वह बाद में भेजा जाएगा।
+The host lets you look on, not edit	होस्ट आपको देखने देता है, एडिट करने नहीं
+The host lets you edit now	होस्ट अब आपको एडिट करने देता है
+The host took you out of the session. The map stays open; it can be saved as a copy.	होस्ट ने आपको सेशन से हटा दिया। मैप खुला रहता है; उसे कॉपी के रूप में सेव किया जा सकता है।
+The host ended the session. The map stays open; it can be saved as a copy.	होस्ट ने सेशन खत्म कर दिया। मैप खुला रहता है; उसे कॉपी के रूप में सेव किया जा सकता है।
+You have another file of this name; yours stays	इस नाम की दूसरी फ़ाइल आपके पास है; आपकी वाली रहेगी
+has this selected too	ने भी इसे चुना है
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	इस मैप की कुछ वस्तुएँ और सड़कें यहाँ इंस्टॉल नहीं हैं: वे आपको नहीं दिखतीं। सूची फ़ाइल > मल्टीप्लेयर में है
+Somebody changed the same thing first: your edit was put back	किसी ने वही चीज़ पहले बदल दी: आपका बदलाव वापस ले लिया गया
+The host lets you look on, not edit: your edit was put back	होस्ट आपको देखने देता है, एडिट करने नहीं: आपका बदलाव वापस ले लिया गया
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	जहाँ किसी ने वही ज़मीन बदली या रंगी, वहाँ उनका काम रहा; आपका बाकी बदलाव शामिल है
+The connection to the host was lost	होस्ट से कनेक्शन टूट गया
+The host took you out of this session	होस्ट ने आपको इस सेशन से हटा दिया
+That session is over	वह सेशन खत्म हो चुका है
+The newest file is taken	सबसे नई फ़ाइल ली गई
+Put the file into this folder and try again:	फ़ाइल इस फ़ोल्डर में रखें और फिर कोशिश करें:
+Click farther away: a block needs at least 20 m	और दूर क्लिक करें: ब्लॉक को कम से कम 20 मी चाहिए
+No street fits there: the grid lies off the map, or on roads already there	वहाँ कोई सड़क नहीं आती: ग्रिड मैप से बाहर है या मौजूदा सड़कों पर है
+Grid of streets	सड़कों का ग्रिड
+A junction goes with its roads: take away one of them	जंक्शन अपनी सड़कों का हिस्सा है: उनमें से एक हटाएँ
+Land	भूमि
+Bulldozer	बुलडोज़र
+Easy	आसान
+Advanced	उन्नत
+Click beside the map to add a piece of land, 300 × 300 m.	300 × 300 मी भूमि जोड़ने के लिए मैप के बगल में क्लिक करें।
+Land all round the map	मैप के चारों ओर भूमि
+One by one	एक-एक करके
+Block	ब्लॉक
+Nothing of this kind in the content yet: try another group, or import some	सामग्री में अभी इस तरह का कुछ नहीं है: दूसरा समूह देखें या इंपोर्ट करें
+Nothing found: try fewer letters	कुछ नहीं मिला: कम अक्षर आज़माएँ
+Another…	दूसरा…
+Choose below what to build, or click something on the map to change it	नीचे चुनें कि क्या बनाना है, या बदलने के लिए मैप पर किसी चीज़ पर क्लिक करें
+Choose a road below	नीचे सड़क चुनें
+Click the first corner of the blocks	ब्लॉकों के पहले कोने पर क्लिक करें
+Click where their front street ends	जहाँ उनकी सामने की सड़क खत्म हो, वहाँ क्लिक करें
+Click how deep they go: the streets and junctions are built	वे कितने गहरे हों, वहाँ क्लिक करें: सड़कें और जंक्शन बन जाएँगे
+Click the middle of the roundabout, then how big it is	राउंडअबाउट के बीच में, फिर उसके आकार पर क्लिक करें
+Click the side of a road: the bay and its stop are built there	सड़क के किनारे क्लिक करें: वहाँ बस-बे और स्टॉप बनेंगे
+Tap where it ends. Hold a finger on the map to stop	जहाँ सड़क खत्म हो वहाँ टैप करें। रुकने के लिए मैप पर उँगली दबाए रखें
+Click where it ends. Shift: straight. Right-click: stop	जहाँ सड़क खत्म हो वहाँ क्लिक करें। Shift: सीधी। राइट-क्लिक: रुकें
+Click where the road starts	जहाँ सड़क शुरू हो वहाँ क्लिक करें
+Choose a building below	नीचे इमारत चुनें
+Choose a tree below	नीचे पेड़ चुनें
+Choose what to place below	नीचे चुनें कि क्या रखना है
+Drag over the ground to plant the trees	पेड़ लगाने के लिए ज़मीन पर खींचें
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	जगह पर क्लिक करें: वह खुद सड़क की ओर मुड़ता है। Ctrl के साथ व्हील उसे घुमाता है
+Click where the slope starts, then where it ends	जहाँ ढलान शुरू हो, फिर जहाँ खत्म हो, वहाँ क्लिक करें
+Drag over the ground to shape it	आकार देने के लिए ज़मीन पर खींचें
+Click the shore round, and the first point again to fill it	किनारे के साथ क्लिक करें, भरने के लिए पहले बिंदु पर फिर क्लिक करें
+Click along the river, and the last point again to dig it	नदी के साथ क्लिक करें, खोदने के लिए आखिरी बिंदु पर फिर क्लिक करें
+Drag over the ground to dig the water's bed	पानी का तल खोदने के लिए ज़मीन पर खींचें
+Drag over the ground to paint it	रंगने के लिए ज़मीन पर खींचें
+Click an empty square beside the map	मैप के बगल में खाली वर्ग पर क्लिक करें
+Click what is to go. A road goes up to the next junction	जो हटाना है उस पर क्लिक करें। सड़क अगले जंक्शन तक हटती है
+Drag it to move it	ले जाने के लिए खींचें
+All its settings	इसकी सभी सेटिंग
+Goes to the Advanced mode with it selected	इसे चुनकर उन्नत मोड में जाता है
+Copy the whole folder to here, then open Tramo again:	पूरा फ़ोल्डर यहाँ कॉपी करें, फिर Tramo दोबारा खोलें:
+How to build	कैसे बनाएँ
+As in a city builder: pick a picture, click on the map.	शहर बनाने वाले गेम की तरह: तस्वीर चुनें, मैप पर क्लिक करें।
+Every panel and setting, with the keys of OMSI's editor or of Blender.	हर पैनल और सेटिंग, OMSI एडिटर या Blender की कुंजियों के साथ।
+Place buildings and trees	इमारतें और पेड़ रखें
+Add bus stops and a start point	बस स्टॉप और शुरुआती बिंदु जोड़ें
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	turbo-devv और योगदानकर्ताओं के openMapper से बना। AGPL-3.0 के तहत मुक्त सॉफ़्टवेयर।
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	एक मैप को साथ मिलकर एडिट करें: एक होस्ट बनता है, बाकी जुड़ते हैं। सड़कें, वस्तुएँ, ज़मीन और रंग तुरंत साझा होते हैं; समय-सारणी, ट्रैफ़िक और विवरण होस्ट के रहते हैं और मैप होस्ट ही सेव करता है। आपके बनाए जंक्शन और सड़क-प्रकार साथ जाते हैं; सबके पास एक जैसे मॉड इंस्टॉल होने चाहिए।
+Those who join only look on until I let them edit	जुड़ने वाले सिर्फ़ देखते हैं, जब तक मैं उन्हें एडिट न करने दूँ
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	एडिट करने वाले पूरा मैप बदल सकते हैं। हर नाम के बगल में आप तय करते हैं कि कौन एडिट करता है और कौन सिर्फ़ देखता है।
+The connection broke: joining again…	कनेक्शन टूट गया: दोबारा जुड़ रहे हैं…
+host	होस्ट
+edits	एडिट करता है
+looks on	सिर्फ़ देखता है
+Look at where they work	देखें कि वे कहाँ काम कर रहे हैं
+Take out of the session…	सेशन से हटाएँ…
+Not installed here, so not seen	यहाँ इंस्टॉल नहीं, इसलिए नहीं दिखता
+The map keeps them, and the others see them. Install the mods they belong to and join again.	मैप उन्हें रखता है और बाकी लोग उन्हें देखते हैं। जिन मॉड के वे हैं उन्हें इंस्टॉल करें और फिर जुड़ें।
+Copy the list	सूची कॉपी करें
+Take out of the session:	सेशन से हटाएँ:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	वह नाम फिर नहीं जुड़ सकता। नया पासवर्ड दूसरे नाम से लौटने से रोकता है (वैकल्पिक)।
+New password	नया पासवर्ड

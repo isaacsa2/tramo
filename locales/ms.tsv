@@ -6043,3 +6043,85 @@ The pictures are loaded, the terrain heights are not:	Gambar telah dimuatkan, ke
 junctions	persimpangan
 roundabouts	bulatan
 Design check:	Semakan reka bentuk:
+The map is saved: choose it in openOMSI	Peta disimpan: pilih dalam openOMSI
+openOMSI is not installed on this phone	openOMSI tidak dipasang pada telefon ini
+Back in the session	Kembali dalam sesi
+The connection broke: joining again. You can go on; it is sent then.	Sambungan terputus: menyertai semula. Anda boleh teruskan; ia dihantar kemudian.
+The host lets you look on, not edit	Hos membenarkan anda melihat, bukan menyunting
+The host lets you edit now	Hos kini membenarkan anda menyunting
+The host took you out of the session. The map stays open; it can be saved as a copy.	Hos mengeluarkan anda daripada sesi. Peta kekal terbuka; ia boleh disimpan sebagai salinan.
+The host ended the session. The map stays open; it can be saved as a copy.	Hos menamatkan sesi. Peta kekal terbuka; ia boleh disimpan sebagai salinan.
+You have another file of this name; yours stays	Anda ada fail lain dengan nama ini; fail anda kekal
+has this selected too	turut memilih ini
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	Sesetengah objek dan jalan peta ini tidak dipasang di sini: anda tidak melihatnya. Senarainya di Fail > Berbilang pemain
+Somebody changed the same thing first: your edit was put back	Seseorang mengubah perkara yang sama dahulu: suntingan anda dibatalkan
+The host lets you look on, not edit: your edit was put back	Hos membenarkan anda melihat, bukan menyunting: suntingan anda dibatalkan
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	Di tempat orang lain membentuk atau mengecat tanah yang sama, kerja mereka kekal; selebihnya suntingan anda diterima
+The connection to the host was lost	Sambungan ke hos terputus
+The host took you out of this session	Hos mengeluarkan anda daripada sesi ini
+That session is over	Sesi itu sudah tamat
+The newest file is taken	Fail terbaharu digunakan
+Put the file into this folder and try again:	Letakkan fail dalam folder ini dan cuba lagi:
+Click farther away: a block needs at least 20 m	Klik lebih jauh: satu blok perlu sekurang-kurangnya 20 m
+No street fits there: the grid lies off the map, or on roads already there	Tiada jalan muat di situ: grid berada di luar peta atau atas jalan sedia ada
+Grid of streets	Grid jalan
+A junction goes with its roads: take away one of them	Simpang mengikut jalannya: buang salah satu
+Land	Tanah lapang
+Bulldozer	Jentolak
+Easy	Mudah
+Advanced	Lanjutan
+Click beside the map to add a piece of land, 300 × 300 m.	Klik di sebelah peta untuk menambah tanah 300 × 300 m.
+Land all round the map	Tanah di sekeliling peta
+One by one	Satu demi satu
+Block	Blok
+Nothing of this kind in the content yet: try another group, or import some	Belum ada jenis ini dalam kandungan: cuba kumpulan lain atau import
+Nothing found: try fewer letters	Tiada ditemui: cuba kurangkan huruf
+Another…	Lain…
+Choose below what to build, or click something on the map to change it	Pilih di bawah apa yang hendak dibina, atau klik sesuatu pada peta untuk mengubahnya
+Choose a road below	Pilih jalan di bawah
+Click the first corner of the blocks	Klik penjuru pertama blok
+Click where their front street ends	Klik hujung jalan hadapannya
+Click how deep they go: the streets and junctions are built	Klik sedalam mana: jalan dan simpang dibina
+Click the middle of the roundabout, then how big it is	Klik tengah bulatan, kemudian saiznya
+Click the side of a road: the bay and its stop are built there	Klik tepi jalan: teluk dan perhentiannya dibina di situ
+Tap where it ends. Hold a finger on the map to stop	Ketik hujungnya. Tahan jari pada peta untuk berhenti
+Click where it ends. Shift: straight. Right-click: stop	Klik hujungnya. Shift: lurus. Klik kanan: berhenti
+Click where the road starts	Klik tempat jalan bermula
+Choose a building below	Pilih bangunan di bawah
+Choose a tree below	Pilih pokok di bawah
+Choose what to place below	Pilih di bawah apa yang hendak diletakkan
+Drag over the ground to plant the trees	Seret di atas tanah untuk menanam pokok
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	Klik tempatnya: ia menghadap jalan sendiri. Roda dengan Ctrl memutarnya
+Click where the slope starts, then where it ends	Klik tempat cerun bermula, kemudian tempat ia berakhir
+Drag over the ground to shape it	Seret di atas tanah untuk membentuknya
+Click the shore round, and the first point again to fill it	Klik sepanjang tebing, kemudian titik pertama semula untuk mengisinya
+Click along the river, and the last point again to dig it	Klik sepanjang sungai, kemudian titik terakhir semula untuk mengoreknya
+Drag over the ground to dig the water's bed	Seret di atas tanah untuk mengorek dasar air
+Drag over the ground to paint it	Seret di atas tanah untuk mengecatnya
+Click an empty square beside the map	Klik petak kosong di sebelah peta
+Click what is to go. A road goes up to the next junction	Klik apa yang hendak dibuang. Jalan dibuang hingga simpang seterusnya
+Drag it to move it	Seret untuk mengalihkan
+All its settings	Semua tetapannya
+Goes to the Advanced mode with it selected	Beralih ke mod Lanjutan dengan ini dipilih
+Copy the whole folder to here, then open Tramo again:	Salin seluruh folder ke sini, kemudian buka Tramo semula:
+How to build	Cara membina
+As in a city builder: pick a picture, click on the map.	Seperti permainan membina bandar: pilih gambar, klik pada peta.
+Every panel and setting, with the keys of OMSI's editor or of Blender.	Semua panel dan tetapan, dengan kekunci penyunting OMSI atau Blender.
+Place buildings and trees	Letakkan bangunan dan pokok
+Add bus stops and a start point	Tambah perhentian bas dan titik mula
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	Dibuat daripada openMapper, oleh turbo-devv dan penyumbangnya. Perisian bebas di bawah AGPL-3.0.
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	Sunting satu peta bersama: seorang menjadi hos, yang lain menyertai. Jalan, objek, tanah dan cat dikongsi serta-merta; jadual waktu, trafik dan penerangan kekal milik hos, yang turut menyimpan peta. Simpang dan jenis jalan yang anda buat turut dihantar; semua orang perlu mod yang sama.
+Those who join only look on until I let them edit	Yang menyertai hanya melihat sehingga saya benarkan menyunting
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	Yang menyunting boleh mengubah seluruh peta. Di sebelah setiap nama anda tentukan siapa menyunting dan siapa hanya melihat.
+The connection broke: joining again…	Sambungan terputus: menyertai semula…
+host	hos
+edits	menyunting
+looks on	melihat
+Look at where they work	Lihat tempat ia bekerja
+Take out of the session…	Keluarkan daripada sesi…
+Not installed here, so not seen	Tidak dipasang di sini, jadi tidak kelihatan
+The map keeps them, and the others see them. Install the mods they belong to and join again.	Peta menyimpannya dan yang lain melihatnya. Pasang mod asalnya dan sertai semula.
+Copy the list	Salin senarai
+Take out of the session:	Keluarkan daripada sesi:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	Nama itu tidak boleh menyertai lagi. Kata laluan baharu menghalangnya kembali dengan nama lain (pilihan).
+New password	Kata laluan baharu

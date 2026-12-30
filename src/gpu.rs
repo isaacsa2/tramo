@@ -52,6 +52,9 @@ pub struct Gpu {
     startup: Option<startup::Record>,
     /// The window's surface (none for pictures drawn without a window: the MCP `shot`).
     pub surface: Option<wgpu::Surface<'static>>,
+    /// What the surface was made with (Android takes the window's away with every look at
+    /// another app, and wants a new one after it).
+    instance: wgpu::Instance,
     pub device: wgpu::Device,
     pub queue: wgpu::Queue,
     pub config: wgpu::SurfaceConfiguration,
@@ -197,7 +200,7 @@ impl Gpu {
                         ..Default::default()
                     })) {
                         Ok((device, queue)) => {
-                            found = Some((surface, adapter, device, queue, caps));
+                            found = Some((instance, surface, adapter, device, queue, caps));
                             break;
                         }
                         Err(e) => {
@@ -212,7 +215,7 @@ impl Gpu {
                 }
             }
         }
-        let Some((surface, adapter, device, queue, caps)) = found else { return Err(last) };
+        let Some((instance, surface, adapter, device, queue, caps)) = found else { return Err(last) };
         let info = adapter.get_info();
         log::info!("GPU: {} ({:?})", info.name, info.backend);
         // (running out of graphics memory is not a reason to close the editor: the renderer
@@ -268,7 +271,7 @@ impl Gpu {
         let max_samples = [8u32, 4, 2].into_iter().find(|n| colour.contains(n) && depth_counts.contains(n)).unwrap_or(1);
         let samples = max_samples.min(4);
         let (depth, msaa) = targets(&device, &config, scene_format, samples);
-        Ok(Gpu { #[cfg(windows)] startup, surface: Some(surface), device, queue, config, scene_format, adapter_name: format!("{} ({:?})", info.name, info.backend), depth, msaa, samples, max_samples })
+        Ok(Gpu { #[cfg(windows)] startup, surface: Some(surface), instance, device, queue, config, scene_format, adapter_name: format!("{} ({:?})", info.name, info.backend), depth, msaa, samples, max_samples })
     }
 
     /// A device with no window: the 3D view drawn into a picture of `w` × `h` (the MCP
@@ -325,7 +328,7 @@ impl Gpu {
             let max_samples = [8u32, 4, 2].into_iter().find(|n| colour.contains(n) && depth_counts.contains(n)).unwrap_or(1);
             let samples = samples.clamp(1, max_samples);
             let (depth, msaa) = targets(&device, &config, scene_format, samples);
-            return Ok(Gpu { #[cfg(windows)] startup: None, surface: None, device, queue, config, scene_format, adapter_name: format!("{} ({:?})", info.name, info.backend), depth, msaa, samples, max_samples });
+            return Ok(Gpu { #[cfg(windows)] startup: None, surface: None, instance, device, queue, config, scene_format, adapter_name: format!("{} ({:?})", info.name, info.backend), depth, msaa, samples, max_samples });
         }
         Err(last)
     }
@@ -335,6 +338,14 @@ impl Gpu {
         if let Some(record) = self.startup.take() {
             record.success();
         }
+    }
+
+    /// The window's surface again, after it was taken away.
+    pub fn surface_again(&mut self, window: Arc<Window>) -> anyhow::Result<()> {
+        let size = window.inner_size();
+        self.surface = Some(self.instance.create_surface(window)?);
+        self.resize(size.width.max(1), size.height.max(1));
+        Ok(())
     }
 
     pub fn resize(&mut self, w: u32, h: u32) {

@@ -251,7 +251,7 @@ impl HeightMapUi {
     fn export(&mut self, ed: &mut crate::editor::Editor) {
         let Some(doc) = ed.doc.as_ref() else { return };
         let name = format!("{}_heights.png", doc.dir.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "map".into()));
-        let Some(path) = rfd::FileDialog::new().add_filter("PNG", &["png"]).set_file_name(name).set_title(tr("Export the height map", "Экспорт карты высот")).save_file() else { return };
+        let Some(path) = crate::dialogs::FileDialog::new().add_filter("PNG", &["png"]).set_file_name(name).set_title(tr("Export the height map", "Экспорт карты высот")).save_file() else { return };
         match export(doc, &path) {
             Ok((w, h, r)) => ed.toast(format!("{} ({w} × {h} px, {:.1}…{:.1} m)", tr("Height map written", "Карта высот записана"), r.lowest, r.highest)),
             Err(e) => ed.error(format!("{}: {e}", tr("The height map could not be written", "Не удалось записать карту высот"))),
@@ -259,7 +259,7 @@ impl HeightMapUi {
     }
 
     fn choose(&mut self, ed: &mut crate::editor::Editor) {
-        let Some(path) = rfd::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "tif", "tiff", "bmp", "jpg", "jpeg"]).set_title(tr("A height map for the whole map", "Карта высот для всей карты")).pick_file() else { return };
+        let Some(path) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "tif", "tiff", "bmp", "jpg", "jpeg"]).set_title(tr("A height map for the whole map", "Карта высот для всей карты")).pick_file() else { return };
         self.open(ed, path);
     }
 

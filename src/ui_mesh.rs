@@ -1355,7 +1355,7 @@ pub fn extra_makers(ui: &mut egui::Ui, s: &mut crate::makers::Settings, actions:
         ui.horizontal(|ui| {
             let name = s.poly_texture.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string());
             if ui.button(name.clone().unwrap_or_else(|| tr("Choose…", "Выбрать…").to_string())).clicked() {
-                if let Some(f) = rfd::FileDialog::new().set_title(tr("Choose a picture or a texture", "Выберите картинку или текстуру")).add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file() {
+                if let Some(f) = crate::dialogs::FileDialog::new().set_title(tr("Choose a picture or a texture", "Выберите картинку или текстуру")).add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file() {
                     s.poly_texture = Some(f);
                 }
             }

@@ -533,7 +533,7 @@ impl App {
             Sel::Attached(k, id) => d.attachment(k, id).map(|a| a.file.clone()),
         });
         let stem = first_name.and_then(|f| f.rsplit('\\').next().map(|n| n.rsplit_once('.').map(|(s, _)| s.to_string()).unwrap_or_else(|| n.to_string()))).filter(|n| !n.is_empty() && sels.len() == 1).unwrap_or_else(|| "export".into());
-        let mut dialog = rfd::FileDialog::new().set_title(tr("Export the selection", "Экспорт выделенного")).set_file_name(format!("{stem}.glb"));
+        let mut dialog = crate::dialogs::FileDialog::new().set_title(tr("Export the selection", "Экспорт выделенного")).set_file_name(format!("{stem}.glb"));
         for f in &formats {
             dialog = dialog.add_filter(f.label(), &[f.extension()]);
         }
@@ -545,13 +545,13 @@ impl App {
         let ext = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
         let mut format = formats.iter().copied().find(|f| f.extension() == ext).ok_or_else(|| anyhow::anyhow!("{}: .{ext}", tr("unknown format", "неизвестный формат")))?;
         if simple && format == Format::X {
-            let binary = rfd::MessageDialog::new()
-                .set_level(rfd::MessageLevel::Info)
+            let binary = crate::dialogs::MessageDialog::new()
+                .set_level(crate::dialogs::MessageLevel::Info)
                 .set_title("Tramo")
-                .set_buttons(rfd::MessageButtons::YesNo)
+                .set_buttons(crate::dialogs::MessageButtons::YesNo)
                 .set_description(tr("Write the .x file in its binary form? No: as text, which OMSI 2 and openOMSI read.", "Записать файл .x в двоичном виде? Нет: текстом, как читают OMSI 2 и openOMSI."))
                 .show();
-            if binary == rfd::MessageDialogResult::Yes {
+            if binary == crate::dialogs::MessageDialogResult::Yes {
                 format = Format::XBinary;
             }
         }
@@ -619,7 +619,7 @@ impl App {
             anyhow::bail!("{}", tr("Click a tile first (Shift+click adds more)", "Сначала кликните тайл (Shift+клик добавляет ещё)"));
         }
         let stem = if keys.len() == 1 { format!("tile_{}_{}", keys[0].0, keys[0].1) } else { "tiles".into() };
-        let Some(path) = rfd::FileDialog::new().set_title(tr("Export tiles", "Экспорт тайлов")).set_file_name(format!("{stem}.obj")).add_filter("OBJ", &["obj"]).add_filter("DirectX (.x)", &["x"]).save_file() else { return Ok(()) };
+        let Some(path) = crate::dialogs::FileDialog::new().set_title(tr("Export tiles", "Экспорт тайлов")).set_file_name(format!("{stem}.obj")).add_filter("OBJ", &["obj"]).add_filter("DirectX (.x)", &["x"]).save_file() else { return Ok(()) };
         let path = if path.extension().is_none() {
             let mut p = path;
             p.set_extension("obj");
@@ -754,7 +754,7 @@ impl App {
         let src = dir.join("texture").join(&tex);
         let img = crate::models::picture(None, Some(&src)).ok_or_else(|| anyhow::anyhow!("{}: {tex}", tr("cannot read", "не читается")))?;
         let stem = Path::new(&tex).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "texture".into());
-        let Some(path) = rfd::FileDialog::new()
+        let Some(path) = crate::dialogs::FileDialog::new()
             .set_title(tr("Export the texture", "Экспорт текстуры"))
             .set_file_name(format!("{stem}.png"))
             .add_filter("PNG", &["png"])
@@ -780,7 +780,7 @@ impl App {
     fn pick_texture(&mut self, material: usize, slot: TexSlot) -> anyhow::Result<()> {
         let Some(roots) = self.roots.clone() else { return Ok(()) };
         let Some(m) = self.ed.mesh.as_mut() else { return Ok(()) };
-        let Some(file) = rfd::FileDialog::new().set_title(tr("Choose a picture", "Выберите картинку")).add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file() else { return Ok(()) };
+        let Some(file) = crate::dialogs::FileDialog::new().set_title(tr("Choose a picture", "Выберите картинку")).add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file() else { return Ok(()) };
         let (dir, stem) = editable::folder_of(&roots, &m.rel);
         let name = bring_picture(&file, &dir.join("texture"), &format!("{stem}_{material}{}", slot.suffix()))?;
         m.checkpoint();
@@ -822,7 +822,7 @@ impl App {
     fn import_material(&mut self) -> anyhow::Result<()> {
         let Some(roots) = self.roots.clone() else { return Ok(()) };
         let Some(m) = self.ed.mesh.as_mut() else { return Ok(()) };
-        let Some(files) = rfd::FileDialog::new()
+        let Some(files) = crate::dialogs::FileDialog::new()
             .set_title(tr("Import materials (an .mtl, a model, or the pictures of one PBR material)", "Импорт материалов (.mtl, модель или картинки одного PBR-материала)"))
             .add_filter(tr("Materials and pictures", "Материалы и картинки"), &["mtl", "gltf", "glb", "fbx", "obj", "png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"])
             .pick_files()
@@ -1105,7 +1105,7 @@ impl App {
     /// next click.
     fn new_picture(&mut self, s: &crate::makers::Settings) -> anyhow::Result<()> {
         let Some(roots) = self.roots.clone() else { return Ok(()) };
-        let Some(file) = rfd::FileDialog::new().set_title(tr("Choose a picture or a texture", "Выберите картинку или текстуру")).add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file() else { return Ok(()) };
+        let Some(file) = crate::dialogs::FileDialog::new().set_title(tr("Choose a picture or a texture", "Выберите картинку или текстуру")).add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file() else { return Ok(()) };
         let img = crate::models::picture(None, Some(&file)).ok_or_else(|| anyhow::anyhow!("{}: {}", tr("cannot read the picture", "картинка не читается"), file.display()))?;
         let rel = editable::new_rel(&roots, &self.map_folder(), "Picture");
         let (dir, stem) = editable::folder_of(&roots, &rel);
@@ -1134,7 +1134,7 @@ impl App {
     /// A sound source from a sound file, put on the map with the next click.
     fn new_sound(&mut self, s: &crate::makers::Settings) -> anyhow::Result<()> {
         let Some(roots) = self.roots.clone() else { return Ok(()) };
-        let Some(wav) = rfd::FileDialog::new().set_title(tr("Choose a sound", "Выберите звук")).add_filter(tr("Sounds", "Звуки"), &["wav"]).pick_file() else { return Ok(()) };
+        let Some(wav) = crate::dialogs::FileDialog::new().set_title(tr("Choose a sound", "Выберите звук")).add_filter(tr("Sounds", "Звуки"), &["wav"]).pick_file() else { return Ok(()) };
         let rel = editable::new_rel(&roots, &self.map_folder(), "Sound");
         let (dir, stem) = editable::folder_of(&roots, &rel);
         editable::save(&roots, &rel, &crate::makers::sound_source(&stem))?;

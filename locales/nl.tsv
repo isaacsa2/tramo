@@ -6044,3 +6044,85 @@ The pictures are loaded, the terrain heights are not:	De afbeeldingen zijn gelad
 junctions	kruispunten
 roundabouts	rotondes
 Design check:	Ontwerpcontrole:
+The map is saved: choose it in openOMSI	De kaart is opgeslagen: kies hem in openOMSI
+openOMSI is not installed on this phone	openOMSI is niet op deze telefoon geïnstalleerd
+Back in the session	Terug in de sessie
+The connection broke: joining again. You can go on; it is sent then.	De verbinding viel weg: opnieuw deelnemen. Je kunt doorgaan; het wordt daarna verstuurd.
+The host lets you look on, not edit	De host laat je meekijken, niet bewerken
+The host lets you edit now	De host laat je nu bewerken
+The host took you out of the session. The map stays open; it can be saved as a copy.	De host heeft je uit de sessie gehaald. De kaart blijft open; je kunt hem als kopie opslaan.
+The host ended the session. The map stays open; it can be saved as a copy.	De host heeft de sessie beëindigd. De kaart blijft open; je kunt hem als kopie opslaan.
+You have another file of this name; yours stays	Je hebt een ander bestand met deze naam; het jouwe blijft
+has this selected too	heeft dit ook geselecteerd
+Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them	Sommige objecten en wegen van deze kaart zijn hier niet geïnstalleerd: je ziet ze niet. De lijst staat in Bestand > Multiplayer
+Somebody changed the same thing first: your edit was put back	Iemand veranderde hetzelfde eerder: jouw wijziging is teruggezet
+The host lets you look on, not edit: your edit was put back	De host laat je meekijken, niet bewerken: jouw wijziging is teruggezet
+Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in	Waar iemand dezelfde grond vormde of verfde, bleef die van hen; de rest van jouw wijziging staat erin
+The connection to the host was lost	De verbinding met de host is verbroken
+The host took you out of this session	De host heeft je uit deze sessie gehaald
+That session is over	Die sessie is afgelopen
+The newest file is taken	Het nieuwste bestand wordt gebruikt
+Put the file into this folder and try again:	Zet het bestand in deze map en probeer het opnieuw:
+Click farther away: a block needs at least 20 m	Klik verder weg: een blok heeft minstens 20 m nodig
+No street fits there: the grid lies off the map, or on roads already there	Daar past geen straat: het raster ligt buiten de kaart of op bestaande wegen
+Grid of streets	Stratenraster
+A junction goes with its roads: take away one of them	Een kruispunt hoort bij zijn wegen: haal er een weg
+Land	Land
+Bulldozer	Bulldozer
+Easy	Eenvoudig
+Advanced	Geavanceerd
+Click beside the map to add a piece of land, 300 × 300 m.	Klik naast de kaart om een stuk land van 300 × 300 m toe te voegen.
+Land all round the map	Land rondom de hele kaart
+One by one	Een voor een
+Block	Blok
+Nothing of this kind in the content yet: try another group, or import some	Nog niets van dit soort in de inhoud: probeer een andere groep of importeer iets
+Nothing found: try fewer letters	Niets gevonden: probeer minder letters
+Another…	Andere…
+Choose below what to build, or click something on the map to change it	Kies hieronder wat je wilt bouwen of klik iets op de kaart aan om het te wijzigen
+Choose a road below	Kies hieronder een weg
+Click the first corner of the blocks	Klik op de eerste hoek van de blokken
+Click where their front street ends	Klik waar hun voorste straat eindigt
+Click how deep they go: the streets and junctions are built	Klik hoe diep ze gaan: de straten en kruispunten worden gebouwd
+Click the middle of the roundabout, then how big it is	Klik op het midden van de rotonde en dan op de grootte
+Click the side of a road: the bay and its stop are built there	Klik op de zijkant van een weg: daar komen de haven en de halte
+Tap where it ends. Hold a finger on the map to stop	Tik waar hij eindigt. Houd een vinger op de kaart om te stoppen
+Click where it ends. Shift: straight. Right-click: stop	Klik waar hij eindigt. Shift: recht. Rechtsklik: stoppen
+Click where the road starts	Klik waar de weg begint
+Choose a building below	Kies hieronder een gebouw
+Choose a tree below	Kies hieronder een boom
+Choose what to place below	Kies hieronder wat je wilt plaatsen
+Drag over the ground to plant the trees	Sleep over de grond om de bomen te planten
+Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it	Klik waar het komt: het draait vanzelf naar de weg. Het wiel met Ctrl draait het
+Click where the slope starts, then where it ends	Klik waar de helling begint en dan waar hij eindigt
+Drag over the ground to shape it	Sleep over de grond om hem te vormen
+Click the shore round, and the first point again to fill it	Klik langs de oever en nog eens op het eerste punt om te vullen
+Click along the river, and the last point again to dig it	Klik langs de rivier en nog eens op het laatste punt om hem te graven
+Drag over the ground to dig the water's bed	Sleep over de grond om de waterbodem te graven
+Drag over the ground to paint it	Sleep over de grond om hem te verven
+Click an empty square beside the map	Klik op een leeg vierkant naast de kaart
+Click what is to go. A road goes up to the next junction	Klik op wat weg moet. Een weg verdwijnt tot het volgende kruispunt
+Drag it to move it	Sleep om te verplaatsen
+All its settings	Alle instellingen ervan
+Goes to the Advanced mode with it selected	Gaat naar de geavanceerde modus met dit geselecteerd
+Copy the whole folder to here, then open Tramo again:	Kopieer de hele map hierheen en open Tramo opnieuw:
+How to build	Hoe je bouwt
+As in a city builder: pick a picture, click on the map.	Zoals in een stedenbouwspel: kies een plaatje en klik op de kaart.
+Every panel and setting, with the keys of OMSI's editor or of Blender.	Elk paneel en elke instelling, met de toetsen van de OMSI-editor of van Blender.
+Place buildings and trees	Plaats gebouwen en bomen
+Add bus stops and a start point	Voeg bushaltes en een startpunt toe
+Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.	Gemaakt van openMapper, door turbo-devv en de medewerkers. Vrije software onder de AGPL-3.0.
+Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.	Bewerk samen één kaart: een van jullie is host, de anderen nemen deel. Wegen, objecten, grond en verf worden meteen gedeeld; de dienstregeling, het verkeer en de beschrijvingen blijven van de host, die ook de kaart opslaat. De kruispunten en wegtypen die jullie maken gaan mee; iedereen heeft dezelfde mods nodig.
+Those who join only look on until I let them edit	Wie deelneemt kijkt alleen mee tot ik bewerken toesta
+Those who edit can change the whole map. Beside each name you say who edits and who only looks on.	Wie bewerkt kan de hele kaart veranderen. Naast elke naam zeg je wie bewerkt en wie alleen meekijkt.
+The connection broke: joining again…	De verbinding viel weg: opnieuw deelnemen…
+host	host
+edits	bewerkt
+looks on	kijkt mee
+Look at where they work	Bekijk waar diegene werkt
+Take out of the session…	Uit de sessie halen…
+Not installed here, so not seen	Hier niet geïnstalleerd, dus niet te zien
+The map keeps them, and the others see them. Install the mods they belong to and join again.	De kaart bewaart ze en de anderen zien ze. Installeer de mods waar ze bij horen en neem opnieuw deel.
+Copy the list	Lijst kopiëren
+Take out of the session:	Uit de sessie halen:
+That name cannot join again. A new password keeps them from coming back under another one (optional).	Die naam kan niet meer deelnemen. Een nieuw wachtwoord voorkomt terugkeer onder een andere (optioneel).
+New password	Nieuw wachtwoord

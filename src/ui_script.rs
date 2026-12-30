@@ -1222,7 +1222,7 @@ impl ScriptsUi {
             ui.label(tr("Sign with the key", "Подписать ключом"));
             ui.add(egui::TextEdit::singleline(&mut self.sign_key).hint_text(tr("a secret key file of oopc keygen (optional)", "файл секретного ключа oopc keygen (необязательно)")).desired_width(320.0));
             if ui.small_button(icons::labelled(Icon::Folder, tr("Browse…", "Обзор…"))).clicked() {
-                if let Some(p) = rfd::FileDialog::new().pick_file() {
+                if let Some(p) = crate::dialogs::FileDialog::new().pick_file() {
                     self.sign_key = p.to_string_lossy().to_string();
                 }
             }

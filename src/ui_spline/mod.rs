@@ -468,7 +468,7 @@ impl SplineEditor {
     }
 
     fn save_as(&mut self, roots: Option<&Roots>, actions: &mut Vec<Action>) -> bool {
-        let mut d = rfd::FileDialog::new().set_title(tr("Save the spline", "Сохранить сплайн")).add_filter("OMSI spline", &["sli"]);
+        let mut d = crate::dialogs::FileDialog::new().set_title(tr("Save the spline", "Сохранить сплайн")).add_filter("OMSI spline", &["sli"]);
         if let Some(dir) = self.path.as_ref().and_then(|p| p.parent()).map(Path::to_path_buf).or_else(|| roots.map(|r| r.content.join("Splines"))) {
             d = d.set_directory(dir);
         }
@@ -694,7 +694,7 @@ impl SplineEditor {
                 actions.push(Action::SplineUseOnMap(p.clone()));
             }
             if ui.button(icons::labelled(Icon::Merge, tr("Insert .sli…", "Вставить .sli…"))).on_hover_text(tr("Bring another spline's faces, textures and lanes in, beside this one on the right", "Добавить грани, текстуры и полосы другого сплайна справа от этого")).clicked() {
-                let mut d = rfd::FileDialog::new().add_filter("OMSI spline", &["sli"]);
+                let mut d = crate::dialogs::FileDialog::new().add_filter("OMSI spline", &["sli"]);
                 if let Some(dir) = self.path.as_ref().and_then(|p| p.parent()) {
                     d = d.set_directory(dir);
                 }
