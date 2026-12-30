@@ -123,6 +123,9 @@ fn line_into(img: &mut egui::ColorImage, x0: f32, y0: f32, x1: f32, y1: f32, r: 
     }
 }
 
+/// The ground of a tile there is.
+const TILE: Color32 = Color32::from_rgb(52, 62, 48);
+
 impl Minimap {
     pub fn new() -> Minimap {
         Minimap { open: true, ..Default::default() }
@@ -158,7 +161,7 @@ impl Minimap {
         let t_rebuild = std::time::Instant::now();
         self.key = key;
         self.map_key = map_key;
-        self.tiles.clear();
+        let tiles_before = std::mem::take(&mut self.tiles);
         let mut lines: Vec<(Line, Vec<DVec2>)> = Vec::new();
         let ts = tile_size();
         let (mut min, mut max) = (DVec2::splat(f64::MAX), DVec2::splat(f64::MIN));
@@ -220,7 +223,7 @@ impl Minimap {
         });
         // (the picture is drawn again only when a line of it changed: a thing moving about
         // changes its tile, and that would else redraw the whole thumbnail on every frame)
-        if lines != self.lines {
+        if lines != self.lines || self.tiles != tiles_before {
             self.lines = lines;
             self.lines_rev = self.lines_rev.wrapping_add(1);
         }
@@ -241,7 +244,7 @@ impl Minimap {
 
     /// The lines into a picture of the map's rect, each as its own colour and width, a pixel of
     /// the picture a pixel of the screen (a point is two of them on a sharp screen).
-    fn raster_lines(&self, rect: Rect, ppp: f32, to_screen: &impl Fn(DVec2) -> Pos2) -> egui::ColorImage {
+    fn raster_lines(&self, rect: Rect, ppp: f32, tiles: bool, to_screen: &impl Fn(DVec2) -> Pos2) -> egui::ColorImage {
         let w = ((rect.width() * ppp).ceil() as usize).clamp(1, 1024);
         let h = ((rect.height() * ppp).ceil() as usize).clamp(1, 1024);
         let sx = w as f32 / rect.width().max(1.0);
@@ -249,6 +252,19 @@ impl Minimap {
         // (a pixel of the picture, from a place on the screen)
         let px = |p: Pos2| ((p.x - rect.min.x) * sx, (p.y - rect.min.y) * sy);
         let mut img = egui::ColorImage { size: [w, h], pixels: vec![Color32::TRANSPARENT; w * h], source_size: egui::Vec2::new(w as f32, h as f32) };
+        if tiles {
+            let ts = DVec2::splat(tile_size());
+            for &o in &self.tiles {
+                // (a hair's gap between two tiles, while they are big enough to show one)
+                let (a, b) = (px(to_screen(o)), px(to_screen(o + ts)));
+                let gap = if b.0 - a.0 > 4.0 { 1.0 } else { 0.0 };
+                for y in (b.1.round().max(0.0) as usize)..((a.1 - gap).round().max(0.0) as usize).min(h) {
+                    for x in (a.0.round().max(0.0) as usize)..((b.0 - gap).round().max(0.0) as usize).min(w) {
+                        img.pixels[y * w + x] = TILE;
+                    }
+                }
+            }
+        }
         for (kind, pts) in &self.lines {
             let (width, c): (f32, Color32) = match kind {
                 Line::Road => (1.6, Color32::from_rgb(205, 205, 210)),
@@ -288,9 +304,15 @@ impl Minimap {
         let painter = ui.painter_at(rect.expand(6.0));
         painter.rect_filled(rect.expand(4.0), CornerRadius::same(3), pal().overlay);
         let ts = tile_size();
-        for &o in &self.tiles {
-            let r = Rect::from_two_pos(to_screen(o), to_screen(o + DVec2::splat(ts)));
-            painter.rect_filled(r.shrink(0.5), CornerRadius::ZERO, Color32::from_rgb(52, 62, 48));
+        // (the tiles are part of the picture below: a shape each was thousands of them laid
+        // out and tessellated in every frame of a big map. Only under aerial photos, which lie
+        // between the tiles and the roads, are they shapes still)
+        let photos = !self.imagery.is_empty();
+        if photos {
+            for &o in &self.tiles {
+                let r = Rect::from_two_pos(to_screen(o), to_screen(o + DVec2::splat(ts)));
+                painter.rect_filled(r.shrink(0.5), CornerRadius::ZERO, TILE);
+            }
         }
         for &(o, tex, a) in &self.imagery {
             let r = Rect::from_two_pos(to_screen(o), to_screen(o + DVec2::splat(ts)));
@@ -299,9 +321,9 @@ impl Minimap {
         // (the whole map's roads, drawn into a small picture once: tens of thousands of
         // splines laid out as shapes are tessellated again in every frame)
         let ppp = ui.ctx().pixels_per_point();
-        let raster_key = self.raster_key(rect, ppp);
+        let raster_key = self.raster_key(rect, ppp) ^ photos as u64;
         if self.raster.as_ref().map(|(k, _)| *k) != Some(raster_key) {
-            let img = self.raster_lines(rect, ppp, &to_screen);
+            let img = self.raster_lines(rect, ppp, !photos, &to_screen);
             self.raster = Some((raster_key, ui.ctx().load_texture("minimap lines", img, egui::TextureOptions::LINEAR)));
         }
         if let Some((_, tex)) = &self.raster {
