@@ -104,6 +104,11 @@ pub struct App {
     stream_at: Option<DVec2>,
     /// When the last input came: a window nobody touches redraws slower.
     last_input: Instant,
+    /// When something last moved or loaded, and when the interface wants its next frame.
+    last_work: Instant,
+    interface_at: Option<Instant>,
+    focused: bool,
+    covered: bool,
     /// The tiles loaded now, and what they were made from.
     stream_set: Option<(Option<std::collections::HashSet<crate::doc::TileKey>>, (usize, u64, u64))>,
     ui: UiState,
@@ -253,6 +258,10 @@ impl App {
             cam: Camera::default(),
             stream_at: None,
             last_input: Instant::now(),
+            last_work: Instant::now(),
+            interface_at: None,
+            focused: true,
+            covered: false,
             stream_set: None,
             ui: UiState::default(),
             mouse: Mouse::default(),
@@ -389,7 +398,7 @@ impl App {
     }
 
     fn init_gfx(&mut self, el: &ActiveEventLoop) -> anyhow::Result<()> {
-        let mut attrs = Window::default_attributes().with_title("openMapper").with_inner_size(winit::dpi::LogicalSize::new(std::env::var("OPENMAPPER_WIDTH").ok().and_then(|w| w.parse().ok()).unwrap_or(1440.0), 900.0)).with_min_inner_size(winit::dpi::LogicalSize::new(900.0, 600.0)).with_window_icon(winit::window::Icon::from_rgba(crate::icon::rgba(64), 64, 64).ok());
+        let mut attrs = Window::default_attributes().with_title("openMapper").with_inner_size(winit::dpi::LogicalSize::new(std::env::var("OPENMAPPER_WIDTH").ok().and_then(|w| w.parse().ok()).unwrap_or(1440.0), std::env::var("OPENMAPPER_HEIGHT").ok().and_then(|h| h.parse().ok()).unwrap_or(900.0))).with_min_inner_size(winit::dpi::LogicalSize::new(360.0, 360.0)).with_window_icon(winit::window::Icon::from_rgba(crate::icon::rgba(64), 64, 64).ok());
         // (a screenshot run stays on top: a window under another gets no frames to take)
         if self.shot.is_some() {
             attrs = attrs.with_window_level(winit::window::WindowLevel::AlwaysOnTop).with_active(false);
@@ -570,7 +579,9 @@ impl ApplicationHandler for App {
                 }
                 self.keys.alt = alt;
             }
-            WindowEvent::Focused(_) => {
+            WindowEvent::Occluded(covered) => self.covered = covered,
+            WindowEvent::Focused(focused) => {
+                self.focused = focused;
                 // (keys and buttons let go of in another window, after Alt + Tab, never come
                 // up here: the camera would fly on by itself. Whatever was held is let go of)
                 self.keys = Keys::default();
@@ -947,24 +958,24 @@ impl ApplicationHandler for App {
     }
 
     fn about_to_wait(&mut self, el: &ActiveEventLoop) {
-        // (nobody at the mouse or keys, the view still: a few frames a second are enough)
         self.poll_save();
-        let idle = self.save_flight.is_none() && self.last_input.elapsed().as_secs_f32() > 3.0 && !self.cam.is_moving() && !self.lib.scanning && self.assets.as_ref().map(|a| a.pending == 0).unwrap_or(true) && self.shot.is_none() && !crate::render::profile::enabled();
-        if idle {
-            if self.last.elapsed().as_millis() >= 50 {
-                if let Some(g) = &self.gfx {
-                    g.window.request_redraw();
-                }
+        let checks = self.shot.is_some() || crate::render::profile::enabled();
+        let now = self.what_goes_on();
+        let rest = if checks { std::time::Duration::ZERO } else { crate::pace::rest(&now) };
+        if self.last.elapsed() >= rest {
+            if let Some(g) = &self.gfx {
+                g.window.request_redraw();
             }
-            el.set_control_flow(ControlFlow::WaitUntil(Instant::now() + std::time::Duration::from_millis(50)));
-            return;
         }
-        el.set_control_flow(ControlFlow::Poll);
-        if let Some(g) = &self.gfx {
-            g.window.request_redraw();
+        // (a hidden window is sent no redraws, but the others in a session still need its host)
+        if now.hidden && now.live && self.last.elapsed() > rest * 2 {
+            self.frame(el);
         }
+        // (never a bare poll: a window that is hidden without saying so is not shown the frame
+        // it asked for, and asked again at once, a whole core doing nothing)
+        el.set_control_flow(ControlFlow::WaitUntil(Instant::now() + rest.saturating_sub(self.last.elapsed()).max(std::time::Duration::from_millis(4))));
         // (a hidden window gets no redraws: the screenshot and profiling runs go on anyway)
-        if self.shot.is_some() || crate::render::profile::enabled() {
+        if checks {
             if self.last.elapsed().as_millis() > 250 {
                 self.frame(el);
             }

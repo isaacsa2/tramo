@@ -5,6 +5,27 @@ use super::*;
 impl App {
     // ------------------------------------------------------------------ frame
 
+    /// What the event loop paces the frames by (`crate::pace`).
+    pub(super) fn what_goes_on(&mut self) -> crate::pace::Now {
+        let k = &self.keys;
+        let held = k.w || k.a || k.s || k.d || k.q || k.e || k.arrows.iter().any(|a| *a) || self.mouse.left || self.mouse.right || self.mouse.middle;
+        let moving = held || self.save_flight.is_some() || self.cam.is_moving();
+        let loading = self.lib.scanning || self.assets.as_ref().is_some_and(|a| a.pending > 0) || self.gfx.as_ref().is_some_and(|g| g.renderer.building()) || self.geo.busy() || self.ui.check.running();
+        if moving || loading {
+            self.last_work = Instant::now();
+        }
+        crate::pace::Now {
+            moving,
+            loading,
+            live: self.ui.time_flows || self.collab.live().is_some(),
+            focused: self.focused,
+            hidden: self.covered || self.gfx.as_ref().and_then(|g| g.window.is_minimized()).unwrap_or(false),
+            since_input: self.last_input.elapsed(),
+            since_work: self.last_work.elapsed(),
+            interface: self.interface_at.map(|t| t.saturating_duration_since(Instant::now())).unwrap_or(std::time::Duration::MAX),
+        }
+    }
+
     pub(super) fn frame(&mut self, el: &ActiveEventLoop) {
         self.poll_save();
         let imported = self.importer.take_finished();
@@ -532,6 +553,8 @@ impl App {
             log::info!("osm: {text}");
             self.ed.toast(text);
         }
+        let again = full.viewport_output.get(&egui::ViewportId::ROOT).map(|v| v.repaint_delay).unwrap_or(std::time::Duration::MAX);
+        self.interface_at = Instant::now().checked_add(again);
         g.egui_state.handle_platform_output(&g.window, full.platform_output.clone());
         self.load_swatches(&g.egui_ctx, wanted_swatches);
 

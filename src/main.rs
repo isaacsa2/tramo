@@ -74,6 +74,7 @@ mod osm_green;
 mod osm_lines;
 mod osm_water;
 mod cjunction;
+mod pace;
 mod parallel;
 mod path_rules;
 mod traffic_rules;
