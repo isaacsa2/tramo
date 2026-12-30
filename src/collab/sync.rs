@@ -148,6 +148,27 @@ impl Sync {
         notes
     }
 
+    /// The version of each part this editor has, for going back into the session.
+    pub fn have(&self) -> Vec<(Part, u64)> {
+        self.known.iter().map(|(p, v)| (*p, *v)).collect()
+    }
+
+    /// Back in after the connection broke: what the others did meanwhile comes in, and what
+    /// was done here is sent (an edit that was on its way may have arrived or not: sent
+    /// again, the host finds nothing to change in it, or it is joined like any other).
+    pub fn back(&mut self, states: Vec<State>, ids: (i64, i64), doc: &mut Document, history: &mut History) -> Vec<Note> {
+        let mut notes = Vec::new();
+        if let Some((_, parts)) = self.flight.take() {
+            self.dirty.extend(parts);
+        }
+        let news = states.into_iter().filter(|s| self.known.get(&s.part) != Some(&s.version) && !self.pending(s.part)).collect();
+        self.put(news, doc, history, &mut notes, true);
+        // (the block it had is still its own, and nobody else's)
+        self.spare = Some(ids);
+        self.asked = false;
+        notes
+    }
+
     /// Changed here, and not taken by the host yet.
     fn pending(&self, p: Part) -> bool {
         self.dirty.contains(&p) || self.flight.as_ref().is_some_and(|(_, parts)| parts.contains(&p))

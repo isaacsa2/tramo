@@ -3,7 +3,7 @@
 use std::time::{Duration, Instant};
 
 use openmapper_collab::client::Event;
-use openmapper_collab::{Client, Host, HostConfig, JoinError, MapInfo, Msg, Part, Presence, Refusal, Role, State, Why, ID_BLOCK};
+use openmapper_collab::{Again, Client, Host, HostConfig, JoinError, MapInfo, Msg, Part, Presence, Refusal, Role, State, Why, ID_BLOCK};
 
 fn host(password: &str, max_peers: usize) -> Host {
     // (an empty password: opened on purpose; little work, for the tests' speed)
@@ -16,7 +16,7 @@ fn host(password: &str, max_peers: usize) -> Host {
 fn hello(r: &mut impl std::io::Read, name: &str, password: &str) -> Msg {
     let Msg::Challenge { nonce, salt, work, .. } = openmapper_collab::wire::read(r, 0).unwrap() else { panic!() };
     let proof = openmapper_collab::auth::proof(&openmapper_collab::auth::derive(password, &salt, work), &nonce);
-    Msg::Hello { protocol: openmapper_collab::PROTOCOL, name: name.into(), proof, fresh: true }
+    Msg::Hello { protocol: openmapper_collab::PROTOCOL, name: name.into(), proof, fresh: true, again: None }
 }
 
 fn join(h: &Host, name: &str, password: &str) -> Result<(Client, openmapper_collab::Welcome), JoinError> {
@@ -368,4 +368,32 @@ fn somebody_taken_out_is_told_and_does_not_come_back() {
     h.remove(wa.you.id);
     a.send(Msg::Say("still here".into()));
     let Msg::Said { .. } = next(&a) else { panic!() };
+}
+
+#[test]
+fn a_broken_connection_is_gone_back_into_as_the_same_person() {
+    let h = host("pw pw pw", 2);
+    let (a, _) = join(&h, "Ana", "pw pw pw").unwrap();
+    let (b, wb) = join(&h, "Bruno", "pw pw pw").unwrap();
+    h.set_role(wb.you.id, Role::Viewer);
+    a.send(edit(1, Part::Tile(0, 0), 1, b"Ana's"));
+    let Msg::Applied { .. } = next(&a) else { panic!() };
+    // (the host has not noticed that the first connection is gone: the session is full with it)
+    let again = |pass: &str| Again { pass: pass.into(), have: vec![(Part::Tile(0, 0), 1), (Part::Global, 1)] };
+    let addr = h.addr().to_string();
+    let (b2, w2) = Client::back(&addr, "Bruno", "pw pw pw", again(&wb.pass)).unwrap();
+    assert_eq!((w2.you.id, w2.you.color, w2.you.role), (wb.you.id, wb.you.color, Role::Viewer));
+    assert_ne!(w2.ids, wb.ids);
+    // only what changed meanwhile comes with its bytes
+    let part = |p| w2.states.iter().find(|s| s.part == p).unwrap();
+    assert_eq!(part(Part::Tile(0, 0)).data.as_deref(), Some(&b"Ana's"[..]));
+    assert_eq!((part(Part::Global).version, part(Part::Global).data.is_none()), (1, true));
+    assert_eq!(w2.peers.len(), 2);
+    drop(b);
+    b2.send(Msg::Say("back".into()));
+    let Msg::Said { text, .. } = next(&a) else { panic!() };
+    assert_eq!(text, "back");
+    // the password is asked for all the same, and another session's pass is none of this one's
+    assert!(matches!(Client::back(&addr, "Bruno", "wrong", again(&wb.pass)), Err(JoinError::Refused(Refusal::Password))));
+    assert!(matches!(Client::back(&addr, "Bruno", "pw pw pw", again("made up")), Err(JoinError::Refused(Refusal::Ended))));
 }

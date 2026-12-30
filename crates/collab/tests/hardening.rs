@@ -135,10 +135,10 @@ fn a_wrong_answer_ends_the_connection() {
     let mut s = TcpStream::connect(h.addr()).unwrap();
     let mut r = s.try_clone().unwrap();
     let Msg::Challenge { .. } = wire::read(&mut r, 0).unwrap() else { panic!() };
-    s.write_all(&wire::encode(&Msg::Hello { protocol: PROTOCOL, name: "Eve".into(), proof: "00".repeat(32), fresh: true })).unwrap();
+    s.write_all(&wire::encode(&Msg::Hello { protocol: PROTOCOL, name: "Eve".into(), proof: "00".repeat(32), fresh: true, again: None })).unwrap();
     assert_eq!(wire::read(&mut r, 0).unwrap(), Msg::Refused(Refusal::Password));
     // (no second try on it)
-    let _ = s.write_all(&wire::encode(&Msg::Hello { protocol: PROTOCOL, name: "Eve".into(), proof: "11".repeat(32), fresh: true }));
+    let _ = s.write_all(&wire::encode(&Msg::Hello { protocol: PROTOCOL, name: "Eve".into(), proof: "11".repeat(32), fresh: true, again: None }));
     let mut b = [0u8; 1];
     r.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
     assert!(matches!(r.read(&mut b), Ok(0) | Err(_)));
@@ -153,7 +153,7 @@ fn an_answer_proves_the_password_under_the_hosts_salt_and_work() {
     let Msg::Challenge { nonce, salt, work, .. } = wire::read(&mut r, 0).unwrap() else { panic!() };
     assert_eq!(work, 10);
     let proof = auth::proof(&auth::derive(PASSWORD, &format!("{salt}x"), work), &nonce);
-    s.write_all(&wire::encode(&Msg::Hello { protocol: PROTOCOL, name: "Eve".into(), proof, fresh: true })).unwrap();
+    s.write_all(&wire::encode(&Msg::Hello { protocol: PROTOCOL, name: "Eve".into(), proof, fresh: true, again: None })).unwrap();
     assert_eq!(wire::read(&mut r, 0).unwrap(), Msg::Refused(Refusal::Password));
 }
 

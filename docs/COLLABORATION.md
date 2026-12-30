@@ -1,19 +1,15 @@
-# Multiplayer editing
+# Group editing
 
-The aim is a shared workspace, like Roblox Studio's Team Create: people build the same map
-together, see who is working where and keep their own undo history without undoing somebody
-else's work. This first version does part of that; what it does not do yet is listed at the
-end.
-
-File > Multiplayer… lets several people edit one map at once. One of them hosts the map open
-in their openMapper; the others join with an address.
+File > Multiplayer… lets several people edit one map at once: they build the same map
+together, see who is working where, and each keeps their own undo. One of them hosts the map
+open in their Tramo; the others join with an address.
 
 ## Hosting and joining
 
 * **On the same network:** the host ticks "Others on this network can join" and gives out one
   of the addresses the window lists (`192.168.0.10:27560`; port 27560 unless changed). The
   host's firewall must let the port in.
-* **From anywhere:** the host ticks "Others anywhere can join". openMapper starts a free
+* **From anywhere:** the host ticks "Others anywhere can join". Tramo starts a free
   Cloudflare quick tunnel (openOMSI's own: `cloudflared` is fetched the first time and checked
   against its published SHA-256) and shows an `https://….trycloudflare.com` address. Nothing
   to set up on the router. The address changes every time.
@@ -23,23 +19,50 @@ in their openMapper; the others join with an address.
 Everybody needs the same objects and splines installed: only the map is sent, not the content
 it uses.
 
+## Who may do what
+
+Beside each name in the window is what that person may do: **host**, **edits** or **looks on**.
+The host changes it at any time, for one person or, before hosting, for everybody who will
+join ("Those who join only look on until I let them edit"). Somebody who looks on sees
+everything and can use the chat; an edit of theirs is put back. It is the host's program that
+decides, not the guest's.
+
+The host can take somebody out (the cross beside the name). That name cannot join again in
+this session; to keep the person from coming back under another one, type a new password there.
+
+The magnifying glass beside a name moves the view to where that person is working. Selecting
+something somebody else has selected says so.
+
 ## What is shared
 
 As they are made: every tile (objects, roads and splines, ground, paint, water), the global
-settings with the tile list, and the groups. Each edit goes to the host with the versions of
-the tiles it changed; when somebody else changed one of them first, the edit is put back and
-its author told. Undo stays each person's own and never puts back what somebody else's edit
-replaced. Every editor hands out IDCodes from a block of its own. The others' cursors, names,
-tools and selections are drawn in the view.
+settings with the tile list, and the groups. Every editor hands out IDCodes from a block of
+its own. The others' cursors, names, tools and selections are drawn in the view.
 
 **Not shared yet:** the timetable, the traffic and AI and the descriptions. They stay the
 host's: a guest's change of them is put back, with a message. **The host saves the map**; a
 guest cannot save during the session, and can save their copy once they leave.
 
-## Conflicts, held edits and recovery
+## Two people on one tile
 
-Conflicts are found per tile (and per global settings and groups). The host takes an edit only
-when every part of it is still at the version it was made from.
+Each edit goes to the host with the versions of the tiles it was made from. When somebody else
+changed one of those tiles first, the two edits are joined, and nobody notices: roads, objects,
+lamps along a road, the ground point by point and the paint point by point, new tiles, single
+map settings and groups each on their own. A road can be carried on from both ends at once.
+
+Only where both changed **the very same thing** does the first one count:
+
+* the same object or road, or one of them deleted it: the second edit is put back as a whole
+  and its author told;
+* the same points of the ground or the paint: those points stay as the first left them, and
+  the rest of the second edit is taken.
+
+Either way a copy of the second edit is kept (see below).
+
+**Undo** puts back one's own work only: the kept steps take the others' changes along. A step
+on something that somebody else changed since is dropped from the list.
+
+## Held edits, recovery and broken connections
 
 * **An edit is sent once its gesture ends.** A drag, a brush stroke or a road being drawn is
   one history step, open until it ends; while it is open, what the others did is read and
@@ -48,21 +71,25 @@ when every part of it is still at the version it was made from.
   4096 messages or 512 MiB are held this way; beyond that the session ends with a message and
   the map stays open.
 * **Conflicting local work is kept.** Before the host's state replaces local work it
-  conflicts with (an edit turned down, or a change not sent yet that somebody else's edit
-  replaces), that work is written to a recovery file in the map's `openMapper/conflicts`
+  conflicts with, that work is written to a recovery file in the map's `openMapper/conflicts`
   folder (512 MiB at most). If it cannot be written, the session ends and the local work stays
   open. After leaving, File > Multiplayer > Recover a conflicting edit… puts a copy back into
   the open map as one undoable edit; it does not save the map nor send the edit to the session
   left. The folder is not emptied by itself.
 * **Queues are bounded.** The editor sends one edit at a time; its cursor is not queued (only
   the latest goes). A send queue that still fills (a stalled connection) closes the connection
-  rather than blocking the window or dropping an edit unseen; the map stays open and can be
-  saved as a separate copy.
+  rather than blocking the window or dropping an edit unseen.
+* **A guest whose connection breaks gets back in by itself.** It tries for ten minutes; go on
+  working meanwhile: what you did is sent once you are back, joined with what the others did,
+  and only the tiles that changed are fetched. You come back as the same person, with the same
+  colour and the same rights. If the host has ended the session, it says so and the map stays
+  open, to be saved as a copy.
 
 ## Security: what to know before hosting
 
-* **Anybody who joins can change the whole map**, everything listed above. There are no roles
-  or read-only guests. Give the password only to people you would let edit the map.
+* **Whoever edits can change the whole map**, everything listed above, and whoever joins gets a
+  copy of it, those who only look on too. Give the password only to people you would give the
+  map. If you do not know them well, let them look on first.
 * **A password is needed.** Hosting without one is a choice the window asks you to confirm,
   only possible on the local network, never through the tunnel. Over the internet the password
   must have at least 8 letters.
@@ -92,6 +119,7 @@ A host takes nothing unbounded from whoever reaches its port:
 | What the host holds | 512 MiB and 4096 parts more than the map it started with |
 | Where new tiles may lie | within 32 tiles of the map's tiles at the start |
 | A guest that stops reading | let go once 256 messages wait for it |
+| Replaced versions kept for joining edits | 64 MiB (an edit made from an older one is put back) |
 | A guest not heard from | gone after 45 seconds |
 
 An edit beyond these is turned down whole and its author told why. Each edit sends whole tiles:
@@ -99,11 +127,7 @@ painting on tiles with many layers through the tunnel can be slow.
 
 ## Not done yet
 
-* Conflicts cover whole tiles: two people editing different objects on one tile can conflict.
-  Object and property changes, and terrain by region, need a change of the protocol.
 * The timetable, the traffic, the descriptions and chrono patches are not edited together yet.
-* A connection does not resume by itself and edits made offline are not replayed: joining
-  again starts from the host's map as it is. Keep a separate copy first if local work matters.
-* Sending the content (objects, splines, textures), read-only guests, roles, removing somebody
-  from a session and projects that stay hosted are not there.
+* If the host's program closes, the session ends for everybody: nobody takes over.
+* Sending the content (objects, splines, textures) and projects that stay hosted are not there.
 * How it behaves on Windows and macOS, and through a real tunnel, still needs testing by hand.

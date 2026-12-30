@@ -19,10 +19,10 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use openmapper_collab::gateway::{self, Gateway};
-use openmapper_collab::{Client, Event, Host, HostConfig, JoinError, MapInfo, Msg, Part, Peer, Presence, Refusal, Role, Welcome, Why, DEFAULT_PORT};
+use openmapper_collab::{Again, Client, Event, Host, HostConfig, JoinError, MapInfo, Msg, Part, Peer, Presence, Refusal, Role, Welcome, Why, DEFAULT_PORT};
 
 use crate::doc::{next_rev, Document};
 use crate::editor::Editor;
@@ -39,6 +39,9 @@ const CHAT: usize = 200;
 /// The most of the others' work held while an edit of this editor's is open: messages, and
 /// the bytes of their parts.
 const MAX_HELD: usize = 4096;
+/// How long a guest whose connection broke tries to get back in, and how often.
+const TRY_FOR: Duration = Duration::from_secs(600);
+const TRY_EVERY: Duration = Duration::from_secs(4);
 const MAX_HELD_BYTES: u64 = 512 << 20;
 
 pub struct Collab {
@@ -100,13 +103,39 @@ pub struct Live {
     presence: presence::Sender,
     /// What came from the host while an edit was held open, to put in once it is closed,
     /// and the bytes of the parts it carries.
-    held: std::collections::VecDeque<Msg>,
+    held: std::collections::VecDeque<Held>,
     held_bytes: u64,
     pub hosting: Option<Hosting>,
+    way: Option<Way>,
+    lost: Option<Lost>,
     /// The thing last said to be in somebody else's hands too.
     warned: Option<(i32, i32, i64)>,
     /// The folder of the map the session is about (another map opened ends it).
     dir: PathBuf,
+}
+
+/// What waits for this editor's own edit to be closed, in the order it came.
+enum Held {
+    Msg(Msg),
+    /// The connection broke and this editor is in again: the map's parts as they are now,
+    /// and a new block of IDCodes.
+    Back(Vec<openmapper_collab::State>, (i64, i64)),
+}
+
+/// A guest's way in, to go back the same way.
+#[derive(Clone)]
+struct Way {
+    address: String,
+    name: String,
+    password: String,
+    pass: String,
+}
+
+/// The connection is broken: since when, and the try to get back that is running or is next.
+struct Lost {
+    since: Instant,
+    next: Instant,
+    trying: Option<Receiver<Result<(Client, Welcome), JoinError>>>,
 }
 
 pub struct Hosting {
@@ -140,6 +169,11 @@ impl Collab {
             Phase::Live(l) => Some(l),
             _ => None,
         }
+    }
+
+    /// A guest whose connection broke, on the way back in.
+    pub fn getting_back(&self) -> bool {
+        self.live().is_some_and(Live::getting_back)
     }
 
     pub fn joining(&self) -> bool {
@@ -214,7 +248,7 @@ impl Collab {
         let sync = Sync::new(&w.states, w.ids, true, doc);
         let addrs = if self.lan { omsi_net::addrs::joinable_addresses().iter().map(|a| (format!("{}:{port}", a.ip), a.label())).collect() } else { Vec::new() };
         let hosting = Hosting { host, _gateway: gw, addrs, tunnel };
-        self.phase = Phase::Live(Box::new(Live { client, sync, you: w.you, peers: w.peers, map: w.map, seen: HashMap::new(), chat: Vec::new(), presence: Default::default(), held: Default::default(), held_bytes: 0, hosting: Some(hosting), warned: None, dir: doc.dir.clone() }));
+        self.phase = Phase::Live(Box::new(Live { client, sync, you: w.you, peers: w.peers, map: w.map, seen: HashMap::new(), chat: Vec::new(), presence: Default::default(), held: Default::default(), held_bytes: 0, hosting: Some(hosting), way: None, lost: None, warned: None, dir: doc.dir.clone() }));
         ed.toast(tr("Hosting this map: others can join it now", "Карта открыта для совместной правки"));
     }
 
@@ -224,15 +258,7 @@ impl Collab {
         let (address, name, password) = (self.address.trim().to_string(), self.name.clone(), self.password.clone());
         let (tx, rx) = mpsc::channel();
         std::thread::spawn(move || {
-            let r = (|| {
-                let target = match gateway::tunnel_url(&address) {
-                    // (openOMSI's forwarding: a local port whose connections go through the tunnel)
-                    Some(url) => omsi_net::ws::tcp_forward(&url).map_err(|e| e.to_string())?.to_string(),
-                    None if address.contains(':') => address,
-                    None => format!("{address}:{DEFAULT_PORT}"),
-                };
-                Client::connect(&target, &name, &password, true).map_err(|e| join_error(&e))
-            })();
+            let r = reach(&address).and_then(|to| Client::connect(&to, &name, &password, true)).map_err(|e| join_error(&e));
             let _ = tx.send(r);
         });
         self.phase = Phase::Joining(rx);
@@ -332,9 +358,24 @@ impl Collab {
         }
         // (everything that came is read now, whatever the editor is doing: a reader left
         // waiting would fill the host's queue for this editor, and the host would let it go)
-        let (mut gone, mut removed) = (None, false);
+        let (mut gone, mut over) = (None, None);
+        match l.get_back() {
+            Ok(true) => ed.toast(tr("Back in the session", "Снова в сессии")),
+            Ok(false) => {}
+            Err(why) => {
+                gone = Some(why.clone());
+                over = Some(why);
+            }
+        }
         for e in l.client.poll() {
             match e {
+                // (a guest goes on working, and what they do is sent once they are back)
+                Event::Closed(why) if l.way.is_some() && over.is_none() => {
+                    log::info!("multiplayer: connection closed: {why}; trying to get back");
+                    l.seen.clear();
+                    l.lost = Some(Lost { since: Instant::now(), next: Instant::now(), trying: None });
+                    ed.toast(tr("The connection broke: joining again. You can go on; it is sent then.", "Связь прервалась: подключаемся снова. Можно продолжать, всё отправится потом."));
+                }
                 Event::Closed(why) => gone = Some(why),
                 Event::Msg(Msg::Peers(p)) => {
                     l.seen.retain(|id, _| p.iter().any(|q| q.id == *id));
@@ -349,7 +390,8 @@ impl Collab {
                     }
                     l.peers = p;
                 }
-                Event::Msg(Msg::Refused(Refusal::Removed)) => removed = true,
+                Event::Msg(Msg::Refused(Refusal::Removed)) => over = Some(tr("The host took you out of the session. The map stays open; it can be saved as a copy.", "Хост исключил вас из сессии. Карта остаётся открытой, её можно сохранить как копию.").into()),
+                Event::Msg(Msg::Refused(_)) => over = Some(tr("The host ended the session. The map stays open; it can be saved as a copy.", "Хост завершил сессию. Карта остаётся открытой, её можно сохранить как копию.").into()),
                 Event::Msg(Msg::Seen { peer, presence }) => {
                     l.seen.insert(peer, (presence, Instant::now()));
                 }
@@ -361,7 +403,7 @@ impl Collab {
                 }
                 Event::Msg(m) => {
                     l.held_bytes += msg_bytes(&m);
-                    l.held.push_back(m);
+                    l.held.push_back(Held::Msg(m));
                 }
             }
         }
@@ -393,7 +435,16 @@ impl Collab {
                 notes.extend(l.sync.edited(changed, doc, &mut ed.history));
             }
             while let Some(m) = l.held.pop_front() {
-                l.held_bytes -= msg_bytes(&m);
+                let m = match m {
+                    Held::Msg(m) => m,
+                    Held::Back(states, ids) => {
+                        l.held_bytes = 0;
+                        put = true;
+                        notes.extend(l.sync.back(states, ids, doc, &mut ed.history));
+                        continue;
+                    }
+                };
+                l.held_bytes = l.held_bytes.saturating_sub(msg_bytes(&m));
                 put |= matches!(m, Msg::Applied { seq: None, .. } | Msg::Rejected { .. });
                 notes.extend(l.sync.received(m, doc, &mut ed.history));
                 if notes.iter().any(|n| matches!(n, Note::RecoveryFailed(_))) {
@@ -406,16 +457,19 @@ impl Collab {
             keep_selection(ed);
         }
         let Some(doc) = ed.doc.as_mut() else { return };
-        if !open && gone.is_none() && !notes.iter().any(|n| matches!(n, Note::RecoveryFailed(_))) {
+        let online = l.lost.is_none();
+        if online && !open && gone.is_none() && !notes.iter().any(|n| matches!(n, Note::RecoveryFailed(_))) {
             if let Some(m) = l.sync.next_edit(doc) {
                 l.client.send(m);
             }
         }
-        if let Some(m) = l.sync.keep_ids(doc) {
+        if let Some(m) = l.sync.keep_ids(doc).filter(|_| online) {
             l.client.send(m);
         }
-        if let Some(p) = l.presence.next(Instant::now(), mine) {
-            l.client.send_presence(p);
+        if online {
+            if let Some(p) = l.presence.next(Instant::now(), mine) {
+                l.client.send_presence(p);
+            }
         }
         // (somebody silent this long has stopped sending: not drawn)
         l.seen.retain(|_, (_, heard)| heard.elapsed() < presence::SEEN_FOR);
@@ -448,8 +502,8 @@ impl Collab {
             log::info!("multiplayer: connection closed: {why}");
             let host = l.hosting.is_some();
             self.leave(ed);
-            if removed {
-                ed.error(tr("The host took you out of the session. The map stays open; it can be saved as a copy.", "Хост исключил вас из сессии. Карта остаётся открытой, её можно сохранить как копию."));
+            if let (Some(why), false) = (over, host) {
+                ed.error(why);
             } else if !host && !overflow {
                 ed.error(tr("The connection to the host was lost. The map stays open; it can be saved as a copy.", "Связь с хостом потеряна. Карта остаётся открытой, её можно сохранить как копию."));
             }
@@ -472,10 +526,69 @@ impl Collab {
         };
         let groups = w.states.iter().find(|s| s.part == Part::Groups).and_then(|s| s.data.as_deref()).and_then(|b| serde_json::from_slice(b).ok()).unwrap_or_default();
         let sync = Sync::new(&w.states, w.ids, false, &mut doc);
+        let way = Way { address: self.address.trim().to_string(), name: self.name.clone(), password: self.password.clone(), pass: w.pass };
         let dir = doc.dir.clone();
         self.joined = Some(doc);
         self.joined_groups = Some(groups);
-        self.phase = Phase::Live(Box::new(Live { client, sync, you: w.you, peers: w.peers, map: w.map, seen: HashMap::new(), chat: Vec::new(), presence: Default::default(), held: Default::default(), held_bytes: 0, hosting: None, warned: None, dir }));
+        self.phase = Phase::Live(Box::new(Live { client, sync, you: w.you, peers: w.peers, map: w.map, seen: HashMap::new(), chat: Vec::new(), presence: Default::default(), held: Default::default(), held_bytes: 0, hosting: None, way: Some(way), lost: None, warned: None, dir }));
+    }
+}
+
+/// Where to connect for an address typed (a tunnel's goes through a local port).
+fn reach(address: &str) -> Result<String, JoinError> {
+    match gateway::tunnel_url(address) {
+        // (openOMSI's forwarding: a local port whose connections go through the tunnel)
+        Some(url) => omsi_net::ws::tcp_forward(&url).map(|a| a.to_string()).map_err(|e| JoinError::Io(std::io::Error::other(e.to_string()))),
+        None if address.contains(':') => Ok(address.to_string()),
+        None => Ok(format!("{address}:{DEFAULT_PORT}")),
+    }
+}
+
+impl Live {
+    pub fn getting_back(&self) -> bool {
+        self.lost.is_some()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn cut(&self) {
+        self.client.cut();
+    }
+
+    /// Try to get back in, once in a while: true once this editor is in again, an error when
+    /// there is no use trying on.
+    fn get_back(&mut self) -> Result<bool, String> {
+        let (Some(lost), Some(way)) = (&mut self.lost, &self.way) else { return Ok(false) };
+        let Some(rx) = &lost.trying else {
+            if lost.since.elapsed() > TRY_FOR {
+                return Err(tr("The connection to the host was lost. The map stays open; it can be saved as a copy.", "Связь с хостом потеряна. Карта остаётся открытой, её можно сохранить как копию.").into());
+            }
+            if Instant::now() >= lost.next {
+                let (tx, rx) = mpsc::channel();
+                let (way, again) = (way.clone(), Again { pass: way.pass.clone(), have: self.sync.have() });
+                std::thread::spawn(move || {
+                    let _ = tx.send(reach(&way.address).and_then(|to| Client::back(&to, &way.name, &way.password, again)));
+                });
+                lost.trying = Some(rx);
+            }
+            return Ok(false);
+        };
+        match rx.try_recv() {
+            Err(mpsc::TryRecvError::Empty) => Ok(false),
+            Ok(Ok((client, w))) => {
+                self.client = client;
+                (self.you, self.peers) = (w.you, w.peers);
+                self.held_bytes += w.states.iter().filter_map(|s| s.data.as_ref()).map(|d| d.len() as u64).sum::<u64>();
+                self.held.push_back(Held::Back(w.states, w.ids));
+                self.lost = None;
+                Ok(true)
+            }
+            Ok(Err(e @ JoinError::Refused(_))) if !matches!(e, JoinError::Refused(Refusal::Full)) => Err(format!("{}: {}", tr("The connection to the host was lost", "Связь с хостом потеряна"), join_error(&e))),
+            Ok(Err(_)) | Err(mpsc::TryRecvError::Disconnected) => {
+                lost.trying = None;
+                lost.next = Instant::now() + TRY_EVERY;
+                Ok(false)
+            }
+        }
     }
 }
 
@@ -548,6 +661,7 @@ pub fn join_error(e: &JoinError) -> String {
         JoinError::Refused(Refusal::Password) => tr("Wrong password", "Неверный пароль").into(),
         JoinError::Refused(Refusal::Full) => tr("The session is full", "Сессия заполнена").into(),
         JoinError::Refused(Refusal::Removed) => tr("The host took you out of this session", "Хост исключил вас из этой сессии").into(),
+        JoinError::Refused(Refusal::Ended) => tr("That session is over", "Эта сессия завершена").into(),
         JoinError::Refused(Refusal::Name) => tr("Type a name (up to 32 letters)", "Введите имя (до 32 букв)").into(),
         JoinError::Refused(Refusal::Protocol(v)) => format!("{} ({v})", tr("The host has another version of Tramo", "У хоста другая версия Tramo")),
     }

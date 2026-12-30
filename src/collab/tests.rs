@@ -232,7 +232,7 @@ fn a_guest_map_lands_in_a_folder_of_its_own() {
     let doc = flat_map(1);
     let mut states = all_states(&doc);
     states.iter_mut().for_each(|s| s.version = 1);
-    let w = openmapper_collab::Welcome { you: openmapper_collab::Peer { id: 2, name: "B".into(), color: [0; 3], role: Default::default() }, map: MapInfo { folder: "../Grundorf".into(), name: "G".into() }, ids: (1, 2), peers: vec![], states };
+    let w = openmapper_collab::Welcome { you: openmapper_collab::Peer { id: 2, name: "B".into(), color: [0; 3], role: Default::default() }, map: MapInfo { folder: "../Grundorf".into(), name: "G".into() }, ids: (1, 2), peers: vec![], states, pass: String::new() };
     let g = super::guest_doc(&roots, &w).unwrap();
     // (the folder name sent cannot lead out of the maps; the one there already is left alone)
     assert_eq!(g.dir, content.join("maps").join("Grundorf_multiplayer2"));
@@ -566,4 +566,78 @@ fn a_guest_who_only_looks_on_has_every_edit_put_back() {
     assert!(bruno.notes.iter().any(|n| matches!(n, Note::TurnedDown { why: openmapper_collab::Why::ViewOnly, .. })));
     // (nothing to keep of an edit that was never theirs to make)
     assert!(!bruno.notes.iter().any(|n| matches!(n, Note::Recovered(_))));
+}
+
+/// A guest whose connection breaks goes on working, and is back in by itself: nothing either
+/// did meanwhile is lost, and they are still the same person to the others.
+#[test]
+fn a_guest_gets_back_in_after_the_connection_breaks() {
+    let content = std::env::temp_dir().join(format!("tramo-collab-back-{}", std::process::id()));
+    let roots = crate::install::Roots { omsi: content.clone(), content: content.clone() };
+    let mut ana_ed = crate::editor::Editor::default();
+    let mut doc = flat_map(2);
+    doc.dir = content.join("maps").join("Back");
+    ana_ed.open(doc);
+    let mut ana = super::Collab { name: "Ana".into(), port: 0, password: "long enough".into(), lan: false, ..Default::default() };
+    ana.host(&mut ana_ed);
+    let port = ana.live().unwrap().hosting.as_ref().map(|h| h.host.addr().port()).unwrap();
+    let mut bruno_ed = crate::editor::Editor::default();
+    let mut bruno = super::Collab { name: "Bruno".into(), address: format!("127.0.0.1:{port}"), password: "long enough".into(), ..Default::default() };
+    bruno.join();
+    let until = Instant::now() + Duration::from_secs(10);
+    let doc = loop {
+        bruno.tick(&mut bruno_ed, Some(&roots));
+        if let Some(d) = bruno.take_joined() {
+            break d;
+        }
+        assert!(Instant::now() < until, "never joined: {:?}", bruno.error);
+        std::thread::sleep(Duration::from_millis(5));
+    };
+    bruno_ed.open(doc);
+    bruno.joined_open(&mut bruno_ed);
+    let who = bruno.live().unwrap().you.clone();
+    let raise = |ed: &mut crate::editor::Editor, k: (i32, i32), i: usize, h: f32| {
+        ed.history.begin("raise");
+        ed.history.touch_tile(ed.doc.as_ref().unwrap(), k);
+        ed.doc.as_mut().unwrap().tiles.get_mut(&k).unwrap().terrain.heights[i] = h;
+        ed.history.commit();
+    };
+    // one edit just sent when it breaks, and one more on each side while it is broken
+    raise(&mut bruno_ed, (0, 0), 1, 1.0);
+    bruno.tick(&mut bruno_ed, Some(&roots));
+    bruno.live().unwrap().cut();
+    let until = Instant::now() + Duration::from_secs(5);
+    while !bruno.getting_back() {
+        bruno.tick(&mut bruno_ed, Some(&roots));
+        assert!(Instant::now() < until, "never noticed");
+    }
+    raise(&mut bruno_ed, (0, 0), 2, 2.0);
+    raise(&mut ana_ed, (0, 0), 3, 3.0);
+    raise(&mut ana_ed, (1, 0), 4, 4.0);
+    let until = Instant::now() + Duration::from_secs(15);
+    let mut quiet = 0;
+    while quiet < 20 {
+        ana.tick(&mut ana_ed, Some(&roots));
+        bruno.tick(&mut bruno_ed, Some(&roots));
+        assert!(bruno.live().is_some(), "the session ended");
+        quiet = if ana.settled() && bruno.settled() && !bruno.getting_back() { quiet + 1 } else { 0 };
+        assert!(Instant::now() < until, "never back");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let (a, b) = (ana_ed.doc.as_ref().unwrap(), bruno_ed.doc.as_ref().unwrap());
+    same(a, b);
+    assert_eq!(a.tiles[&(0, 0)].terrain.heights[1..4], [1.0, 2.0, 3.0]);
+    assert_eq!(b.tiles[&(1, 0)].terrain.heights[4], 4.0);
+    assert_eq!(bruno.live().unwrap().you, who);
+    assert_eq!(ana.live().unwrap().peers.len(), 2);
+    // the host stops: that is the end, not something to wait for
+    ana.leave(&mut ana_ed);
+    let until = Instant::now() + Duration::from_secs(5);
+    while bruno.live().is_some() {
+        bruno.tick(&mut bruno_ed, Some(&roots));
+        assert!(!bruno.getting_back());
+        assert!(Instant::now() < until, "never told");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let _ = std::fs::remove_dir_all(&content);
 }

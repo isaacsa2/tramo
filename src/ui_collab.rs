@@ -165,6 +165,12 @@ fn live(ui: &mut egui::Ui, c: &mut Collab, ed: &mut Editor) {
                 ui.label(tr("You joined this map. The host saves it.", "Вы подключены к этой карте. Сохраняет её хост."));
             }
         }
+        if l.getting_back() {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.colored_label(pal().warn, tr("The connection broke: joining again…", "Связь прервалась: подключаемся снова…"));
+            });
+        }
         ui.label(RichText::new(if settled { tr("Everything of yours is with the others", "Все ваши правки у остальных") } else { tr("Sending your edits…", "Отправка ваших правок…") }).small().color(pal().text_dim));
         ui.separator();
         ui.label(format!("{} ({})", tr("In the session", "В сессии"), l.peers.len()));

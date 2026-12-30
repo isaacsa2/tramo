@@ -111,6 +111,17 @@ pub enum Refusal {
     Name,
     /// The host took them out of the session (and turns the name away until it ends).
     Removed,
+    /// The session is over, or is another one than the one asked to go back into.
+    Ended,
+}
+
+/// Somebody whose connection broke, going back into the session.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct Again {
+    /// What the host gave them on joining (`Msg::Welcome`).
+    pub pass: String,
+    /// The version of each part they have: only the others are sent.
+    pub have: Vec<(Part, u64)>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -119,7 +130,8 @@ pub enum Msg {
     /// The first message: the host's protocol, the nonce the password is proved with, and the
     /// salt and work factor its key is derived with (see `auth`).
     Challenge { protocol: u32, nonce: String, salt: String, work: u32 },
-    Welcome { you: Peer, map: MapInfo, ids: (i64, i64), peers: Vec<Peer>, states: Vec<State> },
+    /// `pass`: what brings this peer back in after a broken connection, as who they were.
+    Welcome { you: Peer, map: MapInfo, ids: (i64, i64), peers: Vec<Peer>, states: Vec<State>, pass: String },
     Refused(Refusal),
     /// An edit taken: the parts with their new versions (`seq`: the author's, for the author).
     Applied { author: u32, seq: Option<u64>, states: Vec<State> },
@@ -135,7 +147,7 @@ pub enum Msg {
 
     // peer → host
     /// `fresh`: send the map's parts (the host's own editor has them already).
-    Hello { protocol: u32, name: String, proof: String, fresh: bool },
+    Hello { protocol: u32, name: String, proof: String, fresh: bool, again: Option<Again> },
     /// An edit: each part's new state, and the version each was changed from (0: never there).
     Edit { seq: u64, base: Vec<(Part, u64)>, states: Vec<State> },
     Presence(Presence),

@@ -7,7 +7,7 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, SyncSender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use crate::wire::{self, MapInfo, Msg, Peer, Presence, Refusal, State, PROTOCOL};
+use crate::wire::{self, Again, MapInfo, Msg, Peer, Presence, Refusal, State, PROTOCOL};
 use crate::auth;
 
 /// The most a host's message may carry (a whole map when joining).
@@ -35,7 +35,10 @@ pub struct Welcome {
     pub map: MapInfo,
     pub ids: (i64, i64),
     pub peers: Vec<Peer>,
+    /// (going back in: without bytes the parts that did not change meanwhile)
     pub states: Vec<State>,
+    /// For `Client::back`, should the connection break.
+    pub pass: String,
 }
 
 #[derive(Debug)]
@@ -78,6 +81,15 @@ impl Client {
     /// Join `addr` (host:port). Blocks until the host welcomes or refuses (a few seconds at
     /// most for a refusal; a big map takes as long as it takes to come).
     pub fn connect(addr: &str, name: &str, password: &str, fresh: bool) -> Result<(Client, Welcome), JoinError> {
+        Client::start(addr, name, password, fresh, None)
+    }
+
+    /// Go back into a session after its connection broke.
+    pub fn back(addr: &str, name: &str, password: &str, again: Again) -> Result<(Client, Welcome), JoinError> {
+        Client::start(addr, name, password, true, Some(again))
+    }
+
+    fn start(addr: &str, name: &str, password: &str, fresh: bool, again: Option<Again>) -> Result<(Client, Welcome), JoinError> {
         let mut last = io::Error::new(io::ErrorKind::NotFound, "no address");
         let mut stream = None;
         for a in addr.to_socket_addrs().map_err(JoinError::Io)? {
@@ -102,10 +114,10 @@ impl Client {
             Err(e) if e.kind() == io::ErrorKind::InvalidData => return Err(JoinError::NotAHost),
             Err(e) => return Err(JoinError::Io(e)),
         };
-        let hello = Msg::Hello { protocol: PROTOCOL, name: name.to_string(), proof: auth::proof(&auth::derive(password, &salt, work), &nonce), fresh };
+        let hello = Msg::Hello { protocol: PROTOCOL, name: name.to_string(), proof: auth::proof(&auth::derive(password, &salt, work), &nonce), fresh, again };
         (&stream).write_all(&wire::encode(&hello)).map_err(JoinError::Io)?;
         let welcome = match wire::read(&mut r, MAX_FROM_HOST).map_err(JoinError::Io)? {
-            Msg::Welcome { you, map, ids, peers, states } => Welcome { you, map, ids, peers, states },
+            Msg::Welcome { you, map, ids, peers, states, pass } => Welcome { you, map, ids, peers, states, pass },
             Msg::Refused(why) => return Err(JoinError::Refused(why)),
             _ => return Err(JoinError::NotAHost),
         };
@@ -148,6 +160,12 @@ impl Client {
     /// older one not sent yet is replaced, never queued).
     pub fn send_presence(&self, p: Presence) {
         *self.presence.lock().unwrap_or_else(|e| e.into_inner()) = Some(p);
+    }
+
+    /// Break the connection, as a network that fails does (for tests).
+    #[doc(hidden)]
+    pub fn cut(&self) {
+        let _ = self.stream.shutdown(Shutdown::Both);
     }
 
     /// What came since the last call.

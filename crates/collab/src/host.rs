@@ -21,7 +21,7 @@ use std::sync::{Arc, Mutex, RwLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use crate::wire::{self, MapInfo, Msg, Part, Peer, Refusal, Role, State, Why, PROTOCOL};
+use crate::wire::{self, Again, MapInfo, Msg, Part, Peer, Refusal, Role, State, Why, PROTOCOL};
 use crate::{auth, ID_BLOCK};
 
 /// The most a peer's message may carry (its parts unpacked).
@@ -218,8 +218,15 @@ impl Gate {
     }
 }
 
+/// Who came in, as they said on the way.
+struct Hello {
+    name: String,
+    fresh: bool,
+    again: Option<Again>,
+}
+
 enum Event {
-    Joined { conn: u64, name: String, fresh: bool, stream: TcpStream },
+    Joined { conn: u64, hello: Hello, stream: TcpStream },
     Got { conn: u64, msg: Msg },
     Left { conn: u64 },
     Role { peer: u32, role: Role },
@@ -284,11 +291,11 @@ impl Read for Deadline<'_> {
 fn serve(stream: TcpStream, conn: u64, tx: &Sender<Event>, gate: &Gate) -> io::Result<()> {
     let shake = handshake(&stream, gate);
     gate.handshaking.fetch_sub(1, Ordering::Relaxed);
-    let (name, fresh) = shake?;
+    let hello = shake?;
     stream.set_read_timeout(Some(SILENCE))?;
     // (somebody who stopped reading does not hold their writer for ever)
     stream.set_write_timeout(Some(SILENCE))?;
-    if tx.send(Event::Joined { conn, name, fresh, stream: stream.try_clone()? }).is_err() {
+    if tx.send(Event::Joined { conn, hello, stream: stream.try_clone()? }).is_err() {
         return Ok(());
     }
     let mut r = BufReader::new(stream.try_clone()?);
@@ -300,8 +307,8 @@ fn serve(stream: TcpStream, conn: u64, tx: &Sender<Event>, gate: &Gate) -> io::R
     }
 }
 
-/// The challenge and the hello: the peer's name and whether it wants the map's parts.
-fn handshake(stream: &TcpStream, gate: &Gate) -> io::Result<(String, bool)> {
+/// The challenge and the hello.
+fn handshake(stream: &TcpStream, gate: &Gate) -> io::Result<Hello> {
     stream.set_nonblocking(false)?;
     stream.set_nodelay(true)?;
     let until = Instant::now() + gate.handshake;
@@ -315,7 +322,7 @@ fn handshake(stream: &TcpStream, gate: &Gate) -> io::Result<(String, bool)> {
     // (read unbuffered: nothing past the hello is taken from the stream)
     match wire::read(&mut Deadline { s: stream, until }, 0)? {
         Msg::Hello { protocol, .. } if protocol != PROTOCOL => Err(refuse(Refusal::Protocol(PROTOCOL))),
-        Msg::Hello { name, proof, fresh, .. } => {
+        Msg::Hello { name, proof, fresh, again, .. } => {
             // (a wrong answer ends the connection: the next guess needs a new one, and waits)
             if !gate.check(&nonce, &proof) {
                 return Err(refuse(Refusal::Password));
@@ -324,7 +331,7 @@ fn handshake(stream: &TcpStream, gate: &Gate) -> io::Result<(String, bool)> {
             if name.is_empty() || name.chars().count() > MAX_NAME {
                 return Err(refuse(Refusal::Name));
             }
-            Ok((name, fresh))
+            Ok(Hello { name, fresh, again })
         }
         _ => Err(io::Error::new(io::ErrorKind::InvalidData, "no hello")),
     }
@@ -346,6 +353,8 @@ struct Hub {
     old_bytes: u64,
     /// Names taken out of the session (in small letters).
     removed: HashSet<String>,
+    /// Everybody who joined, by what brings them back in.
+    passes: HashMap<String, Peer>,
     /// The last version given out (every new state gets the next).
     clock: u64,
     members: HashMap<u64, Member>,
@@ -376,7 +385,7 @@ impl Hub {
         let m = cfg.margin.max(0);
         let tiles = (x0.saturating_sub(m), x1.saturating_add(m), y0.saturating_sub(m), y1.saturating_add(m));
         let (max_bytes, max_parts) = (held + cfg.room_bytes, parts.len() + cfg.room_parts);
-        Hub { cfg, parts, old: HashMap::new(), aged: VecDeque::new(), old_bytes: 0, removed: HashSet::new(), clock: 1, members: HashMap::new(), next_peer: 1, held, max_bytes, max_parts, tiles }
+        Hub { cfg, parts, old: HashMap::new(), aged: VecDeque::new(), old_bytes: 0, removed: HashSet::new(), passes: HashMap::new(), clock: 1, members: HashMap::new(), next_peer: 1, held, max_bytes, max_parts, tiles }
     }
 
     fn run(mut self, rx: Receiver<Event>, stop: Arc<AtomicBool>) {
@@ -392,14 +401,14 @@ impl Hub {
                 self.broadcast(&Msg::Ping, None);
             }
         }
-        for m in self.members.values() {
-            let _ = m.stream.shutdown(Shutdown::Both);
-        }
+        // (each is told before its writer, its queue gone, closes the connection)
+        self.broadcast(&Msg::Refused(Refusal::Ended), None);
+        self.members.clear();
     }
 
     fn handle(&mut self, e: Event) {
         match e {
-            Event::Joined { conn, name, fresh, stream } => self.join(conn, name, fresh, stream),
+            Event::Joined { conn, hello, stream } => self.join(conn, hello, stream),
             Event::Left { conn } => {
                 if let Some(m) = self.members.remove(&conn) {
                     log::info!("multiplayer: {} left", m.peer.name);
@@ -411,6 +420,7 @@ impl Hub {
             Event::Role { peer, role } => {
                 if let Some(m) = self.members.values_mut().find(|m| m.peer.id == peer) {
                     m.peer.role = role;
+                    self.passes.values_mut().filter(|p| p.id == peer).for_each(|p| p.role = role);
                     self.send_peers();
                 }
             }
@@ -422,23 +432,48 @@ impl Hub {
                 if let Some(m) = self.members.remove(&conn) {
                     log::info!("multiplayer: {} was taken out", m.peer.name);
                     self.removed.insert(m.peer.name.to_lowercase());
+                    self.passes.retain(|_, p| p.id != peer);
                 }
                 self.send_peers();
             }
         }
     }
 
-    fn join(&mut self, conn: u64, name: String, fresh: bool, stream: TcpStream) {
-        let barred = self.removed.contains(&name.to_lowercase());
-        if barred || self.members.len() >= self.cfg.max_peers {
+    fn join(&mut self, conn: u64, hello: Hello, stream: TcpStream) {
+        let Hello { name, fresh, again } = hello;
+        let back = again.as_ref().and_then(|a| self.passes.get(&a.pass).cloned());
+        if let Some(p) = &back {
+            // (their broken connection may not have been noticed here yet)
+            let old: Vec<u64> = self.members.iter().filter(|(_, m)| m.peer.id == p.id).map(|(c, _)| *c).collect();
+            for m in old.iter().filter_map(|c| self.members.remove(c)) {
+                let _ = m.stream.shutdown(Shutdown::Both);
+            }
+        }
+        let refusal = if self.removed.contains(&name.to_lowercase()) {
+            Some(Refusal::Removed)
+        } else if again.is_some() && back.is_none() {
+            Some(Refusal::Ended)
+        } else {
+            (self.members.len() >= self.cfg.max_peers).then_some(Refusal::Full)
+        };
+        if let Some(why) = refusal {
             let mut s = &stream;
-            let _ = s.write_all(&wire::encode(&Msg::Refused(if barred { Refusal::Removed } else { Refusal::Full })));
+            let _ = s.write_all(&wire::encode(&Msg::Refused(why)));
             let _ = stream.shutdown(Shutdown::Both);
             return;
         }
-        let id = self.next_peer;
-        self.next_peer += 1;
-        let peer = Peer { id, name, color: COLORS[(id as usize - 1) % COLORS.len()], role: self.cfg.newcomers };
+        let (peer, pass) = match (back, again.as_ref()) {
+            (Some(p), Some(a)) => (p, a.pass.clone()),
+            _ => {
+                let id = self.next_peer;
+                self.next_peer += 1;
+                let peer = Peer { id, name, color: COLORS[(id as usize - 1) % COLORS.len()], role: self.cfg.newcomers };
+                let pass = auth::nonce();
+                self.passes.insert(pass.clone(), peer.clone());
+                (peer, pass)
+            }
+        };
+        let have: HashMap<Part, u64> = again.map(|a| a.have.into_iter().collect()).unwrap_or_default();
         let (out, queue) = mpsc::sync_channel::<Arc<Vec<u8>>>(QUEUE);
         let Ok(w) = stream.try_clone() else { return };
         let _ = std::thread::Builder::new().name("collab write".into()).spawn(move || {
@@ -450,12 +485,12 @@ impl Hub {
             }
             let _ = w.get_ref().shutdown(Shutdown::Both);
         });
-        let states = self.parts.iter().map(|(&part, (version, data))| State { part, version: *version, data: if fresh { data.clone() } else { None } }).collect();
+        let states = self.parts.iter().map(|(&part, (version, data))| State { part, version: *version, data: if fresh && have.get(&part) != Some(version) { data.clone() } else { None } }).collect();
         let ids = self.grant_ids();
         let mut peers: Vec<Peer> = self.members.values().map(|m| m.peer.clone()).collect();
         peers.push(peer.clone());
         peers.sort_by_key(|p| p.id);
-        let welcome = Msg::Welcome { you: peer.clone(), map: self.cfg.map.clone(), ids, peers, states };
+        let welcome = Msg::Welcome { you: peer.clone(), map: self.cfg.map.clone(), ids, peers, states, pass };
         log::info!("multiplayer: {} joined", peer.name);
         self.members.insert(conn, Member { peer, out, stream });
         self.send(conn, &welcome);
