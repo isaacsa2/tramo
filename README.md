@@ -24,7 +24,7 @@ Packages are on the [Releases](https://github.com/isaacsa2/tramo/releases) page.
 | --- | --- |
 | Windows 10 / 11 | `-setup.exe`, or the `.zip` to run without installing (x64, ARM64) |
 | macOS 11 or later | `.dmg` (Apple silicon, Intel). Not notarised: the first time macOS refuses it; allow it in System Settings > Privacy & Security > Open Anyway (macOS 14 and older: right-click it and choose Open) |
-| Linux | `.tar.gz` (x64, ARM64). Needs GTK 3 for the file dialogs |
+| Linux | `.tar.gz` (x64, ARM64), for Ubuntu 22.04, Debian 12 or newer. Needs GTK 3 for the file dialogs |
 | Android 8 or later | `.apk` (arm64). Copy your `OMSI 2` folder into `openOMSI` on the phone, where the game looks for it too |
 
 [Your first map](docs/TUTORIAL.md) starts from an empty window and ends with a map to drive.
