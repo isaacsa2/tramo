@@ -4,6 +4,7 @@
     python3 tools/i18n/i18n.py update        after texts changed in the code: brings locales/ up to date
     python3 tools/i18n/i18n.py check         the check CI runs
     python3 tools/i18n/i18n.py stats         how far each language is
+    python3 tools/i18n/i18n.py add de        a new language: makes locales/de.po, to be translated
 
 The texts are those of `tr("English")`, `trc("context", "English")` and `cmd!(icon, "English", ...)` in
 `src/`. `locales/tramo.pot` lists them, `locales/<language>.po` holds a language's translations (gettext's
@@ -162,6 +163,21 @@ def update():
     stats()
 
 
+def add(lang):
+    """A file with every text and no translation yet. The names are those `file()` in src/i18n.rs knows."""
+    code = open(os.path.join(ROOT, "src", "i18n.rs"), encoding="utf8").read()
+    known = dict(re.findall(r'lang!\((\w+), "([\w-]+)"', code))
+    for k, name in re.findall(r'Lang::(\w+) => "(\w+)",', code):
+        if k in known:
+            known[k] = name
+    if lang not in known.values() or lang == "en":
+        raise SystemExit(f"{lang}: not a language the program knows ({', '.join(sorted(set(known.values()) - {'en'}))}).\nAnother one needs a row in src/i18n.rs first (docs/TRANSLATING.md).")
+    if lang in languages():
+        raise SystemExit(f"locales/{lang}.po is there already")
+    write_po(po(lang), header(lang), source_texts(), {})
+    print(f"locales/{lang}.po made: translate it, then run `check`")
+
+
 def placeholders(t):
     return sorted(PLACEHOLDER.findall(t))
 
@@ -200,6 +216,8 @@ def check():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "add":
+        sys.exit(add(sys.argv[2]))
     what = {"update": update, "check": check, "stats": stats}.get(sys.argv[1] if len(sys.argv) == 2 else "")
     if not what:
         sys.exit(__doc__)

@@ -10,18 +10,23 @@ version from this file. Up to 0.3.15 the program was
 ### Changed
 - **Translations are gettext `.po` files** (`locales/`), which Poedit, Weblate and Crowdin read. The
   code has only the English; Brazilian Portuguese, English and Russian are the standard languages,
-  always complete and first in the menu. The other twenty-five stay. See docs/TRANSLATING.md.
+  always complete. See docs/TRANSLATING.md.
+- The other twenty-five languages are gone from the program: any language is now added by its file
+  (`python3 tools/i18n/i18n.py add de`), without touching the code. A computer set to one of them
+  starts in English, a Portuguese one in Brazilian Portuguese.
+- **Less memory**: textures are kept compressed on the graphics card where it can, and no second
+  copy of them stays in the program; memory freed after a map has loaded goes back to the system (Linux).
 - About a hundred words that mean two things (Copy, Light, Stop, Turn) now have a Portuguese translation for
   each meaning.
 - The command search finds a command by its Portuguese name too, in any interface language.
 - The program keeps its translations packed.
 
 ### Added
+- Searches find a word written without its accents ("horario" finds "Horário").
 - `TRAMO_LOCALES=<folder>` shows a translator's own files without building the program.
 
 ### Fixed
-- Eleven long hints had no translation in any language but Russian, unnoticed by the check.
-  Portuguese has them now.
+- Eleven long hints had no Portuguese translation, unnoticed by the check.
 
 ## 0.5.0 - 2026-12-30
 

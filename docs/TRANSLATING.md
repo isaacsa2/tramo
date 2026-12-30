@@ -5,7 +5,7 @@
 | `locales/tramo.pot` | every text of the program, in English (made from the code, not edited by hand) |
 | `locales/pt_BR.po` | Brazilian Portuguese, a standard language: always complete |
 | `locales/ru.po` | Russian, a standard language: always complete |
-| `locales/<language>.po` | the other languages: a text that is missing is shown in English |
+| `locales/<language>.po` | any language someone adds: a text that is missing is shown in English |
 
 English is the third standard language: it is the text in the code. The files are gettext's `.po`
 files, so any translation program reads them: Poedit on a computer; Weblate, Crowdin or another
@@ -46,6 +46,12 @@ and translate the new texts in `pt_BR.po` and `ru.po`. A reworded text keeps its
 
 ## A new language
 
-Copy `locales/tramo.pot` to `locales/<language>.po` and set `Language:` in it, add a row in `src/i18n.rs`
-(`Lang`, `LANGUAGES`, and the two 28s), and, for a script the interface's font lacks, a font of the system's in
-`src/sysfont.rs`.
+```bash
+python3 tools/i18n/i18n.py add de    # makes locales/de.po with every text, none translated
+```
+
+Translate the file with any of the programs above. The language is in the menus as soon as its file is
+in `locales/` (or in the `TRAMO_LOCALES` folder): no code is touched. `add` with a name it does not know
+lists the ones it does, openOMSI's languages; another one needs a row in `src/i18n.rs` (`Lang` and
+`LANGUAGES`, with their number in `table`), and, for a script the interface's font lacks, a font of the
+system's in `src/sysfont.rs`.

@@ -1,5 +1,6 @@
-//! The interface's languages, the same twenty-eight as openOMSI's. A text is written in English
-//! where it is used, `tr("Save")`, and its translations are in `locales/<language>.po`, found by
+//! The interface's languages: English, and each language with a file in `locales/`. Brazilian
+//! Portuguese and Russian come with the program; another one is added by putting its file there.
+//! A text is written in English where it is used, `tr("Save")`, and its translations are in `locales/<language>.po`, found by
 //! that English (docs/TRANSLATING.md). Where one English word needs two translations the place
 //! says which it means: `trc("a bus stop", "Stop")`. A text without a translation is shown in
 //! English. The build packs the files (build.rs); only the language in use is unpacked.
@@ -61,7 +62,7 @@ macro_rules! lang {
     };
 }
 
-/// Every language, in openOMSI's order.
+/// The languages the program knows by name, openOMSI's. The interface has those with a file (`listed`).
 pub const LANGUAGES: &[Language] = &[
     lang!(En, "en", "English", ["english"]),
     lang!(De, "de", "Deutsch", ["ger", "german", "deutsch"]),
@@ -96,9 +97,9 @@ pub const LANGUAGES: &[Language] = &[
 /// Every text is translated into these; the menus name them first.
 pub const STANDARD: [Lang; 3] = [Lang::Pt, Lang::En, Lang::Ru];
 
-/// The languages in the menus' order: the standard ones, then the others.
+/// The languages the interface has, in the menus' order: the standard ones, then those added.
 pub fn listed() -> impl Iterator<Item = &'static Language> {
-    STANDARD.iter().map(|l| l.info()).chain(LANGUAGES.iter().filter(|l| !STANDARD.contains(&l.lang)))
+    STANDARD.iter().map(|l| l.info()).chain(LANGUAGES.iter().filter(|l| !STANDARD.contains(&l.lang) && l.lang.available()))
 }
 
 // (`PACKED`: every file of `locales/` by its name without the ending, packed)
@@ -114,6 +115,24 @@ impl Lang {
 
     pub fn info(self) -> &'static Language {
         LANGUAGES.iter().find(|l| l.lang == self).unwrap_or(&LANGUAGES[0])
+    }
+
+    /// Whether the interface can be shown in it: there is a file, the program's or the
+    /// translator's own.
+    pub fn available(self) -> bool {
+        self == Lang::En || PACKED.iter().any(|(n, _)| *n == file(self)) || own_file(file(self)).is_some_and(|p| p.is_file())
+    }
+
+    /// The language itself, or the one nearest to it that the interface has.
+    fn or_near(self) -> Option<Lang> {
+        let near = match self {
+            Lang::PtPt => Lang::Pt,
+            Lang::Pt => Lang::PtPt,
+            Lang::Zh => Lang::ZhTw,
+            Lang::ZhTw => Lang::Zh,
+            l => l,
+        };
+        [self, near].into_iter().find(|l| l.available())
     }
 }
 
@@ -133,9 +152,9 @@ pub fn code(l: Lang) -> &'static str {
     l.info().code
 }
 
-/// The language a settings value names, else the system's.
+/// The language a settings value names, else the system's; English where the interface has neither.
 pub fn from_code(c: &str) -> Lang {
-    if let Some(l) = by_name(c) {
+    if let Some(l) = by_name(c).and_then(Lang::or_near) {
         return l;
     }
     system().unwrap_or(Lang::En)
@@ -165,11 +184,11 @@ pub fn by_name(c: &str) -> Option<Lang> {
 /// The system's language from its locale variables, else the platform's own setting.
 fn system() -> Option<Lang> {
     for v in ["LC_ALL", "LC_MESSAGES", "LANGUAGE", "LANG"] {
-        if let Some(l) = std::env::var(v).ok().filter(|v| !v.is_empty() && v != "C" && v != "POSIX").and_then(|v| v.split(':').find_map(by_name)) {
+        if let Some(l) = std::env::var(v).ok().filter(|v| !v.is_empty() && v != "C" && v != "POSIX").and_then(|v| v.split(':').filter_map(by_name).find_map(Lang::or_near)) {
             return Some(l);
         }
     }
-    platform_locales().into_iter().find_map(|l| by_name(&l))
+    platform_locales().into_iter().find_map(|l| by_name(&l).and_then(Lang::or_near))
 }
 
 #[cfg(target_os = "macos")]
@@ -222,11 +241,16 @@ fn packed(name: &str) -> Table {
     out
 }
 
+/// Where a translator's own copy of a language's file would be.
+fn own_file(name: &str) -> Option<std::path::PathBuf> {
+    let dir = std::env::var_os("TRAMO_LOCALES").filter(|d| !d.is_empty())?;
+    Some(std::path::Path::new(&dir).join(format!("{name}.po")))
+}
+
 /// A translator's own copy, `TRAMO_LOCALES=<folder>`: read over the program's when it starts,
 /// so a translation is seen without building the program.
 fn on_disk(name: &str, into: &mut Table) {
-    let Some(dir) = std::env::var_os("TRAMO_LOCALES").filter(|d| !d.is_empty()) else { return };
-    let path = std::path::Path::new(&dir).join(format!("{name}.po"));
+    let Some(path) = own_file(name) else { return };
     let Ok(text) = std::fs::read_to_string(&path) else { return };
     match crate::po::parse(&text) {
         Ok(entries) => {
@@ -245,6 +269,35 @@ fn table(l: Lang) -> &'static Table {
         on_disk(file(l), &mut t);
         t
     })
+}
+
+/// A text as a search compares it: lower case, without accents (`Horário` is found by "horario").
+pub fn plain(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars().flat_map(char::to_lowercase) {
+        out.push(match c {
+            // (an accent of its own, as macOS writes file names)
+            '\u{300}'..='\u{36f}' => continue,
+            'à'..='å' | 'ā' | 'ă' | 'ą' | 'ạ' | 'ả' | 'ấ'..='ặ' => 'a',
+            'ç' | 'ć' | 'ĉ' | 'ċ' | 'č' => 'c',
+            'ď' | 'đ' => 'd',
+            'è'..='ë' | 'ē' | 'ĕ' | 'ė' | 'ę' | 'ě' | 'ẹ'..='ệ' => 'e',
+            'ĝ' | 'ğ' | 'ġ' | 'ģ' => 'g',
+            'ì'..='ï' | 'ī' | 'į' | 'ı' | 'ỉ' | 'ị' => 'i',
+            'ĺ' | 'ļ' | 'ľ' | 'ł' => 'l',
+            'ñ' | 'ń' | 'ņ' | 'ň' => 'n',
+            'ò'..='ö' | 'ø' | 'ō' | 'ő' | 'ơ' | 'ọ'..='ợ' => 'o',
+            'ŕ' | 'ř' => 'r',
+            'ś' | 'ş' | 'š' | 'ș' => 's',
+            'ţ' | 'ť' | 'ț' => 't',
+            'ù'..='ü' | 'ū' | 'ů' | 'ű' | 'ų' | 'ư' | 'ụ'..='ự' => 'u',
+            'ý' | 'ÿ' | 'ỳ'..='ỹ' => 'y',
+            'ź' | 'ż' | 'ž' => 'z',
+            'ё' => 'е',
+            c => c,
+        });
+    }
+    out
 }
 
 /// The text in the current language.
@@ -300,12 +353,20 @@ mod tests {
     }
 
     #[test]
-    fn every_language_has_its_table() {
-        for l in LANGUAGES.iter().filter(|l| l.lang != Lang::En) {
-            let t = table(l.lang);
-            assert!(t.len() > 2000, "{}: {} texts", l.code, t.len());
-            assert!(t.get(&("", "Save")).is_some_and(|s| *s != "Save"), "{} has no word for Save", l.code);
+    fn every_file_is_of_a_known_language_and_shown() {
+        for (name, _) in PACKED {
+            let l = LANGUAGES.iter().find(|l| file(l.lang) == *name).unwrap_or_else(|| panic!("locales/{name}.po: no such language in LANGUAGES"));
+            assert!(listed().any(|x| x.lang == l.lang), "{name}");
+            assert!(table(l.lang).get(&("", "Save")).is_some_and(|s| *s != "Save"), "{name} has no word for Save");
         }
+    }
+
+    #[test]
+    fn a_language_without_a_file_is_not_chosen() {
+        assert_eq!(from_code("pt-PT"), Lang::Pt, "the nearest there is");
+        assert_eq!(Lang::De.or_near(), None);
+        assert!(from_code("de").available());
+        assert!(listed().all(|l| l.lang.available()));
     }
 
     #[test]
@@ -318,8 +379,14 @@ mod tests {
                 assert!(t.contains_key(&(e.context.as_str(), e.english.as_str())), "{l:?}: {:?} {:?}", e.context, e.english);
             }
         }
-        assert_eq!(listed().count(), LANGUAGES.len());
         assert_eq!(listed().next().map(|l| l.code), Some("pt"));
+    }
+
+    #[test]
+    fn a_search_needs_no_accents() {
+        for (a, b) in [("Horário", "horario"), ("Estação São João", "estacao sao joao"), ("Straße Übergang", "straße ubergang"), ("Счётчик", "счетчик"), ("Łódź", "lodz"), ("İstanbul", "istanbul"), ("Sa\u{303}o", "sao"), ("Hà Nội", "ha noi"), ("бай", "бай"), ("路線", "路線")] {
+            assert_eq!(plain(a), b);
+        }
     }
 
     #[test]
@@ -329,42 +396,9 @@ mod tests {
         assert_eq!(t[&("noun", "Copy")], "Cópia");
     }
 
-    /// The Hong Kong table speaks of the roads as Hong Kong does: traffic lights are
-    /// red-green lights, a phase is a change of lights, a lane is a traffic line, and a
-    /// spline is a spline. A crossing's blocking is a give-way or mutual-exclusion rule, a
-    /// save overwrites the file, and things are picked with 選取, never with 挑. (The words
-    /// these replace are listed: a translation that brings one back is caught here.)
-    #[test]
-    fn the_hong_kong_table_uses_hong_kong_road_words() {
-        let t = table(Lang::ZhTw);
-        assert!(t.len() > 2000, "{} texts", t.len());
-        let taiwan = ["車道", "拖曳", "相位", "時相", "樣條", "號誌燈", "公車", "既有", "封鎖", "挑", "人行道", "方向燈", "坡度", "寬度", "轉燈階段", "保持路口淨空"];
-        for ((_, en), tr) in t.iter() {
-            for w in taiwan {
-                // (行車道 is the roadway as a whole - a carriageway - and Hong Kong's own word;
-                // 車道 alone, a lane, is not)
-                let hay = tr.replace("行車道", "");
-                assert!(!hay.contains(w), "{en:?} says {tr:?}: {w} is not Hong Kong's word");
-            }
-        }
-        assert_eq!(t.get(&("", "Fit")).copied(), Some("置中縮放"));
-        assert_eq!(t.get(&("", "Traffic light")).copied(), Some("紅綠燈"));
-        assert_eq!(t.get(&("", "Phase")).copied(), Some("燈號階段"));
-        assert_eq!(t.get(&("", "Lanes")).copied(), Some("行車線"));
-        assert_eq!(t.get(&("", "Blocks")).copied(), Some("路徑互斥"));
-        assert_eq!(t.get(&("", "Turn signal")).copied(), Some("指揮燈"));
-        assert_eq!(t.get(&("", "Width")).copied(), Some("闊度"));
-        assert_eq!(t.get(&("", "Slope")).copied(), Some("斜度"));
-        assert_eq!(t.get(&("", "Footway")).copied(), Some("行人路"));
-        assert_eq!(t.get(&("", "Request loops")).copied(), Some("車輛感應線圈"));
-        assert!(t.get(&("", "Pick a crossing object of the map")).is_some_and(|s| s.contains("選取")), "{:?}", t.get(&("", "Pick a crossing object of the map")));
-        // (the railway's signals keep their own word: they are not traffic lights)
-        assert!(t.get(&("", "Signal routes")).is_some_and(|s| s.contains("號誌")), "{:?}", t.get(&("", "Signal routes")));
-    }
-
     #[test]
     fn a_text_without_a_translation_is_shown_in_english() {
-        set(Lang::De);
+        set(Lang::Pt);
         let translate = tr;
         assert_eq!(translate("A text no table has"), "A text no table has");
         set(Lang::En);

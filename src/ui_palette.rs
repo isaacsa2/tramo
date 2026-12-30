@@ -90,7 +90,10 @@ const SECTIONS: [(&str, Cat); 8] = [
 
 /// Every command (the search's, the top bar's Quick Actions').
 pub(crate) fn catalogue() -> Vec<Command> {
-    commands()
+    let mut all = commands();
+    // (of the languages, those the interface has)
+    all.retain(|c| c.cat != Cat::Language || crate::i18n::listed().any(|l| c.name == l.name));
+    all
 }
 
 /// Runs a command as the search does: on the interface, the editor or as an action.
@@ -442,9 +445,9 @@ fn menus() -> Vec<Command> {
 /// it; a word its name starts with, or one of its name's words, counts most, then one
 /// starting any of its words (its names in the other standard languages too).
 fn score(c: &Command, q: &[String]) -> Option<i32> {
-    let name = c.name.to_lowercase();
+    let name = crate::i18n::plain(c.name);
     let others = crate::i18n::STANDARD.map(|l| crate::i18n::tr_in(l, c.id)).join(" ");
-    let all = format!("{name} {} {}", c.words.to_lowercase(), others.to_lowercase());
+    let all = format!("{name} {} {}", crate::i18n::plain(c.words), crate::i18n::plain(&others));
     let mut s = 0;
     for w in q {
         if !all.contains(w.as_str()) {
@@ -489,12 +492,12 @@ impl Palette {
 
     #[cfg(test)]
     fn found(&self) -> Vec<&'static str> {
-        found(&commands(), &self.query, &self.recent).into_iter().map(|c| c.name).collect()
+        found(&catalogue(), &self.query, &self.recent).into_iter().map(|c| c.name).collect()
     }
 }
 
 fn found<'a>(all: &'a [Command], query: &str, recent: &[&str]) -> Vec<&'a Command> {
-    let q: Vec<String> = query.to_lowercase().split_whitespace().map(str::to_string).collect();
+    let q: Vec<String> = crate::i18n::plain(query).split_whitespace().map(str::to_string).collect();
     if q.is_empty() {
         // (the ones run last first, then the rest as listed)
         let mut v: Vec<&Command> = recent.iter().filter_map(|r| all.iter().find(|c| c.name == *r)).collect();
@@ -511,7 +514,7 @@ pub fn window(ctx: &egui::Context, st: &mut UiState, ed: &mut Editor, actions: &
     if !st.palette.open {
         return;
     }
-    let all = commands();
+    let all = catalogue();
     let p = &mut st.palette;
     // (taken before the text field sees them)
     let (down, up, enter, esc) = ctx.input_mut(|i| (i.consume_key(Modifiers::NONE, Key::ArrowDown), i.consume_key(Modifiers::NONE, Key::ArrowUp), i.consume_key(Modifiers::NONE, Key::Enter), i.consume_key(Modifiers::NONE, Key::Escape)));
@@ -593,6 +596,9 @@ mod tests {
         assert_eq!(p.found()[0], "Lines and timetable…");
         p.query = "horário".into();
         assert!(p.found().contains(&"Lines and timetable…"), "{:?}", p.found());
+        // (as one types it in a hurry)
+        p.query = "horario".into();
+        assert!(p.found().contains(&"Lines and timetable…"), "{:?}", p.found());
         p.query = "gradient".into();
         assert!(p.found().contains(&"Height profile of a road"));
         p.query = "wood".into();
@@ -603,7 +609,7 @@ mod tests {
         p.query.clear();
         p.recent = vec!["Check map…"];
         assert_eq!(p.found()[0], "Check map…");
-        assert_eq!(p.found().len(), commands().len());
+        assert_eq!(p.found().len(), catalogue().len());
     }
 
     /// What the menus and the keys do is found too (the handles, the mesh, groups, looking

@@ -2,6 +2,7 @@
 //! scenery objects with their materials and PBR maps, the sky, and the editor's overlays.
 //! Also renders the little pictures of the asset catalogue.
 
+use crate::packed::Packed;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -275,6 +276,8 @@ struct GpuTexture {
     normal: Option<wgpu::TextureView>,
     orm: Option<wgpu::TextureView>,
     flags: [f32; 4],
+    /// Its size on the card.
+    bytes: usize,
 }
 
 #[derive(Clone, PartialEq, Eq, Hash)]
@@ -629,30 +632,35 @@ fn solid_texture(device: &wgpu::Device, queue: &wgpu::Queue, rgba: [u8; 4], srgb
     t.create_view(&Default::default())
 }
 
-/// Upload a picture with its mip chain.
-fn upload_image(device: &wgpu::Device, queue: &wgpu::Queue, img: &omsi_texture::Image, srgb: bool) -> wgpu::TextureView {
-    let mut levels = vec![img.clone()];
-    while levels.last().map(|l| l.width > 1 || l.height > 1).unwrap_or(false) && levels.len() < 12 {
-        let next = crate::assets::half(levels.last().unwrap());
-        levels.push(next);
-    }
-    let format = if srgb { wgpu::TextureFormat::Rgba8UnormSrgb } else { wgpu::TextureFormat::Rgba8Unorm };
+/// Put a picture made ready by the loader (`crate::packed`) on the graphics card.
+fn upload_image(device: &wgpu::Device, queue: &wgpu::Queue, img: &Packed, srgb: bool) -> wgpu::TextureView {
+    use crate::packed::Format;
+    // (bytes in a block, texels on its side)
+    let (format, block, side) = match (img.format, srgb) {
+        (Format::Rgba, true) => (wgpu::TextureFormat::Rgba8UnormSrgb, 4, 1),
+        (Format::Rgba, false) => (wgpu::TextureFormat::Rgba8Unorm, 4, 1),
+        (Format::Bc1, true) => (wgpu::TextureFormat::Bc1RgbaUnormSrgb, 8, 4),
+        (Format::Bc1, false) => (wgpu::TextureFormat::Bc1RgbaUnorm, 8, 4),
+        (Format::Bc3, true) => (wgpu::TextureFormat::Bc3RgbaUnormSrgb, 16, 4),
+        (Format::Bc3, false) => (wgpu::TextureFormat::Bc3RgbaUnorm, 16, 4),
+    };
     let tex = device.create_texture(&wgpu::TextureDescriptor {
         label: Some("texture"),
         size: wgpu::Extent3d { width: img.width, height: img.height, depth_or_array_layers: 1 },
-        mip_level_count: levels.len() as u32,
+        mip_level_count: img.levels.len() as u32,
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
         format,
         usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
         view_formats: &[],
     });
-    for (i, l) in levels.iter().enumerate() {
+    for (i, l) in img.levels.iter().enumerate() {
+        let (w, h) = ((img.width >> i).max(1).div_ceil(side), (img.height >> i).max(1).div_ceil(side));
         queue.write_texture(
             wgpu::TexelCopyTextureInfo { texture: &tex, mip_level: i as u32, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
-            &l.rgba,
-            wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(4 * l.width), rows_per_image: Some(l.height) },
-            wgpu::Extent3d { width: l.width, height: l.height, depth_or_array_layers: 1 },
+            l,
+            wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(block * w), rows_per_image: Some(h) },
+            wgpu::Extent3d { width: w * side, height: h * side, depth_or_array_layers: 1 },
         );
     }
     tex.create_view(&Default::default())

@@ -47,6 +47,7 @@ mod history;
 mod hot;
 mod hof;
 mod i18n;
+mod packed;
 mod po;
 mod icons;
 mod import;

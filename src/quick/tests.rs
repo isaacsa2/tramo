@@ -48,7 +48,7 @@ fn commands_have_categories() {
     assert_eq!(cat("Toolbox…"), Some(Cat::Edit));
     assert_eq!(cat("Spline editor…"), Some(Cat::Tools));
     assert_eq!(cat("Hide trees"), Some(Cat::View));
-    assert_eq!(cat("lang:Deutsch"), Some(Cat::Language));
+    assert_eq!(cat("lang:Русский"), Some(Cat::Language));
     assert_eq!(cat("key:look_down"), Some(Cat::Keys));
 }
 

@@ -337,7 +337,7 @@ impl Library {
     }
 
     pub fn filter<'a>(&'a self, kind: Kind, cat: Option<Category>, search: &str) -> impl Iterator<Item = &'a Asset> + 'a + use<'a> {
-        let words: Vec<String> = search.to_lowercase().split_whitespace().map(str::to_string).collect();
+        let words: Vec<String> = crate::i18n::plain(search).split_whitespace().map(str::to_string).collect();
         self.assets
             .iter()
             .filter(move |a| a.kind == kind && cat.map(|c| c == a.category).unwrap_or(true) && words.iter().all(|w| a.haystack.contains(w)))
@@ -559,7 +559,7 @@ fn describe(root: &Path, path: &Path, kind: Kind, from_content: bool) -> Option<
             };
         }
     }
-    a.haystack = format!("{} {} {} {}", a.name, rel, groups, folder).to_lowercase();
+    a.haystack = crate::i18n::plain(&format!("{} {} {} {}", a.name, rel, groups, folder));
     Some(a)
 }
 

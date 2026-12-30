@@ -1623,7 +1623,7 @@ pub fn end_junction_section(ui: &mut egui::Ui, ed: &mut Editor, lib: &Library, a
         let name = cur.as_deref().and_then(|c| lib.find(c)).map(|a| a.name.clone()).unwrap_or_default();
         egui::ComboBox::from_id_salt("junction piece").selected_text(name).width(ui.available_width() - 8.0).height(300.0).show_ui(ui, |ui| {
             ui.add(egui::TextEdit::singleline(&mut ed.junction_search).hint_text(tr("Search")));
-            let q = ed.junction_search.to_lowercase();
+            let q = crate::i18n::plain(&ed.junction_search);
             for a in pieces.iter().filter(|a| q.is_empty() || a.haystack.contains(&q)).take(200) {
                 let on = cur.as_deref().map(|c| c.eq_ignore_ascii_case(&a.rel)).unwrap_or(false);
                 if ui.selectable_label(on, format!("{}  ·  {}", a.name, a.dir)).clicked() {

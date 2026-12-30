@@ -18,24 +18,26 @@ impl Renderer {
         if let Some(p) = &readable {
             if !self.textures.contains_key(p) {
                 let img = assets.texture(p)?;
-                let mode = crate::models::alpha_of_pixels(img.image.rgba.chunks_exact(4).map(|q| q[3]));
-                let alpha = match mode {
+                let alpha = match img.alpha {
                     0 => Alpha::Opaque,
                     1 => Alpha::Test,
                     _ => Alpha::Blend,
                 };
                 self.picture_alpha.insert(p.clone(), alpha);
-                let albedo = upload_image(device, queue, &img.image, true);
+                let albedo = upload_image(device, queue, &img.packed, true);
                 let normal = img.normal.as_ref().map(|n| upload_image(device, queue, n, false));
                 let orm = img.orm.as_ref().map(|n| upload_image(device, queue, n, false));
-                self.textures.insert(p.clone(), GpuTexture { albedo, normal, orm, flags: img.pbr_flags });
+                let bytes = [Some(&img.packed), img.normal.as_ref(), img.orm.as_ref()].into_iter().flatten().map(Packed::bytes).sum();
+                self.textures.insert(p.clone(), GpuTexture { albedo, normal, orm, flags: img.pbr_flags, bytes });
+                assets.texture_shown(p);
             }
         }
         if let Some(p) = &glow_path {
             if !self.textures.contains_key(p) {
                 let img = assets.texture(p)?;
-                let albedo = upload_image(device, queue, &img.image, true);
-                self.textures.insert(p.clone(), GpuTexture { albedo, normal: None, orm: None, flags: [0.0; 4] });
+                let albedo = upload_image(device, queue, &img.packed, true);
+                self.textures.insert(p.clone(), GpuTexture { albedo, normal: None, orm: None, flags: [0.0; 4], bytes: img.packed.bytes() });
+                assets.texture_shown(p);
             }
         }
         // (a `[matl_alpha] 2` slot showing a picture that is opaque or cut out is drawn that

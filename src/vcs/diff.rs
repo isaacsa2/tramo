@@ -28,7 +28,7 @@ pub enum Kind {
 
 impl Kind {
     pub fn label(self) -> &'static str {
-        use crate::i18n::{tr, trc};
+        use crate::i18n::trc;
         match self {
             Kind::Added => trc("one thing", "added"),
             Kind::Removed => trc("one thing", "removed"),
@@ -111,7 +111,7 @@ pub fn tile_of_file(keys: &BTreeMap<String, TileKey>, rel: &str) -> Option<TileK
 
 /// What a file of the map is, in words.
 pub fn about(rel: &str) -> String {
-    use crate::i18n::{tr, trc};
+    use crate::i18n::tr;
     let s = if rel == "global.cfg" {
         tr("the global settings and the tile list")
     } else if rel.starts_with("ttdata/") || rel.starts_with("car_use/") || rel == "holidays.txt" {

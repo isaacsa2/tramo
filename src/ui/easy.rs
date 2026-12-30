@@ -109,8 +109,8 @@ pub struct Easy {
 }
 
 /// The words of a building's folder or name: content has no kinds of its own for them.
-const BUILDING: [&str; 26] = [
-    "build", "haus", "haeus", "häus", "house", "geb", "wohn", "church", "kirche", "school", "schule", "hotel", "office", "shop", "laden", "villa", "tower", "turm", "halle", "garage", "station", "bahnhof", "predio", "casa", "block",
+const BUILDING: [&str; 25] = [
+    "build", "haus", "haeus", "house", "geb", "wohn", "church", "kirche", "school", "schule", "hotel", "office", "shop", "laden", "villa", "tower", "turm", "halle", "garage", "station", "bahnhof", "predio", "casa", "block",
     "home",
 ];
 const STREET: [&str; 24] = [
@@ -188,7 +188,7 @@ impl Easy {
     }
 
     fn list(&mut self, lib: &Library, st_fav: &[String]) {
-        let key = (self.tab, self.chip(), self.search.trim().to_lowercase(), lib.assets.len(), st_fav.len());
+        let key = (self.tab, self.chip(), crate::i18n::plain(self.search.trim()), lib.assets.len(), st_fav.len());
         if self.listed.as_ref() == Some(&key) {
             return;
         }
@@ -862,7 +862,7 @@ mod tests {
             name: name.into(),
             dir: String::new(),
             category,
-            haystack: name.to_lowercase(),
+            haystack: crate::i18n::plain(name),
             from_content: false,
             is_bus_stop: false,
             is_entry_point: false,

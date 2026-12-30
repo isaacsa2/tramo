@@ -162,7 +162,7 @@ impl Outliner {
                 show_all = ui.small_button(icons::labelled(Icon::Visible, tr("Show all"))).on_hover_text(format!("{}{}", tr("Everything hidden is drawn again"), crate::controls::key_hint(crate::controls::Cmd::UnhideAll))).clicked();
             }
         });
-        let q = self.search.trim().to_lowercase();
+        let q = crate::i18n::plain(self.search.trim());
         let view_key = (self.key, q.clone(), self.show);
         if self.view_for.as_ref() != Some(&view_key) {
             let mut view = Folder::default();
@@ -180,7 +180,7 @@ impl Outliner {
         if !ed.groups().is_empty() {
             let current = ed.selected_group();
             egui::CollapsingHeader::new(RichText::new(format!("{}  ({})", tr("Groups"), ed.groups().len())).color(pal().text_strong)).id_salt("outliner groups").icon(folder_icon).default_open(true).show(ui, |ui| {
-                for (i, g) in ed.groups().iter().enumerate().filter(|(_, g)| q.is_empty() || g.name.to_lowercase().contains(&q)) {
+                for (i, g) in ed.groups().iter().enumerate().filter(|(_, g)| q.is_empty() || crate::i18n::plain(&g.name).contains(&q)) {
                     if ui.selectable_label(current == Some(i), format!("{}  ·  {}", g.name, g.ids.len())).on_hover_text(tr("Select the group and go there")).clicked() {
                         pick_group = Some(i);
                     }
@@ -257,10 +257,10 @@ impl Outliner {
 /// What of a file the search finds: all of it when its name or file matches, else the ones
 /// whose own name or IDCode does.
 fn matching<'a>(file: &str, items: &'a [Item], name: &str, q: &str) -> Vec<&'a Item> {
-    if q.is_empty() || file.to_lowercase().contains(q) || name.to_lowercase().contains(q) {
+    if q.is_empty() || crate::i18n::plain(file).contains(q) || crate::i18n::plain(name).contains(q) {
         return items.iter().collect();
     }
-    items.iter().filter(|i| i.name.to_lowercase().contains(q) || id_of(i.sel).to_string() == q).collect()
+    items.iter().filter(|i| crate::i18n::plain(&i.name).contains(q) || id_of(i.sel).to_string() == q).collect()
 }
 
 fn id_of(s: Sel) -> i64 {

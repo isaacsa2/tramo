@@ -58,8 +58,8 @@ fn pick<'a>(ui: &mut egui::Ui, id: &str, label: &str, items: &'a [Item], filter:
     let mut out = None;
     egui::ComboBox::from_id_salt(id).selected_text(label).width(220.0).height(360.0).show_ui(ui, |ui| {
         ui.add(egui::TextEdit::singleline(filter).hint_text(tr("Search")).desired_width(260.0));
-        let f = filter.to_lowercase();
-        for it in items.iter().filter(|i| f.is_empty() || i.name.to_lowercase().contains(&f) || i.rel.to_lowercase().contains(&f)).take(400) {
+        let f = crate::i18n::plain(filter);
+        for it in items.iter().filter(|i| f.is_empty() || crate::i18n::plain(&i.name).contains(&f) || crate::i18n::plain(&i.rel).contains(&f)).take(400) {
             if ui.selectable_label(false, &it.name).on_hover_text(&it.rel).clicked() {
                 out = Some(it);
             }

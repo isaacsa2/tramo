@@ -212,7 +212,7 @@ fn picker(ui: &mut egui::Ui, lib: &Library, key: &str, kind: Kind, cat: Category
     let mut chosen = None;
     ui.add(egui::TextEdit::singleline(&mut q).hint_text(tr("Search")).desired_width(WIDTH - 16.0)).on_hover_text(tr("Words of its name or folder; empty: the same kind as this one"));
     ui.data_mut(|d| d.insert_temp(id, q.clone()));
-    let words: Vec<String> = q.to_lowercase().split_whitespace().map(str::to_string).collect();
+    let words: Vec<String> = crate::i18n::plain(&q).split_whitespace().map(str::to_string).collect();
     let mut shown = 0;
     egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
         let found = lib.assets.iter().filter(|a| a.kind == kind && if words.is_empty() { a.category == cat } else { words.iter().all(|w| a.haystack.contains(w.as_str())) });

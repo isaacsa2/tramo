@@ -82,14 +82,14 @@ fn commands_column(ui: &mut egui::Ui, st: &mut UiState, ed: &Editor, cmds: &[Com
         None => tr("Adding to the bar, before its right end").to_string(),
     };
     ui.label(RichText::new(into).small().color(pal().text_dim));
-    let q: Vec<String> = st.quick_edit.search.to_lowercase().split_whitespace().map(str::to_string).collect();
+    let q: Vec<String> = crate::i18n::plain(&st.quick_edit.search).split_whitespace().map(str::to_string).collect();
     let mut add = None;
     // (as tall as the bar's column beside it: its header and buttons take about 90 more)
     egui::ScrollArea::vertical().id_salt("quick commands").auto_shrink([false, false]).min_scrolled_height(list_h + 50.0).max_height(list_h + 50.0).show(ui, |ui| {
         let mut last = None;
         for c in cmds.iter().filter(|c| st.quick_edit.cat.is_none_or(|k| k == c.cat)) {
-            let name = c.name.to_lowercase();
-            if !q.iter().all(|w| name.contains(w.as_str()) || c.id.to_lowercase().contains(w.as_str())) {
+            let name = crate::i18n::plain(c.name);
+            if !q.iter().all(|w| name.contains(w.as_str()) || crate::i18n::plain(c.id).contains(w.as_str())) {
                 continue;
             }
             // (all of them: under their menu's name)

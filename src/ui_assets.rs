@@ -286,7 +286,7 @@ impl AssetBrowser {
     }
 
     fn build_cache(&self, key: u64, lib: &Library, favourites: &[String], textures: &[String]) -> Cache {
-        let q = self.search.trim().to_lowercase();
+        let q = crate::i18n::plain(self.search.trim());
         let tree = [Kind::Object, Kind::Spline].into_iter().map(|k| (k, tree_of(lib.assets.iter().filter(|a| a.kind == k).map(folder_of)))).collect();
         let tex_tree = tree_of(textures.iter().map(|t| tex_dir(t)));
         let items: Vec<usize> = if self.show == Show::Textures {
@@ -294,7 +294,7 @@ impl AssetBrowser {
             textures
                 .iter()
                 .enumerate()
-                .filter(|(_, t)| q.is_empty() || t.to_lowercase().contains(&q))
+                .filter(|(_, t)| q.is_empty() || crate::i18n::plain(t).contains(&q))
                 .filter(|(_, t)| f.as_ref().map(|f| tex_dir(t) == f || tex_dir(t).starts_with(&format!("{f}\\"))).unwrap_or(true))
                 .map(|(i, _)| i)
                 .collect()

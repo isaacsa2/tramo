@@ -216,9 +216,9 @@ impl Drive {
                     if !stops.is_empty() {
                         ui.separator();
                         ui.add(egui::TextEdit::singleline(&mut self.stop_filter).hint_text(tr("Search")).desired_width(240.0));
-                        let q = self.stop_filter.trim().to_lowercase();
+                        let q = crate::i18n::plain(self.stop_filter.trim());
                         let mut shown = 0;
-                        for f in stops.iter().filter(|f| q.is_empty() || f.name.to_lowercase().contains(&q)) {
+                        for f in stops.iter().filter(|f| q.is_empty() || crate::i18n::plain(&f.name).contains(&q)) {
                             if shown >= 60 {
                                 break;
                             }

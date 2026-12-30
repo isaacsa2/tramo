@@ -101,13 +101,13 @@ impl Find {
             ctx.request_repaint_after(std::time::Duration::from_millis(320));
         }
         // the named places (stops, start points) and where they are
-        let q = self.query.trim().to_lowercase();
+        let q = crate::i18n::plain(self.query.trim());
         let mut places: Vec<(String, &str, Sel, DVec2)> = Vec::new();
         if q.chars().count() >= 2 && q.parse::<i64>().is_err() {
             let at = |id: i64| self.groups.iter().flat_map(|g| g.at.iter()).find(|(s, _)| matches!(s, Sel::Object(_, i) if *i == id)).copied();
             let named = doc.timetable.stops.iter().map(|s| (s.name.trim().to_string(), s.object_id, trc("a bus stop", "stop"))).chain(doc.global.entry_points.iter().map(|e| (e.name.trim().to_string(), e.object_id, tr("start point"))));
             for (name, id, kind) in named {
-                let Some((sel, pos)) = at(id).filter(|_| name.to_lowercase().contains(&q)) else { continue };
+                let Some((sel, pos)) = at(id).filter(|_| crate::i18n::plain(&name).contains(&q)) else { continue };
                 // (a stop's two sides are one place)
                 if !places.iter().any(|p| p.0 == name && p.1 == kind && (p.3 - pos).length() < 60.0) {
                     places.push((name, kind, sel, pos));
@@ -192,7 +192,7 @@ impl Find {
                 }
                 ui.separator();
             }
-            let shown: Vec<&Group> = self.groups.iter().filter(|g| q.is_empty() || g.file.to_lowercase().contains(&q) || name_of(g).to_lowercase().contains(&q)).collect();
+            let shown: Vec<&Group> = self.groups.iter().filter(|g| q.is_empty() || crate::i18n::plain(&g.file).contains(&q) || crate::i18n::plain(&name_of(g)).contains(&q)).collect();
             let total: usize = shown.iter().map(|g| g.at.len()).sum();
             ui.label(RichText::new(format!("{} {} · {} {total}", tr("kinds"), shown.len(), tr("on the map"))).small().color(pal().text_dim));
             ui.separator();
@@ -251,10 +251,10 @@ impl Find {
     }
 }
 
-/// A tile asked for by its place in the grid: "tile 3 -2", "tile 3, -2", "t 3 -2", "тайл 3 -2".
+/// A tile asked for by its place in the grid: "tile 3 -2", "tile 3, -2", "t 3 -2", "тайл 3 -2", "bloco 3 -2".
 pub fn tile_query(q: &str) -> Option<(i32, i32)> {
     let q = q.trim().to_lowercase();
-    let rest = ["tile", "тайл", "t"].iter().find_map(|p| q.strip_prefix(p).filter(|r| r.starts_with([' ', ':']) || r.starts_with(|c: char| c == '-' || c.is_ascii_digit())))?;
+    let rest = ["tile", "тайл", "bloco", "t"].iter().find_map(|p| q.strip_prefix(p).filter(|r| r.starts_with([' ', ':']) || r.starts_with(|c: char| c == '-' || c.is_ascii_digit())))?;
     let v: Vec<i32> = rest.split([',', ';', ' ', ':']).filter(|x| !x.is_empty()).map(|x| x.parse::<i32>()).collect::<Result<_, _>>().ok()?;
     (v.len() == 2).then(|| (v[0], v[1]))
 }

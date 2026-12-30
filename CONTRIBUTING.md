@@ -36,5 +36,5 @@ Linux needs `libgtk-3-dev`, `libxkbcommon-dev` and `libwayland-dev`. The logo an
 Write a text in English where it is used, `tr("Save")`, and run `python3 tools/i18n/i18n.py update`:
 it brings every file of `locales/` up to date. **Brazilian Portuguese, English and Russian are the
 standard languages: a change that brings a text brings its Portuguese and Russian too**, and CI
-(`python3 tools/i18n/i18n.py check`) fails without them. The other twenty-five languages may follow
-later. How to translate, with which programs, and what a context is: [docs/TRANSLATING.md](docs/TRANSLATING.md).
+(`python3 tools/i18n/i18n.py check`) fails without them. Any other language is
+added by its file and may lag behind. How to translate, with which programs, and what a context is: [docs/TRANSLATING.md](docs/TRANSLATING.md).

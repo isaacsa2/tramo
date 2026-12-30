@@ -193,13 +193,14 @@ impl Gpu {
                     }
                     match pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
                         label: Some("openMapper"),
-                        required_features: wgpu::Features::empty(),
+                        required_features: adapter.features() & wgpu::Features::TEXTURE_COMPRESSION_BC,
                         required_limits: wgpu::Limits::downlevel_defaults().using_resolution(adapter.limits()),
                         // (big maps: blocks are not set aside beyond what is used)
                         memory_hints: wgpu::MemoryHints::MemoryUsage,
                         ..Default::default()
                     })) {
                         Ok((device, queue)) => {
+                            crate::packed::set_blocks(device.features().contains(wgpu::Features::TEXTURE_COMPRESSION_BC));
                             found = Some((instance, surface, adapter, device, queue, caps));
                             break;
                         }
@@ -292,7 +293,7 @@ impl Gpu {
             };
             let (device, queue) = match pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
                 label: Some("openMapper (no window)"),
-                required_features: wgpu::Features::empty(),
+                required_features: adapter.features() & wgpu::Features::TEXTURE_COMPRESSION_BC,
                 required_limits: wgpu::Limits::downlevel_defaults().using_resolution(adapter.limits()),
                 memory_hints: wgpu::MemoryHints::MemoryUsage,
                 ..Default::default()
@@ -323,6 +324,7 @@ impl Gpu {
                 alpha_mode: wgpu::CompositeAlphaMode::Auto,
                 view_formats: vec![scene_format],
             };
+            crate::packed::set_blocks(device.features().contains(wgpu::Features::TEXTURE_COMPRESSION_BC));
             let supported = |f: wgpu::TextureFormat| adapter.get_texture_format_features(f).flags.supported_sample_counts();
             let (colour, depth_counts) = (supported(scene_format), supported(DEPTH));
             let max_samples = [8u32, 4, 2].into_iter().find(|n| colour.contains(n) && depth_counts.contains(n)).unwrap_or(1);

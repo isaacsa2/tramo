@@ -9,6 +9,7 @@ use std::sync::{mpsc, Arc, Mutex};
 use glam::{Vec2, Vec3};
 use omsi_geometry::MeshData;
 use omsi_scenery::{SceneryObject, Spline};
+use crate::packed::Packed;
 use omsi_texture::Image;
 
 /// How a material treats the texture's alpha.
@@ -246,11 +247,32 @@ impl TreeMask {
 }
 
 pub struct TextureImage {
+    /// The picture's texels, for the ground (its layers are put together of them).
     pub image: Image,
-    pub normal: Option<Image>,
-    pub orm: Option<Image>,
+    /// What the graphics card is given.
+    pub packed: Packed,
+    pub normal: Option<Packed>,
+    pub orm: Option<Packed>,
+    /// How its opacity is drawn (`models::alpha_of_pixels`).
+    pub alpha: u8,
     /// normal (1 / 2 GL style), occlusion, roughness, metalness present
     pub pbr_flags: [f32; 4],
+}
+
+impl TextureImage {
+    fn new(image: Image, squeeze: bool) -> TextureImage {
+        TextureImage { packed: Packed::new(&image, squeeze), normal: None, orm: None, alpha: crate::models::alpha_of_pixels(image.rgba.chunks_exact(4).map(|q| q[3])), pbr_flags: [0.0; 4], image }
+    }
+
+    /// What stays of a picture the graphics card has: that it was read.
+    fn let_go(&self) -> TextureImage {
+        let none = || Image { width: 0, height: 0, rgba: Vec::new(), has_alpha: false };
+        TextureImage { image: none(), packed: Packed { format: self.packed.format, width: 0, height: 0, levels: Vec::new() }, normal: None, orm: None, alpha: self.alpha, pbr_flags: self.pbr_flags }
+    }
+
+    fn is_let_go(&self) -> bool {
+        self.packed.levels.is_empty()
+    }
 }
 
 /// A read asked of the loader threads, numbered (see `Assets::reads`).
@@ -701,12 +723,23 @@ impl Assets {
 
     pub fn texture(&mut self, path: &Path) -> Option<Arc<TextureImage>> {
         match self.textures.get(path) {
-            Some(Slot::Ready(t)) => Some(t.clone()),
-            Some(_) => None,
-            None => {
+            Some(Slot::Ready(t)) if !t.is_let_go() => Some(t.clone()),
+            Some(Slot::Loading | Slot::Failed) => None,
+            // (never read, or let go since: read from its file)
+            _ => {
                 self.textures.insert(path.to_path_buf(), Slot::Loading);
                 self.ask(Id::Texture(path.to_path_buf()), path.to_path_buf());
                 None
+            }
+        }
+    }
+
+    /// The graphics card has the picture: its texels need not stay in memory too. (Wanted once
+    /// more, it is read again.)
+    pub fn texture_shown(&mut self, path: &Path) {
+        if let Some(Slot::Ready(t)) = self.textures.get_mut(path) {
+            if !t.is_let_go() {
+                *t = Arc::new(t.let_go());
             }
         }
     }
@@ -1159,7 +1192,8 @@ fn load_spline(path: &Path, omsi: &Path, content: &Path) -> Option<SplineModel> 
 
 fn load_texture(path: &Path, omsi: &Path, content: &Path) -> Option<TextureImage> {
     if crate::texts::is_text(path) {
-        return Some(TextureImage { image: crate::texts::draw(path, omsi, content)?, normal: None, orm: None, pbr_flags: [0.0; 4] });
+        // (lettering keeps its edges: not compressed)
+        return Some(TextureImage::new(crate::texts::draw(path, omsi, content)?, false));
     }
     let image = shrink(omsi_texture::decode_file(path).map_err(|e| log::debug!("{e}")).ok()?);
     let mut files = omsi_texture::pbr::find(path);
@@ -1177,12 +1211,12 @@ fn load_texture(path: &Path, omsi: &Path, content: &Path) -> Option<TextureImage
     let (mut normal, mut orm, mut flags) = (None, None, [0.0; 4]);
     if !files.is_empty() {
         if let Some(set) = omsi_texture::pbr::load_set(&files) {
-            normal = set.normal.map(shrink);
-            orm = set.orm.map(shrink);
+            normal = set.normal.map(|n| Packed::new(&shrink(n), false));
+            orm = set.orm.map(|n| Packed::new(&shrink(n), false));
             flags = set.flags;
         }
     }
-    Some(TextureImage { image, normal, orm, pbr_flags: flags })
+    Some(TextureImage { normal, orm, pbr_flags: flags, ..TextureImage::new(image, true) })
 }
 
 /// Halve a picture until it fits `MAX_SIDE`.

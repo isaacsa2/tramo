@@ -370,7 +370,7 @@ fn matches(lib: &Library, role: Role, search: &str) -> Vec<(usize, bool)> {
         Role::Insulator => &["insul", "isol", "изол", "trenner", "ks"],
         Role::Crossing => &["cross", "kreuz", "крест", "ks"],
     };
-    let typed: Vec<String> = search.split_whitespace().map(|w| w.to_lowercase()).collect();
+    let typed: Vec<String> = search.split_whitespace().map(crate::i18n::plain).collect();
     let mut out: Vec<(usize, bool)> = lib
         .assets
         .iter()

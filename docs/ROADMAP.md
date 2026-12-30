@@ -9,6 +9,6 @@ Tramo opens, edits and saves whole OMSI 2 maps. This is what keeps 0.4 from bein
 * **Group editing**: the timetable, the traffic and the descriptions belong to the host. Sending
   the mods a guest lacks is not planned here: a map's host cannot decide that for the authors.
 * **Easy mode**: a line with its trips and times still needs the Advanced mode.
-* **Memory**: a map takes as much as it did in openMapper.
+* **Memory**: textures are compressed on the graphics card; models still take what they did in openMapper.
 * **Packages**: signed and notarised macOS and Windows builds.
 * **Languages**: the texts read through by a native speaker of each.

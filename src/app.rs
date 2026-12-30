@@ -157,6 +157,8 @@ pub struct App {
     /// The 3D view between the panels (points).
     view: egui::Rect,
     frames: u64,
+    /// Something was loaded since memory was last given back to the system.
+    mem_kept: bool,
     /// `OPENMAPPER_SHOT=file.png`: save the window's picture after that many frames and end.
     shot: Option<(PathBuf, u64)>,
     autosave: crate::doc::autosave::Timer,
@@ -305,6 +307,7 @@ impl App {
             quit: false,
             view: egui::Rect::NOTHING,
             frames: 0,
+            mem_kept: false,
             tt: crate::ui_timetable::TimetableUi::new(),
             traffic: Default::default(),
             pbr: Default::default(),

@@ -14,6 +14,11 @@ impl App {
         if moving || loading {
             self.last_work = Instant::now();
         }
+        self.mem_kept |= loading;
+        if self.mem_kept && self.last_work.elapsed().as_secs_f32() > 1.0 {
+            self.mem_kept = false;
+            give_back_memory();
+        }
         crate::pace::Now {
             moving,
             loading,
@@ -1270,4 +1275,16 @@ impl App {
             self.swatches.insert(key, h);
         }
     }
+}
+
+/// What loading a map freed goes back to the system: glibc keeps it for itself (about 100 MB
+/// after a middling map). On a thread, as it takes a few milliseconds.
+fn give_back_memory() {
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    std::thread::spawn(|| {
+        unsafe extern "C" {
+            fn malloc_trim(pad: usize) -> i32;
+        }
+        unsafe { malloc_trim(0) };
+    });
 }

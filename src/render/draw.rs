@@ -94,7 +94,7 @@ impl Renderer {
 
     /// What is still being put up (the MCP `shot`'s answer, when it is not complete).
     pub fn progress(&self) -> serde_json::Value {
-        serde_json::json!({ "splines_built": self.splines.len(), "building": self.builder.busy(), "scene_complete": self.scene_complete, "materials_pending": self.warm_pending, "pictures_missing": self.warm_missing, "materials": self.materials.len(), "textures": self.textures.len() })
+        serde_json::json!({ "splines_built": self.splines.len(), "building": self.builder.busy(), "scene_complete": self.scene_complete, "materials_pending": self.warm_pending, "pictures_missing": self.warm_missing, "materials": self.materials.len(), "textures": self.textures.len(), "textures_mb": self.textures.values().map(|t| t.bytes).sum::<usize>() / 1_000_000 })
     }
 
     /// Whether a picture taken now shows everything: the scene cut, the models and their

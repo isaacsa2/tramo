@@ -100,11 +100,11 @@ pub(super) fn controls(ctx: &egui::Context, st: &mut UiState, prefs: &Prefs, act
             ui.label(RichText::new(tr("Find")).color(pal().text_dim));
             ui.add(egui::TextEdit::singleline(&mut st.key_filter).desired_width(160.0).hint_text(tr("a command or a key")));
         });
-        let filter = st.key_filter.trim().to_lowercase();
+        let filter = crate::i18n::plain(st.key_filter.trim());
         egui::Grid::new("key bindings").striped(true).num_columns(3).show(ui, |ui| {
             for cmd in crate::controls::ALL {
                 let key_text = map.chord(*cmd).map(|k| k.text()).unwrap_or_default();
-                if !filter.is_empty() && !cmd.label().to_lowercase().contains(&filter) && !key_text.to_lowercase().contains(&filter) {
+                if !filter.is_empty() && !crate::i18n::plain(cmd.label()).contains(&filter) && !crate::i18n::plain(&key_text).contains(&filter) {
                     continue;
                 }
                 ui.label(cmd.label());
