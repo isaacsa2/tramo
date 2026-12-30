@@ -317,7 +317,7 @@ impl CrossingPaths {
             ui.label(RichText::new(tr("Width", "Ширина")).small().color(pal().text_dim));
             let mut w = sel.first().and_then(|q| sheet.crossing.paths.get(*q)).map(|p| p.v[9]).unwrap_or(0.0);
             let mixed = widths.len() > 1;
-            let r = ui.add(egui::DragValue::new(&mut w).speed(0.05).range(0.0..=30.0).suffix(" m").prefix(if mixed { "~ " } else { "" }));
+            let r = ui.add(egui::DragValue::new(&mut w).speed(0.05).range(0.0..=30.0).clamp_existing_to_range(false).suffix(" m").prefix(if mixed { "~ " } else { "" }));
             if r.changed() {
                 set(&mut sheet.crossing.paths, &mut changed, &|p| p.v[9] = w);
             }
@@ -465,7 +465,7 @@ impl CrossingPaths {
                 ui.end_row();
                 ui.label(RichText::new(tr("Length", "Длина")).small().color(pal().text_dim));
                 let mut l = p.length();
-                if ui.add(egui::DragValue::new(&mut l).speed(0.1).range(0.0..=2000.0).suffix(" m")).changed() {
+                if ui.add(egui::DragValue::new(&mut l).speed(0.1).range(0.0..=2000.0).clamp_existing_to_range(false).suffix(" m")).changed() {
                     p.v[5] = l as f32;
                     changed = true;
                 }
@@ -512,7 +512,7 @@ impl CrossingPaths {
                 changed |= k != before;
                 ui.end_row();
                 ui.label(RichText::new(tr("Width", "Ширина")).small().color(pal().text_dim));
-                changed |= ui.add(egui::DragValue::new(&mut p.v[9]).speed(0.05).range(0.0..=30.0).suffix(" m")).changed();
+                changed |= ui.add(egui::DragValue::new(&mut p.v[9]).speed(0.05).range(0.0..=30.0).clamp_existing_to_range(false).suffix(" m")).changed();
                 ui.end_row();
                 ui.label(RichText::new(tr("Direction", "Направление движения")).small().color(pal().text_dim));
                 let mut d = p.v[10] as i32;

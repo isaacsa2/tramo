@@ -123,13 +123,13 @@ impl MapSettings {
                     });
                     prop_row(ui, tr("Years", "Годы"), |ui| {
                         ui.horizontal(|ui| {
-                            ui.add(egui::DragValue::new(&mut g.years.0).range(1900..=2100));
+                            ui.add(egui::DragValue::new(&mut g.years.0).range(1900..=2100).clamp_existing_to_range(false).custom_formatter(|v, _| if v < 1.0 { "–".into() } else { format!("{v:.0}") }));
                             ui.label("–");
-                            ui.add(egui::DragValue::new(&mut g.years.1).range(1900..=2100));
+                            ui.add(egui::DragValue::new(&mut g.years.1).range(1900..=2100).clamp_existing_to_range(false).custom_formatter(|v, _| if v < 1.0 { "–".into() } else { format!("{v:.0}") }));
                         });
                     });
                     prop_row(ui, tr("Year offset", "Сдвиг года"), |ui| {
-                        ui.add(egui::DragValue::new(&mut g.real_year_offset).range(-200..=200)).on_hover_text(tr("Added to today's year when the game starts at the real date (Berlin-Spandau: -25 for the 1980s)", "Прибавляется к текущему году при старте игры в реальную дату (Berlin-Spandau: -25, чтобы были 80-е)"));
+                        ui.add(egui::DragValue::new(&mut g.real_year_offset).range(-200..=200).clamp_existing_to_range(false)).on_hover_text(tr("Added to today's year when the game starts at the real date (Berlin-Spandau: -25 for the 1980s)", "Прибавляется к текущему году при старте игры в реальную дату (Berlin-Spandau: -25, чтобы были 80-е)"));
                     });
                     prop_row(ui, tr("Traffic laws", "ПДД"), |ui| {
                         egui::ComboBox::from_id_salt("traffic laws").selected_text(law_name(g.traffic_rules.as_deref())).width(230.0).show_ui(ui, |ui| {
@@ -139,7 +139,7 @@ impl MapSettings {
                         }).response.on_hover_text(tr("The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them", "Правила для трафика ИИ в openOMSI; OMSI 2 их не читает"));
                     });
                     prop_row(ui, tr("Repair time", "Время ремонта"), |ui| {
-                        ui.add(egui::DragValue::new(&mut g.repair_time_min).range(0.0..=240.0).speed(0.5).suffix(tr(" min", " мин")));
+                        ui.add(egui::DragValue::new(&mut g.repair_time_min).range(0.0..=240.0).clamp_existing_to_range(false).speed(0.5).suffix(tr(" min", " мин")));
                     });
                     prop_row(ui, tr("Rail", "Рельсы"), |ui| {
                         check(ui, &mut g.real_rail, tr("real rail (trams and trains follow their tracks' switches)", "настоящие рельсы (трамваи и поезда идут по стрелкам)"));
@@ -159,9 +159,9 @@ impl MapSettings {
                                 ui.selectable_value(&mut s.kind, k, season_name(k));
                             }
                         });
-                        ui.add(egui::DragValue::new(&mut s.start_day).range(0..=370).custom_formatter(|v, _| day_name(v as i32)));
+                        ui.add(egui::DragValue::new(&mut s.start_day).range(0..=370).clamp_existing_to_range(false).custom_formatter(|v, _| day_name(v as i32)));
                         ui.label("–");
-                        ui.add(egui::DragValue::new(&mut s.end_day).range(0..=370).custom_formatter(|v, _| day_name(v as i32)));
+                        ui.add(egui::DragValue::new(&mut s.end_day).range(0..=370).clamp_existing_to_range(false).custom_formatter(|v, _| day_name(v as i32)));
                         if icons::small(ui, Icon::Delete, tr("Delete", "Удалить")).clicked() {
                             remove = Some(i);
                         }
@@ -199,5 +199,33 @@ mod tests {
         assert_eq!(day_name(0), "1 Jan");
         assert_eq!(day_name(38), "8 Feb");
         assert_eq!(day_name(364), "31 Dec");
+    }
+}
+
+#[cfg(test)]
+mod looking {
+    use super::*;
+
+    /// Opening the window on a map with numbers out of the usual, or none, changes nothing (it
+    /// used to write the years 1900 to 1900 into a map without any).
+    #[test]
+    fn opening_the_settings_changes_nothing() {
+        let mut ed = Editor::default();
+        let mut doc = crate::selection::tests::flat_map(1);
+        doc.global.repair_time_min = 600.0;
+        doc.global.real_year_offset = -900;
+        doc.global_dirty = false;
+        let was = doc.global.clone();
+        ed.doc = Some(doc);
+        let mut w = MapSettings { open: true, ..Default::default() };
+        let ctx = egui::Context::default();
+        for _ in 0..3 {
+            let _ = ctx.run_ui(Default::default(), |ui| {
+                let ctx = ui.ctx().clone();
+                w.window(&ctx, &mut ed, None)
+            });
+        }
+        let doc = ed.doc.as_ref().unwrap();
+        assert!(doc.global == was && !doc.global_dirty, "{:?}", doc.global.years);
     }
 }

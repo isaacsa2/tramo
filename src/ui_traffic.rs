@@ -289,7 +289,7 @@ impl TrafficUi {
             if on {
                 let mut f = factor;
                 ui.label(tr("as many:", "сколько:"));
-                if ui.add(egui::DragValue::new(&mut f).range(0.0..=10.0).speed(0.02).max_decimals(2).prefix("× ")).on_hover_text(tr("Times the traffic over the day", "Множитель трафика по времени суток")).changed() {
+                if ui.add(egui::DragValue::new(&mut f).range(0.0..=10.0).clamp_existing_to_range(false).speed(0.02).max_decimals(2).prefix("× ")).on_hover_text(tr("Times the traffic over the day", "Множитель трафика по времени суток")).changed() {
                     doc.traffic.set_unscheduled(name, true, class, f);
                 }
             }
@@ -309,7 +309,7 @@ impl TrafficUi {
                     ui.set_min_width(210.0);
                     ui.add(egui::Label::new(n).truncate()).on_hover_text(&v.file);
                 });
-                changed |= ui.add(egui::DragValue::new(&mut v.weight).range(0.0..=1000.0).speed(0.5).max_decimals(1)).changed();
+                changed |= ui.add(egui::DragValue::new(&mut v.weight).range(0.0..=1000.0).clamp_existing_to_range(false).speed(0.5).max_decimals(1)).changed();
                 if small_button(ui, Icon::Delete, tr("Take out", "Убрать")) {
                     remove = Some(k);
                 }
@@ -453,7 +453,7 @@ impl TrafficUi {
             egui::Grid::new(("list", what)).num_columns(2).spacing(Vec2::new(10.0, 2.0)).show(ui, |ui| {
                 for r in rows.iter_mut() {
                     ui.label(c.name_of(&r.0)).on_hover_text(&r.0);
-                    changed |= ui.add(egui::DragValue::new(&mut r.1).range(0..=50).prefix("× ")).on_hover_text(tr("How often it is listed (0 takes it out)", "Сколько раз в списке (0: убрать)")).changed();
+                    changed |= ui.add(egui::DragValue::new(&mut r.1).range(0..=50).clamp_existing_to_range(false).prefix("× ")).on_hover_text(tr("How often it is listed (0 takes it out)", "Сколько раз в списке (0: убрать)")).changed();
                     ui.end_row();
                 }
             });
@@ -554,12 +554,12 @@ fn curve_table(ui: &mut egui::Ui, k: usize, title: &str, color: Color32, curve: 
     let mut sort = false;
     egui::Grid::new(("curve", k)).num_columns(3).spacing(Vec2::new(8.0, 2.0)).show(ui, |ui| {
         for (j, (h, d)) in curve.iter_mut().enumerate() {
-            let r = ui.add(egui::DragValue::new(h).range(0.0..=24.0).speed(0.05).max_decimals(2).custom_formatter(|v, _| {
+            let r = ui.add(egui::DragValue::new(h).range(0.0..=24.0).clamp_existing_to_range(false).speed(0.05).max_decimals(2).custom_formatter(|v, _| {
                 let m = (v * 60.0).round() as i64;
                 format!("{}:{:02}", m / 60, m % 60)
             }));
             sort |= r.drag_stopped() || r.lost_focus();
-            ui.add(egui::DragValue::new(d).range(0.0..=10.0).speed(0.01).max_decimals(2).prefix("× "));
+            ui.add(egui::DragValue::new(d).range(0.0..=10.0).clamp_existing_to_range(false).speed(0.01).max_decimals(2).prefix("× "));
             if small_button(ui, Icon::Delete, tr("Take the point out", "Убрать точку")) {
                 remove = Some(j);
             }

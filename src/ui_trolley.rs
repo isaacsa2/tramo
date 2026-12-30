@@ -377,7 +377,7 @@ impl TrolleyWindow {
                                 ui.label(format!("{h:.2} m")).on_hover_text(tr("The wire set's height: change it in the set", "Высота комплекта: меняется в комплекте"));
                             }
                             None => {
-                                ui.add(egui::DragValue::new(&mut lay.height).range(3.5..=9.0).speed(0.05).suffix(" m")).on_hover_text(tr("The wires over the road surface", "Провода над покрытием дороги"));
+                                ui.add(egui::DragValue::new(&mut lay.height).range(3.5..=9.0).clamp_existing_to_range(false).speed(0.05).suffix(" m")).on_hover_text(tr("The wires over the road surface", "Провода над покрытием дороги"));
                             }
                         });
                         if self.how == How::Roads {
@@ -460,13 +460,13 @@ impl TrolleyWindow {
                     egui::CollapsingHeader::new(icons::labelled(Icon::Bolt, tr("Network", "Сеть"))).id_salt("trolley network").show(ui, |ui| {
                         egui::Grid::new("trolley net").num_columns(2).spacing(Vec2::new(8.0, 6.0)).show(ui, |ui| {
                             prop_row(ui, tr("Voltage", "Напряжение"), |ui| {
-                                ui.add(egui::DragValue::new(&mut wire.voltage).range(100.0..=3000.0).speed(5.0).suffix(" V")).on_hover_text(tr("The line's nominal voltage (600 V in most cities)", "Номинальное напряжение сети (в большинстве городов 600 В)"));
+                                ui.add(egui::DragValue::new(&mut wire.voltage).range(100.0..=3000.0).clamp_existing_to_range(false).speed(5.0).suffix(" V")).on_hover_text(tr("The line's nominal voltage (600 V in most cities)", "Номинальное напряжение сети (в большинстве городов 600 В)"));
                             });
                             prop_row(ui, tr("Wire spacing", "Между проводами"), |ui| {
-                                ui.add(egui::DragValue::new(&mut wire.spacing).range(0.2..=2.0).speed(0.01).suffix(" m")).on_hover_text(tr("The distance between the two wires the game's poles run on", "Расстояние между двумя проводами, по которым идут штанги в игре"));
+                                ui.add(egui::DragValue::new(&mut wire.spacing).range(0.2..=2.0).clamp_existing_to_range(false).speed(0.01).suffix(" m")).on_hover_text(tr("The distance between the two wires the game's poles run on", "Расстояние между двумя проводами, по которым идут штанги в игре"));
                             });
                             prop_row(ui, tr("Roughness", "Неровность"), |ui| {
-                                ui.add(egui::DragValue::new(&mut wire.roughness).range(0.0..=0.05).speed(0.0001).max_decimals(4).suffix(" m")).on_hover_text(tr("How uneven the contact wire is: worn or icy wire 0.003 and more", "Неровность провода: изношенный или обледенелый: 0.003 и больше"));
+                                ui.add(egui::DragValue::new(&mut wire.roughness).range(0.0..=0.05).clamp_existing_to_range(false).speed(0.0001).max_decimals(4).suffix(" m")).on_hover_text(tr("How uneven the contact wire is: worn or icy wire 0.003 and more", "Неровность провода: изношенный или обледенелый: 0.003 и больше"));
                             });
                         });
                         if ui.button(icons::labelled(Icon::Import, tr("Read the map's wire splines", "Взять провода из сплайнов карты"))).on_hover_text(tr("Splines drawn as a pair of wires (trolleybus maps made for OMSI 2): a span along each, as the game reads them", "Сплайны в виде пары проводов (троллейбусные карты для OMSI 2): пролёт вдоль каждого, как их читает игра")).clicked() {
@@ -486,8 +486,8 @@ impl TrolleyWindow {
                             ui.label(RichText::new(format!("{}", c.id)).strong());
                             ui.add(egui::TextEdit::singleline(&mut c.name).hint_text(tr("name", "название")).desired_width(110.0)).on_hover_text(tr("The section's name (its substation, say)", "Название секции (например, её подстанции)"));
                             check(ui, &mut c.live, tr("live", "под током")).on_hover_text(tr("A substation feeds it; off: a dead section", "Её питает подстанция; выключено: секция без тока"));
-                            ui.add(egui::DragValue::new(&mut c.feeder_ohm).range(0.0..=5.0).speed(0.005).max_decimals(3).suffix(" Ω")).on_hover_text(tr("The feeder's resistance: the voltage drops with the current", "Сопротивление фидера: напряжение падает с током"));
-                            ui.add(egui::DragValue::new(&mut c.regen_kw).range(0.0..=2000.0).speed(1.0).suffix(" kW")).on_hover_text(tr("Power the feeder takes back from a braking bus", "Мощность, которую фидер принимает от тормозящего троллейбуса"));
+                            ui.add(egui::DragValue::new(&mut c.feeder_ohm).range(0.0..=5.0).clamp_existing_to_range(false).speed(0.005).max_decimals(3).suffix(" Ω")).on_hover_text(tr("The feeder's resistance: the voltage drops with the current", "Сопротивление фидера: напряжение падает с током"));
+                            ui.add(egui::DragValue::new(&mut c.regen_kw).range(0.0..=2000.0).clamp_existing_to_range(false).speed(1.0).suffix(" kW")).on_hover_text(tr("Power the feeder takes back from a braking bus", "Мощность, которую фидер принимает от тормозящего троллейбуса"));
                             ui.label(RichText::new(format!("{used} {}", tr("spans", "пролётов"))).small().color(pal().text_dim));
                             if used == 0 && icons::small(ui, Icon::Delete, tr("Delete the section (no span is in it)", "Удалить секцию (в ней нет пролётов)")).clicked() {
                                 drop = Some(i);
@@ -510,7 +510,7 @@ impl TrolleyWindow {
                             ui.horizontal(|ui| {
                                 let mut l = len;
                                 ui.label(format!("{:.0}, {:.0}", p.x, p.y));
-                                if ui.add(egui::DragValue::new(&mut l).range(0.0..=20.0).speed(0.05).suffix(tr(" m dead", " м без тока"))).on_hover_text(tr("How long the dead stretch is", "Длина участка без тока")).changed() {
+                                if ui.add(egui::DragValue::new(&mut l).range(0.0..=20.0).clamp_existing_to_range(false).speed(0.05).suffix(tr(" m dead", " м без тока"))).on_hover_text(tr("How long the dead stretch is", "Длина участка без тока")).changed() {
                                     match stored {
                                         Some(i) => wire.insulators[i].length = l,
                                         None => wire.insulators.push(trolley::Insulator { pos: p, length: l }),
@@ -548,7 +548,7 @@ impl TrolleyWindow {
                                     sp.spacing = own.then_some(wire.spacing);
                                 }
                                 if let Some(v) = sp.spacing.as_mut() {
-                                    ui.add(egui::DragValue::new(v).range(0.2..=2.0).speed(0.01).suffix(" m"));
+                                    ui.add(egui::DragValue::new(v).range(0.2..=2.0).clamp_existing_to_range(false).speed(0.01).suffix(" m"));
                                 }
                             });
                             prop_row(ui, tr("Height", "Высота"), |ui| {
@@ -844,11 +844,11 @@ fn switch_editor(ui: &mut egui::Ui, s: &mut trolley::Switch) {
         match s.mode {
             Mode::Power | Mode::Indicator => {
                 prop_row(ui, tr("Contact plate", "Контакт"), |ui| {
-                    ui.add(egui::DragValue::new(&mut s.trigger).range(0.5..=60.0).speed(0.1).suffix(tr(" m before the frog", " м до развилки"))).on_hover_text(tr("Where the contact plate that reads the bus is", "Где стоит контакт, который считывает троллейбус"));
+                    ui.add(egui::DragValue::new(&mut s.trigger).range(0.5..=60.0).clamp_existing_to_range(false).speed(0.1).suffix(tr(" m before the frog", " м до развилки"))).on_hover_text(tr("Where the contact plate that reads the bus is", "Где стоит контакт, который считывает троллейбус"));
                 });
                 if s.mode == Mode::Power {
                     prop_row(ui, tr("Power on from", "Ток от"), |ui| {
-                        ui.add(egui::DragValue::new(&mut s.sense).range(0.0..=500.0).speed(0.5).suffix(" A")).on_hover_text(tr("The current that counts as power on: the bus takes the branch", "Ток, который считается «под током»: троллейбус уходит на ответвление"));
+                        ui.add(egui::DragValue::new(&mut s.sense).range(0.0..=500.0).clamp_existing_to_range(false).speed(0.5).suffix(" A")).on_hover_text(tr("The current that counts as power on: the bus takes the branch", "Ток, который считается «под током»: троллейбус уходит на ответвление"));
                     });
                 }
                 prop_row(ui, tr("Invert", "Наоборот"), |ui| {
@@ -862,20 +862,20 @@ fn switch_editor(ui: &mut egui::Ui, s: &mut trolley::Switch) {
                         s.channel = own.then_some(1);
                     }
                     if let Some(c) = s.channel.as_mut() {
-                        ui.add(egui::DragValue::new(c).range(0..=999));
+                        ui.add(egui::DragValue::new(c).range(0..=999).clamp_existing_to_range(false));
                     } else {
                         ui.label(RichText::new(tr("any", "любой")).color(pal().text_dim));
                     }
                 });
                 prop_row(ui, tr("Range", "Дальность"), |ui| {
-                    ui.add(egui::DragValue::new(&mut s.range).range(1.0..=1000.0).speed(1.0).suffix(" m")).on_hover_text(tr("How far from the frog a bus's request is heard", "На каком расстоянии от стрелки слышен запрос троллейбуса"));
+                    ui.add(egui::DragValue::new(&mut s.range).range(1.0..=1000.0).clamp_existing_to_range(false).speed(1.0).suffix(" m")).on_hover_text(tr("How far from the frog a bus's request is heard", "На каком расстоянии от стрелки слышен запрос троллейбуса"));
                 });
                 prop_row(ui, tr("Route codes", "Коды маршрутов"), |ui| {
                     ui.vertical(|ui| {
                         let mut drop = None;
                         for (i, (code, way)) in s.routes.iter_mut().enumerate() {
                             ui.horizontal(|ui| {
-                                ui.add(egui::DragValue::new(code).range(0..=99999)).on_hover_text(tr("A route code a bus sends", "Код маршрута, который передаёт троллейбус"));
+                                ui.add(egui::DragValue::new(code).range(0..=99999).clamp_existing_to_range(false)).on_hover_text(tr("A route code a bus sends", "Код маршрута, который передаёт троллейбус"));
                                 egui::ComboBox::from_id_salt(("route way", i)).selected_text(way_name(way)).width(90.0).show_ui(ui, |ui| {
                                     for w in trolley::WAYS {
                                         if ui.selectable_label(way == w, way_name(w)).clicked() {

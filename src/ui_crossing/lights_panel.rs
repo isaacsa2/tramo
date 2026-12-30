@@ -54,7 +54,7 @@ impl CrossingPaths {
                     }
                     let len = sheet.crossing.cycle_len();
                     if let Some(c) = sheet.crossing.cycle.as_mut() {
-                        ui.add(egui::DragValue::new(c).speed(0.5).range(1.0..=600.0).suffix(" s"));
+                        ui.add(egui::DragValue::new(c).speed(0.5).range(1.0..=600.0).clamp_existing_to_range(false).suffix(" s"));
                     } else {
                         ui.label(RichText::new(format!("{len:.0} s")).monospace().small().color(pal().text_dim));
                     }
@@ -116,13 +116,13 @@ impl CrossingPaths {
                     let mut on = det.is_some();
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(tr("Duration", "Длительность")).small().color(pal().text_dim));
-                        ui.add(egui::DragValue::new(&mut sheet.crossing.lights[i].phases[p].duration).speed(0.2).range(0.0..=900.0).suffix(" s"));
+                        ui.add(egui::DragValue::new(&mut sheet.crossing.lights[i].phases[p].duration).speed(0.2).range(0.0..=900.0).clamp_existing_to_range(false).suffix(" s"));
                         ui.separator();
                         if crate::theme::tick(ui, &mut on, tr("Detector", "Мелдер")).on_hover_text(tr("`[approachdist]`: how far before the stop line a vehicle registers a request", "`[approachdist]`: за сколько метров до стоп-линии машина запрашивает")).changed() {
                             det = if on { Some(det.unwrap_or(10.0).max(0.0)) } else { None };
                         }
                         if let Some(d) = det.as_mut() {
-                            ui.add(egui::DragValue::new(d).speed(0.2).range(0.0..=200.0).suffix(" m"));
+                            ui.add(egui::DragValue::new(d).speed(0.2).range(0.0..=200.0).clamp_existing_to_range(false).suffix(" m"));
                         }
                     });
                     sheet.crossing.lights[i].approach_dist = det;
@@ -156,7 +156,7 @@ impl CrossingPaths {
                     ui.label(RichText::new(tr("stop", "стоп")).small().color(pal().text_dim));
                     ui.add(egui::DragValue::new(&mut s[0]).speed(0.2).prefix("L"));
                     ui.add(egui::DragValue::new(&mut s[1]).speed(0.2).suffix(" s"));
-                    ui.add(egui::DragValue::new(&mut s[2]).range(0.0..=1.0).speed(0.1).prefix("req "));
+                    ui.add(egui::DragValue::new(&mut s[2]).range(0.0..=1.0).clamp_existing_to_range(false).speed(0.1).prefix("req "));
                     if icons::small(ui, Icon::Delete, tr("Delete", "Удалить")).clicked() {
                         stop_gone = Some(n);
                     }
@@ -171,7 +171,7 @@ impl CrossingPaths {
                     ui.label(RichText::new(tr("jump", "переход")).small().color(pal().text_dim));
                     ui.add(egui::DragValue::new(&mut j[0]).speed(0.2).prefix("L"));
                     ui.add(egui::DragValue::new(&mut j[1]).speed(0.2).suffix(" s"));
-                    ui.add(egui::DragValue::new(&mut j[2]).range(0.0..=1.0).speed(0.1).prefix("req "));
+                    ui.add(egui::DragValue::new(&mut j[2]).range(0.0..=1.0).clamp_existing_to_range(false).speed(0.1).prefix("req "));
                     ui.add(egui::DragValue::new(&mut j[3]).speed(0.2).prefix(tr("to ", "к ")).suffix(" s"));
                     if icons::small(ui, Icon::Delete, tr("Delete", "Удалить")).clicked() {
                         jump_gone = Some(n);

@@ -57,7 +57,7 @@ fn selection(ed: &mut SplineEditor, ui: &mut egui::Ui) {
     ));
     ui.horizontal(|ui| {
         check(ui, &mut ed.snap, tr("Snap to grid", "Привязка к сетке")).on_hover_text(tr("Dragged corners land on the grid, turns go in 5° steps, scales in 5% (Ctrl while dragging: the other way)", "Перетаскиваемые вершины встают на сетку, поворот шагами по 5°, масштаб по 5% (Ctrl при перетаскивании: наоборот)"));
-        ui.add(egui::DragValue::new(&mut ed.grid).range(0.001..=5.0).speed(0.005).max_decimals(3).suffix(" m")).on_hover_text(tr("The grid's step", "Шаг сетки"));
+        ui.add(egui::DragValue::new(&mut ed.grid).range(0.001..=5.0).clamp_existing_to_range(false).speed(0.005).max_decimals(3).suffix(" m")).on_hover_text(tr("The grid's step", "Шаг сетки"));
     });
     let (mut v, mut f, mut l, mut h) = (0, 0, 0, 0);
     for it in &ed.sel {
@@ -146,7 +146,7 @@ fn transform(ed: &mut SplineEditor, ui: &mut egui::Ui) {
         });
         ui.horizontal(|ui| {
             ui.label(tr("Turn", "Повернуть"));
-            ui.add(egui::DragValue::new(&mut ed.turn_by).speed(0.5).range(-360.0..=360.0).suffix("°")).on_hover_text(tr("The angle the buttons turn by", "Угол, на который поворачивают кнопки"));
+            ui.add(egui::DragValue::new(&mut ed.turn_by).speed(0.5).range(-360.0..=360.0).clamp_existing_to_range(false).suffix("°")).on_hover_text(tr("The angle the buttons turn by", "Угол, на который поворачивают кнопки"));
             if icons::small(ui, Icon::RotateLeft, tr("Turn the selection anticlockwise about its middle", "Повернуть выделение против часовой стрелки вокруг середины")).clicked() {
                 edit::rotate(&mut ed.doc, &hs, (cx, ch), ed.turn_by.to_radians());
             }
@@ -156,8 +156,8 @@ fn transform(ed: &mut SplineEditor, ui: &mut egui::Ui) {
         });
         ui.horizontal(|ui| {
             ui.label(tr("Scale", "Масштаб"));
-            ui.add(egui::DragValue::new(&mut ed.scale_by[0]).speed(0.01).range(-100.0..=100.0).prefix("x ")).on_hover_text(tr("Across", "Поперёк"));
-            ui.add(egui::DragValue::new(&mut ed.scale_by[1]).speed(0.01).range(-100.0..=100.0).prefix("h ")).on_hover_text(tr("Up", "Вверх"));
+            ui.add(egui::DragValue::new(&mut ed.scale_by[0]).speed(0.01).range(-100.0..=100.0).clamp_existing_to_range(false).prefix("x ")).on_hover_text(tr("Across", "Поперёк"));
+            ui.add(egui::DragValue::new(&mut ed.scale_by[1]).speed(0.01).range(-100.0..=100.0).clamp_existing_to_range(false).prefix("h ")).on_hover_text(tr("Up", "Вверх"));
             if ui.small_button(tr("Apply", "Применить")).on_hover_text(tr("Scale the selection about its middle by these factors", "Масштабировать выделение вокруг середины на эти множители")).clicked() {
                 edit::scale(&mut ed.doc, &hs, (cx, ch), ed.scale_by[0], ed.scale_by[1]);
             }
@@ -258,7 +258,7 @@ fn uv(ed: &mut SplineEditor, ui: &mut egui::Ui) {
         }
         ui.end_row();
         ui.label(tr("Step", "Шаг"));
-        ui.add(egui::DragValue::new(&mut ed.uv_step).speed(0.005).range(0.001..=1.0).max_decimals(3)).on_hover_text(tr("How far the arrows slide the texture", "На сколько стрелки сдвигают текстуру"));
+        ui.add(egui::DragValue::new(&mut ed.uv_step).speed(0.005).range(0.001..=1.0).clamp_existing_to_range(false).max_decimals(3)).on_hover_text(tr("How far the arrows slide the texture", "На сколько стрелки сдвигают текстуру"));
         ui.end_row();
     });
     // the faces' textures: scaled by the spline's length or per metre
@@ -422,7 +422,7 @@ fn patchwork(ed: &mut SplineEditor, ui: &mut egui::Ui, t: usize) {
     if let Some(pw) = &mut tx.patchwork {
         Grid::new("spline_patchwork").num_columns(2).spacing(Vec2::new(8.0, 3.0)).show(ui, |ui| {
             ui.label(tr("Part length", "Длина части"));
-            ui.add(egui::DragValue::new(&mut pw.len).speed(0.1).range(0.1..=1000.0).suffix(" m")).on_hover_text(tr("About how many metres each part takes", "Примерно сколько метров занимает каждая часть"));
+            ui.add(egui::DragValue::new(&mut pw.len).speed(0.1).range(0.1..=1000.0).clamp_existing_to_range(false).suffix(" m")).on_hover_text(tr("About how many metres each part takes", "Примерно сколько метров занимает каждая часть"));
             ui.end_row();
             ui.label(tr("Chain", "Цепочка"));
             ui.add(egui::TextEdit::singleline(&mut pw.chain).desired_width(140.0)).on_hover_text(tr("Letters: part i runs from letter i to letter i+1; parts meet where their letters match", "Буквы: часть i идёт от буквы i к букве i+1; части стыкуются, где буквы совпадают"));
@@ -474,7 +474,7 @@ fn lanes(ed: &mut SplineEditor, ui: &mut egui::Ui) {
                 .response
                 .on_hover_text(tr("Who uses the lane: cars and buses, people, trains and trams", "Кто пользуется полосой: машины и автобусы, люди, поезда и трамваи"));
             ui.add(egui::DragValue::new(&mut l.x).speed(0.01).max_decimals(3).prefix("x ")).on_hover_text(tr("The lane's middle, metres to the right of the spline's line", "Середина полосы, метров вправо от линии сплайна"));
-            ui.add(egui::DragValue::new(&mut l.width).speed(0.01).range(0.0..=50.0).max_decimals(3).prefix("w ")).on_hover_text(tr("The lane's width", "Ширина полосы"));
+            ui.add(egui::DragValue::new(&mut l.width).speed(0.01).range(0.0..=50.0).clamp_existing_to_range(false).max_decimals(3).prefix("w ")).on_hover_text(tr("The lane's width", "Ширина полосы"));
             let dirs = ["↑", "↓", "↕"];
             egui::ComboBox::from_id_salt(("lane_dir", k))
                 .width(34.0)

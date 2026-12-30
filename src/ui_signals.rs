@@ -118,7 +118,7 @@ impl SignalWindow {
                         }
                     });
                     prop_row(ui, tr("Aspect", "Показание"), |ui| {
-                        ui.add(egui::DragValue::new(&mut r.signal.1).range(0..=9)).on_hover_text(tr("What the signal shows when this route is clear: 1 proceed, 2 proceed slowly (with a speed limit)…", "Что показывает сигнал, когда маршрут свободен: 1: ехать, 2: ехать медленно (с ограничением)…"));
+                        ui.add(egui::DragValue::new(&mut r.signal.1).range(0..=9).clamp_existing_to_range(false)).on_hover_text(tr("What the signal shows when this route is clear: 1 proceed, 2 proceed slowly (with a speed limit)…", "Что показывает сигнал, когда маршрут свободен: 1: ехать, 2: ехать медленно (с ограничением)…"));
                     });
                     for (label, v) in [(tr("Distant signal", "Предсигнал"), &mut r.dist_signal), (tr("Next signal", "Следующий сигнал"), &mut r.next_signal)] {
                         prop_row(ui, label, |ui| {
@@ -140,11 +140,11 @@ impl SignalWindow {
                             r.signal.1 = if on { 2 } else { 1 };
                         }
                         if let Some(v) = &mut r.speed_limit {
-                            ui.add(egui::DragValue::new(v).range(5.0..=300.0).suffix(" km/h"));
+                            ui.add(egui::DragValue::new(v).range(5.0..=300.0).clamp_existing_to_range(false).suffix(" km/h"));
                         }
                     });
                     prop_row(ui, tr("Kind", "Вид"), |ui| {
-                        ui.add(egui::DragValue::new(&mut r.kind).range(0..=9)).on_hover_text(tr("OMSI's route kind (the stock maps have 0 and 1)", "Вид маршрута OMSI (на стоковых картах 0 и 1)"));
+                        ui.add(egui::DragValue::new(&mut r.kind).range(0..=9).clamp_existing_to_range(false)).on_hover_text(tr("OMSI's route kind (the stock maps have 0 and 1)", "Вид маршрута OMSI (на стоковых картах 0 и 1)"));
                     });
                 });
                 ui.add_space(4.0);

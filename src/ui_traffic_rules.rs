@@ -311,7 +311,7 @@ pub fn panel(ui: &mut egui::Ui, ed: &mut Editor, lib: &crate::library::Library, 
         Tab::Speed => {
             ui.horizontal(|ui| {
                 ui.label(tr("Own speed", "Своя скорость"));
-                if ui.add(egui::DragValue::new(&mut t.speed).range(5.0..=250.0).speed(1.0).max_decimals(0).suffix(tr(" km/h", " км/ч"))).changed() {
+                if ui.add(egui::DragValue::new(&mut t.speed).range(5.0..=250.0).clamp_existing_to_range(false).speed(1.0).max_decimals(0).suffix(tr(" km/h", " км/ч"))).changed() {
                     t.erase = false;
                 }
             });
@@ -319,7 +319,7 @@ pub fn panel(ui: &mut egui::Ui, ed: &mut Editor, lib: &crate::library::Library, 
         Tab::Density => {
             ui.horizontal(|ui| {
                 ui.label(tr("Own factor", "Свой множитель"));
-                if ui.add(egui::DragValue::new(&mut t.density).range(0.0..=10.0).speed(0.05).max_decimals(2).prefix("×")).changed() {
+                if ui.add(egui::DragValue::new(&mut t.density).range(0.0..=10.0).clamp_existing_to_range(false).speed(0.05).max_decimals(2).prefix("×")).changed() {
                     t.erase = false;
                 }
             });

@@ -50,7 +50,7 @@ impl TimetableUi {
         ui.horizontal(|ui| {
             ui.label(tr("Trip time", "Время в пути"));
             let mut m = p.factor;
-            if ui.add(egui::DragValue::new(&mut m).range(0.5..=600.0).speed(0.25).max_decimals(2).suffix(tr(" min", " мин"))).changed() {
+            if ui.add(egui::DragValue::new(&mut m).range(0.5..=600.0).clamp_existing_to_range(false).speed(0.25).max_decimals(2).suffix(tr(" min", " мин"))).changed() {
                 profile::set_total(&mut p, n, m);
             }
             if let Some(len) = route_len {
@@ -83,7 +83,7 @@ impl TimetableUi {
                         let at = if i + 1 == n { *a } else { *d };
                         if i > 0 {
                             let mut m = *a - times[i - 1].1;
-                            if ui.add(egui::DragValue::new(&mut m).range(0.0..=600.0).speed(0.05).max_decimals(2).suffix(tr(" min", " мин"))).on_hover_text(tr("Minutes from the stop before to this one", "Минуты от предыдущей остановки до этой")).changed() {
+                            if ui.add(egui::DragValue::new(&mut m).range(0.0..=600.0).clamp_existing_to_range(false).speed(0.05).max_decimals(2).suffix(tr(" min", " мин"))).on_hover_text(tr("Minutes from the stop before to this one", "Минуты от предыдущей остановки до этой")).changed() {
                                 leg = Some((i, m));
                             }
                         } else {

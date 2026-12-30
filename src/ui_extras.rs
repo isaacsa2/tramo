@@ -158,7 +158,7 @@ impl ExtrasWindow {
                 ui.add(egui::DragValue::new(&mut b.pos[0]).speed(0.1).max_decimals(2).prefix("X "));
                 ui.add(egui::DragValue::new(&mut b.pos[1]).speed(0.1).max_decimals(2).prefix("Y "));
                 ui.add(egui::DragValue::new(&mut b.heading).speed(1.0).max_decimals(1).suffix("°"));
-                ui.add(egui::DragValue::new(&mut b.length).range(5.0..=40.0).speed(0.1).suffix(" m"));
+                ui.add(egui::DragValue::new(&mut b.length).range(5.0..=40.0).clamp_existing_to_range(false).speed(0.1).suffix(" m"));
                 check(ui, &mut b.workshop, tr("workshop", "мастерская"));
                 if icons::small(ui, Icon::Delete, tr("Delete", "Удалить")).clicked() {
                     remove = Some(i);
@@ -216,8 +216,8 @@ impl ExtrasWindow {
             egui::Grid::new("climate").num_columns(3).striped(true).show(ui, |ui| {
                 for m in 0..12 {
                     ui.label(crate::ui_mapsettings::month_name(m));
-                    ui.add(egui::DragValue::new(&mut c.temp[m]).range(-60.0..=60.0).speed(0.1).max_decimals(1).suffix(" °C"));
-                    ui.add(egui::DragValue::new(&mut c.rain[m]).range(0.0..=5000.0).speed(1.0).max_decimals(0).suffix(" mm"));
+                    ui.add(egui::DragValue::new(&mut c.temp[m]).range(-100.0..=100.0).clamp_existing_to_range(false).speed(0.1).max_decimals(1).suffix(" °C"));
+                    ui.add(egui::DragValue::new(&mut c.rain[m]).range(0.0..=5000.0).clamp_existing_to_range(false).speed(1.0).max_decimals(0).suffix(" mm"));
                     ui.end_row();
                 }
             });
@@ -234,8 +234,8 @@ impl ExtrasWindow {
         for (i, g) in w.groups.iter_mut().enumerate() {
             ui.horizontal(|ui| {
                 line(ui, &mut g.name, tr("Name", "Название"), 150.0);
-                ui.add(egui::DragValue::new(&mut g.latitude).range(-90.0..=90.0).speed(0.01).max_decimals(6).prefix("φ "));
-                ui.add(egui::DragValue::new(&mut g.longitude).range(-180.0..=180.0).speed(0.01).max_decimals(6).prefix("λ "));
+                ui.add(egui::DragValue::new(&mut g.latitude).range(-90.0..=90.0).clamp_existing_to_range(false).speed(0.01).max_decimals(6).prefix("φ "));
+                ui.add(egui::DragValue::new(&mut g.longitude).range(-180.0..=180.0).clamp_existing_to_range(false).speed(0.01).max_decimals(6).prefix("λ "));
                 if icons::small(ui, Icon::Delete, tr("Delete", "Удалить")).clicked() {
                     remove = Some(i);
                 }
@@ -323,9 +323,9 @@ impl ExtrasWindow {
                         }
                     });
                     ui.horizontal(|ui| {
-                        ui.add(egui::DragValue::new(&mut a.money).range(-300..=300).prefix(format!("{} ", tr("Money", "Деньги"))));
-                        ui.add(egui::DragValue::new(&mut a.reputation).range(-10..=10).speed(0.1).prefix(format!("{} ", tr("Reputation", "Репутация"))));
-                        ui.add(egui::DragValue::new(&mut a.trust).range(-10..=10).speed(0.1).prefix(format!("{} ", tr("Trust", "Доверие"))));
+                        ui.add(egui::DragValue::new(&mut a.money).range(-300..=300).clamp_existing_to_range(false).prefix(format!("{} ", tr("Money", "Деньги"))));
+                        ui.add(egui::DragValue::new(&mut a.reputation).range(-10..=10).clamp_existing_to_range(false).speed(0.1).prefix(format!("{} ", tr("Reputation", "Репутация"))));
+                        ui.add(egui::DragValue::new(&mut a.trust).range(-10..=10).clamp_existing_to_range(false).speed(0.1).prefix(format!("{} ", tr("Trust", "Доверие"))));
                     });
                 }
                 if let Some(j) = gone {

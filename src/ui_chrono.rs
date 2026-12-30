@@ -123,11 +123,11 @@ pub fn chrono_cfg_text(old: &str, start: i32, end: i32, lines: &[String]) -> Str
 /// A date field (day, month, year) of YYYYMMDD; 0 stays "none" until set.
 fn date_edit(ui: &mut egui::Ui, v: &mut i32) {
     let (mut y, mut m, mut d) = if *v > 0 { (*v / 10_000, *v / 100 % 100, *v % 100) } else { (2000, 1, 1) };
-    let a = ui.add(egui::DragValue::new(&mut d).range(1..=31)).changed();
+    let a = ui.add(egui::DragValue::new(&mut d).range(1..=31).clamp_existing_to_range(false)).changed();
     ui.label(".");
-    let b = ui.add(egui::DragValue::new(&mut m).range(1..=12)).changed();
+    let b = ui.add(egui::DragValue::new(&mut m).range(1..=12).clamp_existing_to_range(false)).changed();
     ui.label(".");
-    let c = ui.add(egui::DragValue::new(&mut y).range(1900..=2100)).changed();
+    let c = ui.add(egui::DragValue::new(&mut y).range(1900..=2100).clamp_existing_to_range(false)).changed();
     if a || b || c {
         *v = y * 10_000 + m * 100 + d;
     }
@@ -404,11 +404,11 @@ impl ChronoWindow {
             ui.horizontal(|ui| {
                 ui.label(tr("Show the map as on", "Показать карту на"));
                 let (mut y, mut m, mut d) = (date / 10_000, date / 100 % 100, date % 100);
-                let a = ui.add(egui::DragValue::new(&mut d).range(1..=31)).changed();
+                let a = ui.add(egui::DragValue::new(&mut d).range(1..=31).clamp_existing_to_range(false)).changed();
                 ui.label(".");
-                let b = ui.add(egui::DragValue::new(&mut m).range(1..=12)).changed();
+                let b = ui.add(egui::DragValue::new(&mut m).range(1..=12).clamp_existing_to_range(false)).changed();
                 ui.label(".");
-                let c = ui.add(egui::DragValue::new(&mut y).range(1900..=2100)).changed();
+                let c = ui.add(egui::DragValue::new(&mut y).range(1900..=2100).clamp_existing_to_range(false)).changed();
                 if a || b || c {
                     date = y * 10_000 + m * 100 + d;
                 }
@@ -514,7 +514,7 @@ impl ChronoWindow {
                         let mut remove = None;
                         for (i, r) in new.iter_mut().enumerate() {
                             ui.horizontal(|ui| {
-                                ui.add(egui::DragValue::new(&mut r.path_index).range(0..=64).prefix("#"));
+                                ui.add(egui::DragValue::new(&mut r.path_index).range(0..=64).clamp_existing_to_range(false).prefix("#"));
                                 egui::ComboBox::from_id_salt(("chrono rule", i)).selected_text(crate::ui_edit::rule_name(&r.kind)).width(104.0).show_ui(ui, |ui| {
                                     for (k, _) in crate::ui_edit::RULES {
                                         ui.selectable_value(&mut r.kind, k.to_string(), crate::ui_edit::rule_name(k));

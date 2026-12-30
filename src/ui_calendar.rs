@@ -93,9 +93,9 @@ pub fn plates(pattern: &str, n: usize, seed: u64) -> Vec<String> {
 /// A date (yyyymmdd) of a year as day and month fields.
 fn date_field(ui: &mut egui::Ui, date: &mut i32) -> bool {
     let (y, mut m, mut d) = (*date / 10_000, *date / 100 % 100, *date % 100);
-    let a = ui.add(egui::DragValue::new(&mut d).range(1..=31).speed(0.2)).changed();
+    let a = ui.add(egui::DragValue::new(&mut d).range(1..=31).clamp_existing_to_range(false).speed(0.2)).changed();
     ui.label(".");
-    let b = ui.add(egui::DragValue::new(&mut m).range(1..=12).speed(0.1)).changed();
+    let b = ui.add(egui::DragValue::new(&mut m).range(1..=12).clamp_existing_to_range(false).speed(0.1)).changed();
     if a || b {
         *date = y * 10_000 + m * 100 + d;
     }
@@ -145,19 +145,19 @@ impl CalendarWindow {
                     let mut lon = omsi_cfg::parse_f64(&z.location[1]);
                     egui::Grid::new("place").num_columns(2).spacing(Vec2::new(8.0, 6.0)).show(ui, |ui| {
                         prop_row(ui, tr("Latitude", "Широта"), |ui| {
-                            if ui.add(egui::DragValue::new(&mut lat).range(-90.0..=90.0).speed(0.01).max_decimals(6).suffix("°")).changed() {
+                            if ui.add(egui::DragValue::new(&mut lat).range(-90.0..=90.0).clamp_existing_to_range(false).speed(0.01).max_decimals(6).suffix("°")).changed() {
                                 z.location[0] = format!("{lat:.6}");
                                 touched.push(File::TimeZone);
                             }
                         });
                         prop_row(ui, tr("Longitude", "Долгота"), |ui| {
-                            if ui.add(egui::DragValue::new(&mut lon).range(-180.0..=180.0).speed(0.01).max_decimals(6).suffix("°")).changed() {
+                            if ui.add(egui::DragValue::new(&mut lon).range(-180.0..=180.0).clamp_existing_to_range(false).speed(0.01).max_decimals(6).suffix("°")).changed() {
                                 z.location[1] = format!("{lon:.6}");
                                 touched.push(File::TimeZone);
                             }
                         });
                         prop_row(ui, tr("Time zone", "Часовой пояс"), |ui| {
-                            if ui.add(egui::DragValue::new(&mut z.offset_hours).range(-12.0..=14.0).speed(0.05).max_decimals(2).prefix("UTC ")).changed() {
+                            if ui.add(egui::DragValue::new(&mut z.offset_hours).range(-12.0..=14.0).clamp_existing_to_range(false).speed(0.05).max_decimals(2).prefix("UTC ")).changed() {
                                 touched.push(File::TimeZone);
                             }
                         });

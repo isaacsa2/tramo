@@ -923,15 +923,15 @@ impl TimetableUi {
                 ui.horizontal(|ui| {
                     ui.label(tr("From", "С"));
                     let mut a = (c.use_.valid.0 / 10_000, c.use_.valid.0 / 100 % 100, c.use_.valid.0 % 100);
-                    ui.add(egui::DragValue::new(&mut a.2).range(1..=31));
-                    ui.add(egui::DragValue::new(&mut a.1).range(1..=12));
-                    ui.add(egui::DragValue::new(&mut a.0).range(1900..=2100));
+                    ui.add(egui::DragValue::new(&mut a.2).range(1..=31).clamp_existing_to_range(false));
+                    ui.add(egui::DragValue::new(&mut a.1).range(1..=12).clamp_existing_to_range(false));
+                    ui.add(egui::DragValue::new(&mut a.0).range(1900..=2100).clamp_existing_to_range(false));
                     c.use_.valid.0 = date(a.0, a.1, a.2);
                     ui.label(tr("to", "по"));
                     let mut b = (c.use_.valid.1 / 10_000, c.use_.valid.1 / 100 % 100, c.use_.valid.1 % 100);
-                    ui.add(egui::DragValue::new(&mut b.2).range(1..=31));
-                    ui.add(egui::DragValue::new(&mut b.1).range(1..=12));
-                    ui.add(egui::DragValue::new(&mut b.0).range(1900..=2100));
+                    ui.add(egui::DragValue::new(&mut b.2).range(1..=31).clamp_existing_to_range(false));
+                    ui.add(egui::DragValue::new(&mut b.1).range(1..=12).clamp_existing_to_range(false));
+                    ui.add(egui::DragValue::new(&mut b.0).range(1900..=2100).clamp_existing_to_range(false));
                     c.use_.valid.1 = date(b.0, b.1, b.2);
                     ui.label(RichText::new(tr("(day, month, year)", "(день, месяц, год)")).small().color(pal().text_dim));
                 });
@@ -1043,7 +1043,7 @@ impl TimetableUi {
             ui.label(RichText::new(tr("On a public holiday only the tours with Holidays ticked run; school holidays pick the tours for school holidays or school days.", "В праздник ходят только выходы с отметкой «Праздники»; каникулы выбирают выходы для каникул или учебных дней.")).small().color(pal().text_dim));
             ui.horizontal(|ui| {
                 ui.label(tr("Year", "Год"));
-                ui.add(egui::DragValue::new(y).range(1900..=2200));
+                ui.add(egui::DragValue::new(y).range(1900..=2200).clamp_existing_to_range(false));
                 let cur = *y;
                 for k in years.iter().filter(|k| **k != cur).take(8) {
                     if ui.small_button(k.to_string()).clicked() {
@@ -1056,11 +1056,11 @@ impl TimetableUi {
                 let (mut yy, mut mm, mut dd) = (*d / 10_000, *d / 100 % 100, *d % 100);
                 let mut ch = false;
                 ui.spacing_mut().item_spacing.x = 2.0;
-                ch |= ui.add(egui::DragValue::new(&mut dd).range(1..=31).custom_formatter(|v, _| format!("{:02}", v as i32))).changed();
+                ch |= ui.add(egui::DragValue::new(&mut dd).range(1..=31).clamp_existing_to_range(false).custom_formatter(|v, _| format!("{:02}", v as i32))).changed();
                 ui.label(".");
-                ch |= ui.add(egui::DragValue::new(&mut mm).range(1..=12).custom_formatter(|v, _| format!("{:02}", v as i32))).changed();
+                ch |= ui.add(egui::DragValue::new(&mut mm).range(1..=12).clamp_existing_to_range(false).custom_formatter(|v, _| format!("{:02}", v as i32))).changed();
                 ui.label(".");
-                ch |= ui.add(egui::DragValue::new(&mut yy).range(1900..=2200)).changed();
+                ch |= ui.add(egui::DragValue::new(&mut yy).range(1900..=2200).clamp_existing_to_range(false)).changed();
                 ui.spacing_mut().item_spacing.x = 8.0;
                 if ch {
                     *d = yy * 10_000 + mm * 100 + dd;
@@ -1280,9 +1280,9 @@ impl TimetableUi {
                     let mut m = (tr_.departure - h as f32 * 60.0).round() as i32;
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 2.0;
-                        let a = ui.add(egui::DragValue::new(&mut h).range(0..=47).custom_formatter(|v, _| format!("{:02}", v as i32)));
+                        let a = ui.add(egui::DragValue::new(&mut h).range(0..=47).clamp_existing_to_range(false).custom_formatter(|v, _| format!("{:02}", v as i32)));
                         ui.label(":");
-                        let b = ui.add(egui::DragValue::new(&mut m).range(-1..=60).custom_formatter(|v, _| format!("{:02}", v as i32)));
+                        let b = ui.add(egui::DragValue::new(&mut m).range(-1..=60).clamp_existing_to_range(false).custom_formatter(|v, _| format!("{:02}", v as i32)));
                         if a.changed() || b.changed() {
                             let mins = (h * 60 + m).clamp(0, 47 * 60 + 59);
                             tr_.departure = mins as f32;
@@ -1384,8 +1384,8 @@ fn mmss(m: f32) -> String {
 
 fn time_edit(ui: &mut egui::Ui, t: &mut (u32, u32)) {
     ui.spacing_mut().item_spacing.x = 2.0;
-    ui.add(egui::DragValue::new(&mut t.0).range(0..=47).custom_formatter(|v, _| format!("{:02}", v as i32)));
+    ui.add(egui::DragValue::new(&mut t.0).range(0..=47).clamp_existing_to_range(false).custom_formatter(|v, _| format!("{:02}", v as i32)));
     ui.label(":");
-    ui.add(egui::DragValue::new(&mut t.1).range(0..=59).custom_formatter(|v, _| format!("{:02}", v as i32)));
+    ui.add(egui::DragValue::new(&mut t.1).range(0..=59).clamp_existing_to_range(false).custom_formatter(|v, _| format!("{:02}", v as i32)));
     ui.spacing_mut().item_spacing.x = 8.0;
 }

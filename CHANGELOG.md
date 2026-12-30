@@ -25,6 +25,10 @@ version from this file. Up to 0.3.15 the program was
   for the players.
 - openOMSI's readers are those of 30 December 2026.
 
+### Fixed
+- Looking at a map's settings, signals, wires, lines or crossings no longer changes numbers
+  outside the usual. Opening the map settings used to tie a map without `[years]` to 1900.
+
 ## 0.4.0 - 2026-12-30
 
 The first version as Tramo, made from openMapper 0.3.15. Maps, presets and road types made with
