@@ -8,7 +8,7 @@ impl App {
     /// What the event loop paces the frames by (`crate::pace`).
     pub(super) fn what_goes_on(&mut self) -> crate::pace::Now {
         let k = &self.keys;
-        let held = k.w || k.a || k.s || k.d || k.q || k.e || k.arrows.iter().any(|a| *a) || self.mouse.left || self.mouse.right || self.mouse.middle || self.fingers.touch.on_map() || !self.fingers.clicks.is_empty();
+        let held = k.w || k.a || k.s || k.d || k.q || k.e || k.arrows.iter().chain(&k.tilt).chain(&k.near).any(|a| *a) || (self.ed.doc.is_some() && self.edge_push() != (0.0, 0.0)) || self.mouse.left || self.mouse.right || self.mouse.middle || self.fingers.touch.on_map() || !self.fingers.clicks.is_empty();
         let moving = held || self.save_flight.is_some() || self.cam.is_moving();
         let loading = self.lib.scanning || self.assets.as_ref().is_some_and(|a| a.pending > 0) || self.gfx.as_ref().is_some_and(|g| g.renderer.building()) || self.geo.busy() || self.ui.check.running();
         if moving || loading {
@@ -62,7 +62,7 @@ impl App {
         self.lib.poll();
         // (what a press on the selection does: OMSI 2's and Blender's key sets move it with G
         // alone, so a press there only picks, as it does in those editors)
-        self.ed.press_drags = Preset::of(&self.prefs.keys_set, self.prefs.omsi_controls) == Preset::Mapper;
+        self.ed.press_drags = Preset::of(&self.prefs.keys_set, self.prefs.omsi_controls) == Preset::Mapper || self.city();
         self.collab.tick(&mut self.ed, self.roots.as_ref());
         let written = self.collab.take_written();
         if !written.is_empty() {
@@ -98,9 +98,19 @@ impl App {
         // (looking round: all the mouse moved since the last frame, turned at once)
         // (whether the eye moved by itself this frame: looked round, flown, driven)
         let mut free = false;
-        if self.mouse.look_raw {
+        if self.mouse.look_raw || (self.city() && self.mouse.right && self.ed.in_hand()) {
             let (dx, dy) = std::mem::take(&mut self.mouse.look_acc);
-            if dx != 0.0 || dy != 0.0 {
+            if self.city() {
+                // (the thing in the hand turns where it is, in whole steps)
+                self.mouse.right_moved += (dx.abs() + dy.abs()) as f32;
+                self.mouse.hand_turn += dx * 0.5;
+                let step = if self.ed.snap_angle { self.ed.angle_step.max(5.0) } else { 5.0 };
+                let n = (self.mouse.hand_turn / step).trunc();
+                if n != 0.0 {
+                    self.mouse.hand_turn -= n * step;
+                    self.ed.rotate(n * step);
+                }
+            } else if dx != 0.0 || dy != 0.0 {
                 free = true;
                 self.cam.look_pixels((dx.clamp(-400.0, 400.0) * 0.8) as f32, (dy.clamp(-400.0, 400.0) * 0.8) as f32);
                 self.mouse.right_moved += (dx.abs() + dy.abs()) as f32;
@@ -120,6 +130,13 @@ impl App {
             if m_fwd != 0.0 || m_side != 0.0 {
                 self.cam.drive(m_fwd, m_side, 0.0, self.keys.shift, dt);
             }
+        } else if self.city() {
+            if keys_on {
+                let (ef, es) = self.edge_push();
+                let both = |k: [bool; 2]| (k[0] as i32 - k[1] as i32) as f64;
+                let (f, s) = ((fwd + afwd + ef).clamp(-1.0, 1.0), (side + aside + es).clamp(-1.0, 1.0));
+                self.cam.glide(f, s, turn, both(self.keys.tilt), both(self.keys.near), self.keys.shift, dt.min(0.1));
+            }
         } else if keys_on && (self.fly_style() || self.mouse.right) {
             // W A S D / Q E fly only while the right button is held (Q down, E up); the arrows move
             if self.mouse.right && (fwd != 0.0 || side != 0.0 || turn != 0.0) {
@@ -138,7 +155,10 @@ impl App {
             free = true;
             self.cam.drive((fwd + afwd).clamp(-1.0, 1.0), (side + aside).clamp(-1.0, 1.0), turn, self.keys.shift, dt);
         }
-        if let Some(doc) = &self.ed.doc {
+        if let Some(doc) = self.ed.doc.as_ref().filter(|_| self.city() && !self.ui.view_2d) {
+            let held = self.mouse.grab || self.mouse.right || self.fingers.touch.on_map();
+            self.cam.over_ground(|p| doc.height_at(p).map(|h| h as f64), held);
+        } else if let Some(doc) = &self.ed.doc {
             let h = doc.ground(self.cam.wanted_eye().truncate());
             self.cam.keep_above(h);
             // (the pivot kept on what is seen when the eye moved by itself or the pivot lies

@@ -7399,7 +7399,7 @@ msgid "Drag over the ground to plant the trees"
 msgstr ""
 
 #: src/ui/easy.rs
-msgid "Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it"
+msgid "Click where it goes: it turns to the road by itself. Hold the right button and drag to turn it"
 msgstr ""
 
 #: src/ui/easy.rs
@@ -7427,7 +7427,7 @@ msgid "Drag over the ground to paint it"
 msgstr ""
 
 #: src/ui/easy.rs
-msgid "Click an empty square beside the map"
+msgid "Click an empty square beside the map. Shift + right-click takes a square away"
 msgstr ""
 
 #: src/ui/easy.rs
@@ -7435,12 +7435,93 @@ msgid "Click what is to go. A road goes up to the next junction"
 msgstr ""
 
 #: src/ui/easy.rs
-msgid "Drag it to move it"
+msgid "Turn the view to north"
+msgstr ""
+
+#: src/ui/easy.rs src/ui/editor_view.rs
+msgid "Back to the 3D view"
+msgstr ""
+
+#: src/ui/easy.rs src/ui/editor_view.rs
+msgid "The plan view from above, north up"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Nearer"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Farther"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Moving the view"
+msgstr ""
+
+#: src/ui/easy.rs
+msgctxt "verb: move the map"
+msgid "Move"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "W A S D, the arrows, or drag with the right button"
 msgstr ""
 
 #: src/ui/easy.rs src/ui_spline/panel.rs
 msgctxt "verb: rotate"
 msgid "Turn"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Drag with the middle button (or Alt and the left one), Q and E"
+msgstr ""
+
+#: src/ui/easy.rs src/ui_hammer.rs
+msgid "Tilt"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Middle button up and down, Page Up and Page Down"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Nearer, farther"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "The wheel, + and −"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Faster"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Hold Shift"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Turn a building"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Right button held and dragged, before it is put down"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Put the tool away"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Right-click, or Esc"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Move the view with the pointer at the window's edge"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Drag it to move it"
 msgstr ""
 
 #: src/ui/easy.rs
@@ -7458,14 +7539,6 @@ msgstr ""
 
 #: src/ui/easy.rs src/ui/editor_view.rs
 msgid "loading"
-msgstr ""
-
-#: src/ui/editor_view.rs
-msgid "Back to the 3D view"
-msgstr ""
-
-#: src/ui/editor_view.rs
-msgid "The plan view from above, north up"
 msgstr ""
 
 #: src/ui/editor_view.rs src/ui/welcome.rs src/ui_hof.rs src/ui_palette.rs
@@ -13998,10 +14071,6 @@ msgstr ""
 
 #: src/ui_hammer.rs
 msgid "Each selected object turned, tilted, grown and moved by its own random amount, up to these (a wood, rocks, a car park that looks lived in)"
-msgstr ""
-
-#: src/ui_hammer.rs
-msgid "Tilt"
 msgstr ""
 
 #: src/ui_hammer.rs
@@ -22923,6 +22992,18 @@ msgstr ""
 
 #: src/updater.rs
 msgid "Never look for updates"
+msgstr ""
+
+#: src/updater.rs
+msgid "Update channel"
+msgstr ""
+
+#: src/updater.rs
+msgid "Stable"
+msgstr ""
+
+#: src/updater.rs
+msgid "Beta (for testers)"
 msgstr ""
 
 #: src/updater.rs

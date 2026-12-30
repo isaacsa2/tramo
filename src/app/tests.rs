@@ -149,3 +149,10 @@ fn nearby_circles_keep_the_near_ones_and_a_neighbour() {
     assert!(xs.contains(&10.0), "the neighbour stays");
     assert!(!xs.contains(&400.0), "a neighbour outside the view is not drawn");
 }
+
+#[test]
+fn the_windows_edges_push_the_view_their_way() {
+    let w = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+    let way = |x: f32, y: f32| input::edge_way(egui::pos2(x, y), w);
+    assert_eq!([way(400.0, 300.0), way(400.0, 1.0), way(799.0, 300.0), way(1.0, 599.0)], [(0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (-1.0, -1.0)]);
+}

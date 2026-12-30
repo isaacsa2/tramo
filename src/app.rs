@@ -62,6 +62,11 @@ struct Mouse {
     look_raw: bool,
     /// The mouse's motion since the last frame, applied once there.
     look_acc: (f64, f64),
+    /// The Easy mode: how far the right button has turned the thing in the hand (degrees not
+    /// yet given to it).
+    hand_turn: f64,
+    /// The pointer is over the window (one that left it stays at its last place).
+    inside: bool,
 }
 
 /// The fingers on the map, and what of them waits for its frame: a tap is a click where the
@@ -99,6 +104,9 @@ struct Keys {
     d: bool,
     q: bool,
     e: bool,
+    /// The Easy mode's: tilted up to a view from above / down, nearer / farther.
+    tilt: [bool; 2],
+    near: [bool; 2],
     shift: bool,
     ctrl: bool,
     alt: bool,
@@ -604,6 +612,9 @@ impl ApplicationHandler for App {
     }
 
     fn window_event(&mut self, el: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
+        let city = self.city();
+        // (the Easy mode's right button holds the map by this point)
+        let held_at = if city && matches!(event, WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Right, .. }) { self.grab_point() } else { None };
         let Some(g) = self.gfx.as_mut() else { return };
         // (a screenshot run takes no input: keys typed into another window must not reach it)
         if self.shot.is_some() && matches!(event, WindowEvent::KeyboardInput { .. } | WindowEvent::MouseInput { .. } | WindowEvent::MouseWheel { .. } | WindowEvent::CursorMoved { .. } | WindowEvent::Touch(_) | WindowEvent::Ime(_)) {
@@ -699,6 +710,7 @@ impl ApplicationHandler for App {
                 let (dx, dy) = (p.0 - self.mouse.pos.0, p.1 - self.mouse.pos.1);
                 self.mouse.pos = p;
                 self.mouse.moved = true;
+                self.mouse.inside = true;
                 if let Some(b) = &mut self.ed.select_box {
                     b[1] = p;
                 }
@@ -708,6 +720,27 @@ impl ApplicationHandler for App {
                 }
                 let h = self.view.height().max(1.0);
                 let unity = self.fly_style();
+                if self.city() {
+                    // (the Easy mode: the middle button turns the view round what it looks at,
+                    // the right one drags the map, or turns the thing in the hand)
+                    if self.mouse.middle && !self.ui.view_2d || self.mouse.alt_orbit {
+                        self.cam.orbit_pixels(dx, dy);
+                    } else if self.mouse.right && self.ed.in_hand() {
+                        // (where the pointer could not be held still, it says how far instead)
+                        if !self.mouse.look_raw {
+                            self.mouse.look_acc.0 += dx as f64;
+                        }
+                    } else if self.mouse.grab || self.mouse.middle || self.mouse.right {
+                        match (self.mouse.grab_anchor, self.view_ray()) {
+                            (Some(a), Some((o, d))) => self.cam.grab(a, o, d),
+                            _ => self.cam.pan_pixels(dx, dy, h),
+                        }
+                    }
+                    if self.mouse.right {
+                        self.mouse.right_moved += dx.abs() + dy.abs();
+                    }
+                    return;
+                }
                 if self.mouse.right {
                     // (Unity: the eye looks round, Alt + right drag zooms; map style: the view
                     // turns round the point the button went down on, the map following the hand)
@@ -739,6 +772,7 @@ impl ApplicationHandler for App {
                     }
                 }
             }
+            WindowEvent::CursorLeft { .. } => self.mouse.inside = false,
             WindowEvent::MouseInput { state, button, .. } => {
                 let pressed = state == ElementState::Pressed;
                 // (the 3D view is an egui panel too, so egui calls every click its own: whether
@@ -889,7 +923,11 @@ impl ApplicationHandler for App {
                             self.mouse.right = true;
                             self.mouse.right_moved = 0.0;
                             self.mouse.look_acc = (0.0, 0.0);
-                            if !self.ui.view_2d && !self.keys.alt && !self.prefs.omsi_controls {
+                            self.mouse.hand_turn = 0.0;
+                            if city {
+                                self.mouse.grab_anchor = held_at;
+                            }
+                            if if city { self.ed.in_hand() } else { !self.ui.view_2d && !self.keys.alt && !self.prefs.omsi_controls } {
                                 let ok = g.window.set_cursor_grab(winit::window::CursorGrabMode::Locked).or_else(|_| g.window.set_cursor_grab(winit::window::CursorGrabMode::Confined)).is_ok();
                                 if ok {
                                     g.window.set_cursor_visible(false);
@@ -910,7 +948,8 @@ impl ApplicationHandler for App {
                                 self.ed.hover_ground_only |= self.mouse.moved;
                                 self.fresh_hover();
                             }
-                            let menu = !self.crossing_holds() && self.mouse.right_moved < 5.0 && self.ed.right_click();
+                            self.mouse.grab_anchor = None;
+                            let menu = !self.crossing_holds() && self.mouse.right_moved < 5.0 && self.right_clicked();
                             if self.crossing_holds() {
                                 // (nothing)
                             } else if menu && self.prefs.omsi_controls && !self.keys.shift {
@@ -948,7 +987,7 @@ impl ApplicationHandler for App {
                 }
                 let steps = match delta {
                     // (flying: the wheel sets the speed)
-                    MouseScrollDelta::LineDelta(_, y) if self.mouse.right => {
+                    MouseScrollDelta::LineDelta(_, y) if self.mouse.right && !self.city() => {
                         self.cam.fly_faster(y);
                         self.prefs.cam_tune.fly_speed = self.cam.fly_speed;
                         self.ed.toast(format!("{} {:.0} m/s", tr("Flying speed"), self.cam.fly_speed));

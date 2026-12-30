@@ -7399,8 +7399,8 @@ msgid "Drag over the ground to plant the trees"
 msgstr "Arraste pelo terreno para plantar as árvores"
 
 #: src/ui/easy.rs
-msgid "Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it"
-msgstr "Clique onde vai ficar: ele se vira sozinho para a estrada. A roda com Ctrl gira"
+msgid "Click where it goes: it turns to the road by itself. Hold the right button and drag to turn it"
+msgstr "Clique onde vai ficar: vira sozinho para a rua. Segure o botão direito e arraste para girar"
 
 #: src/ui/easy.rs
 msgid "Click where the slope starts, then where it ends"
@@ -7427,21 +7427,102 @@ msgid "Drag over the ground to paint it"
 msgstr "Arraste pelo terreno para pintá-lo"
 
 #: src/ui/easy.rs
-msgid "Click an empty square beside the map"
-msgstr "Clique em um quadrado vazio ao lado do mapa"
+msgid "Click an empty square beside the map. Shift + right-click takes a square away"
+msgstr "Clique em um quadrado vazio ao lado do mapa. Shift + clique direito remove um quadrado"
 
 #: src/ui/easy.rs
 msgid "Click what is to go. A road goes up to the next junction"
 msgstr "Clique no que deve sair. Uma estrada sai até o próximo cruzamento"
 
 #: src/ui/easy.rs
-msgid "Drag it to move it"
-msgstr "Arraste para mover"
+msgid "Turn the view to north"
+msgstr "Virar a visão para o norte"
+
+#: src/ui/easy.rs src/ui/editor_view.rs
+msgid "Back to the 3D view"
+msgstr "Voltar à vista 3D"
+
+#: src/ui/easy.rs src/ui/editor_view.rs
+msgid "The plan view from above, north up"
+msgstr "A planta vista de cima, norte para cima"
+
+#: src/ui/easy.rs
+msgid "Nearer"
+msgstr "Aproximar"
+
+#: src/ui/easy.rs
+msgid "Farther"
+msgstr "Afastar"
+
+#: src/ui/easy.rs
+msgid "Moving the view"
+msgstr "Como mover a visão"
+
+#: src/ui/easy.rs
+msgctxt "verb: move the map"
+msgid "Move"
+msgstr "Mover"
+
+#: src/ui/easy.rs
+msgid "W A S D, the arrows, or drag with the right button"
+msgstr "W A S D, as setas ou arrastar com o botão direito"
 
 #: src/ui/easy.rs src/ui_spline/panel.rs
 msgctxt "verb: rotate"
 msgid "Turn"
 msgstr "Girar"
+
+#: src/ui/easy.rs
+msgid "Drag with the middle button (or Alt and the left one), Q and E"
+msgstr "Arrastar com o botão do meio (ou Alt e o esquerdo), Q e E"
+
+#: src/ui/easy.rs src/ui_hammer.rs
+msgid "Tilt"
+msgstr "Inclinação"
+
+#: src/ui/easy.rs
+msgid "Middle button up and down, Page Up and Page Down"
+msgstr "Botão do meio para cima e para baixo, Page Up e Page Down"
+
+#: src/ui/easy.rs
+msgid "Nearer, farther"
+msgstr "Aproximar, afastar"
+
+#: src/ui/easy.rs
+msgid "The wheel, + and −"
+msgstr "A roda do mouse, + e −"
+
+#: src/ui/easy.rs
+msgid "Faster"
+msgstr "Mais rápido"
+
+#: src/ui/easy.rs
+msgid "Hold Shift"
+msgstr "Segurar Shift"
+
+#: src/ui/easy.rs
+msgid "Turn a building"
+msgstr "Girar uma construção"
+
+#: src/ui/easy.rs
+msgid "Right button held and dragged, before it is put down"
+msgstr "Segurar o botão direito e arrastar, antes de colocar"
+
+#: src/ui/easy.rs
+msgid "Put the tool away"
+msgstr "Largar a ferramenta"
+
+#: src/ui/easy.rs
+msgid "Right-click, or Esc"
+msgstr "Clique direito ou Esc"
+
+#: src/ui/easy.rs
+msgid "Move the view with the pointer at the window's edge"
+msgstr "Mover a visão com o ponteiro na borda da janela"
+
+#: src/ui/easy.rs
+msgid "Drag it to move it"
+msgstr "Arraste para mover"
 
 #: src/ui/easy.rs
 msgctxt "subject of a sentence"
@@ -7459,14 +7540,6 @@ msgstr "Vai para o modo Avançado com ele selecionado"
 #: src/ui/easy.rs src/ui/editor_view.rs
 msgid "loading"
 msgstr "carregando"
-
-#: src/ui/editor_view.rs
-msgid "Back to the 3D view"
-msgstr "Voltar à vista 3D"
-
-#: src/ui/editor_view.rs
-msgid "The plan view from above, north up"
-msgstr "A planta vista de cima, norte para cima"
 
 #: src/ui/editor_view.rs src/ui/welcome.rs src/ui_hof.rs src/ui_palette.rs
 msgid "File"
@@ -13999,10 +14072,6 @@ msgstr "Feito:"
 #: src/ui_hammer.rs
 msgid "Each selected object turned, tilted, grown and moved by its own random amount, up to these (a wood, rocks, a car park that looks lived in)"
 msgstr "Cada objeto selecionado girado, inclinado, aumentado e movido por uma quantidade aleatória própria, até estes limites (um bosque, pedras, um estacionamento com vida)"
-
-#: src/ui_hammer.rs
-msgid "Tilt"
-msgstr "Inclinação"
 
 #: src/ui_hammer.rs
 msgid "From the smaller to the larger, 1 being as it is (scaled copies of its type are made)"
@@ -22924,6 +22993,18 @@ msgstr "Instalar e reiniciar sozinho"
 #: src/updater.rs
 msgid "Never look for updates"
 msgstr "Nunca procurar atualizações"
+
+#: src/updater.rs
+msgid "Update channel"
+msgstr "Canal de atualização"
+
+#: src/updater.rs
+msgid "Stable"
+msgstr "Estável"
+
+#: src/updater.rs
+msgid "Beta (for testers)"
+msgstr "Beta (para quem testa)"
 
 #: src/updater.rs
 msgid "Check now"

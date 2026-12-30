@@ -7399,8 +7399,8 @@ msgid "Drag over the ground to plant the trees"
 msgstr "Ведите по земле, чтобы посадить деревья"
 
 #: src/ui/easy.rs
-msgid "Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it"
-msgstr "Щёлкните, куда поставить: повернётся к дороге само. Колесо с Ctrl поворачивает"
+msgid "Click where it goes: it turns to the road by itself. Hold the right button and drag to turn it"
+msgstr "Щёлкните, где поставить: к дороге повернётся само. Чтобы повернуть, удерживайте правую кнопку и ведите мышь"
 
 #: src/ui/easy.rs
 msgid "Click where the slope starts, then where it ends"
@@ -7427,21 +7427,102 @@ msgid "Drag over the ground to paint it"
 msgstr "Ведите по земле, чтобы покрасить её"
 
 #: src/ui/easy.rs
-msgid "Click an empty square beside the map"
-msgstr "Щёлкните пустой квадрат рядом с картой"
+msgid "Click an empty square beside the map. Shift + right-click takes a square away"
+msgstr "Щёлкните пустой квадрат рядом с картой. Shift + правый щелчок убирает квадрат"
 
 #: src/ui/easy.rs
 msgid "Click what is to go. A road goes up to the next junction"
 msgstr "Щёлкните, что убрать. Дорога убирается до ближайшего перекрёстка"
 
 #: src/ui/easy.rs
-msgid "Drag it to move it"
-msgstr "Тяните, чтобы двигать"
+msgid "Turn the view to north"
+msgstr "Повернуть вид на север"
+
+#: src/ui/easy.rs src/ui/editor_view.rs
+msgid "Back to the 3D view"
+msgstr "Вернуться в 3D"
+
+#: src/ui/easy.rs src/ui/editor_view.rs
+msgid "The plan view from above, north up"
+msgstr "Вид сверху, север вверху"
+
+#: src/ui/easy.rs
+msgid "Nearer"
+msgstr "Ближе"
+
+#: src/ui/easy.rs
+msgid "Farther"
+msgstr "Дальше"
+
+#: src/ui/easy.rs
+msgid "Moving the view"
+msgstr "Управление видом"
+
+#: src/ui/easy.rs
+msgctxt "verb: move the map"
+msgid "Move"
+msgstr "Перемещение"
+
+#: src/ui/easy.rs
+msgid "W A S D, the arrows, or drag with the right button"
+msgstr "W A S D, стрелки или правая кнопка с движением мыши"
 
 #: src/ui/easy.rs src/ui_spline/panel.rs
 msgctxt "verb: rotate"
 msgid "Turn"
 msgstr "Повернуть"
+
+#: src/ui/easy.rs
+msgid "Drag with the middle button (or Alt and the left one), Q and E"
+msgstr "Средняя кнопка с движением мыши (или Alt и левая), Q и E"
+
+#: src/ui/easy.rs src/ui_hammer.rs
+msgid "Tilt"
+msgstr "Наклон"
+
+#: src/ui/easy.rs
+msgid "Middle button up and down, Page Up and Page Down"
+msgstr "Средняя кнопка вверх и вниз, Page Up и Page Down"
+
+#: src/ui/easy.rs
+msgid "Nearer, farther"
+msgstr "Ближе, дальше"
+
+#: src/ui/easy.rs
+msgid "The wheel, + and −"
+msgstr "Колесо, + и −"
+
+#: src/ui/easy.rs
+msgid "Faster"
+msgstr "Быстрее"
+
+#: src/ui/easy.rs
+msgid "Hold Shift"
+msgstr "Удерживать Shift"
+
+#: src/ui/easy.rs
+msgid "Turn a building"
+msgstr "Повернуть здание"
+
+#: src/ui/easy.rs
+msgid "Right button held and dragged, before it is put down"
+msgstr "Удерживать правую кнопку и вести мышь, пока здание не поставлено"
+
+#: src/ui/easy.rs
+msgid "Put the tool away"
+msgstr "Убрать инструмент"
+
+#: src/ui/easy.rs
+msgid "Right-click, or Esc"
+msgstr "Правый щелчок или Esc"
+
+#: src/ui/easy.rs
+msgid "Move the view with the pointer at the window's edge"
+msgstr "Двигать вид, когда указатель у края окна"
+
+#: src/ui/easy.rs
+msgid "Drag it to move it"
+msgstr "Тяните, чтобы двигать"
 
 #: src/ui/easy.rs
 msgctxt "subject of a sentence"
@@ -7459,14 +7540,6 @@ msgstr "Переходит в полный режим, выделение ост
 #: src/ui/easy.rs src/ui/editor_view.rs
 msgid "loading"
 msgstr "загрузка"
-
-#: src/ui/editor_view.rs
-msgid "Back to the 3D view"
-msgstr "Вернуться в 3D"
-
-#: src/ui/editor_view.rs
-msgid "The plan view from above, north up"
-msgstr "Вид сверху, север вверху"
 
 #: src/ui/editor_view.rs src/ui/welcome.rs src/ui_hof.rs src/ui_palette.rs
 msgid "File"
@@ -13999,10 +14072,6 @@ msgstr "Сделано:"
 #: src/ui_hammer.rs
 msgid "Each selected object turned, tilted, grown and moved by its own random amount, up to these (a wood, rocks, a car park that looks lived in)"
 msgstr "Каждый выбранный объект поворачивается, наклоняется, растёт и сдвигается на своё случайное значение, до этих пределов (лес, камни, обжитая стоянка)"
-
-#: src/ui_hammer.rs
-msgid "Tilt"
-msgstr "Наклон"
 
 #: src/ui_hammer.rs
 msgid "From the smaller to the larger, 1 being as it is (scaled copies of its type are made)"
@@ -22924,6 +22993,18 @@ msgstr "Ставить и перезапускаться самому"
 #: src/updater.rs
 msgid "Never look for updates"
 msgstr "Не проверять обновления"
+
+#: src/updater.rs
+msgid "Update channel"
+msgstr "Канал обновлений"
+
+#: src/updater.rs
+msgid "Stable"
+msgstr "Стабильный"
+
+#: src/updater.rs
+msgid "Beta (for testers)"
+msgstr "Бета (для тестировщиков)"
 
 #: src/updater.rs
 msgid "Check now"

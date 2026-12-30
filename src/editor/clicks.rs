@@ -618,6 +618,29 @@ impl Editor {
         self.acts_as() == Tool::Objects || self.placing.is_some()
     }
 
+    /// Whether something is half drawn, which a right click takes back by a step.
+    pub fn half_done(&self) -> bool {
+        self.placing.is_some()
+            || self.hammer.cordon.drawing.is_some()
+            || self.shape_drawing()
+            || self.vertex_snap.is_some()
+            || self.edge_snap.is_some()
+            || self.cutting
+            || self.ruler.is_some()
+            || self.sample.is_some()
+            || match self.acts_as() {
+                Tool::Roads => !self.street_grid.corners.is_empty() || self.ring_centre.is_some() || self.multi.drawing() || self.road_start.is_some(),
+                Tool::Terrain => self.ramp_start.is_some() || !self.water_pts.is_empty(),
+                Tool::Objects => self.poly_draw || !self.plant_outline.is_empty() || self.parking_start.is_some(),
+                _ => false,
+            }
+    }
+
+    /// Whether one thing is in the hand, about to be put down, and can be turned there.
+    pub fn in_hand(&self) -> bool {
+        self.placing.is_some() || (self.acts_as() == Tool::Objects && self.object_type.is_some() && !(self.tool == Tool::Objects && self.plant_brush))
+    }
+
     /// Whether a turn is being taken hold of by R.
     pub fn rot_dragging(&self) -> bool {
         self.rot.is_some()

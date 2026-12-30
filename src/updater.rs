@@ -17,7 +17,9 @@ use crate::install::Prefs;
 use crate::theme::pal;
 
 const LATEST: &str = "https://api.github.com/repos/isaacsa2/tramo/releases/latest";
-const PAGE: &str = "https://github.com/isaacsa2/tramo/releases/latest";
+/// The newest releases, betas among them.
+const ALL: &str = "https://api.github.com/repos/isaacsa2/tramo/releases?per_page=20";
+const PAGE: &str = "https://github.com/isaacsa2/tramo/releases";
 
 /// What to do about new versions (`Prefs::update_mode`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -88,10 +90,10 @@ impl Updater {
         std::env::var_os("TRAMO_SHOT").is_none() && std::env::var_os("TRAMO_NO_UPDATE").is_none() && (!cfg!(debug_assertions) || std::env::var_os("TRAMO_UPDATE_CHECK").is_some())
     }
 
-    fn check(&mut self) {
+    fn check(&mut self, beta: bool) {
         let (tx, rx) = channel();
         std::thread::spawn(move || {
-            let _ = tx.send(latest());
+            let _ = tx.send(latest(beta));
         });
         self.state = State::Checking(rx);
     }
@@ -115,7 +117,7 @@ impl Updater {
             if t.elapsed() > Duration::from_secs(4) {
                 self.started = None;
                 if mode != Mode::Off && Self::automatic() {
-                    self.check();
+                    self.check(prefs.update_beta);
                 }
             } else {
                 ctx.request_repaint_after(Duration::from_secs(1));
@@ -174,6 +176,7 @@ impl Updater {
         let mut install = None;
         let mut close = false;
         let mut set_mode = mode;
+        let mut beta = prefs.update_beta;
         let mut check = false;
         let mut open = true;
         egui::Window::new(icons::labelled(Icon::Update, tr("Updates"))).open(&mut open).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).show(ctx, |ui| {
@@ -230,6 +233,11 @@ impl Updater {
                 ui.radio_value(&mut set_mode, Mode::Ask, tr("Offer it to me"));
                 ui.radio_value(&mut set_mode, Mode::Auto, tr("Install it and restart by itself"));
                 ui.radio_value(&mut set_mode, Mode::Off, tr("Never look for updates"));
+                ui.label(tr("Update channel"));
+                ui.horizontal(|ui| {
+                    ui.radio_value(&mut beta, false, tr("Stable"));
+                    ui.radio_value(&mut beta, true, tr("Beta (for testers)"));
+                });
                 if ui.add_enabled(!matches!(self.state, State::Checking(_) | State::Installing(..) | State::Installed(_)), egui::Button::new(icons::labelled(Icon::Refresh, tr("Check now")))).clicked() {
                     check = true;
                 }
@@ -244,9 +252,14 @@ impl Updater {
             prefs.update_mode = set_mode.code().to_string();
             prefs.save();
         }
+        if beta != prefs.update_beta {
+            prefs.update_beta = beta;
+            prefs.save();
+            check = true;
+        }
         if check {
             self.manual = true;
-            self.check();
+            self.check(prefs.update_beta);
         }
         if let Some(r) = install {
             self.install(r);
@@ -310,6 +323,17 @@ pub fn newer(candidate: &str, current: &str) -> bool {
 /// this platform.
 pub fn pick(body: &str, current: &str, os: &str, arch: &str, ext: &str) -> Result<Option<Release>, String> {
     let v: serde_json::Value = serde_json::from_str(body).map_err(|e| e.to_string())?;
+    pick_from(&v, current, os, arch, ext)
+}
+
+/// The newest release of the list (betas too) that has a package for this platform.
+pub fn pick_beta(body: &str, current: &str, os: &str, arch: &str, ext: &str) -> Result<Option<Release>, String> {
+    let v: Vec<serde_json::Value> = serde_json::from_str(body).map_err(|e| e.to_string())?;
+    let there = v.iter().filter(|r| r["draft"] != true).filter_map(|r| pick_from(r, current, os, arch, ext).ok().flatten());
+    Ok(there.max_by_key(|r| parse_version(&r.version)))
+}
+
+fn pick_from(v: &serde_json::Value, current: &str, os: &str, arch: &str, ext: &str) -> Result<Option<Release>, String> {
     let tag = v.get("tag_name").and_then(|t| t.as_str()).ok_or("no tag in the answer")?;
     if !newer(tag, current) {
         return Ok(None);
@@ -324,15 +348,15 @@ pub fn pick(body: &str, current: &str, os: &str, arch: &str, ext: &str) -> Resul
     Ok(Some(Release { version, notes: v.get("body").and_then(|b| b.as_str()).unwrap_or("").to_string(), asset: wanted, url, sums_url: find("SHA256SUMS") }))
 }
 
-fn latest() -> Result<Option<Release>, String> {
+fn latest(beta: bool) -> Result<Option<Release>, String> {
     let (os, arch, ext) = platform().ok_or_else(|| tr("No automatic updates for this system.").to_string())?;
-    let mut r = match agent().get(LATEST).header("Accept", "application/vnd.github+json").call() {
+    let mut r = match agent().get(if beta { ALL } else { LATEST }).header("Accept", "application/vnd.github+json").call() {
         // (nothing published yet, or not for everyone)
         Err(ureq::Error::StatusCode(404)) => return Ok(None),
         r => r.map_err(net)?,
     };
     let body = r.body_mut().read_to_string().map_err(net)?;
-    pick(&body, env!("CARGO_PKG_VERSION"), os, arch, ext)
+    (if beta { pick_beta } else { pick })(&body, env!("CARGO_PKG_VERSION"), os, arch, ext)
 }
 
 fn net(e: ureq::Error) -> String {
@@ -497,6 +521,17 @@ mod tests {
         assert_eq!(r.sums_url.as_deref(), Some("https://x/sums"));
         assert!(pick(body, "0.1.1", "windows", "x64", "zip").unwrap().is_none());
         assert!(pick(body, "0.1.0", "linux", "x64", "tar.gz").is_err());
+    }
+
+    #[test]
+    fn a_tester_is_offered_the_newest_beta() {
+        let of = |v: &str, draft: bool| format!(r#"{{"tag_name":"v{v}","draft":{draft},"prerelease":true,"assets":[{{"name":"Tramo-{v}-linux-x64.tar.gz","browser_download_url":"https://x/{v}"}}]}}"#);
+        // (0.1.12 is a draft, and 0.1.11 has nothing for this platform)
+        let other = r#"{"tag_name":"v0.1.11","assets":[]}"#;
+        let body = format!("[{},{other},{},{}]", of("0.1.12", true), of("0.1.9", false), of("0.1.10", false));
+        assert_eq!(pick_beta(&body, "0.1.0", "linux", "x64", "tar.gz").unwrap().unwrap().version, "0.1.10");
+        assert!(pick_beta(&body, "0.1.10", "linux", "x64", "tar.gz").unwrap().is_none());
+        assert!(pick_beta("[]", "0.1.0", "linux", "x64", "tar.gz").unwrap().is_none());
     }
 
     #[test]

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build Tramo for Android (arm64): dist/tramo-<version>-android.apk, the editor as
+# Build Tramo for Android (arm64): dist/Tramo-<version>-android-arm64.apk, the editor as
 # libtramo.so with a small activity round it (android/). Needs Rust with the
 # aarch64-linux-android target, the Android SDK (platform 34 or later, build-tools, the NDK)
 # and a JDK.
@@ -52,7 +52,7 @@ if [ -z "$key" ]; then
     [ -f "$key" ] || "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$key" -storepass:env KEY_PASS \
         -alias tramo -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Tramo test" >/dev/null 2>&1
 fi
-apk="dist/tramo-$version-android.apk"
+apk="dist/Tramo-$version-android-arm64.apk"
 "$BUILD_TOOLS/apksigner" sign --ks "$key" --ks-pass env:KEY_PASS --out "$apk" "$build/aligned.apk"
 "$BUILD_TOOLS/apksigner" verify "$apk"
 rm -rf "$apk.idsig" "$build"

@@ -18,7 +18,7 @@ you know from OMSI's editor or from Blender. It is the same map in both.
 
 ## Get it
 
-Packages are on the [Releases](https://github.com/isaacsa2/tramo/releases) page:
+Packages are on the [Releases](https://github.com/isaacsa2/tramo/releases) page. Betas, for testing, are marked *Pre-release*:
 
 | System | |
 | --- | --- |
@@ -50,8 +50,8 @@ cargo run --release
 ```
 
 Linux needs `libgtk-3-dev`, `libxkbcommon-dev` and `libwayland-dev`. The `tools/package-*` scripts
-make the packages; `tools/package-android.sh` needs the Android SDK, its NDK and a JDK. A `v*` tag
-builds them all and publishes a release.
+make the packages; `tools/package-android.sh` needs the Android SDK, its NDK and a JDK. Releases
+are made as [docs/VERSIONING.md](docs/VERSIONING.md) says: a beta first, then the stable one.
 
 Tramo is written in Rust with wgpu and egui, and reads and builds content with openOMSI's own
 crates, so what you see is what the game makes of the same files. `tramo path/to/global.cfg` opens

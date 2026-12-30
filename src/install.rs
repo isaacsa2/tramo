@@ -71,6 +71,9 @@ pub struct Prefs {
     /// "advanced": every panel round the view; else the Easy mode, which a newcomer meets first.
     #[serde(default)]
     pub mode: String,
+    /// The Easy mode: the view goes on with the pointer at the window's edge.
+    #[serde(default)]
+    pub edge_scroll: bool,
     /// How the mouse moves the camera: "map" (the default, like map editors and city
     /// builders) or "fly" (like Unity / Unreal: right button looks round, W A S D fly).
     #[serde(default)]
@@ -123,6 +126,9 @@ pub struct Prefs {
     /// program restarted by itself) or "off" (not looked for).
     #[serde(default)]
     pub update_mode: String,
+    /// Betas are offered too (else only the stable releases).
+    #[serde(default)]
+    pub update_beta: bool,
     /// The user agreed that test drives in OMSI 2 itself copy the map into its folder.
     #[serde(default)]
     pub omsi2_copy_ok: bool,

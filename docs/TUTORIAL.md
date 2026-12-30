@@ -22,6 +22,11 @@ at any time:
 4. **Stops**: click the side of a road for a bus stop, then place a start point for the bus.
 5. Save, and **Test drive**.
 
+Moving round is as in a city builder: `W A S D` or the arrows go over the map (`Shift`: faster), the
+middle button held turns and tilts the view, the wheel goes nearer, and the right button held drags
+the map. With a building in your hand, the right button held turns it. `1` to `0` pick the buttons
+of the bar, a right click puts the tool away. The **?** at the view's top right lists it all.
+
 The **Bulldozer** takes away what you click, and `Ctrl+Z` brings it back. For the timetable,
 traffic and everything else below, switch to Advanced.
 

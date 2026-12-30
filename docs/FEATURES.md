@@ -584,6 +584,14 @@ them.
   zooms, the middle button pans, `Alt` + left / right / middle drag orbits / zooms / pans, a
   left drag on nothing selects with a box. View > Camera > Map editor: right drag turns round
   the cursor and dragging the ground moves the map.
+* **Easy mode's mouse and keys (as in a city builder):** `W A S D` / arrows over the map, `Q / E` turn,
+  `Page Up / Down` tilt, `+ / -` and the wheel nearer and farther, the middle button (or `Alt` + left)
+  turns and tilts round the ground looked at, the right button drags the map, or turns the thing about
+  to be placed; `1`…`0` the bar's buttons, `B` the bulldozer; a right click takes back a step, then
+  puts the tool away (`Shift` + right click with **Land**: takes a square away). The view follows the
+  ground. Keys of tools the Easy mode has no button for do nothing in it. **?** at the view's top right
+  lists them and has a switch for moving the view from the window's edge. OMSI 2's controls, if chosen,
+  are kept in both modes.
 * **Trackpad:** two fingers move the map, pinch zooms, twist turns; Option + two fingers or
   Option + drag turns and tilts.
 * **Keyboard:** `W A S D` / arrows move, `Q / E` turn, `1–7` tools, `V / C / X` move, rotate and scale handles, `Tab` edit the selected object's mesh, `Ctrl+J` join objects, `M` overview map, `B` assets, `L` lines, `T` traffic, `I` satellite and terrain, `R` turn object, `Del`,

@@ -2,6 +2,12 @@
 
 use super::*;
 
+/// Which way the edge of the window the pointer is on lies (`fwd`, `side`).
+pub(super) fn edge_way(at: egui::Pos2, window: egui::Rect) -> (f64, f64) {
+    let on = |d: f32| (d < 3.0) as i32 as f64;
+    (on(at.y - window.top()) - on(window.bottom() - at.y), on(window.right() - at.x) - on(at.x - window.left()))
+}
+
 impl App {
     // ------------------------------------------------------------------ input
 
@@ -41,6 +47,10 @@ impl App {
                 KeyCode::ArrowLeft => self.keys.arrows[1] = pressed,
                 KeyCode::ArrowDown => self.keys.arrows[2] = pressed,
                 KeyCode::ArrowRight => self.keys.arrows[3] = pressed,
+                KeyCode::PageUp => self.keys.tilt[0] = pressed && !self.keys.alt,
+                KeyCode::PageDown => self.keys.tilt[1] = pressed && !self.keys.alt,
+                KeyCode::Equal | KeyCode::NumpadAdd => self.keys.near[0] = pressed,
+                KeyCode::Minus | KeyCode::NumpadSubtract => self.keys.near[1] = pressed,
                 _ => {}
             }
         }
@@ -114,7 +124,17 @@ impl App {
         let ctrl = self.keys.ctrl;
         let shift = self.keys.shift;
         let mut actions = Vec::new();
-        let cmd = code.and_then(|c| map.find(c, ctrl, shift));
+        // (the Easy mode: 1 to 0 are the bar's buttons and B its bulldozer; the keys of tools it
+        // has no buttons for do nothing, or they would take one where nothing shows it)
+        let easy = self.prefs.easy() && !self.crossing.open;
+        if easy && !ctrl && !shift && !self.keys.alt {
+            if let Some(t) = code.and_then(crate::ui::easy::Tab::of_key) {
+                let t = if t == crate::ui::easy::Tab::Bulldozer && self.ed.bulldozer { Default::default() } else { t };
+                self.ui.easy.go(t, &mut self.ed);
+                return;
+            }
+        }
+        let cmd = code.and_then(|c| map.find(c, ctrl, shift)).filter(|c| !easy || crate::ui::easy::answers(*c));
         match code {
             Some(KeyCode::KeyY) if ctrl => actions.push(Action::Redo),
             Some(KeyCode::KeyP) if ctrl && shift => self.ui.palette.show(),
@@ -382,10 +402,38 @@ impl App {
         self.ed.selected.is_some() || !self.ed.plant_outline.is_empty() || self.ed.ramp_start.is_some() || self.ed.terrain_x.picking_height
     }
 
-    /// The camera moves like a fly-through (Unity / Unreal) rather than over a map.
     /// The camera works as Unity's scene view (the default), else as a map editor's.
     pub(super) fn fly_style(&self) -> bool {
-        !self.prefs.omsi_controls && self.prefs.camera != "map"
+        !self.prefs.omsi_controls && self.prefs.camera != "map" && !self.prefs.easy()
+    }
+
+    /// The mouse and the camera work as in a city builder: the Easy mode (unless OMSI 2's
+    /// editor's controls were asked for).
+    pub(super) fn city(&self) -> bool {
+        self.prefs.easy() && !self.prefs.omsi_controls
+    }
+
+    /// A right click that moved nothing: takes back a step of what is half drawn, else puts
+    /// the tool away (the Easy mode). Says whether the view's menu is to open.
+    pub(super) fn right_clicked(&mut self) -> bool {
+        let away = self.prefs.easy() && !self.ed.half_done() && (self.ed.tool != Tool::Select || self.ed.bulldozer);
+        // (Shift + right click on the land still takes a square away)
+        if away && !(self.ed.tool == Tool::Tiles && self.keys.shift) {
+            self.ui.easy.go(Default::default(), &mut self.ed);
+            return false;
+        }
+        self.ed.right_click()
+    }
+
+    /// The way the view goes with the pointer at the window's edge (`fwd`, `side`), if that
+    /// is on: not while a button is held, nor over a menu.
+    pub(super) fn edge_push(&self) -> (f64, f64) {
+        let m = &self.mouse;
+        let Some(size) = self.gfx.as_ref().map(|g| g.egui_ctx.content_rect()) else { return (0.0, 0.0) };
+        if !self.prefs.edge_scroll || !self.city() || !m.inside || !self.focused || self.fingers.last || m.left || m.right || m.middle || m.grab {
+            return (0.0, 0.0);
+        }
+        edge_way(egui::pos2(m.pos.0, m.pos.1), size)
     }
 
     /// A finger on the screen (see `touch`): a click, a brush, or the map moved.

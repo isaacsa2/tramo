@@ -1862,7 +1862,21 @@ impl App {
                     g.egui_ctx.set_zoom_factor(z);
                 }
             }
+            Action::SetEdgeScroll(on) => {
+                self.prefs.edge_scroll = on;
+                self.prefs.save();
+            }
+            Action::ViewStep(turn, near, north) => {
+                self.cam.yaw = if north { (self.cam.yaw / 360.0).round() * 360.0 } else { self.cam.yaw + turn };
+                self.cam.distance *= 0.7f64.powf(near);
+            }
             Action::SetEasy(easy) => {
+                if easy {
+                    // (what the view looks at stays where it is on the screen)
+                    if let Some(doc) = &self.ed.doc {
+                        self.cam.keep_pivot_on_view(|p| doc.ground(p));
+                    }
+                }
                 self.prefs.mode = if easy { String::new() } else { "advanced".into() };
                 self.prefs.save();
                 self.ed.bulldozer = false;

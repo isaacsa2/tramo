@@ -153,6 +153,10 @@ pub enum Action {
     /// How the mouse moves the camera ("map" or "fly").
     SetCamera(String),
     SetCamTune(crate::camera::Tuning),
+    /// The view goes on with the pointer at the window's edge (the Easy mode).
+    SetEdgeScroll(bool),
+    /// The Easy mode's round buttons: turned by degrees, nearer by steps, or back to north up.
+    ViewStep(f64, f64, bool),
     SetGraphicsApi(crate::gpu::Api),
     SetOmsiControls(bool),
     /// The set of keys to start from (Tramo's, OMSI 2's editor's or Blender's).

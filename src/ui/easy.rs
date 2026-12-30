@@ -55,6 +55,15 @@ impl Tab {
         }
     }
 
+    /// The key of its button: 1 to 9 and 0 in the bar's order, B for the bulldozer.
+    pub fn of_key(k: winit::keyboard::KeyCode) -> Option<Tab> {
+        use winit::keyboard::KeyCode::{Digit0, Digit1, Digit2, Digit3, Digit4, Digit5, Digit6, Digit7, Digit8, Digit9, KeyB};
+        if k == KeyB {
+            return Some(Tab::Bulldozer);
+        }
+        [Digit1, Digit2, Digit3, Digit4, Digit5, Digit6, Digit7, Digit8, Digit9, Digit0].iter().position(|d| *d == k).map(|i| Tab::ALL[i])
+    }
+
     fn tool(self) -> Tool {
         match self {
             Tab::Select | Tab::Bulldozer => Tool::Select,
@@ -162,7 +171,7 @@ impl Easy {
     }
 
     /// A tab pressed: its tool taken up as it was left.
-    fn go(&mut self, tab: Tab, ed: &mut Editor) {
+    pub(crate) fn go(&mut self, tab: Tab, ed: &mut Editor) {
         self.tab = tab;
         ed.cancel();
         ed.set_tool(tab.tool());
@@ -428,7 +437,8 @@ fn dock(ctx: &egui::Context, view: egui::Rect, st: &mut UiState, ed: &mut Editor
                             ui.painter().rect_filled(line.shrink2(Vec2::new(0.0, 8.0)), 0, pal().border);
                             ui.add_space(3.0);
                         }
-                        if tab_button(ui, t, st.easy.tab == t).clicked() {
+                        let n = Tab::ALL.iter().position(|a| *a == t).unwrap_or(0);
+                        if tab_button(ui, t, st.easy.tab == t).on_hover_text(format!("{} ({})", t.label(), (n + 1) % 10)).clicked() {
                             st.easy.go(t, ed);
                         }
                     }
@@ -801,15 +811,97 @@ fn what_now(st: &UiState, ed: &Editor) -> &'static str {
         Tab::Nature if pick => tr("Choose a tree below"),
         Tab::Stops if pick => tr("Choose what to place below"),
         Tab::Nature if ed.plant_brush => tr("Drag over the ground to plant the trees"),
-        Tab::Buildings | Tab::Nature | Tab::Stops => tr("Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it"),
+        Tab::Buildings | Tab::Nature | Tab::Stops => tr("Click where it goes: it turns to the road by itself. Hold the right button and drag to turn it"),
         Tab::Ground if ed.terrain_mode == TerrainMode::Ramp => tr("Click where the slope starts, then where it ends"),
         Tab::Ground => tr("Drag over the ground to shape it"),
         Tab::Water if ed.water_shape == WaterShape::Lake => tr("Click the shore round, and the first point again to fill it"),
         Tab::Water if ed.water_shape == WaterShape::River => tr("Click along the river, and the last point again to dig it"),
         Tab::Water => tr("Drag over the ground to dig the water's bed"),
         Tab::Paint => tr("Drag over the ground to paint it"),
-        Tab::Land => tr("Click an empty square beside the map"),
+        Tab::Land => tr("Click an empty square beside the map. Shift + right-click takes a square away"),
         Tab::Bulldozer => tr("Click what is to go. A road goes up to the next junction"),
+    }
+}
+
+/// The commands whose keys the Easy mode answers: those with something to show for it there.
+pub(crate) fn answers(c: crate::controls::Cmd) -> bool {
+    use crate::controls::Cmd::*;
+    matches!(c, Forward | Back | Left | Right | TurnLeft | TurnRight | Undo | Redo | Save | Copy | Cut | Paste | Duplicate | SelectAll | Find | Commands | Settings | Rotate | BuildRoad | Confirm | TileGrid | LookDown | View2d | BrushSmaller | BrushLarger | Delete | Focus | TestDrive | Picture)
+}
+
+/// At the view's top right: which way north is, the plan view, and how the view is moved.
+fn view_buttons(ctx: &egui::Context, view: egui::Rect, st: &mut UiState, prefs: &Prefs, status: &Status, actions: &mut Vec<Action>) {
+    let p = pal();
+    let yaw = status.cam.map(|c| c.yaw).unwrap_or(0.0).to_radians() as f32;
+    egui::Area::new(Id::new("easy view")).order(egui::Order::Middle).pivot(egui::Align2::RIGHT_TOP).fixed_pos(view.right_top() + Vec2::new(-12.0, 12.0)).show(ctx, |ui| {
+        ui.spacing_mut().item_spacing.y = 6.0;
+        ui.vertical(|ui| {
+            let round = |ui: &mut egui::Ui, on: bool, name: &str, tip: String| {
+                let (rect, resp) = ui.allocate_exact_size(Vec2::splat(36.0), Sense::click());
+                ui.painter().circle(rect.center(), 17.0, if resp.hovered() { p.widget_hover } else { p.window }, Stroke::new(1.5, if on { p.accent } else { p.border }));
+                resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, name));
+                (rect.center(), resp.on_hover_text(tip))
+            };
+            if !st.view_2d {
+                let (c, r) = round(ui, false, tr("Turn the view to north"), tr("Turn the view to north").into());
+                // (the needle: its bright half points north)
+                let way = Vec2::new(-yaw.sin(), -yaw.cos());
+                let side = Vec2::new(-way.y, way.x) * 4.0;
+                let paint = ui.painter();
+                paint.add(egui::Shape::convex_polygon(vec![c + way * 12.0, c + side, c - side], p.accent, Stroke::NONE));
+                paint.add(egui::Shape::convex_polygon(vec![c - way * 12.0, c - side, c + side], p.text_dim, Stroke::NONE));
+                if r.clicked() {
+                    actions.push(Action::ViewStep(0.0, 0.0, true));
+                }
+            }
+            let key = crate::controls::key_hint(crate::controls::Cmd::View2d);
+            let tip = if st.view_2d { tr("Back to the 3D view") } else { tr("The plan view from above, north up") };
+            let (c, r) = round(ui, st.view_2d, tip, format!("{tip}{key}"));
+            ui.painter().text(c, egui::Align2::CENTER_CENTER, if st.view_2d { "3D" } else { "2D" }, egui::FontId::proportional(13.0), p.text_strong);
+            if r.clicked() {
+                st.view_2d = !st.view_2d;
+            }
+            // (fingers pinch and twist, and have no such mouse)
+            if st.easy.fingers {
+                return;
+            }
+            for (icon, name, turn, near) in [(Icon::Add, tr("Nearer"), 0.0, 1.0), (Icon::Flatten, tr("Farther"), 0.0, -1.0)] {
+                let (c, r) = round(ui, false, name, name.into());
+                icons::paint(ui.painter(), icon, c, 19.0, p.text);
+                if r.clicked() {
+                    actions.push(Action::ViewStep(turn, near, false));
+                }
+            }
+            if !prefs.omsi_controls {
+                let (c, r) = round(ui, false, tr("Moving the view"), tr("Moving the view").into());
+                ui.painter().text(c, egui::Align2::CENTER_CENTER, "?", egui::FontId::proportional(16.0), p.text_strong);
+                egui::Popup::menu(&r).align(egui::RectAlign::LEFT_START).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| controls_card(ui, prefs, actions));
+            }
+        });
+    });
+}
+
+fn controls_card(ui: &mut egui::Ui, prefs: &Prefs, actions: &mut Vec<Action>) {
+    ui.set_max_width(330.0);
+    ui.label(RichText::new(tr("Moving the view")).strong().color(pal().text_strong));
+    egui::Grid::new("easy controls").num_columns(2).spacing([14.0, 5.0]).show(ui, |ui| {
+        for (what, how) in [
+            (trc("verb: move the map", "Move"), tr("W A S D, the arrows, or drag with the right button")),
+            (trc("verb: rotate", "Turn"), tr("Drag with the middle button (or Alt and the left one), Q and E")),
+            (tr("Tilt"), tr("Middle button up and down, Page Up and Page Down")),
+            (tr("Nearer, farther"), tr("The wheel, + and −")),
+            (tr("Faster"), tr("Hold Shift")),
+            (tr("Turn a building"), tr("Right button held and dragged, before it is put down")),
+            (tr("Put the tool away"), tr("Right-click, or Esc")),
+        ] {
+            ui.label(RichText::new(what).color(pal().text_strong));
+            ui.add(egui::Label::new(RichText::new(how).color(pal().text_dim)).wrap());
+            ui.end_row();
+        }
+    });
+    let mut on = prefs.edge_scroll;
+    if crate::theme::tick(ui, &mut on, tr("Move the view with the pointer at the window's edge")).clicked() {
+        actions.push(Action::SetEdgeScroll(on));
     }
 }
 
@@ -886,6 +978,7 @@ pub(super) fn screen(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, f: 
         let above = dock(&ctx, view.0, st, ed);
         st.easy.tray_top = Some(tray(&ctx, view.0, above, st, ed, &mut shelf, actions).unwrap_or(above));
         hint(&ctx, view.0, st, ed);
+        view_buttons(&ctx, view.0, st, prefs, status, actions);
         selection_card(&ctx, view.0, st, ed, &mut shelf, actions);
         if status.loading > 0 || shelf.lib.scanning {
             egui::Area::new(Id::new("easy loading")).order(egui::Order::Middle).interactable(false).fixed_pos(view.0.left_top() + Vec2::splat(12.0)).show(&ctx, |ui| {
@@ -927,6 +1020,32 @@ mod tests {
             lanes: (0, 0, 0),
             spline_paths: Vec::new(),
         }
+    }
+
+    #[test]
+    fn the_keys_follow_the_bar_and_leave_the_advanced_tools_alone() {
+        use winit::keyboard::KeyCode::{Digit0, Digit1, Digit2, Digit9, KeyB, KeyR};
+        assert_eq!([Digit1, Digit2, Digit9, Digit0, KeyB, KeyR].map(Tab::of_key), [Some(Tab::Select), Some(Tab::Roads), Some(Tab::Land), Some(Tab::Bulldozer), Some(Tab::Bulldozer), None]);
+        use crate::controls::Cmd;
+        assert!(answers(Cmd::Undo) && answers(Cmd::Rotate));
+        assert!(!answers(Cmd::EditMesh) && !answers(Cmd::HideSelected) && !answers(Cmd::ToolTraffic));
+    }
+
+    #[test]
+    fn only_what_is_half_drawn_is_taken_back() {
+        let mut ed = Editor::default();
+        ed.open(crate::selection::tests::flat_map(1));
+        let mut e = Easy::default();
+        e.go(Tab::Roads, &mut ed);
+        assert!(!ed.half_done() && !ed.in_hand());
+        ed.street_grid.corners.push(Default::default());
+        assert!(ed.half_done());
+        e.picked.insert(Tab::Buildings, "house".into());
+        e.picked.insert(Tab::Nature, "oak".into());
+        e.go(Tab::Buildings, &mut ed);
+        assert!(ed.in_hand() && !ed.half_done(), "a house can be turned");
+        e.go(Tab::Nature, &mut ed);
+        assert!(!ed.in_hand(), "a brush of trees cannot");
     }
 
     #[test]

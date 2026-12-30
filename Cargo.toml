@@ -1,6 +1,6 @@
 [package]
 name = "tramo"
-version = "0.6.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.93"
 license = "AGPL-3.0-only"
@@ -10,18 +10,18 @@ default-run = "tramo"
 
 [dependencies]
 # openOMSI's own readers and geometry: the editor reads and builds exactly what the game does
-omsi-cfg = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
-omsi-map = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
-omsi-scenery = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
-omsi-model = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
-omsi-o3d = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
-omsi-geometry = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
-omsi-texture = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
-omsi-timetable = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
-omsi-content = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
-omsi-script = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
+omsi-cfg = { git = "https://github.com/openOMSI-org/openOMSI", rev = "c8b3e39e554bc3122c181d378708eceab25d61df" }
+omsi-map = { git = "https://github.com/openOMSI-org/openOMSI", rev = "c8b3e39e554bc3122c181d378708eceab25d61df" }
+omsi-scenery = { git = "https://github.com/openOMSI-org/openOMSI", rev = "c8b3e39e554bc3122c181d378708eceab25d61df" }
+omsi-model = { git = "https://github.com/openOMSI-org/openOMSI", rev = "c8b3e39e554bc3122c181d378708eceab25d61df" }
+omsi-o3d = { git = "https://github.com/openOMSI-org/openOMSI", rev = "c8b3e39e554bc3122c181d378708eceab25d61df" }
+omsi-geometry = { git = "https://github.com/openOMSI-org/openOMSI", rev = "c8b3e39e554bc3122c181d378708eceab25d61df" }
+omsi-texture = { git = "https://github.com/openOMSI-org/openOMSI", rev = "c8b3e39e554bc3122c181d378708eceab25d61df" }
+omsi-timetable = { git = "https://github.com/openOMSI-org/openOMSI", rev = "c8b3e39e554bc3122c181d378708eceab25d61df" }
+omsi-content = { git = "https://github.com/openOMSI-org/openOMSI", rev = "c8b3e39e554bc3122c181d378708eceab25d61df" }
+omsi-script = { git = "https://github.com/openOMSI-org/openOMSI", rev = "c8b3e39e554bc3122c181d378708eceab25d61df" }
 # where the game lays the objects of spline rows (its map index and placement)
-omsi-world = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
+omsi-world = { git = "https://github.com/openOMSI-org/openOMSI", rev = "c8b3e39e554bc3122c181d378708eceab25d61df" }
 
 wgpu = { version = "29", default-features = false, features = ["std", "parking_lot", "metal", "vulkan", "dx12", "gles", "wgsl"] }
 winit = "0.30"
@@ -41,7 +41,7 @@ tramo-mesh = { path = "crates/mesh" }
 tramo-roadnet = { path = "crates/roadnet" }
 # editing one map together (src/collab): the connection, and openOMSI's own Cloudflare tunnel
 tramo-collab = { path = "crates/collab" }
-omsi-net = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
+omsi-net = { git = "https://github.com/openOMSI-org/openOMSI", rev = "c8b3e39e554bc3122c181d378708eceab25d61df" }
 bytemuck = { version = "1", features = ["derive"] }
 pollster = "1.0"
 anyhow = "1"
@@ -124,15 +124,15 @@ codegen-units = 4
 # Cargo.lock lists is patched, or the fork's and crates.io's halves would not match
 [patch.crates-io]
 gpu-allocator = { git = "https://github.com/openOMSI-Project/gpu-allocator", rev = "6ad8a7eeb9c3e1dcd65656f718c593a0a1a3915d" }
-wgpu = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
-wgpu-core = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
-wgpu-core-deps-apple = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
-wgpu-core-deps-emscripten = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
-wgpu-core-deps-windows-linux-android = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
-wgpu-hal = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
-wgpu-types = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
-wgpu-naga-bridge = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
-naga = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
+wgpu = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "560c9d0c8fd6c72414c3a1aa8cc4ccfd9831b049" }
+wgpu-core = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "560c9d0c8fd6c72414c3a1aa8cc4ccfd9831b049" }
+wgpu-core-deps-apple = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "560c9d0c8fd6c72414c3a1aa8cc4ccfd9831b049" }
+wgpu-core-deps-emscripten = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "560c9d0c8fd6c72414c3a1aa8cc4ccfd9831b049" }
+wgpu-core-deps-windows-linux-android = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "560c9d0c8fd6c72414c3a1aa8cc4ccfd9831b049" }
+wgpu-hal = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "560c9d0c8fd6c72414c3a1aa8cc4ccfd9831b049" }
+wgpu-types = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "560c9d0c8fd6c72414c3a1aa8cc4ccfd9831b049" }
+wgpu-naga-bridge = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "560c9d0c8fd6c72414c3a1aa8cc4ccfd9831b049" }
+naga = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "560c9d0c8fd6c72414c3a1aa8cc4ccfd9831b049" }
 
 [dev-dependencies]
 base64 = "0.23"

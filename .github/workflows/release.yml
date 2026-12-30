@@ -1,12 +1,17 @@
 # Builds Tramo for Windows, macOS and Linux, each for x64 and ARM64, and for Android, with the
-# tools/package-* scripts. A tag v<version> publishes the packages as that release on GitHub, with
-# the notes of that version from CHANGELOG.md (Windows also gets a setup.exe, macOS a .dmg); run by hand, the packages are only kept with the run.
+# tools/package-* scripts, when a maintainer runs it from main (Actions -> Release -> Run workflow),
+# and publishes them as the beta (pre-release) v<version in Cargo.toml> with that version's notes
+# from CHANGELOG.md. promote.yml makes a tested beta the stable release. With "publish" off the
+# packages are only kept with the run. See docs/VERSIONING.md.
 name: Release
 
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the packages as the beta of this version
+        type: boolean
+        default: true
 
 concurrency:
   group: release-${{ github.ref }}
@@ -28,12 +33,16 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Linux libraries
         run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libxkbcommon-dev libwayland-dev
-      - name: The tag is the version in Cargo.toml
-        if: startsWith(github.ref, 'refs/tags/v')
+      # (a published version never changes: a fix is a new version)
+      - name: The version can be published
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::a beta is published from main only"; exit 1; }
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "::error::tag $GITHUB_REF_NAME, but Cargo.toml says $version"; exit 1; }
           grep -q "^## $version " CHANGELOG.md || { echo "::error::CHANGELOG.md has no section for $version"; exit 1; }
+          if gh release view "v$version" >/dev/null 2>&1; then echo "::error::v$version is already published: raise the version in Cargo.toml"; exit 1; fi
       - run: cargo test --release --locked
 
   package:
@@ -133,28 +142,45 @@ jobs:
 
   release:
     needs: package
-    # published with the packages that were made even if one platform's runner never came (its
-    # job re-run later adds its files to the release)
-    if: ${{ !cancelled() && needs.package.result != 'skipped' && startsWith(github.ref, 'refs/tags/v') }}
+    # (published with the packages that were made even if one platform's runner never came: its job
+    # run again adds its files, and a beta without all of them cannot be promoted)
+    if: ${{ !cancelled() && inputs.publish && needs.package.result != 'skipped' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           path: packages
           merge-multiple: true
-      - name: Notes and checksums
+      - name: Publish the beta
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           awk -v v="$version" '$0 ~ "^## " v " " {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
           [ -s notes.md ] || { echo "::error::no notes for $version in CHANGELOG.md"; exit 1; }
-          (cd packages && sha256sum * > SHA256SUMS && cat SHA256SUMS)
-          ls -l packages
-      - uses: softprops/action-gh-release@v3
-        with:
-          name: Tramo ${{ github.ref_name }}
-          body_path: notes.md
-          files: packages/*
-          fail_on_unmatched_files: true
+          cd packages
+          # (Windows and Linux are the least a beta has)
+          for f in windows-x64.zip windows-x64-setup.exe linux-x64.tar.gz; do
+            [ -f "Tramo-$version-$f" ] || { echo "::error::no Tramo-$version-$f"; exit 1; }
+          done
+          # (one name that never changes, for a link)
+          if [ -f "Tramo-$version-android-arm64.apk" ]; then cp "Tramo-$version-android-arm64.apk" Tramo-android.apk; fi
+          rm -f SHA256SUMS
+          sha256sum -- * > ../SHA256SUMS && mv ../SHA256SUMS . && cat SHA256SUMS
+          if gh release view "v$version" >/dev/null 2>&1; then
+            # (this run again, for a platform that was missing: only files not there yet)
+            [ "$(git ls-remote origin "refs/tags/v$version" | cut -f1)" = "$GITHUB_SHA" ] || { echo "::error::v$version is another commit's"; exit 1; }
+            had=$(gh release view "v$version" --json assets --jq '.assets[].name')
+            mkdir old && gh release download "v$version" -p SHA256SUMS -D old
+            for f in *; do
+              if [ ! -f "$f" ] || [ "$f" = SHA256SUMS ] || printf '%s\n' "$had" | grep -qx "$f"; then continue; fi
+              gh release upload "v$version" "$f"
+              grep -F -- "  $f" SHA256SUMS >> old/SHA256SUMS
+            done
+            gh release upload "v$version" old/SHA256SUMS --clobber
+          else
+            gh release create "v$version" * --target "$GITHUB_SHA" --prerelease --title "Tramo $version" --notes-file ../notes.md
+          fi

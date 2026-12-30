@@ -407,6 +407,43 @@ impl Camera {
         }
     }
 
+    /// The Easy mode's keys, as in a city builder: over the map (`fwd`, `side`), round (`turn`),
+    /// up to a view from above or down to the street (`tilt`), nearer or farther (`near`), each
+    /// in -1..1, per second. The nearer the ground, the slower.
+    pub fn glide(&mut self, fwd: f64, side: f64, turn: f64, tilt: f64, near: f64, fast: bool, dt: f64) {
+        let h = self.yaw.to_radians();
+        let f = DVec2::new(h.sin(), h.cos());
+        let r = DVec2::new(f.y, -f.x);
+        // (two keys at once go no faster than one)
+        let way = (f * fwd + r * side).clamp_length_max(1.0);
+        let speed = (self.distance * 1.1).max(10.0) * self.tune.move_speed as f64 * if fast { self.tune.fast as f64 } else { 1.0 };
+        self.target.x += way.x * speed * dt;
+        self.target.y += way.y * speed * dt;
+        self.yaw += turn * self.tune.turn_speed as f64 * dt;
+        self.pitch += tilt * self.tune.turn_speed as f64 * 0.5 * dt;
+        self.distance *= 0.3f64.powf(near * self.tune.zoom as f64 * dt);
+    }
+
+    /// The Easy mode's limits: the view looks down at the ground, from no nearer than a house
+    /// and no farther than a town, and the point looked at lies on the ground (`ground`: its
+    /// height under a point, None beside the map). `held`: the map is being dragged, which
+    /// keeps its own level until it is let go of.
+    pub fn over_ground(&mut self, ground: impl Fn(DVec2) -> Option<f64>, held: bool) {
+        self.pitch = self.pitch.clamp(12.0, 89.5);
+        self.distance = self.distance.clamp(6.0, 5000.0);
+        if held {
+            return;
+        }
+        if let Some(z) = ground(self.target.truncate()) {
+            self.target.z = z;
+        }
+        // (a hill between: up over it)
+        let eye = self.wanted_eye();
+        if let Some(z) = ground(eye.truncate()) {
+            self.target.z += (z + 2.0 - eye.z).max(0.0);
+        }
+    }
+
     /// Wheel steps as the settings have them: faster or slower, the other way round.
     fn zoom_steps(&self, steps: f32) -> f32 {
         steps * self.tune.zoom * if self.tune.invert_wheel { -1.0 } else { 1.0 }
@@ -525,6 +562,34 @@ mod tests {
         // (the settings file may hold anything)
         let t = Tuning { look: f32::NAN, fast: 0.0, fly_speed: 1e9, ..Tuning::default() }.sane();
         assert_eq!((t.look, t.fast, t.fly_speed), (1.0, 1.0, 2000.0));
+    }
+
+    #[test]
+    fn the_easy_view_rides_over_hills_and_never_goes_under_them() {
+        // (a hill 80 m high in the way)
+        let hill = |p: DVec2| Some(80.0 * (-(p - DVec2::new(150.0, 400.0)).length_squared() / 5000.0).exp());
+        let mut c = Camera { yaw: 0.0, pitch: -40.0, distance: 40.0, ..Camera::default() };
+        for _ in 0..400 {
+            c.glide(1.0, 0.0, 0.0, -1.0, 0.0, false, 0.02);
+            c.over_ground(hill, false);
+            let eye = c.wanted_eye();
+            assert!(eye.z >= hill(eye.truncate()).unwrap() + 1.9, "{eye:?}");
+        }
+        assert!(c.target.y > 450.0 && c.pitch == 12.0);
+        // two keys are no faster than one
+        let (mut a, mut b) = (Camera::default(), Camera::default());
+        a.glide(1.0, 0.0, 0.0, 0.0, 0.0, false, 0.1);
+        b.glide(1.0, 1.0, 0.0, 0.0, 0.0, false, 0.1);
+        let from = Camera::default().target;
+        assert!(((a.target - from).length() - (b.target - from).length()).abs() < 1e-6);
+        // nearer and farther come to an end, and beside the map the level is kept
+        for near in [1.0, -1.0] {
+            for _ in 0..500 {
+                c.glide(0.0, 0.0, 0.0, 0.0, near, false, 0.05);
+                c.over_ground(|_| None, false);
+            }
+            assert_eq!(c.distance, if near > 0.0 { 6.0 } else { 5000.0 });
+        }
     }
 
     #[test]
