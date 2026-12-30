@@ -210,7 +210,7 @@ fn vec3(ui: &mut egui::Ui, label: &str, v: &mut glam::Vec3, speed: f64) -> egui:
 /// A modifier's settings; the response of what was changed.
 fn modifier_ui(ui: &mut egui::Ui, id: usize, m: &mut Modifier, parts: &[String]) -> Option<egui::Response> {
     let mut rs: Vec<egui::Response> = Vec::new();
-    let flag = |ui: &mut egui::Ui, v: &mut bool, label: &str, rs: &mut Vec<egui::Response>| rs.push(ui.checkbox(v, label));
+    let flag = |ui: &mut egui::Ui, v: &mut bool, label: &str, rs: &mut Vec<egui::Response>| rs.push(crate::theme::tick(ui, v, label));
     match m {
         Modifier::Array { count: c, relative, constant, merge, merge_distance } => {
             rs.push(count(ui, tr("Count", "Количество"), c, 1..=1000));
@@ -378,13 +378,13 @@ pub fn object_panel(ui: &mut egui::Ui, ed: &mut Editor, bake: &mut BakeChoice, a
     });
     ui.horizontal_wrapped(|ui| {
         let mut abs = m.src.abs_height;
-        let r = ui.checkbox(&mut abs, tr("Height above sea level", "Высота над уровнем моря")).on_hover_text(tr("Off: its height is kept above the ground under it", "Выкл.: высота считается от земли под ним"));
+        let r = crate::theme::tick(ui, &mut abs, tr("Height above sea level", "Высота над уровнем моря")).on_hover_text(tr("Off: its height is kept above the ground under it", "Выкл.: высота считается от земли под ним"));
         if r.changed() {
             m.src.abs_height = abs;
         }
         touched(m, &r);
         let mut c = m.src.collision;
-        let r = ui.checkbox(&mut c, tr("Solid (collides)", "Твёрдый (столкновения)"));
+        let r = crate::theme::tick(ui, &mut c, tr("Solid (collides)", "Твёрдый (столкновения)"));
         if r.changed() {
             m.src.collision = c;
         }
@@ -404,7 +404,7 @@ pub fn object_panel(ui: &mut egui::Ui, ed: &mut Editor, bake: &mut BakeChoice, a
                 m.sel = Default::default();
             }
             let mut vis = m.src.model.parts[i].visible;
-            let r = ui.checkbox(&mut vis, "").on_hover_text(tr("Shown (and written into the object)", "Показана (и записывается в объект)"));
+            let r = crate::theme::tick(ui, &mut vis, "").on_hover_text(tr("Shown (and written into the object)", "Показана (и записывается в объект)"));
             if r.changed() {
                 m.src.model.parts[i].visible = vis;
             }
@@ -498,7 +498,7 @@ pub fn object_panel(ui: &mut egui::Ui, ed: &mut Editor, bake: &mut BakeChoice, a
         let mut resp = None;
         egui::Frame::new().fill(pal().header).corner_radius(4.0).inner_margin(egui::Margin::same(6)).show(ui, |ui| {
             ui.horizontal(|ui| {
-                let r = ui.checkbox(&mut st.on, RichText::new(modifier_label(&st.modifier)).strong());
+                let r = crate::theme::tick(ui, &mut st.on, RichText::new(modifier_label(&st.modifier)).strong());
                 resp = Some(r);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if icons::small(ui, Icon::Delete, tr("Remove", "Удалить")).clicked() {
@@ -723,12 +723,12 @@ pub fn object_panel(ui: &mut egui::Ui, ed: &mut Editor, bake: &mut BakeChoice, a
             if l.kind == LightKind::Glow {
                 ui.horizontal(|ui| {
                     let mut cone = l.cone.is_some();
-                    let r = ui.checkbox(&mut cone, tr("Seen from one side", "Видна с одной стороны"));
+                    let r = crate::theme::tick(ui, &mut cone, tr("Seen from one side", "Видна с одной стороны"));
                     if r.changed() {
                         l.cone = if cone { Some((30.0, 70.0)) } else { None };
                     }
                     join(r);
-                    join(ui.checkbox(&mut l.star, tr("Star", "Лучи")));
+                    join(crate::theme::tick(ui, &mut l.star, tr("Star", "Лучи")));
                 });
                 if l.cone.is_some() {
                     join(vec3(ui, tr("Facing", "Направление"), &mut l.dir, 0.01));
@@ -780,12 +780,12 @@ pub fn object_panel(ui: &mut egui::Ui, ed: &mut Editor, bake: &mut BakeChoice, a
         });
     });
     ui.horizontal(|ui| {
-        ui.checkbox(&mut bake.ao, tr("Ambient occlusion", "Затенение (AO)"));
+        crate::theme::tick(ui, &mut bake.ao, tr("Ambient occlusion", "Затенение (AO)"));
         if bake.ao {
             ui.add(egui::DragValue::new(&mut bake.ao_distance).speed(0.05).range(0.05..=50.0).suffix(" m")).on_hover_text(tr("How far its shadows reach", "Как далеко тянутся тени"));
         }
     });
-    ui.checkbox(&mut bake.light, tr("Lamps' light at night (light map)", "Ночной свет ламп (карта света)"));
+    crate::theme::tick(ui, &mut bake.light, tr("Lamps' light at night (light map)", "Ночной свет ламп (карта света)"));
     if ui.button(icons::labelled(Icon::Light, tr("Bake", "Запечь"))).clicked() {
         actions.push(Action::Mesh(MeshAction::Bake(*bake)));
     }
@@ -955,7 +955,7 @@ pub fn many_panel(ui: &mut egui::Ui, keep: &mut bool, objects: usize, splines: u
             }
         }
     });
-    ui.checkbox(keep, tr("Keep the cutting objects", "Оставить режущие объекты"));
+    crate::theme::tick(ui, keep, tr("Keep the cutting objects", "Оставить режущие объекты"));
     if ui.button(icons::labelled(Icon::UploadFile, tr("Export the selection…", "Экспорт выделенного…"))).clicked() {
         actions.push(Action::Mesh(MeshAction::Export));
     }
@@ -991,8 +991,8 @@ pub fn edit_panel(ui: &mut egui::Ui, ed: &mut Editor, uv_open: &mut bool, pics: 
     ui.label(RichText::new(format!("{} {} · {} {} · {} {}", mesh.positions.len(), tr("vertices", "вершин"), mesh.edges().len(), tr("edges", "рёбер"), mesh.faces.len(), tr("faces", "граней"))).small().color(pal().text_dim));
     ui.label(RichText::new(format!("{}: {} / {} / {}", tr("Selected", "Выделено"), m.sel.verts.len(), m.sel.edges.len(), m.sel.faces.len())).small().color(pal().text_dim));
     egui::CollapsingHeader::new(icons::heading(Icon::Visible, tr("Display", "Показ"))).id_salt("tab display").default_open(true).show(ui, |ui| {
-        ui.checkbox(&mut m.xray, tr("X-ray (Alt+Z): see and pick through the mesh", "Рентген (Alt+Z): видеть и выбирать сквозь меш"));
-        ui.checkbox(&mut m.tex_preview, tr("Show the textures", "Показывать текстуры")).on_hover_text(tr("The object's own pictures under the editing shading", "Картинки самого объекта под рабочей заливкой"));
+        crate::theme::tick(ui, &mut m.xray, tr("X-ray (Alt+Z): see and pick through the mesh", "Рентген (Alt+Z): видеть и выбирать сквозь меш"));
+        crate::theme::tick(ui, &mut m.tex_preview, tr("Show the textures", "Показывать текстуры")).on_hover_text(tr("The object's own pictures under the editing shading", "Картинки самого объекта под рабочей заливкой"));
         if m.tex_preview {
             ui.horizontal(|ui| {
                 ui.label(RichText::new(tr("Shading opacity", "Непрозрачность заливки")).color(pal().text_dim));
@@ -1313,7 +1313,7 @@ pub fn lamp_makers(ui: &mut egui::Ui, lamps: &mut Vec<Lamp>, actions: &mut Vec<A
         ui.label(RichText::new(tr("Lamps:", "Секции:")).small().color(pal().text_dim));
         for l in [Lamp::Red, Lamp::Yellow, Lamp::Green] {
             let mut on = lamps.contains(&l);
-            if ui.checkbox(&mut on, l.label()).changed() {
+            if crate::theme::tick(ui, &mut on, l.label()).changed() {
                 if on {
                     lamps.push(l);
                     lamps.sort_by_key(|x| *x as u8);

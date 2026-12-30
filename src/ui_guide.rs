@@ -183,7 +183,7 @@ impl Guide {
                 ui.separator();
                 let auto = !prefs.guide_off;
                 let mut a = auto;
-                if ui.checkbox(&mut a, tr("Show this for new maps", "Показывать для новых карт")).changed() {
+                if crate::theme::tick(ui, &mut a, tr("Show this for new maps", "Показывать для новых карт")).changed() {
                     go.push(Go::Auto(a));
                 }
             });

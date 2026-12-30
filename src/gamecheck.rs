@@ -233,7 +233,7 @@ impl GameCheck {
                         ui.label(RichText::new(tr("The game said nothing about the map", "Игра ничего не сказала о карте")).small().color(pal().text_dim));
                     }
                 });
-                ui.checkbox(&mut self.show_log, tr("The game's whole output", "Весь вывод игры"));
+                crate::theme::tick(ui, &mut self.show_log, tr("The game's whole output", "Весь вывод игры"));
                 if self.show_log {
                     egui::ScrollArea::vertical().id_salt("game log").max_height(200.0).show(ui, |ui| {
                         ui.label(RichText::new(&o.log).monospace().size(10.0));

@@ -469,7 +469,7 @@ impl VcsWindow {
                 ui.label(RichText::new(format!("{} {from_label}", tr("New branch, starting from", "Новая ветка, начиная с"))).strong());
                 let r = ui.add(egui::TextEdit::singleline(name).hint_text(tr("its name, e.g. new-district", "её имя, например new-district")).desired_width(240.0));
                 r.request_focus();
-                ui.add_enabled(!dirty, egui::Checkbox::new(switch, tr("Switch to it now (your changes go on it)", "Сразу перейти на неё (изменения пойдут в неё)"))).on_disabled_hover_text(tr("Save the map first", "Сначала сохраните карту"));
+                crate::theme::tick_box(ui, !dirty, egui::Checkbox::new(switch, tr("Switch to it now (your changes go on it)", "Сразу перейти на неё (изменения пойдут в неё)"))).on_disabled_hover_text(tr("Save the map first", "Сначала сохраните карту"));
                 let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                 ui.horizontal(|ui| {
                     let ok = !name.trim().is_empty() && !self.refs.branches.contains_key(name.trim());
@@ -621,7 +621,7 @@ impl VcsWindow {
             });
         }
         ui.horizontal(|ui| {
-            ui.checkbox(&mut self.overlay, tr("Mark the changes on the map", "Показать изменения на карте"));
+            crate::theme::tick(ui, &mut self.overlay, tr("Mark the changes on the map", "Показать изменения на карте"));
             if self.diff_running {
                 ui.spinner();
             }
@@ -753,7 +753,7 @@ impl VcsWindow {
                             mv.choice.insert(p.key.clone(), s);
                         } else {
                             let mut take = side == Side::Theirs;
-                            if ui.checkbox(&mut take, "").changed() {
+                            if crate::theme::tick(ui, &mut take, "").changed() {
                                 mv.choice.insert(p.key.clone(), if take { Side::Theirs } else { Side::Mine });
                             }
                         }

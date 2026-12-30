@@ -73,10 +73,13 @@ fn advanced(root: &mut egui::Ui, st: &mut UiState, u: EditorUi, actions: &mut Ve
 pub fn editor(root: &mut egui::Ui, st: &mut UiState, u: EditorUi, actions: &mut Vec<Action>) -> (egui::Rect, bool) {
     let EditorUi { ed, lib, thumbs, wanted, swatches, wanted_swatches, can_undo, can_redo, game_found, texture_files, prefs, status } = u;
     let facts = super::quick_bar::BarFacts { can_undo, can_redo, game_found };
-    let view = if super::easy::shown(root, prefs) {
+    let easy = super::easy::shown(root, prefs);
+    ed.picked_stays = easy;
+    let view = if easy {
         let shelf = super::easy::Shelf { lib, thumbs, wanted: &mut *wanted, swatches, wanted_swatches: &mut *wanted_swatches };
         super::easy::screen(root, st, ed, facts, prefs, &status, shelf, actions)
     } else {
+        st.easy.tray_top = None;
         advanced(root, st, EditorUi { ed: &mut *ed, lib, thumbs, wanted: &mut *wanted, swatches, wanted_swatches: &mut *wanted_swatches, can_undo, can_redo, game_found, texture_files, prefs, status: status.clone() }, actions)
     };
     let ctx = root.ctx().clone();

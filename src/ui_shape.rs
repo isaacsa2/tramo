@@ -369,9 +369,9 @@ fn props_ui(ui: &mut egui::Ui, s: &mut Session, sh: &mut CustomShape, actions: &
             let t = &mut sh.textures[i];
             ui.label(dim(&format!("{i}. {}", t.file)));
             ui.horizontal_wrapped(|ui| {
-                ui.checkbox(&mut t.moisture, tr("Moisture", "Влажность")).on_hover_text(tr("It gets wet and shines in the rain ([moisture] in the texture's .cfg)", "Намокает и блестит в дождь ([moisture] в .cfg текстуры)"));
-                ui.checkbox(&mut t.puddles, tr("Puddles", "Лужи")).on_hover_text(tr("Puddles stand on it in the rain ([puddles])", "В дождь на ней стоят лужи ([puddles])"));
-                ui.checkbox(&mut t.terrain_mapping, tr("Terrain mapping", "Наложение как у земли")).on_hover_text(tr("The game lays the texture by the world's place, as the ground's, not by the shape's own mapping ([terrainmapping])", "Игра кладёт текстуру по месту в мире, как у земли, а не по укладке формы ([terrainmapping])"));
+                crate::theme::tick(ui, &mut t.moisture, tr("Moisture", "Влажность")).on_hover_text(tr("It gets wet and shines in the rain ([moisture] in the texture's .cfg)", "Намокает и блестит в дождь ([moisture] в .cfg текстуры)"));
+                crate::theme::tick(ui, &mut t.puddles, tr("Puddles", "Лужи")).on_hover_text(tr("Puddles stand on it in the rain ([puddles])", "В дождь на ней стоят лужи ([puddles])"));
+                crate::theme::tick(ui, &mut t.terrain_mapping, tr("Terrain mapping", "Наложение как у земли")).on_hover_text(tr("The game lays the texture by the world's place, as the ground's, not by the shape's own mapping ([terrainmapping])", "Игра кладёт текстуру по месту в мире, как у земли, а не по укладке формы ([terrainmapping])"));
             });
             ui.horizontal_wrapped(|ui| {
                 ui.label(dim(tr("Alpha mode", "Режим альфы")));
@@ -434,8 +434,8 @@ fn look_ui(ui: &mut egui::Ui, sh: &mut CustomShape) {
         }
     });
     ui.horizontal_wrapped(|ui| {
-        ui.checkbox(&mut sh.surface, tr("Part of the road", "Часть дороги")).on_hover_text(tr("A surface as a junction's plate ([surface]): buses roll on it, and it is drawn over the road it lies on instead of flickering with it. Off for a shape that stands up (a wall, a sign)", "Поверхность, как плита перекрёстка ([surface]): автобусы едут по ней, и она рисуется поверх дороги, а не мерцает с ней. Выключите для стоящей формы (стена, знак)"));
-        ui.checkbox(&mut sh.two_sided, tr("Two-sided", "Двусторонняя")).on_hover_text(tr("Seen from below as well (OMSI draws only the front of a face)", "Видна и снизу (OMSI рисует только лицевую сторону грани)"));
+        crate::theme::tick(ui, &mut sh.surface, tr("Part of the road", "Часть дороги")).on_hover_text(tr("A surface as a junction's plate ([surface]): buses roll on it, and it is drawn over the road it lies on instead of flickering with it. Off for a shape that stands up (a wall, a sign)", "Поверхность, как плита перекрёстка ([surface]): автобусы едут по ней, и она рисуется поверх дороги, а не мерцает с ней. Выключите для стоящей формы (стена, знак)"));
+        crate::theme::tick(ui, &mut sh.two_sided, tr("Two-sided", "Двусторонняя")).on_hover_text(tr("Seen from below as well (OMSI draws only the front of a face)", "Видна и снизу (OMSI рисует только лицевую сторону грани)"));
     });
 }
 
@@ -458,7 +458,7 @@ fn export_ui(ui: &mut egui::Ui, s: &mut Session, actions: &mut Vec<Action>) {
     heading(ui, Icon::UploadFile, tr("UV layout", "Развёртка UV"));
     ui.horizontal_wrapped(|ui| {
         size_combo(ui, "shape layout size", &mut s.export_size, tr("The size of the pictures exported, pixels a side", "Размер экспортируемых картинок, пикселей по стороне"));
-        ui.checkbox(&mut s.export_over, tr("Over the grid", "Поверх сетки")).on_hover_text(tr("The layout drawn over the UV grid, else on a clear ground", "Развёртка поверх UV-сетки, иначе на прозрачном фоне"));
+        crate::theme::tick(ui, &mut s.export_over, tr("Over the grid", "Поверх сетки")).on_hover_text(tr("The layout drawn over the UV grid, else on a clear ground", "Развёртка поверх UV-сетки, иначе на прозрачном фоне"));
     });
     ui.horizontal_wrapped(|ui| {
         if ui

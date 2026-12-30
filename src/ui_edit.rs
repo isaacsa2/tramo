@@ -1244,9 +1244,10 @@ pub fn road_entry(ctx: &egui::Context, ed: &mut Editor, view: egui::Rect, action
         return;
     }
     let facts = ed.road_plan_facts();
-    egui::Area::new(egui::Id::new("road entry")).fixed_pos(view.left_bottom() + Vec2::new(10.0, -46.0)).order(egui::Order::Foreground).show(ctx, |ui| {
-        egui::Frame::new().fill(pal().overlay).corner_radius(CornerRadius::same(4)).inner_margin(Margin::symmetric(8, 5)).stroke(Stroke::new(1.0, pal().border)).show(ui, |ui| {
-            ui.horizontal(|ui| {
+    egui::Area::new(egui::Id::new("road entry")).pivot(egui::Align2::LEFT_BOTTOM).fixed_pos(view.left_bottom() + Vec2::new(12.0, -10.0)).order(egui::Order::Middle).show(ctx, |ui| {
+        ui.set_max_width(view.width() - 24.0);
+        egui::Frame::new().fill(pal().overlay).corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(8, 5)).stroke(Stroke::new(1.0, pal().border)).show(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
                 let shown = |v: Option<f64>, unit: &str| v.map(|v| format!("{v:.1}{unit}")).unwrap_or_default();
                 let (len, rad, head, rise) = match facts {
                     Some((l, r, h, z)) => (Some(l), Some(r.abs()), Some(h), Some(z)),

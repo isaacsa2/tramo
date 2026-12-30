@@ -388,6 +388,136 @@ impl App {
         !self.prefs.omsi_controls && self.prefs.camera != "map"
     }
 
+    /// A finger on the screen (see `touch`): a click, a brush, or the map moved.
+    pub(super) fn finger(&mut self, el: &ActiveEventLoop, id: WindowId, finger: u64, phase: TouchPhase, at: (f32, f32)) {
+        let acts = match phase {
+            TouchPhase::Started => {
+                let interface = self.gfx.as_ref().is_none_or(|g| over_interface(&g.egui_ctx, self.view, at));
+                if interface && !self.fingers.touch.on_map() {
+                    self.fingers.last = false;
+                }
+                self.fingers.touch.down(finger, at, interface, Instant::now())
+            }
+            TouchPhase::Moved => {
+                let works = self.finger_works();
+                self.fingers.touch.moved(finger, at, works)
+            }
+            TouchPhase::Ended | TouchPhase::Cancelled => self.fingers.touch.up(finger, phase == TouchPhase::Cancelled),
+        };
+        for a in acts {
+            self.finger_act(el, id, a);
+        }
+    }
+
+    /// Whether one finger going over the map works there (a brush) instead of moving it.
+    fn finger_works(&self) -> bool {
+        match self.ed.tool {
+            Tool::Paint => true,
+            Tool::Terrain => self.ed.terrain_mode != crate::editor::TerrainMode::Ramp,
+            Tool::Objects => self.ed.plant_brush,
+            _ => self.ed.grab.is_some() || self.ed.rot_dragging(),
+        }
+    }
+
+    fn finger_act(&mut self, el: &ActiveEventLoop, id: WindowId, a: Act) {
+        match a {
+            Act::Tap(at) => self.fingers.clicks.push_back(Click { at, button: MouseButton::Left, seen: 0 }),
+            Act::Hold(at) => self.fingers.clicks.push_back(Click { at, button: MouseButton::Right, seen: 0 }),
+            Act::Press(at) => {
+                self.finger_hover(el, id, at);
+                self.finger_button(el, id, MouseButton::Left, true);
+            }
+            Act::Drag(at) => self.finger_to(el, id, at),
+            Act::Release => {
+                self.mouse.grab_anchor = None;
+                if self.mouse.left {
+                    self.finger_button(el, id, MouseButton::Left, false);
+                }
+            }
+            Act::Grab(at) => {
+                self.finger_hover(el, id, at);
+                // (near the horizon a finger's width is hundreds of metres: from there the map
+                // goes as fast as its middle does)
+                let eye = self.view_ray().map(|r| r.0);
+                self.mouse.grab_anchor = self.grab_point().filter(|a| eye.is_some_and(|o| (*a - o).length() < self.cam.distance * 2.5));
+            }
+            Act::Pull(at) => {
+                let was = self.mouse.pos;
+                self.finger_to(el, id, at);
+                match (self.mouse.grab_anchor, self.view_ray()) {
+                    (Some(a), Some((o, d))) => self.cam.grab(a, o, d),
+                    _ => self.cam.pan_pixels(at.0 - was.0, at.1 - was.1, self.view.height().max(1.0)),
+                }
+            }
+            Act::Pinch { ratio, turn } => self.cam.pinch(ratio as f64, turn as f64, self.mouse.grab_anchor),
+            Act::Lean(dy) => self.cam.orbit_pixels(0.0, dy),
+        }
+    }
+
+    /// The clicks of fingers whose place a frame has seen by now, and a finger held long
+    /// enough (after each frame).
+    pub(super) fn finger_clicks(&mut self, el: &ActiveEventLoop, id: WindowId) {
+        if let Some(a) = self.fingers.touch.held(Instant::now()) {
+            self.finger_act(el, id, a);
+        }
+        let Some(c) = self.fingers.clicks.front_mut() else { return };
+        let (at, button) = (c.at, c.button);
+        c.seen += 1;
+        match c.seen {
+            1 => self.finger_hover(el, id, at),
+            // (a brush works while the button is down: it has a frame for one dab)
+            3 => self.finger_button(el, id, button, true),
+            4 => {
+                self.finger_button(el, id, button, false);
+                self.fingers.clicks.pop_front();
+            }
+            _ => {}
+        }
+    }
+
+    /// OPENMAPPER_FINGERS=file: fingers as its lines say, one a frame, also those written to it
+    /// while the program runs (`down 1 200 300`, `move 1 200 250`, `up 1 200 250`, `rest`): the way to
+    /// check the gestures where there is no touch screen.
+    pub(super) fn finger_script(&mut self, el: &ActiveEventLoop, id: WindowId) {
+        let Some(file) = std::env::var_os("OPENMAPPER_FINGERS") else { return };
+        let Some(line) = std::fs::read_to_string(file).ok().and_then(|t| t.lines().nth(self.fingers.script).map(str::to_string)) else { return };
+        self.fingers.script += 1;
+        self.last_input = Instant::now();
+        let w: Vec<&str> = line.split_whitespace().collect();
+        let n = |i: usize| w.get(i).and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0);
+        let phase = match w.first() {
+            Some(&"down") => TouchPhase::Started,
+            Some(&"move") => TouchPhase::Moved,
+            Some(&"up") => TouchPhase::Ended,
+            _ => return,
+        };
+        let scale = self.gfx.as_ref().map(|g| g.egui_ctx.pixels_per_point()).unwrap_or(1.0) as f64;
+        self.window_event(el, id, WindowEvent::Touch(winit::event::Touch { device_id: DeviceId::dummy(), phase, location: winit::dpi::PhysicalPosition::new(n(2) * scale, n(3) * scale), force: None, id: n(1) as u64 }));
+    }
+
+    /// The pointer put there, and what lies under it found at once.
+    fn finger_hover(&mut self, el: &ActiveEventLoop, id: WindowId, at: (f32, f32)) {
+        self.finger_to(el, id, at);
+        self.ed.hover_ground_only = true;
+        self.fresh_hover();
+    }
+
+    fn finger_to(&mut self, el: &ActiveEventLoop, id: WindowId, at: (f32, f32)) {
+        let scale = self.gfx.as_ref().map(|g| g.egui_ctx.pixels_per_point()).unwrap_or(1.0);
+        self.finger_event(el, id, WindowEvent::CursorMoved { device_id: DeviceId::dummy(), position: winit::dpi::PhysicalPosition::new((at.0 * scale) as f64, (at.1 * scale) as f64) });
+    }
+
+    fn finger_button(&mut self, el: &ActiveEventLoop, id: WindowId, button: MouseButton, down: bool) {
+        self.mouse.over_ui = false;
+        self.finger_event(el, id, WindowEvent::MouseInput { device_id: DeviceId::dummy(), state: if down { ElementState::Pressed } else { ElementState::Released }, button });
+    }
+
+    fn finger_event(&mut self, el: &ActiveEventLoop, id: WindowId, e: WindowEvent) {
+        self.fingers.feeding = true;
+        self.window_event(el, id, e);
+        self.fingers.feeding = false;
+    }
+
     /// While the view was moving only the ground was followed under the cursor (a city-sized map
     /// cannot be searched every frame): what stands there is looked for now, before a click
     /// takes it.

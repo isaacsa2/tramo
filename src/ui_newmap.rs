@@ -143,7 +143,7 @@ pub fn dialog(ctx: &egui::Context, form: &mut Option<NewMapForm>, roots: Option<
                 });
                 ui.end_row();
                 ui.label(tr("Rail:", "Рельсы:"));
-                ui.checkbox(&mut o.real_rail, tr("trams and trains follow their tracks' switches", "трамваи и поезда идут по стрелкам"));
+                crate::theme::tick(ui, &mut o.real_rail, tr("trams and trains follow their tracks' switches", "трамваи и поезда идут по стрелкам"));
                 ui.end_row();
             });
             ui.add_space(6.0);

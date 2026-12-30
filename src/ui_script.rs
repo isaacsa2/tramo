@@ -838,7 +838,7 @@ impl ScriptsUi {
                     ui.horizontal(|ui| {
                         if kind == Kind::Script {
                             let mut on = f.on;
-                            if ui.checkbox(&mut on, "").on_hover_text(tr("Starts with the map", "Запускается с картой")).changed() {
+                            if crate::theme::tick(ui, &mut on, "").on_hover_text(tr("Starts with the map", "Запускается с картой")).changed() {
                                 if let Err(e) = project.set_on(f.name(), on, friendly) {
                                     this.message = Some((e.to_string(), true));
                                 }

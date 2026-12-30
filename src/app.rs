@@ -7,7 +7,7 @@ use std::time::Instant;
 
 use glam::{DVec2, DVec3};
 use winit::application::ApplicationHandler;
-use winit::event::{ElementState, MouseButton, MouseScrollDelta, WindowEvent};
+use winit::event::{DeviceId, ElementState, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow};
 use crate::controls::{Cmd, Keymap, Preset};
 use winit::keyboard::{Key, KeyCode, NamedKey, PhysicalKey};
@@ -22,6 +22,7 @@ use crate::i18n::{self, tr};
 use crate::install::{self, Prefs, Roots};
 use crate::library::Library;
 use crate::render::Renderer;
+use crate::touch::Act;
 use crate::ui::{self, Action, UiState};
 
 #[path = "app_mesh.rs"]
@@ -63,6 +64,29 @@ struct Mouse {
     look_acc: (f64, f64),
 }
 
+/// The fingers on the map, and what of them waits for its frame: a tap is a click where the
+/// mouse has not been, and what is under it is found in a frame.
+#[derive(Default)]
+struct Fingers {
+    touch: crate::touch::Touch,
+    /// Clicks to do, each once a frame has seen the pointer there.
+    clicks: std::collections::VecDeque<Click>,
+    /// The last input was a finger on the map: the pointer is where it was, over the map.
+    last: bool,
+    /// A finger's mouse events are being handed on (not for the interface: it has the touch).
+    feeding: bool,
+    /// OPENMAPPER_FINGERS: how far that file was read.
+    script: usize,
+}
+
+#[derive(Clone, Copy)]
+struct Click {
+    at: (f32, f32),
+    button: MouseButton,
+    /// Frames since the pointer went there.
+    seen: u8,
+}
+
 #[derive(Default)]
 struct Keys {
     /// The arrow keys: up, left, down, right (they move over the map in any camera style).
@@ -82,6 +106,7 @@ struct Keys {
 
 pub struct App {
     gfx: Option<Gfx>,
+    fingers: Fingers,
     prefs: Prefs,
     roots: Option<Roots>,
     assets: Option<Assets>,
@@ -301,6 +326,7 @@ impl App {
             gamecheck: Default::default(),
             guide: Default::default(),
             collab: Default::default(),
+            fingers: Default::default(),
             updater: crate::updater::Updater::new(),
             snapshot: false,
             snapshot_done: false,
@@ -528,6 +554,13 @@ fn ground_texture_files(roots: &Roots) -> Vec<String> {
     out
 }
 
+/// Whether a point of the window is the interface's: outside the view, or under a window, the
+/// tray or a menu lying over it.
+fn over_interface(ctx: &egui::Context, view: egui::Rect, at: (f32, f32)) -> bool {
+    let at = egui::pos2(at.0, at.1);
+    !view.contains(at) || ctx.layer_id_at(at).is_some_and(|l| l.order != egui::Order::Background)
+}
+
 impl ApplicationHandler for App {
     fn resumed(&mut self, el: &ActiveEventLoop) {
         if self.gfx.is_none() {
@@ -540,16 +573,18 @@ impl ApplicationHandler for App {
         el.set_control_flow(ControlFlow::Poll);
     }
 
-    fn window_event(&mut self, el: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
+    fn window_event(&mut self, el: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
         let Some(g) = self.gfx.as_mut() else { return };
         // (a screenshot run takes no input: keys typed into another window must not reach it)
-        if self.shot.is_some() && matches!(event, WindowEvent::KeyboardInput { .. } | WindowEvent::MouseInput { .. } | WindowEvent::MouseWheel { .. } | WindowEvent::CursorMoved { .. } | WindowEvent::Ime(_)) {
+        if self.shot.is_some() && matches!(event, WindowEvent::KeyboardInput { .. } | WindowEvent::MouseInput { .. } | WindowEvent::MouseWheel { .. } | WindowEvent::CursorMoved { .. } | WindowEvent::Touch(_) | WindowEvent::Ime(_)) {
             return;
         }
         if !matches!(event, WindowEvent::RedrawRequested | WindowEvent::Occluded(_)) {
             self.last_input = Instant::now();
         }
-        let resp = g.egui_state.on_window_event(&g.window, &event);
+        if !self.fingers.feeding {
+            let _ = g.egui_state.on_window_event(&g.window, &event);
+        }
         // (the interface's points, not the window's: the menu scale sets how many pixels one is, and
         // the viewport and the pointer are measured in the same ones)
         let scale = g.egui_ctx.pixels_per_point();
@@ -560,6 +595,12 @@ impl ApplicationHandler for App {
             WindowEvent::Resized(s) => g.gpu.resize(s.width, s.height),
             WindowEvent::RedrawRequested => {
                 self.frame(el);
+                self.finger_clicks(el, id);
+                self.finger_script(el, id);
+            }
+            WindowEvent::Touch(t) => {
+                let at = (t.location.x as f32 / scale, t.location.y as f32 / scale);
+                self.finger(el, id, t.id, t.phase, at);
             }
             WindowEvent::ModifiersChanged(m) => {
                 self.keys.shift = m.state().shift_key();
@@ -623,6 +664,8 @@ impl ApplicationHandler for App {
             }
             WindowEvent::CursorMoved { position, .. } => {
                 let p = (position.x as f32 / scale, position.y as f32 / scale);
+                self.fingers.last = self.fingers.feeding;
+                self.ui.easy.fingers = self.fingers.feeding;
                 let (dx, dy) = (p.0 - self.mouse.pos.0, p.1 - self.mouse.pos.1);
                 self.mouse.pos = p;
                 self.mouse.moved = true;
@@ -669,12 +712,19 @@ impl ApplicationHandler for App {
             WindowEvent::MouseInput { state, button, .. } => {
                 let pressed = state == ElementState::Pressed;
                 // (the 3D view is an egui panel too, so egui calls every click its own: whether
-                // the mouse is over the view is what counts)
-                let _ = resp.consumed;
+                // the mouse is over the view is what counts. The last frame said so for where the
+                // pointer was then; moved since, on to a panel or off one, it is asked anew, or on
+                // a slow computer the click would go through the panel to the map)
+                if pressed && self.mouse.moved && !self.fingers.feeding {
+                    self.mouse.over_ui = over_interface(&g.egui_ctx, self.view, self.mouse.pos);
+                }
                 let over_ui = self.mouse.over_ui;
                 match button {
                     MouseButton::Left => {
                         if pressed && !over_ui {
+                            // (moved since the last frame: what is under the pointer now, not
+                            // what was under it then)
+                            self.ed.hover_ground_only |= self.mouse.moved;
                             self.fresh_hover();
                         }
                         if (!pressed && self.cj.finish_node(&mut self.ed, &self.cam, self.view, self.mouse.pos, self.roots.as_ref(), self.assets.as_mut()))
@@ -827,6 +877,7 @@ impl ApplicationHandler for App {
                             // (the crossing editor holds the map: no right-click menu of it,
                             // and nothing of the map is picked by one)
                             if self.mouse.right_moved < 5.0 {
+                                self.ed.hover_ground_only |= self.mouse.moved;
                                 self.fresh_hover();
                             }
                             let menu = !self.crossing_holds() && self.mouse.right_moved < 5.0 && self.ed.right_click();

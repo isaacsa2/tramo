@@ -552,7 +552,7 @@ impl Editor {
         let Some(c) = self.cursor else { return };
         if self.road_start.is_none() {
             // a road started from another one goes on with its type
-            if self.inherit_type && !self.drawing_paths() {
+            if self.inherit_type && !self.picked_stays && !self.drawing_paths() {
                 if let (Some(_), Some(f)) = (self.road_snap, self.road_snap_file.clone()) {
                     if lib.find(&f).is_some() && assets.spline(&f).is_some() {
                         self.road_type = Some(f);

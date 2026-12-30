@@ -49,7 +49,7 @@ impl CrossingPaths {
                 });
                 ui.horizontal(|ui| {
                     let mut on = sheet.crossing.has_cycle();
-                    if ui.checkbox(&mut on, tr("Cycle", "Цикл")).on_hover_text(tr("`[traffic_lights_group]`: the seconds of one run. Unset, the longest light's phases add up to it", "`[traffic_lights_group]`: секунды одного круга. Если не задан: сумма фаз самой длинной программы")).changed() {
+                    if crate::theme::tick(ui, &mut on, tr("Cycle", "Цикл")).on_hover_text(tr("`[traffic_lights_group]`: the seconds of one run. Unset, the longest light's phases add up to it", "`[traffic_lights_group]`: секунды одного круга. Если не задан: сумма фаз самой длинной программы")).changed() {
                         sheet.crossing.cycle = if on { Some(sheet.crossing.phases_sum().max(1.0)) } else { None };
                     }
                     let len = sheet.crossing.cycle_len();
@@ -118,7 +118,7 @@ impl CrossingPaths {
                         ui.label(RichText::new(tr("Duration", "Длительность")).small().color(pal().text_dim));
                         ui.add(egui::DragValue::new(&mut sheet.crossing.lights[i].phases[p].duration).speed(0.2).range(0.0..=900.0).suffix(" s"));
                         ui.separator();
-                        if ui.checkbox(&mut on, tr("Detector", "Мелдер")).on_hover_text(tr("`[approachdist]`: how far before the stop line a vehicle registers a request", "`[approachdist]`: за сколько метров до стоп-линии машина запрашивает")).changed() {
+                        if crate::theme::tick(ui, &mut on, tr("Detector", "Мелдер")).on_hover_text(tr("`[approachdist]`: how far before the stop line a vehicle registers a request", "`[approachdist]`: за сколько метров до стоп-линии машина запрашивает")).changed() {
                             det = if on { Some(det.unwrap_or(10.0).max(0.0)) } else { None };
                         }
                         if let Some(d) = det.as_mut() {

@@ -93,6 +93,10 @@ enum Lay {
 
 #[derive(Default)]
 pub struct Easy {
+    /// Where the map ends and the tray (or the dock) begins; none in the Advanced mode.
+    pub tray_top: Option<f32>,
+    /// The map is worked with fingers now, not with a mouse.
+    pub fingers: bool,
     pub tab: Tab,
     /// The narrower choice under a tab (the chips), a number for each.
     chip: HashMap<Tab, usize>,
@@ -417,13 +421,13 @@ pub(super) struct Shelf<'a> {
     pub wanted_swatches: &'a mut Vec<String>,
 }
 
-fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed: &mut Editor, shelf: &mut Shelf, actions: &mut Vec<Action>) {
+fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed: &mut Editor, shelf: &mut Shelf, actions: &mut Vec<Action>) -> Option<f32> {
     let tab = st.easy.tab;
     if matches!(tab, Tab::Select | Tab::Bulldozer) {
-        return;
+        return None;
     }
     let width = (view.width() - 24.0).min(1080.0) - 16.0;
-    egui::Area::new(Id::new("easy tray")).order(egui::Order::Middle).pivot(egui::Align2::CENTER_BOTTOM).fixed_pos(egui::pos2(view.center().x, above - 8.0)).show(ctx, |ui| {
+    let r = egui::Area::new(Id::new("easy tray")).order(egui::Order::Middle).pivot(egui::Align2::CENTER_BOTTOM).fixed_pos(egui::pos2(view.center().x, above - 8.0)).show(ctx, |ui| {
         card_frame().show(ui, |ui| {
             match tab {
                 Tab::Ground | Tab::Water | Tab::Land => ui.set_max_width(width),
@@ -493,6 +497,7 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
             }
         });
     });
+    Some(r.response.rect.top())
 }
 
 /// A row of choices: scrolled sideways where the window is too narrow for all of them.
@@ -736,19 +741,20 @@ fn what_now(st: &UiState, ed: &Editor) -> &'static str {
         },
         Tab::Roads if ed.roundabout => tr("Click the middle of the roundabout, then how big it is", "Щёлкните центр кольца, затем его размер"),
         Tab::Roads if ed.bus_pocket => tr("Click the side of a road: the bay and its stop are built there", "Щёлкните край дороги: там построятся карман и остановка"),
+        Tab::Roads if ed.road_start_active() && st.easy.fingers => tr("Tap where it ends. Hold a finger on the map to stop", "Коснитесь, где она кончается. Задержите палец на карте, чтобы закончить"),
         Tab::Roads if ed.road_start_active() => tr("Click where it ends. Shift: straight. Right-click: stop", "Щёлкните, где она кончается. Shift: прямо. Правый клик: стоп"),
         Tab::Roads => tr("Click where the road starts", "Щёлкните, где начинается дорога"),
         Tab::Buildings if pick => tr("Choose a building below", "Выберите здание внизу"),
         Tab::Nature if pick => tr("Choose a tree below", "Выберите дерево внизу"),
         Tab::Stops if pick => tr("Choose what to place below", "Выберите внизу, что поставить"),
-        Tab::Nature if ed.plant_brush => tr("Hold the button and paint the trees", "Держите кнопку и рисуйте деревья"),
+        Tab::Nature if ed.plant_brush => tr("Drag over the ground to plant the trees", "Ведите по земле, чтобы посадить деревья"),
         Tab::Buildings | Tab::Nature | Tab::Stops => tr("Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it", "Щёлкните, куда поставить: повернётся к дороге само. Колесо с Ctrl поворачивает"),
         Tab::Ground if ed.terrain_mode == TerrainMode::Ramp => tr("Click where the slope starts, then where it ends", "Щёлкните, где уклон начинается, затем где кончается"),
-        Tab::Ground => tr("Hold the button and move over the ground", "Держите кнопку и ведите по земле"),
+        Tab::Ground => tr("Drag over the ground to shape it", "Ведите по земле, чтобы изменить её"),
         Tab::Water if ed.water_shape == WaterShape::Lake => tr("Click the shore round, and the first point again to fill it", "Обойдите берег щелчками и вернитесь к первой точке, чтобы наполнить"),
         Tab::Water if ed.water_shape == WaterShape::River => tr("Click along the river, and the last point again to dig it", "Щёлкайте вдоль реки, а последнюю точку ещё раз, чтобы вырыть"),
-        Tab::Water => tr("Hold the button and dig the water's bed", "Держите кнопку и ройте дно"),
-        Tab::Paint => tr("Hold the button and paint the ground", "Держите кнопку и красьте землю"),
+        Tab::Water => tr("Drag over the ground to dig the water's bed", "Ведите по земле, чтобы вырыть дно"),
+        Tab::Paint => tr("Drag over the ground to paint it", "Ведите по земле, чтобы покрасить её"),
         Tab::Land => tr("Click an empty square beside the map", "Щёлкните пустой квадрат рядом с картой"),
         Tab::Bulldozer => tr("Click what is to go. A road goes up to the next junction", "Щёлкните, что убрать. Дорога убирается до ближайшего перекрёстка"),
     }
@@ -825,7 +831,7 @@ pub(super) fn screen(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, f: 
     let ctx = root.ctx().clone();
     if view.0.is_positive() {
         let above = dock(&ctx, view.0, st, ed);
-        tray(&ctx, view.0, above, st, ed, &mut shelf, actions);
+        st.easy.tray_top = Some(tray(&ctx, view.0, above, st, ed, &mut shelf, actions).unwrap_or(above));
         hint(&ctx, view.0, st, ed);
         selection_card(&ctx, view.0, st, ed, &mut shelf, actions);
         if status.loading > 0 || shelf.lib.scanning {

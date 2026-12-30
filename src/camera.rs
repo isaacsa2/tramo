@@ -364,6 +364,20 @@ impl Camera {
     }
 
     /// Dolly towards the pivot (the wheel, Alt + right drag), at once.
+    /// Two fingers on the map: `ratio` farther apart brings it that much nearer round `about`,
+    /// and the map turns with them (degrees). At once: it is held under the fingers.
+    pub fn pinch(&mut self, ratio: f64, turn: f64, about: Option<DVec3>) {
+        let old = self.distance;
+        self.distance = (self.distance / ratio.max(0.05)).clamp(1.0, 8000.0);
+        if let Some(p) = about {
+            self.target += (p - self.target) * (1.0 - self.distance / old);
+        }
+        if !self.plan {
+            self.yaw -= turn;
+        }
+        self.snap();
+    }
+
     pub fn dolly(&mut self, steps: f32) {
         let steps = self.zoom_steps(steps);
         self.distance = (self.distance * (0.85f64).powf(steps as f64)).clamp(0.5, 8000.0);

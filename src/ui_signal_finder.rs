@@ -284,7 +284,7 @@ impl Finder {
                 }
                 prop_row(ui, tr("Speed limit", "Ограничение"), |ui| {
                     let mut on = self.speed.is_some();
-                    if ui.checkbox(&mut on, "").changed() {
+                    if crate::theme::tick(ui, &mut on, "").changed() {
                         self.speed = on.then_some(40.0);
                     }
                     if let Some(v) = &mut self.speed {

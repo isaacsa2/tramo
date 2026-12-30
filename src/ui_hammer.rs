@@ -90,7 +90,7 @@ impl HammerUi {
                 ui.end_row();
                 ui.label(tr("Along the road", "Вдоль дороги"));
                 ui.horizontal(|ui| {
-                    ui.checkbox(&mut self.along, "").on_hover_text(tr("The copies follow a road and turn as it does: the selected road (it is not copied), else the nearest one", "Копии идут вдоль дороги и поворачивают вместе с ней: выделенная дорога (она не копируется), иначе ближайшая"));
+                    crate::theme::tick(ui, &mut self.along, "").on_hover_text(tr("The copies follow a road and turn as it does: the selected road (it is not copied), else the nearest one", "Копии идут вдоль дороги и поворачивают вместе с ней: выделенная дорога (она не копируется), иначе ближайшая"));
                     ui.add_enabled(self.along, egui::DragValue::new(&mut self.spacing).speed(0.1).range(0.5..=1000.0).prefix(tr("every ", "каждые ")).suffix(" m"));
                 });
                 ui.end_row();
@@ -251,7 +251,7 @@ fn cordon_entries(ui: &mut egui::Ui, ed: &mut Editor) {
     let c = &mut ed.hammer.cordon;
     let has = c.has_box();
     let mut on = c.on;
-    if ui.add_enabled(has, egui::Checkbox::new(&mut on, tr("Cordon on", "Кордон включён"))).on_disabled_hover_text(tr("Draw a cordon box first", "Сначала нарисуйте рамку кордона")).changed() {
+    if crate::theme::tick_box(ui, has, egui::Checkbox::new(&mut on, tr("Cordon on", "Кордон включён"))).on_disabled_hover_text(tr("Draw a cordon box first", "Сначала нарисуйте рамку кордона")).changed() {
         c.on = on;
     }
     if item(ui, Icon::Fit, tr("Draw a cordon box", "Нарисовать рамку кордона"), "", ed.doc.is_some(), tr("Click two corners on the map, or drag from one to the other", "Кликните два угла на карте или протяните от одного к другому")) {

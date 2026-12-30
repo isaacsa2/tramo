@@ -437,7 +437,7 @@ impl LidarUi {
             ui.end_row();
         });
         let classified = self.infos.iter().any(|i| i.classified());
-        ui.add_enabled(classified, egui::Checkbox::new(&mut self.opts.ground_only, tr("Ground points only (class 2)", "Только точки земли (класс 2)")));
+        crate::theme::tick_box(ui, classified, egui::Checkbox::new(&mut self.opts.ground_only, tr("Ground points only (class 2)", "Только точки земли (класс 2)")));
         ui.label(RichText::new(tr("Roads and objects keep their heights: best done before building. The fine surface is kept with the map for the road types' fit.", "Дороги и объекты остаются на своей высоте: лучше делать до строительства. Подробная поверхность хранится с картой для подбора типов дорог.")).small().color(pal().text_dim));
         ui.horizontal(|ui| {
             if ui.button(icons::labelled(Icon::Terrain, tr("Import", "Импортировать"))).clicked() {

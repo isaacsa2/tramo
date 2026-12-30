@@ -108,6 +108,7 @@ mod shape_fit;
 mod signals;
 mod signal_route_finder;
 mod parking_check;
+mod touch;
 mod rail_check;
 mod tile_revert;
 mod contours;

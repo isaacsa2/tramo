@@ -318,7 +318,7 @@ fn termini(ui: &mut egui::Ui, h: &mut Hof, f: &str) {
                 ui.label(tr("Name", "Название"));
                 ui.add(egui::TextEdit::singleline(&mut t.ident).desired_width(200.0)).on_hover_text(tr("As a trip's terminus is named in the timetable: the stop where everybody gets off", "Как названа конечная рейса в расписании: остановка, где все выходят"));
             });
-            ui.checkbox(&mut t.all_exit, tr("Nobody gets on (service trip, empty sign)", "Без посадки (служебный рейс, пустой указатель)"));
+            crate::theme::tick(ui, &mut t.all_exit, tr("Nobody gets on (service trip, empty sign)", "Без посадки (служебный рейс, пустой указатель)"));
             texts(ui, ("hof terminus texts", k), &mut t.strings, hof::terminus_label);
             if ui.button(icons::labelled(Icon::Delete, tr("Delete destination", "Удалить конечную"))).clicked() {
                 remove = Some(k);

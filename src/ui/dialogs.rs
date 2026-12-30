@@ -210,7 +210,7 @@ pub(super) fn settings_general(ui: &mut egui::Ui, prefs: &Prefs, actions: &mut V
         actions.push(Action::SetCamera("map".into()));
     }
     let mut omsi = prefs.omsi_controls;
-    if ui.checkbox(&mut omsi, tr("OMSI 2's editor: mouse and keys", "Редактор OMSI 2: мышь и клавиши")).clicked() {
+    if crate::theme::tick(ui, &mut omsi, tr("OMSI 2's editor: mouse and keys", "Редактор OMSI 2: мышь и клавиши")).clicked() {
         actions.push(Action::SetOmsiControls(omsi));
     }
     ui.add_space(8.0);
@@ -229,7 +229,7 @@ pub(super) fn settings_general(ui: &mut egui::Ui, prefs: &Prefs, actions: &mut V
     ui.add_space(8.0);
     ui.label(RichText::new(tr("Big maps", "Большие карты")).strong().color(pal().accent));
     let mut streaming = prefs.tile_streaming == Some(true);
-    if ui.checkbox(&mut streaming, tr("Load a part of the tiles at a time (like OMSI 2's editor)", "Загружать часть тайлов (как в редакторе OMSI 2)")).clicked() {
+    if crate::theme::tick(ui, &mut streaming, tr("Load a part of the tiles at a time (like OMSI 2's editor)", "Загружать часть тайлов (как в редакторе OMSI 2)")).clicked() {
         actions.push(Action::SetTileStreaming(streaming));
     }
     let now = if prefs.stream_tiles == 0 { 100 } else { prefs.stream_tiles };
@@ -288,10 +288,10 @@ pub(super) fn camera_tuning(ui: &mut egui::Ui, prefs: &Prefs, actions: &mut Vec<
         row(ui, tr("Panning", "Сдвиг вида"), tr("Sensitivity of the middle button and of dragging the map", "Чувствительность средней кнопки и перетаскивания карты"), egui::Slider::new(&mut t.pan, 0.1..=3.0).logarithmic(true).suffix("×"));
         row(ui, tr("Zoom (wheel)", "Приближение (колесо)"), tr("How far one wheel step goes", "Как далеко уходит один щелчок колеса"), egui::Slider::new(&mut t.zoom, 0.1..=3.0).logarithmic(true).suffix("×"));
     });
-    changed |= ui.checkbox(&mut t.invert_look_y, tr("Invert looking up and down", "Инвертировать взгляд вверх-вниз")).changed();
-    changed |= ui.checkbox(&mut t.invert_orbit_y, tr("Invert orbiting up and down", "Инвертировать вращение вверх-вниз")).changed();
-    changed |= ui.checkbox(&mut t.invert_wheel, tr("Invert the wheel", "Инвертировать колесо")).changed();
-    changed |= ui.checkbox(&mut t.accelerate, tr("Flying builds up speed the longer the keys are held", "Полёт разгоняется, пока клавиши зажаты")).changed();
+    changed |= crate::theme::tick(ui, &mut t.invert_look_y, tr("Invert looking up and down", "Инвертировать взгляд вверх-вниз")).changed();
+    changed |= crate::theme::tick(ui, &mut t.invert_orbit_y, tr("Invert orbiting up and down", "Инвертировать вращение вверх-вниз")).changed();
+    changed |= crate::theme::tick(ui, &mut t.invert_wheel, tr("Invert the wheel", "Инвертировать колесо")).changed();
+    changed |= crate::theme::tick(ui, &mut t.accelerate, tr("Flying builds up speed the longer the keys are held", "Полёт разгоняется, пока клавиши зажаты")).changed();
     if changed {
         actions.push(Action::SetCamTune(t));
     }

@@ -471,7 +471,7 @@ impl Toolbox {
                         ui.label(RichText::new(f).small().monospace());
                     }
                 });
-                ui.checkbox(&mut p.leave_out_missing, tr("Leave out what uses them", "Не ставить то, что их использует")).on_hover_text(tr("Otherwise they go into the map all the same, shown as markers, and appear once the files are installed", "Иначе они попадут на карту всё равно, показанные маркерами, и появятся, когда файлы будут установлены"));
+                crate::theme::tick(ui, &mut p.leave_out_missing, tr("Leave out what uses them", "Не ставить то, что их использует")).on_hover_text(tr("Otherwise they go into the map all the same, shown as markers, and appear once the files are installed", "Иначе они попадут на карту всё равно, показанные маркерами, и появятся, когда файлы будут установлены"));
             }
         });
     }

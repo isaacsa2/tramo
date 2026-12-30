@@ -8,7 +8,7 @@ impl App {
     /// What the event loop paces the frames by (`crate::pace`).
     pub(super) fn what_goes_on(&mut self) -> crate::pace::Now {
         let k = &self.keys;
-        let held = k.w || k.a || k.s || k.d || k.q || k.e || k.arrows.iter().any(|a| *a) || self.mouse.left || self.mouse.right || self.mouse.middle;
+        let held = k.w || k.a || k.s || k.d || k.q || k.e || k.arrows.iter().any(|a| *a) || self.mouse.left || self.mouse.right || self.mouse.middle || self.fingers.touch.on_map() || !self.fingers.clicks.is_empty();
         let moving = held || self.save_flight.is_some() || self.cam.is_moving();
         let loading = self.lib.scanning || self.assets.as_ref().is_some_and(|a| a.pending > 0) || self.gfx.as_ref().is_some_and(|g| g.renderer.building()) || self.geo.busy() || self.ui.check.running();
         if moving || loading {
@@ -56,6 +56,12 @@ impl App {
         // alone, so a press there only picks, as it does in those editors)
         self.ed.press_drags = Preset::of(&self.prefs.keys_set, self.prefs.omsi_controls) == Preset::Mapper;
         self.collab.tick(&mut self.ed, self.roots.as_ref());
+        let written = self.collab.take_written();
+        if !written.is_empty() {
+            crate::hot::own_change();
+            let written: Vec<(PathBuf, bool)> = written.into_iter().map(|p| (p, true)).collect();
+            self.reload_changed(Some(&written));
+        }
         if let Some(at) = self.collab.go_to.take() {
             self.cam.jump_to(at, 120.0);
         }
@@ -391,7 +397,11 @@ impl App {
             crate::ui_vcs::paint(&ctx, &self.ui.vcs, &self.ed, &self.cam, self.view);
             crate::collab::presence::paint(&ctx, &self.collab, &self.ed, &self.cam, self.view);
             crate::ui_menu::show(&ctx, &mut self.ui.view_menu, &mut crate::ctx_menu::Run { ed: &mut self.ed, lib: &self.lib, assets: self.assets.as_mut(), cam: Some(&mut self.cam), actions: &mut actions, clipboard: None }, &self.ui.recent_assets);
-            crate::ui_edit::road_entry(&ctx, &mut self.ed, self.view, &mut actions);
+            let mut free = self.view;
+            if let Some(y) = self.ui.easy.tray_top {
+                free.max.y = y.max(free.min.y + 1.0);
+            }
+            crate::ui_edit::road_entry(&ctx, &mut self.ed, free, &mut actions);
             if self.ed.doc.is_some() {
                 if let Some(doc) = self.ed.doc.as_ref() {
                     if let Some(req) = self.drive.window(&ctx, doc, self.roots.as_ref(), &mut self.prefs.drive) {
@@ -473,8 +483,15 @@ impl App {
         match view {
             Some((rect, hovered)) => {
                 self.view = rect;
+                // (a finger that is lifted leaves the interface no pointer: it stays where it was)
+                let hovered = hovered || self.fingers.last;
                 // (a preset dragged out of the toolbox: the view follows the pointer under it)
+                let was_over = self.mouse.over_ui;
                 self.mouse.over_ui = !hovered || (g.egui_ctx.egui_is_using_pointer() && !self.ui.groups.dragging() && self.ed.traffic_rules.dragging.is_none());
+                // (come from a panel on to the map, and at rest there: the move was looked at while
+                // the pointer still counted as the panel's, and the cursor stayed where it was
+                // before; the next click built at that old place)
+                self.mouse.moved |= was_over && !self.mouse.over_ui;
             }
             None => {
                 self.view = egui::Rect::NOTHING;

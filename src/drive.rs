@@ -284,7 +284,7 @@ impl Drive {
                 ui.end_row();
 
                 ui.label("");
-                ui.checkbox(&mut settings.passengers, tr("Passengers at the stops", "Пассажиры на остановках"));
+                crate::theme::tick(ui, &mut settings.passengers, tr("Passengers at the stops", "Пассажиры на остановках"));
                 ui.end_row();
             });
             ui.add_space(8.0);

@@ -155,7 +155,7 @@ impl MapgenUi {
                 // roads
                 ui.label(egui::RichText::new(tr("Roads", "Дороги")).strong());
                 ui.vertical(|ui| {
-                    ui.checkbox(&mut o.roads, tr("Roads and junctions", "Дороги и перекрёстки"));
+                    crate::theme::tick(ui, &mut o.roads, tr("Roads and junctions", "Дороги и перекрёстки"));
                     ui.add_enabled_ui(o.roads, |ui| {
                         // which roads: by their kind, or the ones the buses run on
                         ui.horizontal(|ui| {
@@ -181,7 +181,7 @@ impl MapgenUi {
                                         ui.horizontal_wrapped(|ui| {
                                             for l in &lines {
                                                 let mut on = o.bus_lines.iter().any(|x| x == l);
-                                                if ui.checkbox(&mut on, l).changed() {
+                                                if crate::theme::tick(ui, &mut on, l).changed() {
                                                     if on {
                                                         o.bus_lines.push(l.clone());
                                                     } else {
@@ -195,40 +195,40 @@ impl MapgenUi {
                             }
                         } else {
                             ui.horizontal_wrapped(|ui| {
-                                ui.checkbox(&mut o.main_roads, tr("Main", "Главные")).on_hover_text(tr("Motorways, trunk, primary and secondary roads", "Магистрали, первичные и вторичные дороги"));
-                                ui.checkbox(&mut o.minor_roads, tr("Tertiary", "Третичные")).on_hover_text(tr("Tertiary and unclassified roads", "Третичные и неклассифицированные дороги"));
-                                ui.checkbox(&mut o.residential, tr("Residential", "Жилые улицы")).on_hover_text(tr("Residential and living streets", "Жилые улицы и жилые зоны"));
-                                ui.checkbox(&mut o.service_roads, tr("Service", "Служебные")).on_hover_text(tr("Yards, car parks' ways in, depots", "Дворы, въезды на парковки, депо"));
+                                crate::theme::tick(ui, &mut o.main_roads, tr("Main", "Главные")).on_hover_text(tr("Motorways, trunk, primary and secondary roads", "Магистрали, первичные и вторичные дороги"));
+                                crate::theme::tick(ui, &mut o.minor_roads, tr("Tertiary", "Третичные")).on_hover_text(tr("Tertiary and unclassified roads", "Третичные и неклассифицированные дороги"));
+                                crate::theme::tick(ui, &mut o.residential, tr("Residential", "Жилые улицы")).on_hover_text(tr("Residential and living streets", "Жилые улицы и жилые зоны"));
+                                crate::theme::tick(ui, &mut o.service_roads, tr("Service", "Служебные")).on_hover_text(tr("Yards, car parks' ways in, depots", "Дворы, въезды на парковки, депо"));
                             });
                         }
-                        ui.checkbox(&mut o.paths, tr("Footpaths and cycleways", "Пешеходные и велодорожки"));
-                        ui.checkbox(&mut o.crossings, tr("Zebra crossings", "Пешеходные переходы"));
-                        ui.checkbox(&mut o.tracks, tr("Railways and tram tracks", "Железные дороги и трамвайные пути")).on_hover_text(tr("Laid as single splines, without switches or junctions: a start to finish by hand", "Кладутся отдельными сплайнами, без стрелок и узлов: заготовка для ручной доводки"));
+                        crate::theme::tick(ui, &mut o.paths, tr("Footpaths and cycleways", "Пешеходные и велодорожки"));
+                        crate::theme::tick(ui, &mut o.crossings, tr("Zebra crossings", "Пешеходные переходы"));
+                        crate::theme::tick(ui, &mut o.tracks, tr("Railways and tram tracks", "Железные дороги и трамвайные пути")).on_hover_text(tr("Laid as single splines, without switches or junctions: a start to finish by hand", "Кладутся отдельными сплайнами, без стрелок и узлов: заготовка для ручной доводки"));
                     });
                 });
                 ui.end_row();
                 // the street
                 ui.label(egui::RichText::new(tr("Street", "Улица")).strong());
                 ui.vertical(|ui| {
-                    ui.checkbox(&mut o.lamps, tr("Street lamps", "Фонари")).on_hover_text(tr("Along every street at its kerb, both sides of wide and divided ones; OSM's own lamps where a street has them. Without a lamp model in the installation, Tramo's own lamp that lights up at night", "Вдоль каждой улицы у бордюра, на широких и разделённых — с обеих сторон; где в OSM есть свои фонари — по ним. Если в установке нет модели фонаря, ставится свой фонарь Tramo, который светит ночью"));
-                    ui.checkbox(&mut o.furniture, tr("Benches, bins, hydrants, bollards, post boxes", "Скамейки, урны, гидранты, столбики, почтовые ящики")).on_hover_text(tr("Where OSM has them, turned to the street; each with a fitting model of the installation", "Там, где они есть в OSM, повёрнутые к улице; для каждого — подходящая модель установки"));
-                    ui.checkbox(&mut o.barriers, tr("Fences and walls", "Заборы и стены")).on_hover_text(tr("Where OSM draws them, with the installation's fence and wall splines; cut where they would cross a road", "Там, где они нарисованы в OSM, сплайнами заборов и стен из установки; обрезаются там, где пересекли бы дорогу"));
-                    ui.checkbox(&mut o.stops, tr("Bus and tram stops", "Автобусные и трамвайные остановки"));
+                    crate::theme::tick(ui, &mut o.lamps, tr("Street lamps", "Фонари")).on_hover_text(tr("Along every street at its kerb, both sides of wide and divided ones; OSM's own lamps where a street has them. Without a lamp model in the installation, Tramo's own lamp that lights up at night", "Вдоль каждой улицы у бордюра, на широких и разделённых — с обеих сторон; где в OSM есть свои фонари — по ним. Если в установке нет модели фонаря, ставится свой фонарь Tramo, который светит ночью"));
+                    crate::theme::tick(ui, &mut o.furniture, tr("Benches, bins, hydrants, bollards, post boxes", "Скамейки, урны, гидранты, столбики, почтовые ящики")).on_hover_text(tr("Where OSM has them, turned to the street; each with a fitting model of the installation", "Там, где они есть в OSM, повёрнутые к улице; для каждого — подходящая модель установки"));
+                    crate::theme::tick(ui, &mut o.barriers, tr("Fences and walls", "Заборы и стены")).on_hover_text(tr("Where OSM draws them, with the installation's fence and wall splines; cut where they would cross a road", "Там, где они нарисованы в OSM, сплайнами заборов и стен из установки; обрезаются там, где пересекли бы дорогу"));
+                    crate::theme::tick(ui, &mut o.stops, tr("Bus and tram stops", "Автобусные и трамвайные остановки"));
                 });
                 ui.end_row();
                 // buildings
                 ui.label(egui::RichText::new(tr("Buildings", "Здания")).strong());
                 ui.vertical(|ui| {
-                    ui.checkbox(&mut o.buildings, tr("Buildings from OSM footprints (with their parts)", "Здания по контурам OSM (с частями)"));
+                    crate::theme::tick(ui, &mut o.buildings, tr("Buildings from OSM footprints (with their parts)", "Здания по контурам OSM (с частями)"));
                     ui.add_enabled_ui(o.buildings, |ui| {
                         let mut installed = o.model_fit > 0.0;
-                        if ui.checkbox(&mut installed, format!("OMSI · {}", tr("library models where they fit", "модели библиотеки, где подходят"))).changed() {
+                        if crate::theme::tick(ui, &mut installed, format!("OMSI · {}", tr("library models where they fit", "модели библиотеки, где подходят"))).changed() {
                             o.model_fit = if installed { 0.55 } else { 0.0 };
                             if !installed { o.make_buildings = true; }
                         }
                         if installed {
                             ui.add(egui::Slider::new(&mut o.model_fit, 0.05..=1.0)).on_hover_text(tr("0: every building made from its footprint. Higher: a model of the installation is put where its size fits the footprint this well", "0 — все здания строятся по контурам. Больше — где модель установки подходит по размеру настолько, ставится она"));
-                            ui.checkbox(&mut o.make_buildings, tr("Make 3D buildings (heights, roof shapes)", "Строить 3D-здания (высоты, формы крыш)"));
+                            crate::theme::tick(ui, &mut o.make_buildings, tr("Make 3D buildings (heights, roof shapes)", "Строить 3D-здания (высоты, формы крыш)"));
                         } else {
                             o.make_buildings = true;
                         }
@@ -238,20 +238,20 @@ impl MapgenUi {
                 // nature
                 ui.label(egui::RichText::new(tr("Nature", "Природа")).strong());
                 ui.vertical(|ui| {
-                    ui.checkbox(&mut o.vegetation, tr("Woods, parks, tree rows, hedges", "Леса, парки, ряды деревьев, живые изгороди"));
+                    crate::theme::tick(ui, &mut o.vegetation, tr("Woods, parks, tree rows, hedges", "Леса, парки, ряды деревьев, живые изгороди"));
                     ui.add_enabled(o.vegetation, egui::Slider::new(&mut o.forest_density, 50.0..=1200.0).text(tr("trees a hectare in woods", "деревьев на гектар в лесу"))).on_hover_text(tr("Where LiDAR does not show the crowns themselves", "Там, где LiDAR не показывает сами кроны"));
-                    ui.checkbox(&mut o.street_trees, tr("Trees along residential streets", "Деревья вдоль жилых улиц")).on_hover_text(tr("In the verge behind the sidewalk, where there is room before the houses", "На газоне за тротуаром, где до домов есть место"));
-                    ui.checkbox(&mut o.ground, tr("Paint the ground by land use", "Красить землю по землепользованию")).on_hover_text(tr("Grass in parks and lawns, forest floor in woods, fields, sand, gravel by railways: with the installation's ground textures, each on its own layer", "Трава в парках и на газонах, лесная подстилка в лесах, поля, песок, щебень у путей — текстурами земли из установки, каждая на своём слое"));
-                    ui.checkbox(&mut o.water, tr("Water", "Вода"));
+                    crate::theme::tick(ui, &mut o.street_trees, tr("Trees along residential streets", "Деревья вдоль жилых улиц")).on_hover_text(tr("In the verge behind the sidewalk, where there is room before the houses", "На газоне за тротуаром, где до домов есть место"));
+                    crate::theme::tick(ui, &mut o.ground, tr("Paint the ground by land use", "Красить землю по землепользованию")).on_hover_text(tr("Grass in parks and lawns, forest floor in woods, fields, sand, gravel by railways: with the installation's ground textures, each on its own layer", "Трава в парках и на газонах, лесная подстилка в лесах, поля, песок, щебень у путей — текстурами земли из установки, каждая на своём слое"));
+                    crate::theme::tick(ui, &mut o.water, tr("Water", "Вода"));
                 });
                 ui.end_row();
                 // the ground
                 ui.label(egui::RichText::new(tr("Terrain", "Рельеф")).strong());
-                ui.add_enabled(has_lidar, egui::Checkbox::new(&mut o.terrain, tr("Ground from LiDAR", "Рельеф по LiDAR"))).on_disabled_hover_text(tr("The map has no LiDAR surface (Map → LiDAR…)", "У карты нет поверхности LiDAR (Карта → LiDAR…)"));
+                crate::theme::tick_box(ui, has_lidar, egui::Checkbox::new(&mut o.terrain, tr("Ground from LiDAR", "Рельеф по LiDAR"))).on_disabled_hover_text(tr("The map has no LiDAR surface (Map → LiDAR…)", "У карты нет поверхности LiDAR (Карта → LiDAR…)"));
                 ui.end_row();
             });
             ui.collapsing(tr("More", "Ещё"), |ui| {
-                ui.checkbox(&mut o.left_hand, tr("Left-hand traffic", "Левостороннее движение"));
+                crate::theme::tick(ui, &mut o.left_hand, tr("Left-hand traffic", "Левостороннее движение"));
                 ui.add(egui::DragValue::new(&mut o.seed).prefix(tr("Variation ", "Вариант "))).on_hover_text(tr("The same variation gives the same map every time; another one picks other models and turns", "Один и тот же вариант даёт одну и ту же карту; другой — другие модели и повороты"));
             });
             if format!("{:?}", self.opt) != before {

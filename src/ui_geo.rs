@@ -1740,7 +1740,7 @@ impl GeoUi {
                     let t = self.file.tile_mut(*k);
                     let mut c = false;
                     ui.label(format!("{}, {}", k.0, k.1));
-                    c |= ui.checkbox(&mut t.visible, "").changed();
+                    c |= crate::theme::tick(ui, &mut t.visible, "").changed();
                     c |= ui.add(egui::Slider::new(&mut t.opacity, 0.0..=1.0).show_value(false)).changed();
                     ui.label(RichText::new(what).small().color(pal().text_dim));
                     ui.end_row();
@@ -1920,8 +1920,8 @@ impl GeoUi {
                 fit.rotation = ((fit.rotation + 90.0 + 180.0).rem_euclid(360.0)) - 180.0;
             }
             ui.add(egui::DragValue::new(&mut fit.rotation).speed(0.1).range(-180.0..=180.0).suffix("°"));
-            ui.checkbox(&mut fit.flip_x, tr("mirror left-right", "отразить слева направо"));
-            ui.checkbox(&mut fit.flip_y, tr("mirror top-bottom", "отразить сверху вниз"));
+            crate::theme::tick(ui, &mut fit.flip_x, tr("mirror left-right", "отразить слева направо"));
+            crate::theme::tick(ui, &mut fit.flip_y, tr("mirror top-bottom", "отразить сверху вниз"));
         });
         let (_, w, h, _) = Picture { fit, ..self.file.pictures[&id].clone() }.frame(ts());
         ui.horizontal_wrapped(|ui| {

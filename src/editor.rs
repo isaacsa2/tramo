@@ -751,6 +751,8 @@ pub struct Editor {
     road_snap_file: Option<String>,
     /// A road started from another one takes its type.
     pub inherit_type: bool,
+    /// The Easy mode: the road chosen by its picture is the one built, wherever it starts.
+    pub picked_stays: bool,
     // objects
     pub object_type: Option<String>,
     pub place_heading: f64,
@@ -1027,6 +1029,7 @@ impl Default for Editor {
             road_snap: None,
             road_snap_file: None,
             inherit_type: true,
+            picked_stays: false,
             object_type: None,
             place_heading: 0.0,
             align_to_road: true,

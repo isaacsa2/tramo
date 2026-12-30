@@ -301,6 +301,23 @@ impl Choice {
     }
 }
 
+/// A checkbox. The buttons' round corners would make a circle of a box this small, which
+/// reads as "one of these": it has corners of its own.
+pub fn tick<'a>(ui: &mut egui::Ui, on: &'a mut bool, text: impl egui::IntoAtoms<'a>) -> egui::Response {
+    tick_box(ui, true, egui::Checkbox::new(on, text))
+}
+
+pub fn tick_box(ui: &mut egui::Ui, enabled: bool, b: egui::Checkbox<'_>) -> egui::Response {
+    let was = ui.visuals().widgets.clone();
+    let w = &mut ui.visuals_mut().widgets;
+    for v in [&mut w.noninteractive, &mut w.inactive, &mut w.hovered, &mut w.active, &mut w.open] {
+        v.corner_radius = egui::CornerRadius::same(4);
+    }
+    let r = ui.add_enabled(enabled, b);
+    ui.visuals_mut().widgets = was;
+    r
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

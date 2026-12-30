@@ -369,7 +369,7 @@ impl CrossingPaths {
             ui.end_row();
         });
         let mut clear_now = clear;
-        if ui.checkbox(&mut clear_now, tr("Keeps the junction clear", "Держит перекрёсток свободным")).on_hover_text(tr("A vehicle waiting on this path holds the crossing empty for the others (`[crossingproblem]`)", "Машина на этом пути держит перекрёсток свободным для других (`[crossingproblem]`)")).changed() {
+        if crate::theme::tick(ui, &mut clear_now, tr("Keeps the junction clear", "Держит перекрёсток свободным")).on_hover_text(tr("A vehicle waiting on this path holds the crossing empty for the others (`[crossingproblem]`)", "Машина на этом пути держит перекрёсток свободным для других (`[crossingproblem]`)")).changed() {
             set(&mut sheet.crossing.paths, &mut changed, &|p| p.crossing_problem = clear_now);
         }
         changed
@@ -576,7 +576,7 @@ impl CrossingPaths {
                 changed = true;
             }
         }
-        let blocked = ui.checkbox(&mut sheet.crossing.paths[i].crossing_problem, tr("Keeps the junction clear", "Держит перекрёсток свободным")).on_hover_text(tr("A vehicle waiting on this path holds the crossing empty for the others (`[crossingproblem]`)", "Машина на этом пути держит перекрёсток свободным для других (`[crossingproblem]`)")).changed();
+        let blocked = crate::theme::tick(ui, &mut sheet.crossing.paths[i].crossing_problem, tr("Keeps the junction clear", "Держит перекрёсток свободным")).on_hover_text(tr("A vehicle waiting on this path holds the crossing empty for the others (`[crossingproblem]`)", "Машина на этом пути держит перекрёсток свободным для других (`[crossingproblem]`)")).changed();
         changed |= blocked;
         if blocked {
             rot_edit = false;
@@ -588,7 +588,7 @@ impl CrossingPaths {
             egui::CollapsingHeader::new(RichText::new(format!("{} ({n})", tr("Blocks", "Блокирует"))).small()).id_salt("crossing blocks").default_open(n > 0).show(ui, |ui| {
                 for (j, label) in &others {
                     let mut on = sheet.crossing.paths[i].blocks.iter().any(|(a, _)| *a == *j as i32);
-                    if ui.checkbox(&mut on, label).changed() {
+                    if crate::theme::tick(ui, &mut on, label).changed() {
                         let p = &mut sheet.crossing.paths[i];
                         p.blocks.retain(|(a, _)| *a != *j as i32);
                         if on {

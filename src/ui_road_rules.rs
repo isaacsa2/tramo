@@ -26,7 +26,7 @@ fn value(ui: &mut egui::Ui, v: &mut Option<f64>, start: f64, range: RangeInclusi
     let mut changed = false;
     ui.horizontal(|ui| {
         let mut on = v.is_some();
-        if ui.checkbox(&mut on, "").changed() {
+        if crate::theme::tick(ui, &mut on, "").changed() {
             *v = on.then_some(start);
             changed = true;
         }

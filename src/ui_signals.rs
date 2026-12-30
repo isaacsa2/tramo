@@ -135,7 +135,7 @@ impl SignalWindow {
                     }
                     prop_row(ui, tr("Speed limit", "Ограничение"), |ui| {
                         let mut on = r.speed_limit.is_some();
-                        if ui.checkbox(&mut on, "").changed() {
+                        if crate::theme::tick(ui, &mut on, "").changed() {
                             r.speed_limit = on.then_some(40.0);
                             r.signal.1 = if on { 2 } else { 1 };
                         }

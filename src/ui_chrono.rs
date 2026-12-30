@@ -437,7 +437,7 @@ impl ChronoWindow {
                     crate::ui::prop_row(ui, tr("To", "По"), |ui| {
                         ui.horizontal(|ui| {
                             let mut on = e.end > 0;
-                            if ui.checkbox(&mut on, "").changed() {
+                            if crate::theme::tick(ui, &mut on, "").changed() {
                                 e.end = if on { e.start.max(20000101) + 10_000 } else { 0 };
                             }
                             if on {
@@ -468,7 +468,7 @@ impl ChronoWindow {
                             }
                             for l in all {
                                 let mut on = e.lines.iter().any(|x| x.eq_ignore_ascii_case(&l));
-                                if ui.checkbox(&mut on, &l).changed() {
+                                if crate::theme::tick(ui, &mut on, &l).changed() {
                                     if on {
                                         e.lines.push(l.clone());
                                     } else {
