@@ -33,6 +33,15 @@ pub struct State {
     pub data: Option<Vec<u8>>,
 }
 
+/// A file an editor made for the map (a junction, a road type): what the parts name and the
+/// others do not have. Its name is its path in the content folder; who takes it checks it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct MadeFile {
+    pub name: String,
+    #[serde(with = "present")]
+    pub data: Option<Vec<u8>>,
+}
+
 mod present {
     use serde::{Deserialize, Deserializer, Serializer};
 
@@ -154,31 +163,36 @@ pub enum Msg {
     Say(String),
     NeedIds,
 
+    /// Both ways: files made for the map (sent before the edit that uses them; the host keeps
+    /// them for those who join later).
+    Made(Vec<MadeFile>),
     /// Both ways, to know the other is still there.
     Ping,
 }
 
 impl Msg {
-    /// The parts it carries, in the order their bytes follow the header.
-    fn states(&self) -> Vec<&State> {
+    /// The bytes it carries, in the order they follow the header.
+    fn blobs(&self) -> Vec<&Option<Vec<u8>>> {
         match self {
-            Msg::Welcome { states, .. } | Msg::Applied { states, .. } | Msg::Edit { states, .. } => states.iter().collect(),
-            Msg::Rejected { states, bases, .. } => states.iter().chain(bases).collect(),
+            Msg::Welcome { states, .. } | Msg::Applied { states, .. } | Msg::Edit { states, .. } => states.iter().map(|s| &s.data).collect(),
+            Msg::Rejected { states, bases, .. } => states.iter().chain(bases).map(|s| &s.data).collect(),
+            Msg::Made(files) => files.iter().map(|f| &f.data).collect(),
             _ => Vec::new(),
         }
     }
 
-    fn states_mut(&mut self) -> Vec<&mut State> {
+    fn blobs_mut(&mut self) -> Vec<&mut Option<Vec<u8>>> {
         match self {
-            Msg::Welcome { states, .. } | Msg::Applied { states, .. } | Msg::Edit { states, .. } => states.iter_mut().collect(),
-            Msg::Rejected { states, bases, .. } => states.iter_mut().chain(bases).collect(),
+            Msg::Welcome { states, .. } | Msg::Applied { states, .. } | Msg::Edit { states, .. } => states.iter_mut().map(|s| &mut s.data).collect(),
+            Msg::Rejected { states, bases, .. } => states.iter_mut().chain(bases).map(|s| &mut s.data).collect(),
+            Msg::Made(files) => files.iter_mut().map(|f| &mut f.data).collect(),
             _ => Vec::new(),
         }
     }
 
     /// The bytes of the parts it carries.
     pub fn part_bytes(&self) -> u64 {
-        self.states().iter().filter_map(|s| s.data.as_ref()).map(|d| d.len() as u64).sum()
+        self.blobs().into_iter().flatten().map(|d| d.len() as u64).sum()
     }
 }
 
@@ -189,7 +203,7 @@ pub fn encode(m: &Msg) -> Vec<u8> {
     out.extend_from_slice(MAGIC);
     out.extend_from_slice(&(head.len() as u32).to_le_bytes());
     out.extend_from_slice(&head);
-    for d in m.states().into_iter().filter_map(|s| s.data.as_ref()) {
+    for d in m.blobs().into_iter().flatten() {
         let mut z = flate2::write::DeflateEncoder::new(Vec::new(), flate2::Compression::fast());
         z.write_all(d).expect("writing to memory");
         let z = z.finish().expect("writing to memory");
@@ -215,8 +229,7 @@ pub fn read(r: &mut impl Read, limit: u64) -> io::Result<Msg> {
     r.read_exact(&mut head)?;
     let mut m: Msg = serde_json::from_slice(&head).map_err(|e| bad(&format!("unreadable message: {e}")))?;
     let mut left = limit;
-    for s in m.states_mut() {
-        let Some(d) = &mut s.data else { continue };
+    for d in m.blobs_mut().into_iter().flatten() {
         let z = read_u32(r)? as u64;
         // (unpacked no further than what is left: a small packed part cannot blow up)
         let mut inflate = flate2::read::DeflateDecoder::new(r.by_ref().take(z)).take(left + 1);

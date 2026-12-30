@@ -8,6 +8,7 @@
 //! and the host is the one who saves the map.
 
 pub mod codec;
+pub(crate) mod made;
 pub(crate) mod merge;
 pub mod presence;
 pub(crate) mod recovery;
@@ -43,6 +44,9 @@ const MAX_HELD: usize = 4096;
 const TRY_FOR: Duration = Duration::from_secs(600);
 const TRY_EVERY: Duration = Duration::from_secs(4);
 const MAX_HELD_BYTES: u64 = 512 << 20;
+/// After joining, before what is not installed here is looked for (the files the others made
+/// come right after the map).
+const LOOK_AFTER: Duration = Duration::from_secs(3);
 
 pub struct Collab {
     pub open: bool,
@@ -108,6 +112,17 @@ pub struct Live {
     pub hosting: Option<Hosting>,
     way: Option<Way>,
     lost: Option<Lost>,
+    /// The files the editor makes, shared with the map.
+    made: made::Made,
+    /// Every tile's files were gone through (the host's, once hosting).
+    made_all: bool,
+    /// Files of the others, for the app to read (`Collab::take_written`).
+    written: Vec<PathBuf>,
+    /// Objects and roads the map uses that this computer does not have: looked for a moment
+    /// after joining, off the window's thread.
+    look_at: Option<Instant>,
+    looking: Option<Receiver<Vec<String>>>,
+    pub missing: Vec<String>,
     /// The thing last said to be in somebody else's hands too.
     warned: Option<(i32, i32, i64)>,
     /// The folder of the map the session is about (another map opened ends it).
@@ -248,7 +263,7 @@ impl Collab {
         let sync = Sync::new(&w.states, w.ids, true, doc);
         let addrs = if self.lan { omsi_net::addrs::joinable_addresses().iter().map(|a| (format!("{}:{port}", a.ip), a.label())).collect() } else { Vec::new() };
         let hosting = Hosting { host, _gateway: gw, addrs, tunnel };
-        self.phase = Phase::Live(Box::new(Live { client, sync, you: w.you, peers: w.peers, map: w.map, seen: HashMap::new(), chat: Vec::new(), presence: Default::default(), held: Default::default(), held_bytes: 0, hosting: Some(hosting), way: None, lost: None, warned: None, dir: doc.dir.clone() }));
+        self.phase = Phase::Live(Box::new(Live { client, sync, you: w.you, peers: w.peers, map: w.map, seen: HashMap::new(), chat: Vec::new(), presence: Default::default(), held: Default::default(), held_bytes: 0, hosting: Some(hosting), way: None, lost: None, made: Default::default(), made_all: false, written: Vec::new(), look_at: None, looking: None, missing: Vec::new(), warned: None, dir: doc.dir.clone() }));
         ed.toast(tr("Hosting this map: others can join it now", "Карта открыта для совместной правки"));
     }
 
@@ -297,6 +312,14 @@ impl Collab {
             if let Phase::Live(l) = &mut self.phase {
                 l.dir = doc.dir.clone();
             }
+        }
+    }
+
+    /// Files of the others written into the content folder since it was last asked.
+    pub fn take_written(&mut self) -> Vec<PathBuf> {
+        match &mut self.phase {
+            Phase::Live(l) => std::mem::take(&mut l.written),
+            _ => Vec::new(),
         }
     }
 
@@ -401,6 +424,15 @@ impl Collab {
                         l.chat.remove(0);
                     }
                 }
+                Event::Msg(Msg::Made(files)) => {
+                    if let Some(roots) = roots {
+                        l.written.extend(l.made.take(files, &roots.content));
+                    }
+                    for name in l.made.kept.drain(..) {
+                        log::warn!("multiplayer: {name} here is another one than in the session: left as it is");
+                        ed.toast(format!("{}: {name}", tr("You have another file of this name; yours stays", "У вас другой файл с этим именем; ваш остаётся")));
+                    }
+                }
                 Event::Msg(m) => {
                     l.held_bytes += msg_bytes(&m);
                     l.held.push_back(Held::Msg(m));
@@ -459,6 +491,14 @@ impl Collab {
         let Some(doc) = ed.doc.as_mut() else { return };
         let online = l.lost.is_none();
         if online && !open && gone.is_none() && !notes.iter().any(|n| matches!(n, Note::RecoveryFailed(_))) {
+            // (what the edit's junctions and roads are made of goes ahead of it)
+            if let (Some(roots), true) = (roots, l.you.role != Role::Viewer) {
+                let going = l.sync.going();
+                for files in l.made.news(doc, roots, l.made_all.then_some(going.as_slice())) {
+                    l.client.send(Msg::Made(files));
+                }
+                l.made_all = true;
+            }
             if let Some(m) = l.sync.next_edit(doc) {
                 l.client.send(m);
             }
@@ -470,6 +510,25 @@ impl Collab {
             if let Some(p) = l.presence.next(Instant::now(), mine) {
                 l.client.send_presence(p);
             }
+        }
+        if let (Some(roots), true) = (roots, l.look_at.is_some_and(|t| Instant::now() >= t)) {
+            l.look_at = None;
+            let mut files: Vec<String> = doc.tiles.values().flat_map(|t| crate::presets::files_of(&t.tile)).collect();
+            let (tx, rx) = mpsc::channel();
+            let roots = roots.clone();
+            std::thread::spawn(move || {
+                files.sort_by_key(|f| f.to_lowercase());
+                files.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
+                let _ = tx.send(crate::presets::missing(&files, |f| omsi_cfg::vfs::exists(&roots.resolve(f))));
+            });
+            l.looking = Some(rx);
+        }
+        if let Some(missing) = l.looking.as_ref().and_then(|r| r.try_recv().ok()) {
+            l.looking = None;
+            if !missing.is_empty() {
+                ed.error(format!("{} ({})", tr("Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them", "Объектов и дорог этой карты здесь нет: вы их не видите. Список в Файл > Совместная правка"), missing.len()));
+            }
+            l.missing = missing;
         }
         // (somebody silent this long has stopped sending: not drawn)
         l.seen.retain(|_, (_, heard)| heard.elapsed() < presence::SEEN_FOR);
@@ -530,7 +589,7 @@ impl Collab {
         let dir = doc.dir.clone();
         self.joined = Some(doc);
         self.joined_groups = Some(groups);
-        self.phase = Phase::Live(Box::new(Live { client, sync, you: w.you, peers: w.peers, map: w.map, seen: HashMap::new(), chat: Vec::new(), presence: Default::default(), held: Default::default(), held_bytes: 0, hosting: None, way: Some(way), lost: None, warned: None, dir }));
+        self.phase = Phase::Live(Box::new(Live { client, sync, you: w.you, peers: w.peers, map: w.map, seen: HashMap::new(), chat: Vec::new(), presence: Default::default(), held: Default::default(), held_bytes: 0, hosting: None, way: Some(way), lost: None, made: Default::default(), made_all: true, written: Vec::new(), look_at: Some(Instant::now() + LOOK_AFTER), looking: None, missing: Vec::new(), warned: None, dir }));
     }
 }
 

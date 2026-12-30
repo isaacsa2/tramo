@@ -53,7 +53,7 @@ fn start(ui: &mut egui::Ui, c: &mut Collab, ed: &mut Editor) {
             }
         }
     }
-    ui.label(RichText::new(tr("Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. Everybody needs the same objects and splines installed.", "Правка одной карты вместе: один открывает её, остальные подключаются. Дороги, объекты, рельеф и покраска передаются сразу; расписание, трафик и описания остаются у хоста, и сохраняет карту хост. У всех должны быть установлены те же объекты и сплайны.")).small().color(pal().text_dim));
+    ui.label(RichText::new(tr("Edit one map together: one of you hosts it, the others join. Roads, objects, ground and paint are shared as they are made; the timetable, the traffic and the descriptions stay the host's, and the host saves the map. The junctions and road types you make come along; everybody needs the same mods installed.", "Правка одной карты вместе: один открывает её, остальные подключаются. Дороги, объекты, рельеф и покраска передаются сразу; расписание, трафик и описания остаются у хоста, и сохраняет карту хост. Созданные вами перекрёстки и типы дорог передаются; моды у всех должны быть одни и те же.")).small().color(pal().text_dim));
     ui.add_space(4.0);
     egui::Grid::new("collab who").num_columns(2).show(ui, |ui| {
         ui.label(tr("Your name", "Ваше имя"));
@@ -65,9 +65,9 @@ fn start(ui: &mut egui::Ui, c: &mut Collab, ed: &mut Editor) {
     });
     ui.separator();
     ui.heading(tr("Host this map", "Открыть доступ к этой карте"));
-    ui.checkbox(&mut c.lan, tr("Others on this network can join", "Могут подключиться из этой сети"));
-    ui.checkbox(&mut c.internet, tr("Others anywhere can join (a free Cloudflare tunnel, nothing to set up on the router)", "Могут подключиться откуда угодно (бесплатный туннель Cloudflare, без настройки роутера)"));
-    ui.checkbox(&mut c.look_first, tr("Those who join only look on until I let them edit", "Подключившиеся только смотрят, пока я не разрешу править"));
+    crate::theme::tick(ui, &mut c.lan, tr("Others on this network can join", "Могут подключиться из этой сети"));
+    crate::theme::tick(ui, &mut c.internet, tr("Others anywhere can join (a free Cloudflare tunnel, nothing to set up on the router)", "Могут подключиться откуда угодно (бесплатный туннель Cloudflare, без настройки роутера)"));
+    crate::theme::tick(ui, &mut c.look_first, tr("Those who join only look on until I let them edit", "Подключившиеся только смотрят, пока я не разрешу править"));
     ui.horizontal(|ui| {
         ui.label(tr("Port", "Порт"));
         ui.add(egui::DragValue::new(&mut c.port).range(1024..=65535));
@@ -212,6 +212,19 @@ fn live(ui: &mut egui::Ui, c: &mut Collab, ed: &mut Editor) {
                         asked = Some(p.id);
                     }
                 }
+            });
+        }
+        if !l.missing.is_empty() {
+            egui::CollapsingHeader::new(RichText::new(format!("{} ({})", tr("Not installed here, so not seen", "Здесь не установлено и не видно"), l.missing.len())).color(pal().warn)).id_salt("collab missing").show(ui, |ui| {
+                ui.label(RichText::new(tr("The map keeps them, and the others see them. Install the mods they belong to and join again.", "Карта их сохраняет, остальные их видят. Установите моды, к которым они относятся, и подключитесь снова.")).small().color(pal().text_dim));
+                if ui.button(icons::labelled(Icon::Copy, tr("Copy the list", "Скопировать список"))).clicked() {
+                    ui.ctx().copy_text(l.missing.join("\n"));
+                }
+                egui::ScrollArea::vertical().id_salt("collab missing list").max_height(140.0).show_rows(ui, ui.text_style_height(&egui::TextStyle::Small), l.missing.len(), |ui, rows| {
+                    for f in &l.missing[rows] {
+                        ui.label(RichText::new(f).small());
+                    }
+                });
             });
         }
         ui.separator();

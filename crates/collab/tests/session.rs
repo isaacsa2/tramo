@@ -397,3 +397,30 @@ fn a_broken_connection_is_gone_back_into_as_the_same_person() {
     assert!(matches!(Client::back(&addr, "Bruno", "wrong", again(&wb.pass)), Err(JoinError::Refused(Refusal::Password))));
     assert!(matches!(Client::back(&addr, "Bruno", "pw pw pw", again("made up")), Err(JoinError::Refused(Refusal::Ended))));
 }
+
+/// What the editors make for the map reaches the others, and those who join later; nobody
+/// replaces a file somebody else sent but the host.
+#[test]
+fn files_made_for_the_map_are_kept_and_passed_on() {
+    let h = host("pw", 8);
+    let (a, wa) = join(&h, "Ana", "pw").unwrap();
+    let (b, _) = join(&h, "Bruno", "pw").unwrap();
+    let f = |n: &str, d: &[u8]| Msg::Made(vec![openmapper_collab::MadeFile { name: n.into(), data: Some(d.to_vec()) }]);
+    let made = |c: &Client| loop {
+        if let Msg::Made(v) = next(c) {
+            break v.into_iter().map(|f| (f.name, f.data.unwrap())).collect::<Vec<_>>();
+        }
+    };
+    a.send(f("j.sco", b"one"));
+    assert_eq!(made(&b), [("j.sco".to_string(), b"one".to_vec())]);
+    // (Bruno's of that name is not taken: the next thing Ana hears of is his other file)
+    b.send(f("J.SCO", b"his"));
+    b.send(f("k.sco", b"two"));
+    assert_eq!(made(&a), [("k.sco".to_string(), b"two".to_vec())]);
+    let (c, _) = join(&h, "Carla", "pw").unwrap();
+    assert_eq!(made(&c), [("j.sco".to_string(), b"one".to_vec()), ("k.sco".to_string(), b"two".to_vec())]);
+    // (the host may)
+    h.set_role(wa.you.id, openmapper_collab::Role::Host);
+    a.send(f("k.sco", b"wider"));
+    assert_eq!(made(&c), [("k.sco".to_string(), b"wider".to_vec())]);
+}

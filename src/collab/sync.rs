@@ -86,6 +86,15 @@ impl Sync {
         None
     }
 
+    /// The tiles of the edit that goes next.
+    pub fn going(&self) -> Vec<TileKey> {
+        let tile = |p: &Part| match *p {
+            Part::Tile(x, y) => Some((x, y)),
+            _ => None,
+        };
+        if self.flight.is_some() { Vec::new() } else { self.dirty.iter().filter_map(tile).collect() }
+    }
+
     fn mark(&mut self, ch: &Changed) {
         self.dirty.extend(ch.tiles.iter().map(|k| Part::Tile(k.0, k.1)));
         if ch.global {

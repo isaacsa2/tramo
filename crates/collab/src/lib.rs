@@ -22,7 +22,7 @@ pub mod wire;
 
 pub use client::{Client, Event, JoinError, Welcome};
 pub use host::{Host, HostConfig};
-pub use wire::{Again, MapInfo, Msg, Part, Peer, Presence, Refusal, Role, State, Why, PROTOCOL};
+pub use wire::{Again, MadeFile, MapInfo, Msg, Part, Peer, Presence, Refusal, Role, State, Why, PROTOCOL};
 
 /// The port a host listens on when none is given.
 pub const DEFAULT_PORT: u16 = 27_560;

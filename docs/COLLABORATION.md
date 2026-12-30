@@ -16,8 +16,13 @@ open in their Tramo; the others join with an address.
 * **Joining:** type or paste the address and the password. The host's map is copied into
   `maps/<folder>_multiplayer` and opened; a map of the same name you have is left alone.
 
-Everybody needs the same objects and splines installed: only the map is sent, not the content
-it uses.
+What the editor makes while you build comes along: junctions, road types, markings and buildings
+drawn in Tramo (`Sceneryobjects\openMapper`, `Splines\openMapper`), with their textures. **Mods and
+imported models are never sent**: they are somebody's work, so everybody installs their own. When a
+map uses something you do not have, Tramo says how much, and the window lists the files.
+
+A file that comes never takes the place of one you had: if you have another road type of the same
+name, yours stays and you are told.
 
 ## Who may do what
 
@@ -119,6 +124,7 @@ A host takes nothing unbounded from whoever reaches its port:
 | What the host holds | 512 MiB and 4096 parts more than the map it started with |
 | Where new tiles may lie | within 32 tiles of the map's tiles at the start |
 | A guest that stops reading | let go once 256 messages wait for it |
+| Files made for the map | 24 MiB each, 256 MiB and 20,000 in all; plain names and picture, mesh and object files only, below the two `openMapper` folders |
 | Replaced versions kept for joining edits | 64 MiB (an edit made from an older one is put back) |
 | A guest not heard from | gone after 45 seconds |
 
@@ -129,5 +135,5 @@ painting on tiles with many layers through the tunnel can be slow.
 
 * The timetable, the traffic, the descriptions and chrono patches are not edited together yet.
 * If the host's program closes, the session ends for everybody: nobody takes over.
-* Sending the content (objects, splines, textures) and projects that stay hosted are not there.
+* Projects that stay hosted while nobody's Tramo is open are not there.
 * How it behaves on Windows and macOS, and through a real tunnel, still needs testing by hand.

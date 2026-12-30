@@ -21,7 +21,7 @@ use std::sync::{Arc, Mutex, RwLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use crate::wire::{self, Again, MapInfo, Msg, Part, Peer, Refusal, Role, State, Why, PROTOCOL};
+use crate::wire::{self, Again, MadeFile, MapInfo, Msg, Part, Peer, Refusal, Role, State, Why, PROTOCOL};
 use crate::{auth, ID_BLOCK};
 
 /// The most a peer's message may carry (its parts unpacked).
@@ -42,6 +42,12 @@ const MAX_WAIT: Duration = Duration::from_secs(4);
 const FORGIVE: Duration = Duration::from_secs(60);
 /// The most bytes of replaced parts kept, for those whose edits were made from them.
 const MAX_OLD: u64 = 64 << 20;
+/// What the host keeps of the files made for the map: bytes, files, the longest name.
+const MAX_MADE: u64 = 256 << 20;
+const MAX_MADE_FILES: usize = 20_000;
+const MAX_MADE_NAME: usize = 240;
+/// The most bytes of them in one message to somebody who joins.
+const MADE_AT_ONCE: u64 = 32 << 20;
 /// The longest name taken.
 const MAX_NAME: usize = 32;
 /// The longest chat line passed on.
@@ -351,6 +357,9 @@ struct Hub {
     old: HashMap<(Part, u64), Option<Vec<u8>>>,
     aged: VecDeque<(Part, u64)>,
     old_bytes: u64,
+    /// The files made for the map, by name in small letters: as named, whose, and the bytes.
+    made: BTreeMap<String, (String, u32, Vec<u8>)>,
+    made_bytes: u64,
     /// Names taken out of the session (in small letters).
     removed: HashSet<String>,
     /// Everybody who joined, by what brings them back in.
@@ -385,7 +394,7 @@ impl Hub {
         let m = cfg.margin.max(0);
         let tiles = (x0.saturating_sub(m), x1.saturating_add(m), y0.saturating_sub(m), y1.saturating_add(m));
         let (max_bytes, max_parts) = (held + cfg.room_bytes, parts.len() + cfg.room_parts);
-        Hub { cfg, parts, old: HashMap::new(), aged: VecDeque::new(), old_bytes: 0, removed: HashSet::new(), passes: HashMap::new(), clock: 1, members: HashMap::new(), next_peer: 1, held, max_bytes, max_parts, tiles }
+        Hub { cfg, parts, old: HashMap::new(), aged: VecDeque::new(), old_bytes: 0, made: BTreeMap::new(), made_bytes: 0, removed: HashSet::new(), passes: HashMap::new(), clock: 1, members: HashMap::new(), next_peer: 1, held, max_bytes, max_parts, tiles }
     }
 
     fn run(mut self, rx: Receiver<Event>, stop: Arc<AtomicBool>) {
@@ -494,6 +503,9 @@ impl Hub {
         log::info!("multiplayer: {} joined", peer.name);
         self.members.insert(conn, Member { peer, out, stream });
         self.send(conn, &welcome);
+        if fresh {
+            self.send_made(conn);
+        }
         self.send_peers();
     }
 
@@ -501,6 +513,7 @@ impl Hub {
         let Some((author, role)) = self.members.get(&conn).map(|m| (m.peer.id, m.peer.role)) else { return };
         match msg {
             Msg::Edit { seq, base, states } => self.edit(conn, author, role, seq, base, states),
+            Msg::Made(files) => self.made(conn, author, role, files),
             Msg::Presence(mut presence) => {
                 presence.selected.truncate(MAX_SELECTED);
                 presence.tool = presence.tool.chars().filter(|c| !c.is_control()).take(MAX_TOOL).collect();
@@ -581,6 +594,55 @@ impl Hub {
         self.send(conn, &Msg::Applied { author, seq: Some(seq), states: versions });
         if !taken.is_empty() {
             self.broadcast(&Msg::Applied { author, seq: None, states: taken }, Some(conn));
+        }
+    }
+
+    /// Files somebody made for the map: kept, and passed on. A name belongs to who sent it
+    /// first; only they and the host send it anew.
+    fn made(&mut self, conn: u64, author: u32, role: Role, files: Vec<MadeFile>) {
+        if role == Role::Viewer {
+            return;
+        }
+        let mut news = Vec::new();
+        for f in files {
+            let Some(data) = f.data else { continue };
+            let key = f.name.to_lowercase();
+            let old = self.made.get(&key);
+            if old.is_some_and(|(_, whose, d)| *d == data || (*whose != author && role != Role::Host)) {
+                continue;
+            }
+            let gone = old.map(|o| o.2.len() as u64).unwrap_or(0);
+            let bytes = self.made_bytes - gone + data.len() as u64;
+            if f.name.len() > MAX_MADE_NAME || f.name.chars().any(char::is_control) || bytes > MAX_MADE || (old.is_none() && self.made.len() >= MAX_MADE_FILES) {
+                log::warn!("multiplayer: a file made for the map was not taken (its name, or too many)");
+                continue;
+            }
+            self.made_bytes = bytes;
+            let whose = old.map(|o| o.1).unwrap_or(author);
+            self.made.insert(key, (f.name.clone(), whose, data.clone()));
+            news.push(MadeFile { name: f.name, data: Some(data) });
+        }
+        if !news.is_empty() {
+            self.broadcast(&Msg::Made(news), Some(conn));
+        }
+    }
+
+    /// Every file made so far, to somebody who joined.
+    fn send_made(&mut self, conn: u64) {
+        let (mut all, mut some, mut bytes) = (Vec::new(), Vec::new(), 0);
+        for (name, _, data) in self.made.values() {
+            if bytes > 0 && bytes + data.len() as u64 > MADE_AT_ONCE {
+                all.push(Msg::Made(std::mem::take(&mut some)));
+                bytes = 0;
+            }
+            bytes += data.len() as u64;
+            some.push(MadeFile { name: name.clone(), data: Some(data.clone()) });
+        }
+        if !some.is_empty() {
+            all.push(Msg::Made(some));
+        }
+        for m in all {
+            self.send(conn, &m);
         }
     }
 

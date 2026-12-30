@@ -165,6 +165,13 @@ impl Collector<'_> {
             for md in &model.meshes {
                 for p in [omsi_cfg::resolve_path(&omsi_cfg::resolve_path(&model_dir, "model"), &md.file), omsi_cfg::resolve_path(&model_dir, &md.file)] {
                     self.absolute(&p);
+                    // (a mesh names textures of its own where the model says nothing of them,
+                    // as our junctions' do: only one that is ours is read for them)
+                    if p.starts_with(&self.roots.content) && p.is_file() {
+                        if let Ok(m) = omsi_o3d::load_mesh(&p) {
+                            textures.extend(m.materials.into_iter().map(|m| (m.texture, dirs.clone())));
+                        }
+                    }
                 }
                 textures.extend(md.materials.iter().map(|m| (m.texture.clone(), dirs.clone())));
             }
@@ -202,6 +209,14 @@ impl Collector<'_> {
             }
         }
     }
+}
+
+/// An object's or a road's own files in the content folder: itself, its meshes and textures,
+/// each with its path there (nothing when it is not there).
+pub fn files_of(rel: &str, roots: &Roots) -> Vec<(String, PathBuf)> {
+    let mut c = Collector { roots, plan: Plan::default(), seen: BTreeSet::new() };
+    c.file(rel, false);
+    c.plan.files.into_iter().map(|(rel, p)| (rel.replace('/', "\\"), p)).collect()
 }
 
 /// What exporting the (saved) map packs.
