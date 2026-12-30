@@ -28,12 +28,12 @@ pub enum Kind {
 
 impl Kind {
     pub fn label(self) -> &'static str {
-        use crate::i18n::tr;
+        use crate::i18n::{tr, trc};
         match self {
-            Kind::Added => tr("added", "добавлен"),
-            Kind::Removed => tr("removed", "удалён"),
-            Kind::Moved => tr("moved", "сдвинут"),
-            Kind::Changed => tr("changed", "изменён"),
+            Kind::Added => trc("one thing", "added"),
+            Kind::Removed => trc("one thing", "removed"),
+            Kind::Moved => trc("one thing", "moved"),
+            Kind::Changed => trc("one thing", "changed"),
         }
     }
 }
@@ -111,25 +111,25 @@ pub fn tile_of_file(keys: &BTreeMap<String, TileKey>, rel: &str) -> Option<TileK
 
 /// What a file of the map is, in words.
 pub fn about(rel: &str) -> String {
-    use crate::i18n::tr;
+    use crate::i18n::{tr, trc};
     let s = if rel == "global.cfg" {
-        tr("the global settings and the tile list", "общие настройки и список тайлов")
+        tr("the global settings and the tile list")
     } else if rel.starts_with("ttdata/") || rel.starts_with("car_use/") || rel == "holidays.txt" {
-        tr("the timetable", "расписание")
+        tr("the timetable")
     } else if rel.starts_with("global_") && rel.ends_with(".dsc") {
-        tr("the map's description", "описание карты")
+        tr("the map's description")
     } else if rel.starts_with("texture/map/") {
-        tr("a tile's painting", "раскраска тайла")
+        tr("a tile's painting")
     } else if rel.ends_with(".terrain") {
-        tr("a tile's terrain", "рельеф тайла")
+        tr("a tile's terrain")
     } else if rel.ends_with(".water") {
-        tr("a tile's water", "вода тайла")
+        tr("a tile's water")
     } else if is_tile(rel) {
-        tr("a tile's objects and splines", "объекты и сплайны тайла")
+        tr("a tile's objects and splines")
     } else if rel.ends_with(".hof") {
-        tr("a depot file", "файл депо")
+        tr("a depot file")
     } else {
-        tr("the traffic and AI", "трафик и ИИ")
+        tr("the traffic and AI")
     };
     s.to_string()
 }

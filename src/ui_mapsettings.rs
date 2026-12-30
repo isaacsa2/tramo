@@ -7,7 +7,7 @@ use egui::{RichText, Vec2};
 use omsi_map::global::Season;
 
 use crate::editor::Editor;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::install::Roots;
 use crate::ui::{check, prop_row};
@@ -43,29 +43,29 @@ pub(crate) fn content_files(roots: &Roots, top: &str, ext: &str) -> Vec<String> 
 
 fn season_name(kind: i32) -> &'static str {
     match kind {
-        1 => tr("Spring", "Весна"),
-        2 => tr("Autumn", "Осень"),
-        3 => tr("Winter", "Зима"),
-        4 => tr("Winter with snow", "Зима со снегом"),
-        5 => tr("Summer (dry)", "Лето (сухое)"),
-        _ => tr("Summer", "Лето"),
+        1 => tr("Spring"),
+        2 => tr("Autumn"),
+        3 => tr("Winter"),
+        4 => tr("Winter with snow"),
+        5 => tr("Summer (dry)"),
+        _ => tr("Summer"),
     }
 }
 
 /// A month's short name (0: January).
 pub(crate) fn month_name(m: usize) -> &'static str {
-    let months = [tr("Jan", "янв"), tr("Feb", "фев"), tr("Mar", "мар"), tr("Apr", "апр"), tr("May", "мая"), tr("Jun", "июн"), tr("Jul", "июл"), tr("Aug", "авг"), tr("Sep", "сен"), tr("Oct", "окт"), tr("Nov", "ноя"), tr("Dec", "дек")];
+    let months = [tr("Jan"), tr("Feb"), tr("Mar"), tr("Apr"), tr("May"), tr("Jun"), tr("Jul"), tr("Aug"), tr("Sep"), tr("Oct"), tr("Nov"), tr("Dec")];
     months[m.min(11)]
 }
 
 /// The countries whose traffic laws openOMSI's AI knows (`ai_traffic/laws.rs`).
 fn law_name(code: Option<&str>) -> &'static str {
     match code {
-        Some("br") => tr("Brazil", "Бразилия"),
-        Some("us") => tr("United States: right turn on red, all-way stops", "США: направо на красный, перекрёстки со «Стоп» со всех сторон"),
-        Some("de") => tr("Germany: cars let buses pull out", "Германия: машины пропускают автобус с остановки"),
-        Some("gb" | "uk") => tr("Great Britain: cars let buses pull out", "Великобритания: машины пропускают автобус с остановки"),
-        _ => tr("As in OMSI 2", "Как в OMSI 2"),
+        Some("br") => tr("Brazil"),
+        Some("us") => tr("United States: right turn on red, all-way stops"),
+        Some("de") => tr("Germany: cars let buses pull out"),
+        Some("gb" | "uk") => tr("Great Britain: cars let buses pull out"),
+        _ => tr("As in OMSI 2"),
     }
 }
 
@@ -84,9 +84,9 @@ fn day_name(day: i32) -> String {
 
 /// A file chooser of a list (empty: none).
 fn choose(ui: &mut egui::Ui, id: &str, value: &mut String, list: &[String]) {
-    let shown = if value.is_empty() { tr("(none)", "(нет)").to_string() } else { value.clone() };
+    let shown = if value.is_empty() { tr("(none)").to_string() } else { value.clone() };
     egui::ComboBox::from_id_salt(id).selected_text(shown).width(230.0).show_ui(ui, |ui| {
-        ui.selectable_value(value, String::new(), tr("(none)", "(нет)"));
+        ui.selectable_value(value, String::new(), tr("(none)"));
         for f in list {
             ui.selectable_value(value, f.clone(), f);
         }
@@ -109,48 +109,48 @@ impl MapSettings {
         let before = doc.global.clone();
         let g = &mut doc.global;
         let mut open = self.open;
-        egui::Window::new(icons::labelled(Icon::Tune, tr("Map settings", "Настройки карты"))).id(egui::Id::new("map settings")).open(&mut open).default_pos([340.0, 100.0]).default_size([440.0, 520.0]).resizable(true).show(ctx, |ui| {
+        egui::Window::new(icons::labelled(Icon::Tune, tr("Map settings"))).id(egui::Id::new("map settings")).open(&mut open).default_pos([340.0, 100.0]).default_size([440.0, 520.0]).resizable(true).show(ctx, |ui| {
             egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
                 egui::Grid::new("map settings grid").num_columns(2).spacing(Vec2::new(8.0, 6.0)).show(ui, |ui| {
-                    prop_row(ui, tr("Money", "Валюта"), |ui| choose(ui, "money", &mut g.money_system, &lists.0));
-                    prop_row(ui, tr("Tickets", "Билеты"), |ui| choose(ui, "tickets", &mut g.ticket_pack, &lists.1));
-                    prop_row(ui, tr("Depot", "Депо"), |ui| {
+                    prop_row(ui, trc("currency", "Money"), |ui| choose(ui, "money", &mut g.money_system, &lists.0));
+                    prop_row(ui, tr("Tickets"), |ui| choose(ui, "tickets", &mut g.ticket_pack, &lists.1));
+                    prop_row(ui, tr("Depot"), |ui| {
                         if lists.2.is_empty() && g.standard_depot.is_empty() {
-                            ui.label(RichText::new(tr("none: the map has no depot group (Traffic and AI)", "нет: у карты нет группы депо (Трафик и ИИ)")).color(pal().text_dim));
+                            ui.label(RichText::new(tr("none: the map has no depot group (Traffic and AI)")).color(pal().text_dim));
                         } else {
                             choose(ui, "depot", &mut g.standard_depot, &lists.2);
                         }
                     });
-                    prop_row(ui, tr("Years", "Годы"), |ui| {
+                    prop_row(ui, tr("Years"), |ui| {
                         ui.horizontal(|ui| {
                             ui.add(egui::DragValue::new(&mut g.years.0).range(1900..=2100).clamp_existing_to_range(false).custom_formatter(|v, _| if v < 1.0 { "–".into() } else { format!("{v:.0}") }));
                             ui.label("–");
                             ui.add(egui::DragValue::new(&mut g.years.1).range(1900..=2100).clamp_existing_to_range(false).custom_formatter(|v, _| if v < 1.0 { "–".into() } else { format!("{v:.0}") }));
                         });
                     });
-                    prop_row(ui, tr("Year offset", "Сдвиг года"), |ui| {
-                        ui.add(egui::DragValue::new(&mut g.real_year_offset).range(-200..=200).clamp_existing_to_range(false)).on_hover_text(tr("Added to today's year when the game starts at the real date (Berlin-Spandau: -25 for the 1980s)", "Прибавляется к текущему году при старте игры в реальную дату (Berlin-Spandau: -25, чтобы были 80-е)"));
+                    prop_row(ui, tr("Year offset"), |ui| {
+                        ui.add(egui::DragValue::new(&mut g.real_year_offset).range(-200..=200).clamp_existing_to_range(false)).on_hover_text(tr("Added to today's year when the game starts at the real date (Berlin-Spandau: -25 for the 1980s)"));
                     });
-                    prop_row(ui, tr("Traffic laws", "ПДД"), |ui| {
+                    prop_row(ui, tr("Traffic laws"), |ui| {
                         egui::ComboBox::from_id_salt("traffic laws").selected_text(law_name(g.traffic_rules.as_deref())).width(230.0).show_ui(ui, |ui| {
                             for c in [None, Some("br"), Some("us"), Some("de"), Some("gb")] {
                                 ui.selectable_value(&mut g.traffic_rules, c.map(str::to_string), law_name(c));
                             }
-                        }).response.on_hover_text(tr("The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them", "Правила для трафика ИИ в openOMSI; OMSI 2 их не читает"));
+                        }).response.on_hover_text(tr("The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them"));
                     });
-                    prop_row(ui, tr("Repair time", "Время ремонта"), |ui| {
-                        ui.add(egui::DragValue::new(&mut g.repair_time_min).range(0.0..=240.0).clamp_existing_to_range(false).speed(0.5).suffix(tr(" min", " мин")));
+                    prop_row(ui, tr("Repair time"), |ui| {
+                        ui.add(egui::DragValue::new(&mut g.repair_time_min).range(0.0..=240.0).clamp_existing_to_range(false).speed(0.5).suffix(tr(" min")));
                     });
-                    prop_row(ui, tr("Rail", "Рельсы"), |ui| {
-                        check(ui, &mut g.real_rail, tr("real rail (trams and trains follow their tracks' switches)", "настоящие рельсы (трамваи и поезда идут по стрелкам)"));
+                    prop_row(ui, tr("Rail"), |ui| {
+                        check(ui, &mut g.real_rail, tr("real rail (trams and trains follow their tracks' switches)"));
                     });
-                    prop_row(ui, tr("Helper", "Помощник"), |ui| {
-                        check(ui, &mut g.dyn_helper_active, tr("dynamic helper active (the original editor's map option, kept as it is)", "динамический помощник включён (параметр карты из оригинального редактора)"));
+                    prop_row(ui, tr("Helper"), |ui| {
+                        check(ui, &mut g.dyn_helper_active, tr("dynamic helper active (the original editor's map option, kept as it is)"));
                     });
                 });
                 ui.add_space(10.0);
-                ui.label(RichText::new(tr("Seasons", "Времена года")).strong());
-                ui.label(RichText::new(tr("Summer where none is set. The days count from 1 January.", "Где ничего не задано: лето. Дни считаются от 1 января.")).small().color(pal().text_dim));
+                ui.label(RichText::new(tr("Seasons")).strong());
+                ui.label(RichText::new(tr("Summer where none is set. The days count from 1 January.")).small().color(pal().text_dim));
                 let mut remove = None;
                 for (i, s) in g.seasons.iter_mut().enumerate() {
                     ui.horizontal(|ui| {
@@ -162,7 +162,7 @@ impl MapSettings {
                         ui.add(egui::DragValue::new(&mut s.start_day).range(0..=370).clamp_existing_to_range(false).custom_formatter(|v, _| day_name(v as i32)));
                         ui.label("–");
                         ui.add(egui::DragValue::new(&mut s.end_day).range(0..=370).clamp_existing_to_range(false).custom_formatter(|v, _| day_name(v as i32)));
-                        if icons::small(ui, Icon::Delete, tr("Delete", "Удалить")).clicked() {
+                        if icons::small(ui, Icon::Delete, tr("Delete")).clicked() {
                             remove = Some(i);
                         }
                     });
@@ -170,19 +170,19 @@ impl MapSettings {
                 if let Some(i) = remove {
                     g.seasons.remove(i);
                 }
-                if ui.button(icons::labelled(Icon::Add, tr("Add a season", "Добавить время года"))).clicked() {
+                if ui.button(icons::labelled(Icon::Add, tr("Add a season"))).clicked() {
                     let start = g.seasons.iter().map(|s| s.end_day).max().unwrap_or(0).min(360);
                     g.seasons.push(Season { kind: 3, start_day: start, end_day: (start + 30).min(370) });
                 }
                 if g.seasons.iter().any(|s| s.end_day <= s.start_day) {
-                    ui.label(RichText::new(tr("A season ends before it starts", "Время года кончается раньше, чем начинается")).color(pal().warn));
+                    ui.label(RichText::new(tr("A season ends before it starts")).color(pal().warn));
                 }
             });
         });
         self.open = open;
         if doc.global != before {
             let order = doc.order.clone();
-            ed.history.push_snapshot(tr("Map settings", "Настройки карты"), crate::history::Snapshot { global: Some((before, order)), timetable: None, traffic: None, descriptions: None, groups: None });
+            ed.history.push_snapshot(tr("Map settings"), crate::history::Snapshot { global: Some((before, order)), timetable: None, traffic: None, descriptions: None, groups: None });
             if let Some(doc) = ed.doc.as_mut() {
                 doc.global_dirty = true;
             }

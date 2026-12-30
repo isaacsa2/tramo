@@ -149,7 +149,7 @@ impl Editor {
             }
         }
         if failed > 0 {
-            self.error(format!("{} {failed}", tr("Roads that could not follow the junction (too sharp a bend):", "Дороги, которые не смогли последовать за перекрёстком (слишком крутой изгиб):")));
+            self.error(format!("{} {failed}", tr("Roads that could not follow the junction (too sharp a bend):")));
         }
     }
 
@@ -224,7 +224,7 @@ impl Editor {
         if self.doc.is_none() {
             return;
         }
-        self.history.begin(tr("Edit junction", "Изменение перекрёстка"));
+        self.history.begin(tr("Edit junction"));
         self.junction_options.insert(id, opts.clone());
         self.pending_options.insert(id, opts);
         self.pending_rebuild.push(id);
@@ -268,7 +268,7 @@ impl Editor {
         if !doc.tiles.values().any(|t| t.tile.objects.iter().any(|o| o.id == id && is_own_junction(&o.file))) {
             return false;
         }
-        self.history.begin(tr("Make the junction again", "Перекрёсток заново"));
+        self.history.begin(tr("Make the junction again"));
         self.pending_rebuild.push(id);
         true
     }
@@ -279,7 +279,7 @@ impl Editor {
         let Some(doc) = self.doc.as_ref() else { return 0 };
         let ids: Vec<i64> = doc.tiles.values().flat_map(|t| t.tile.objects.iter().filter(|o| is_own_junction(&o.file)).map(|o| o.id)).collect();
         if !ids.is_empty() {
-            self.history.begin(tr("Make the junctions again", "Перестроить перекрёстки"));
+            self.history.begin(tr("Make the junctions again"));
             self.pending_rebuild.extend(ids.iter().copied());
         }
         ids.len()
@@ -506,11 +506,11 @@ impl Editor {
     }
 
     pub(crate) fn move_plate_node(&mut self, assets: &mut Assets, id: i64, arm: selection::Arm, delta: DVec2) -> Result<(), String> {
-        let fail = tr("Could not reconnect the junction", "Не удалось соединить дороги с перекрёстком");
+        let fail = tr("Could not reconnect the junction");
         let doc = self.doc.as_ref().ok_or(fail)?;
         let plan = selection::carry_plans(doc, &[arm], DVec2::ZERO, 0., delta, 0., &|_| false).pop().ok_or(fail)??;
         let original = self.selected;
-        self.history.begin(tr("Move junction node", "Перемещение узла перекрёстка"));
+        self.history.begin(tr("Move junction node"));
         self.apply_plan(&plan);
         if let Some((key, sid, at_end)) = self.doc.as_ref().and_then(|d| selection::free_end_at(d, arm.pos.truncate()+delta)) {
             self.pending_arms.entry(id).or_default().push(crate::junction::Arm {key, id:sid, at_end});

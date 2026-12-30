@@ -117,7 +117,7 @@ pub fn load(path: &Path) -> Result<Vec<Trace>, String> {
         "gpx" => parse_gpx(&text),
         "kml" => parse_kml(&text),
         "geojson" | "json" => parse_geojson(&text),
-        _ => return Err(crate::i18n::tr("Not a GPX, KML or GeoJSON file", "Это не файл GPX, KML или GeoJSON").into()),
+        _ => return Err(crate::i18n::tr("Not a GPX, KML or GeoJSON file").into()),
     };
     let stem = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
     for (i, x) in t.iter_mut().enumerate() {
@@ -126,7 +126,7 @@ pub fn load(path: &Path) -> Result<Vec<Trace>, String> {
         }
     }
     if t.is_empty() {
-        return Err(crate::i18n::tr("No lines in the file", "В файле нет линий").into());
+        return Err(crate::i18n::tr("No lines in the file").into());
     }
     Ok(t)
 }

@@ -45,7 +45,7 @@ fn build(dir: &Path, key: Option<&Path>, log: &(dyn Fn(&str) + Sync)) -> Result<
     let manifest = Manifest::load(dir)?;
     if manifest.plugin.kind == oopc::manifest::ProjectKind::Lua {
         for (perm, by) in match_permissions(dir)? {
-            log(&format!("{} {perm} ({by})", tr("needs", "нужно разрешение")));
+            log(&format!("{} {perm} ({by})", tr("needs")));
         }
     }
     let manifest = Manifest::load(dir)?;
@@ -67,10 +67,10 @@ fn build(dir: &Path, key: Option<&Path>, log: &(dyn Fn(&str) + Sync)) -> Result<
     let out = dir.join("dist").join(format!("{}.oop", header.id));
     std::fs::create_dir_all(out.parent().unwrap_or(dir)).map_err(|e| e.to_string())?;
     std::fs::write(&out, &bytes).map_err(|e| e.to_string())?;
-    log(&format!("{} {} ({} KiB)", tr("built", "собрано"), out.display(), bytes.len().div_ceil(1024)));
+    log(&format!("{} {} ({} KiB)", tr("built"), out.display(), bytes.len().div_ceil(1024)));
     match &signing {
-        Some(k) => log(&format!("{} {}", tr("signed by", "подписано"), oop_format::fingerprint(&k.verifying_key()))),
-        None => log(tr("not signed: the game loads it with a warning that its author is not known", "без подписи: игра загрузит его с предупреждением, что автор неизвестен")),
+        Some(k) => log(&format!("{} {}", tr("signed by"), oop_format::fingerprint(&k.verifying_key()))),
+        None => log(tr("not signed: the game loads it with a warning that its author is not known")),
     }
     Ok(out)
 }

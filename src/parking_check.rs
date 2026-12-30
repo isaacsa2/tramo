@@ -324,14 +324,14 @@ pub fn stock_list(roots: &[PathBuf]) -> Vec<String> {
 /// The faults of a space, for the list: what it is and the figure that shows it.
 fn detail(v: &Verdict) -> String {
     match v.fault {
-        Some(Fault::NoLane) | None => tr("no lane beside it: the car stays put", "рядом нет полосы: машина стоит на месте").to_string(),
-        Some(Fault::InLane) => format!("{} ({:.1} m)", tr("in the lane", "на полосе"), v.side),
-        Some(Fault::WrongSide) => format!("{} ({:.1} m)", tr("on the wrong side of the lane", "не с той стороны полосы"), v.side),
-        Some(Fault::TooFar) => format!("{:.1} m {}", v.side, tr("from the lane", "от полосы")),
-        Some(Fault::Against) => tr("facing against the traffic", "стоит против движения").to_string(),
-        Some(Fault::Askew) => format!("{:+.0}° {}", v.turn, tr("to the lane", "к полосе")),
-        Some(Fault::LaneEnd) => format!("{} ({:.0} / {:.0} m)", tr("at a lane's end", "у конца полосы"), v.along, v.length),
-        Some(Fault::NoCars) => tr("beside a lane closed to cars", "у полосы, закрытой для машин").to_string(),
+        Some(Fault::NoLane) | None => tr("no lane beside it: the car stays put").to_string(),
+        Some(Fault::InLane) => format!("{} ({:.1} m)", tr("in the lane"), v.side),
+        Some(Fault::WrongSide) => format!("{} ({:.1} m)", tr("on the wrong side of the lane"), v.side),
+        Some(Fault::TooFar) => format!("{:.1} m {}", v.side, tr("from the lane")),
+        Some(Fault::Against) => tr("facing against the traffic").to_string(),
+        Some(Fault::Askew) => format!("{:+.0}° {}", v.turn, tr("to the lane")),
+        Some(Fault::LaneEnd) => format!("{} ({:.0} / {:.0} m)", tr("at a lane's end"), v.along, v.length),
+        Some(Fault::NoCars) => tr("beside a lane closed to cars").to_string(),
     }
 }
 
@@ -396,13 +396,13 @@ pub fn issues(input: &Input, roots: &[PathBuf], out: &mut Vec<Issue>) {
             Sel::Object(k, id) => Some(Fix::ParkSpace(k, id, [to.x, to.y], h)),
             _ => None,
         });
-        out.push(Issue { severity: severity(fault), kind: Kind::ParkingSpace, title: format!("{} {}", tr("car park", "парковка"), sel_id(s.sel)), detail: detail(&v), at: Some(s.at), sel: Some(s.sel), fix });
+        out.push(Issue { severity: severity(fault), kind: Kind::ParkingSpace, title: format!("{} {}", tr("car park"), sel_id(s.sel)), detail: detail(&v), at: Some(s.at), sel: Some(s.sel), fix });
     }
     let mut rows: Vec<_> = rows.into_iter().filter(|r| r.1 .0 > 0).collect();
     rows.sort_by_key(|r| sel_id(r.0));
     for (sel, (bad, all, v, at)) in rows {
         let fault = v.fault.unwrap_or(Fault::NoLane);
-        out.push(Issue { severity: severity(fault), kind: Kind::ParkingSpace, title: format!("{} {} ({bad} / {all})", tr("row of car parks", "ряд парковок"), sel_id(sel)), detail: detail(&v), at: Some(at), sel: Some(sel), fix: None });
+        out.push(Issue { severity: severity(fault), kind: Kind::ParkingSpace, title: format!("{} {} ({bad} / {all})", tr("row of car parks"), sel_id(sel)), detail: detail(&v), at: Some(at), sel: Some(sel), fix: None });
     }
     list_issues(input, roots, out);
 }
@@ -434,11 +434,11 @@ fn list_issues(input: &Input, roots: &[PathBuf], out: &mut Vec<Issue>) {
         if cars.is_empty() {
             // (the stock maps' list, where the installation has one)
             let fix = (n == 0 && !stock_list(roots).is_empty()).then(|| Fix::StockParked(roots.to_vec()));
-            out.push(Issue { severity: Severity::Warning, kind: Kind::ParkingList, title: name, detail: format!("{count} {}", tr("car parks stay empty", "парковок останутся пустыми")), at: Some(first.at), sel: Some(first.sel), fix });
+            out.push(Issue { severity: Severity::Warning, kind: Kind::ParkingList, title: name, detail: format!("{count} {}", tr("car parks stay empty")), at: Some(first.at), sel: Some(first.sel), fix });
             continue;
         }
         for car in cars.iter().filter(|c| !roots.is_empty() && !roots.iter().any(|r| omsi_cfg::vfs::is_file(&omsi_cfg::resolve_path(r, c)))) {
-            out.push(Issue { severity: Severity::Warning, kind: Kind::ParkingList, title: car.clone(), detail: format!("{} {name}", tr("not installed, in", "не установлена, в")), at: None, sel: None, fix: None });
+            out.push(Issue { severity: Severity::Warning, kind: Kind::ParkingList, title: car.clone(), detail: format!("{} {name}", tr("not installed, in")), at: None, sel: None, fix: None });
         }
     }
 }
@@ -462,19 +462,19 @@ pub fn put(doc: &mut Document, hist: &mut History, k: TileKey, id: i64, to: DVec
 
 /// The kinds' names and help in the check's list.
 pub fn space_label() -> &'static str {
-    tr("Car parks openOMSI's cars cannot use", "Парковки, которыми машины openOMSI не пользуются")
+    tr("Car parks openOMSI's cars cannot use")
 }
 
 pub fn space_help() -> &'static str {
-    tr("openOMSI's cars park in a space and pull out of it again only when it lies 1.2 to 4.2 m right of the nearest lane (left where traffic keeps left), faces the way the lane goes (within 12°), lies at least 8 m after the lane's start and 4 m before its end, and the lane is open to cars. Each road piece is a lane of its own, so a space by the joint of two pieces is at a lane's end: move it a few metres along. A car in the lane stands in the traffic's way. A space with no lane beside it keeps its car for good, which is fine in a car park off the street. \"Fix\" turns a space to face the traffic, or moves it to the kerb.", "Машины openOMSI заезжают на место и выезжают с него, только если оно лежит в 1,2–4,2 м справа от ближайшей полосы (слева при левостороннем движении), смотрит по ходу полосы (до 12°), не ближе 8 м от начала полосы и 4 м от её конца, а полоса открыта для машин. Каждый участок дороги — своя полоса, так что место у стыка двух участков стоит у конца полосы: сдвиньте его на несколько метров. Машина на полосе мешает движению. Место без полосы рядом держит машину всегда, что нормально для стоянки в стороне от улицы. «Исправить» развернёт место по ходу движения или поставит его к бордюру.")
+    tr("openOMSI's cars park in a space and pull out of it again only when it lies 1.2 to 4.2 m right of the nearest lane (left where traffic keeps left), faces the way the lane goes (within 12°), lies at least 8 m after the lane's start and 4 m before its end, and the lane is open to cars. Each road piece is a lane of its own, so a space by the joint of two pieces is at a lane's end: move it a few metres along. A car in the lane stands in the traffic's way. A space with no lane beside it keeps its car for good, which is fine in a car park off the street. \"Fix\" turns a space to face the traffic, or moves it to the kerb.")
 }
 
 pub fn list_label() -> &'static str {
-    tr("Parking lists", "Списки парковки")
+    tr("Parking lists")
 }
 
 pub fn list_help() -> &'static str {
-    tr("A car park takes a car from the map's parking list (parklist_p.txt, or parklist_p_n.txt for a car park whose first string is n). Without the list, or with an empty one, the car parks stay empty; a car the list names that is not installed is left out. Edit the list in Map > Traffic and AI, or \"Fix\" copies the list of OMSI 2's own maps (the cars that are installed).", "Парковка берёт машину из списка парковки карты (parklist_p.txt или parklist_p_n.txt для парковки с первой строкой n). Без списка или с пустым списком парковки остаются пустыми; машина из списка, которая не установлена, пропускается. Измените список в Карта > Трафик и ИИ или «Исправить» скопирует список карт OMSI 2 (установленные машины).")
+    tr("A car park takes a car from the map's parking list (parklist_p.txt, or parklist_p_n.txt for a car park whose first string is n). Without the list, or with an empty one, the car parks stay empty; a car the list names that is not installed is left out. Edit the list in Map > Traffic and AI, or \"Fix\" copies the list of OMSI 2's own maps (the cars that are installed).")
 }
 
 /// Fill the map's parking list from the stock maps' (inside a step the caller has open).
@@ -489,7 +489,7 @@ pub fn fill_stock(doc: &mut Document, hist: &mut History, roots: &[PathBuf]) -> 
     let before = doc.traffic.clone();
     doc.traffic.parked = list;
     doc.traffic.touch(crate::traffic::File::Parked);
-    hist.push_snapshot(tr("Parking list from OMSI 2's maps", "Список парковки из карт OMSI 2"), crate::history::Snapshot { traffic: Some(before), ..Default::default() });
+    hist.push_snapshot(tr("Parking list from OMSI 2's maps"), crate::history::Snapshot { traffic: Some(before), ..Default::default() });
     true
 }
 

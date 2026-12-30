@@ -203,10 +203,10 @@ impl Source {
     /// A short note for the source list.
     pub fn note(&self) -> String {
         match (self.kind, self.needs_key) {
-            (Kind::OsmMap, _) => tr("drawn from OpenStreetMap data: sharp, with names", "рисуется из данных OpenStreetMap: чётко, с названиями").into(),
-            (Kind::Terrarium, _) => tr("terrain heights, no key needed", "высоты рельефа, ключ не нужен").into(),
-            (_, true) => tr("needs your own free key", "нужен ваш собственный бесплатный ключ").into(),
-            _ => tr("no key needed", "ключ не нужен").into(),
+            (Kind::OsmMap, _) => tr("drawn from OpenStreetMap data: sharp, with names").into(),
+            (Kind::Terrarium, _) => tr("terrain heights, no key needed").into(),
+            (_, true) => tr("needs your own free key").into(),
+            _ => tr("no key needed").into(),
         }
     }
 }

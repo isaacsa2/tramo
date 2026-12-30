@@ -93,7 +93,7 @@ pub fn paint(ctx: &egui::Context, ed: &Editor, cam: &crate::camera::Camera, view
         return;
     }
     let painter = ctx.layer_painter(egui::LayerId::new(egui::Order::Background, egui::Id::new("ruler area"))).with_clip_rect(view);
-    let galley = painter.layout_no_wrap(format!("{}  {} {p:.1} m", area_text(a), tr("perimeter", "периметр")), egui::FontId::monospace(12.0), Color32::BLACK);
+    let galley = painter.layout_no_wrap(format!("{}  {} {p:.1} m", area_text(a), tr("perimeter")), egui::FontId::monospace(12.0), Color32::BLACK);
     let r = egui::Rect::from_center_size(at, galley.size() + Vec2::new(10.0, 4.0));
     painter.rect_filled(r, CornerRadius::same(3), Color32::from_rgb(255, 216, 51));
     painter.galley(r.min + Vec2::new(5.0, 2.0), galley, Color32::BLACK);

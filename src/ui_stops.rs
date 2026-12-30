@@ -11,7 +11,7 @@ use crate::theme::pal;
 
 /// The kind of stop the Game logic tool places next.
 pub fn kind_picker(ui: &mut egui::Ui, kind: &mut StopKind) {
-    ui.label(RichText::new(tr("Kind of stop", "Вид остановки")).color(pal().text_dim));
+    ui.label(RichText::new(tr("Kind of stop")).color(pal().text_dim));
     ui.horizontal_wrapped(|ui| {
         for k in StopKind::ALL {
             ui.selectable_value(kind, k, k.label()).on_hover_text(k.hint());
@@ -26,7 +26,7 @@ pub fn settings(ui: &mut egui::Ui, labels: &mut Vec<String>) -> bool {
     let was = s.clone();
     ui.add_space(4.0);
     egui::Grid::new("stop settings").num_columns(2).spacing(Vec2::new(8.0, 4.0)).show(ui, |ui| {
-        prop_row(ui, tr("Kind", "Вид"), |ui| {
+        prop_row(ui, tr("Kind"), |ui| {
             let mut kind = s.kind;
             egui::ComboBox::from_id_salt("stop kind").selected_text(kind.label()).width(170.0).show_ui(ui, |ui| {
                 for k in StopKind::ALL {
@@ -37,19 +37,19 @@ pub fn settings(ui: &mut egui::Ui, labels: &mut Vec<String>) -> bool {
                 s.set_kind(kind);
             }
         });
-        prop_row(ui, tr("Waiting, at most", "Ждут, не больше"), |ui| {
+        prop_row(ui, tr("Waiting, at most"), |ui| {
             ui.add(egui::DragValue::new(&mut s.enter_max).range(0..=200).speed(0.2));
         });
-        prop_row(ui, tr("Waiting, at least", "Ждут, не меньше"), |ui| {
+        prop_row(ui, tr("Waiting, at least"), |ui| {
             ui.add(egui::DragValue::new(&mut s.enter_min).range(0..=s.enter_max.max(0)).speed(0.2));
         });
-        prop_row(ui, tr("Getting off", "Выходят"), |ui| {
-            ui.add(egui::DragValue::new(&mut s.exit).range(0..=500).speed(0.2)).on_hover_text(tr("How many of those riding get off here, compared with the other stops: twice the number, twice the riders", "Сколько из едущих выходит здесь по сравнению с другими остановками: вдвое больше число: вдвое больше людей"));
+        prop_row(ui, tr("Getting off"), |ui| {
+            ui.add(egui::DragValue::new(&mut s.exit).range(0..=500).speed(0.2)).on_hover_text(tr("How many of those riding get off here, compared with the other stops: twice the number, twice the riders"));
         });
-        prop_row(ui, tr("Length", "Длина"), |ui| {
-            ui.add(egui::DragValue::new(&mut s.length).range(5.0..=150.0).speed(0.5).suffix(" m")).on_hover_text(tr("How far along the stop people wait and a bus may stand", "На каком протяжении ждут люди и может стоять автобус"));
+        prop_row(ui, tr("Length"), |ui| {
+            ui.add(egui::DragValue::new(&mut s.length).range(5.0..=150.0).speed(0.5).suffix(" m")).on_hover_text(tr("How far along the stop people wait and a bus may stand"));
         });
-        prop_row(ui, tr("Platform", "Платформа"), |ui| {
+        prop_row(ui, tr("Platform"), |ui| {
             let mut side = s.side;
             egui::ComboBox::from_id_salt("stop side").selected_text(side.label()).width(170.0).show_ui(ui, |ui| {
                 for v in [Side::Right, Side::Left, Side::Both] {
@@ -83,8 +83,8 @@ pub fn pair(ui: &mut egui::Ui, stops: &[crate::stops::Found], id: i64) -> Option
     let twins = crate::stops::pair_of(stops, id);
     if !twins.is_empty() {
         ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(format!("{} {}", crate::icons::Icon::Swap.ch(), tr("Paired with the stop across the road: one name for both", "В паре с остановкой напротив: одно имя на обе"))).small().color(pal().text_dim));
-            if ui.small_button(icons::labelled(Icon::Split, tr("Split", "Разделить"))).on_hover_text(tr("The stop gets a name of its own (the number is changed in the name box), and renaming one no longer renames the other", "Остановка получает своё имя (число правится в поле имени), и переименование одной больше не переименовывает другую")).clicked() {
+            ui.label(RichText::new(format!("{} {}", crate::icons::Icon::Swap.ch(), tr("Paired with the stop across the road: one name for both"))).small().color(pal().text_dim));
+            if ui.small_button(icons::labelled(Icon::Split, tr("Split"))).on_hover_text(tr("The stop gets a name of its own (the number is changed in the name box), and renaming one no longer renames the other")).clicked() {
                 out = Some(PairAction::Split);
             }
         });
@@ -92,8 +92,8 @@ pub fn pair(ui: &mut egui::Ui, stops: &[crate::stops::Found], id: i64) -> Option
     let clashes = crate::stops::clashes(stops, id);
     if !clashes.is_empty() {
         ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(format!("{} {}", crate::icons::Icon::Warning.ch(), tr("Another stop far from here has this name", "Это имя носит другая остановка вдали отсюда"))).small().color(pal().warn));
-            if ui.small_button(icons::labelled(Icon::Edit, tr("Make it different", "Сделать другим"))).clicked() {
+            ui.label(RichText::new(format!("{} {}", crate::icons::Icon::Warning.ch(), tr("Another stop far from here has this name"))).small().color(pal().warn));
+            if ui.small_button(icons::labelled(Icon::Edit, tr("Make it different"))).clicked() {
                 out = Some(PairAction::MakeUnique);
             }
         });

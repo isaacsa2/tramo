@@ -10,7 +10,7 @@ use std::time::SystemTime;
 use egui::{RichText, Vec2};
 
 use crate::editor::Editor;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::install::Roots;
 use crate::library::Library;
@@ -42,17 +42,17 @@ fn section_of(roots: &Roots, rel: &str) -> Section {
 
 fn anchor_name(a: Anchor, sec: &Section) -> String {
     match a {
-        Anchor::Line => tr("The spline's line", "Линия сплайна").to_string(),
-        Anchor::Left => tr("Left edge", "Левый край").to_string(),
-        Anchor::Right => tr("Right edge", "Правый край").to_string(),
+        Anchor::Line => tr("The spline's line").to_string(),
+        Anchor::Left => tr("Left edge").to_string(),
+        Anchor::Right => tr("Right edge").to_string(),
         Anchor::Path(p) => {
             let kind = match sec.kinds.get(p.max(0) as usize) {
-                Some(0) => tr("Street", "Дорога"),
-                Some(1) => tr("Footway", "Тротуар"),
-                Some(2) => tr("Rail", "Рельсы"),
+                Some(0) => trc("a road type", "Street"),
+                Some(1) => tr("Footway"),
+                Some(2) => tr("Rail"),
                 _ => "?",
             };
-            format!("{} #{p} · {kind}", tr("Lane", "Полоса"))
+            format!("{} #{p} · {kind}", tr("Lane"))
         }
     }
 }
@@ -62,35 +62,35 @@ fn row(ui: &mut egui::Ui, i: usize, r: &mut TypeRow, sec: &Section) -> bool {
     let before = r.clone();
     egui::Grid::new(("type row", i)).num_columns(2).spacing(Vec2::new(6.0, 3.0)).show(ui, |ui| {
         if !r.parking {
-            ui.label(tr("Beside", "Сбоку"));
+            ui.label(tr("Beside"));
             ui.horizontal(|ui| {
                 egui::ComboBox::from_id_salt(("row anchor", i)).width(150.0).selected_text(anchor_name(r.anchor, sec)).show_ui(ui, |ui| {
                     for a in [Anchor::Line, Anchor::Left, Anchor::Right].into_iter().chain((0..sec.paths.len()).map(|p| Anchor::Path(p as i32))) {
                         ui.selectable_value(&mut r.anchor, a, anchor_name(a, sec));
                     }
                 });
-                ui.add(egui::DragValue::new(&mut r.offset).speed(0.05).max_decimals(2).prefix("+ ").suffix(" m")).on_hover_text(tr("From there, to the right of the road type's way; negative: left", "Оттуда, вправо по направлению типа дороги; меньше нуля: влево"));
+                ui.add(egui::DragValue::new(&mut r.offset).speed(0.05).max_decimals(2).prefix("+ ").suffix(" m")).on_hover_text(tr("From there, to the right of the road type's way; negative: left"));
             });
             ui.end_row();
         }
-        ui.label(tr("Every", "Шаг"));
+        ui.label(tr("Every"));
         ui.add(egui::DragValue::new(&mut r.step).speed(0.1).range(0.5..=500.0).suffix(" m"));
         ui.end_row();
-        ui.label(tr("Height", "Высота"));
+        ui.label(tr("Height"));
         ui.add(egui::DragValue::new(&mut r.height).speed(0.02).suffix(" m"));
         ui.end_row();
-        ui.label(tr("Turn", "Поворот"));
+        ui.label(trc("noun: rotation", "Turn"));
         ui.add(egui::DragValue::new(&mut r.turn).speed(1.0).range(-360.0..=360.0).suffix("°"));
         ui.end_row();
-        ui.label(tr("Free at each end", "Отступ на концах"));
-        ui.add(egui::DragValue::new(&mut r.margin).speed(0.1).range(0.0..=200.0).suffix(" m")).on_hover_text(tr("Kept free at the start and the end of each road", "Свободно в начале и в конце каждой дороги"));
+        ui.label(tr("Free at each end"));
+        ui.add(egui::DragValue::new(&mut r.margin).speed(0.1).range(0.0..=200.0).suffix(" m")).on_hover_text(tr("Kept free at the start and the end of each road"));
         ui.end_row();
     });
     ui.horizontal_wrapped(|ui| {
         if !r.parking {
-            check(ui, &mut r.both, tr("Both sides", "С обеих сторон"));
+            check(ui, &mut r.both, tr("Both sides"));
         }
-        check(ui, &mut r.tilt, tr("Lean with the road", "Наклон вместе с дорогой"));
+        check(ui, &mut r.tilt, tr("Lean with the road"));
     });
     if r.anchor != before.anchor || r.offset != before.offset {
         r.x = r.place(sec).unwrap_or(r.x);
@@ -101,10 +101,10 @@ fn row(ui: &mut egui::Ui, i: usize, r: &mut TypeRow, sec: &Section) -> bool {
 /// The section for road type `rel`; an error to show when its settings could not be saved.
 pub fn section(ui: &mut egui::Ui, ed: &mut Editor, lib: &Library, roots: &Roots, rel: &str) -> Option<String> {
     ui.add_space(8.0);
-    ui.label(RichText::new(tr("Objects along its roads", "Объекты вдоль её дорог")).strong());
+    ui.label(RichText::new(tr("Objects along its roads")).strong());
     let a = lib.find(rel)?;
     if !a.from_content {
-        ui.label(RichText::new(tr("Rows of objects are given to road types of the content folder (made here, or saved there by the spline editor).", "Ряды объектов задаются типам дорог из папки контента (сделанным здесь или сохранённым туда редактором сплайнов).")).small().color(pal().text_dim));
+        ui.label(RichText::new(tr("Rows of objects are given to road types of the content folder (made here, or saved there by the spline editor).")).small().color(pal().text_dim));
         return None;
     }
     let sec = section_of(roots, rel);
@@ -117,16 +117,16 @@ pub fn section(ui: &mut egui::Ui, ed: &mut Editor, lib: &Library, roots: &Roots,
             ui.label(Icon::Tree.text(15.0));
             ui.label(RichText::new(crate::ui::short(&name, 36)).strong()).on_hover_text(&r.rows[i].object);
             if r.rows[i].parking {
-                ui.label(RichText::new(tr("car parks of a parking lane", "парковки парковочной полосы")).small().color(pal().text_dim));
+                ui.label(RichText::new(tr("car parks of a parking lane")).small().color(pal().text_dim));
             }
             if let Some(o) = ed.object_type.clone().filter(|o| !o.eq_ignore_ascii_case(&r.rows[i].object)) {
-                if icons::small(ui, Icon::Swap, tr("Use the object chosen in the catalogue for this row", "Взять для этого ряда объект, выбранный в каталоге")).clicked() {
+                if icons::small(ui, Icon::Swap, tr("Use the object chosen in the catalogue for this row")).clicked() {
                     let old = r.rows[i].clone();
                     r.rows[i].object = o;
                     r.retire(&old);
                 }
             }
-            if icons::small(ui, Icon::Delete, tr("Take the row away (laying the rows on all roads again takes it off them)", "Убрать ряд (повторная укладка рядов на все дороги снимет его с них)")).clicked() {
+            if icons::small(ui, Icon::Delete, tr("Take the row away (laying the rows on all roads again takes it off them)")).clicked() {
                 remove = Some(i);
             }
         });
@@ -135,7 +135,7 @@ pub fn section(ui: &mut egui::Ui, ed: &mut Editor, lib: &Library, roots: &Roots,
             let old = std::mem::replace(&mut r.rows[i], x);
             r.retire(&old);
         }
-        ui.label(RichText::new(format!("{} {:.2} m", tr("Across the road type:", "Поперёк типа дороги:"), r.rows[i].x)).small().color(pal().text_dim));
+        ui.label(RichText::new(format!("{} {:.2} m", tr("Across the road type:"), r.rows[i].x)).small().color(pal().text_dim));
         ui.separator();
     }
     if let Some(i) = remove {
@@ -145,17 +145,17 @@ pub fn section(ui: &mut egui::Ui, ed: &mut Editor, lib: &Library, roots: &Roots,
     match ed.object_type.clone() {
         Some(o) => {
             let name = lib.find(&o).map(|a| a.name.clone()).unwrap_or_else(|| o.clone());
-            if ui.button(icons::labelled(Icon::Add, &format!("{} {}", tr("Add a row of", "Добавить ряд:"), crate::ui::short(&name, 30)))).on_hover_text(tr("A row of the object chosen in the catalogue, beside the right edge of the road type", "Ряд объекта, выбранного в каталоге, у правого края типа дороги")).clicked() {
+            if ui.button(icons::labelled(Icon::Add, &format!("{} {}", tr("Add a row of"), crate::ui::short(&name, 30)))).on_hover_text(tr("A row of the object chosen in the catalogue, beside the right edge of the road type")).clicked() {
                 let mut new = TypeRow { object: o, anchor: Anchor::Right, offset: -1.0, ..Default::default() };
                 new.x = new.place(&sec).unwrap_or(0.0);
                 r.rows.push(new);
             }
         }
         None => {
-            ui.label(RichText::new(tr("Pick an object (a tree, a lamp, a bollard) in the Objects tool's catalogue to add a row of it.", "Выберите объект (дерево, фонарь, столбик) в каталоге инструмента «Объекты», чтобы добавить его ряд.")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("Pick an object (a tree, a lamp, a bollard) in the Objects tool's catalogue to add a row of it.")).small().color(pal().text_dim));
         }
     }
-    ui.label(RichText::new(tr("Laid along the roads of this type built from now on, on each side as the type has it: a mirrored road has them on its other side. Laid on all roads of this type, the rows the type laid before are replaced and rows put on by hand stay.", "Укладываются вдоль дорог этого типа, построенных с этого момента, с той стороны, как у типа: у зеркальной дороги - с другой. При укладке на все дороги этого типа прежние ряды типа заменяются, а поставленные вручную остаются.")).small().color(pal().text_dim));
+    ui.label(RichText::new(tr("Laid along the roads of this type built from now on, on each side as the type has it: a mirrored road has them on its other side. Laid on all roads of this type, the rows the type laid before are replaced and rows put on by hand stay.")).small().color(pal().text_dim));
     let mut error = None;
     if r != before {
         ed.road_styles.set_rows(rel, r.clone());
@@ -165,18 +165,18 @@ pub fn section(ui: &mut egui::Ui, ed: &mut Editor, lib: &Library, roots: &Roots,
         }
     }
     ui.horizontal_wrapped(|ui| {
-        let b = ui.add_enabled(ed.doc.is_some() && !r.is_empty(), egui::Button::new(icons::labelled(Icon::Tree, tr("Lay on all roads of this type", "Уложить на все дороги этого типа"))));
-        if b.on_hover_text(tr("Lay these rows along every road of this type on the map, in one step: in place of the rows of this type there", "Уложить эти ряды вдоль всех дорог этого типа на карте одним шагом: вместо рядов этого типа на них")).clicked() {
+        let b = ui.add_enabled(ed.doc.is_some() && !r.is_empty(), egui::Button::new(icons::labelled(Icon::Tree, tr("Lay on all roads of this type"))));
+        if b.on_hover_text(tr("Lay these rows along every road of this type on the map, in one step: in place of the rows of this type there")).clicked() {
             let (n, objects) = ed.type_rows_to_all(rel);
-            ed.toast(format!("{} {objects} ({} {n})", tr("Objects placed:", "Расставлено объектов:"), tr("rows:", "рядов:")));
+            ed.toast(format!("{} {objects} ({} {n})", tr("Objects placed:"), tr("rows:")));
         }
-        let b = ui.add_enabled(ed.doc.is_some(), egui::Button::new(icons::labelled(Icon::Junction, tr("Rebuild junctions of this type", "Перестроить перекрёстки этого типа"))));
-        if b.on_hover_text(tr("After the road type was changed (its widths, lanes or kerbs): make Tramo's junctions its roads come into again for it as it is now, in one step", "После изменения типа дороги (ширины, полос или бордюров): заново сделать перекрёстки Tramo, в которые входят его дороги, под него нынешнего, одним шагом")).clicked() {
+        let b = ui.add_enabled(ed.doc.is_some(), egui::Button::new(icons::labelled(Icon::Junction, tr("Rebuild junctions of this type"))));
+        if b.on_hover_text(tr("After the road type was changed (its widths, lanes or kerbs): make Tramo's junctions its roads come into again for it as it is now, in one step")).clicked() {
             let n = ed.remake_junctions_of_type(rel);
             if n == 0 {
-                ed.toast(tr("No junction of Tramo's has a road of this type", "Ни в один перекрёсток Tramo не входит дорога этого типа"));
+                ed.toast(tr("No junction of Tramo's has a road of this type"));
             } else {
-                ed.toast(format!("{} {n}", tr("Junctions made again:", "Перекрёстков сделано заново:")));
+                ed.toast(format!("{} {n}", tr("Junctions made again:")));
             }
         }
     });

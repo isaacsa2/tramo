@@ -19,7 +19,7 @@ impl Editor {
             Some(Sel::Spline(k, id)) => Some((k, id)),
             _ => self.selection().into_iter().rev().find_map(|s| if let Sel::Spline(k, id) = s { Some((k, id)) } else { None }),
         }) else {
-            self.toast(tr("Select a road piece first", "Сначала выберите кусок дороги"));
+            self.toast(tr("Select a road piece first"));
             return false;
         };
         let mut sources = vec![(k, id)];
@@ -39,7 +39,7 @@ impl Editor {
             }
         }
         if nexts.is_empty() {
-            self.toast(if forward { tr("Nothing is joined at its end", "К его концу ничего не присоединено") } else { tr("Nothing is joined at its start", "К его началу ничего не присоединено") });
+            self.toast(if forward { tr("Nothing is joined at its end") } else { tr("Nothing is joined at its start") });
             return false;
         }
         if let Some(n) = linked(doc, primary.0, primary.1, forward) {

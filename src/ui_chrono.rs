@@ -206,8 +206,8 @@ impl ChronoWindow {
         ed.history.commit();
         let Some(doc) = ed.doc.as_mut() else { return };
         match crate::chrono_tt::end_lists(doc, s) {
-            Ok(n) => ed.toast(format!("{} {n}", tr("The scenario's AI lists are written, groups changed:", "Списки ИИ сценария записаны, групп изменено:"))),
-            Err(e) => ed.error(format!("{}: {e}", tr("Could not write the scenario", "Не удалось записать сценарий"))),
+            Ok(n) => ed.toast(format!("{} {n}", tr("The scenario's AI lists are written, groups changed:"))),
+            Err(e) => ed.error(format!("{}: {e}", tr("Could not write the scenario"))),
         }
         ed.history.clear();
     }
@@ -218,8 +218,8 @@ impl ChronoWindow {
         ed.history.commit();
         let Some(doc) = ed.doc.as_mut() else { return };
         match crate::chrono_tt::end(doc, s) {
-            Ok(n) => ed.toast(format!("{} {n}", tr("The scenario's timetable is written, files:", "Расписание сценария записано, файлов:"))),
-            Err(e) => ed.error(format!("{}: {e}", tr("Could not write the scenario", "Не удалось записать сценарий"))),
+            Ok(n) => ed.toast(format!("{} {n}", tr("The scenario's timetable is written, files:"))),
+            Err(e) => ed.error(format!("{}: {e}", tr("Could not write the scenario"))),
         }
         ed.history.clear();
         self.list = None;
@@ -234,8 +234,8 @@ impl ChronoWindow {
         ed.history.commit();
         let Some(doc) = ed.doc.as_mut() else { return };
         match crate::chrono_edit::end(doc, s) {
-            Ok(n) => ed.toast(format!("{} {n}", tr("Back in the scenario:", "Снова в сценарии:"))),
-            Err(e) => ed.error(format!("{}: {e}", tr("Could not write the scenario", "Не удалось записать сценарий"))),
+            Ok(n) => ed.toast(format!("{} {n}", tr("Back in the scenario:"))),
+            Err(e) => ed.error(format!("{}: {e}", tr("Could not write the scenario"))),
         }
         ed.history.clear();
         ed.select(None);
@@ -262,7 +262,7 @@ impl ChronoWindow {
         doc.show_chrono_without(self.date, Some(&own));
         self.session = Some(s);
         ed.history.clear();
-        ed.toast(format!("{} {n}. {}", tr("The scenario's things are on the map:", "Вещи сценария на карте:"), tr("what you place now is the scenario's too", "то, что вы ставите сейчас, тоже в сценарии")));
+        ed.toast(format!("{} {n}. {}", tr("The scenario's things are on the map:"), tr("what you place now is the scenario's too")));
     }
 
     /// A change of the selection made in scenario `dir` (0 appears, 1 is gone, 2 becomes
@@ -317,8 +317,8 @@ impl ChronoWindow {
             egui::Area::new(egui::Id::new("chrono session")).anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, -40.0)).order(egui::Order::Foreground).show(ctx, |ui| {
                 egui::Frame::new().fill(Color32::from_rgba_unmultiplied(120, 60, 20, 235)).corner_radius(4).inner_margin(egui::Margin::symmetric(10, 5)).show(ui, |ui| {
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new(format!("{} «{name}»", tr("Editing the scenario", "Правка сценария"))).color(Color32::WHITE).strong());
-                        done = ui.button(icons::labelled(Icon::Check, tr("Done", "Готово"))).clicked();
+                        ui.label(RichText::new(format!("{} «{name}»", tr("Editing the scenario"))).color(Color32::WHITE).strong());
+                        done = ui.button(icons::labelled(Icon::Check, tr("Done"))).clicked();
                     });
                 });
             });
@@ -399,10 +399,10 @@ impl ChronoWindow {
         let doc_ref: &crate::doc::Document = doc;
         let n_sel = ed.selection().len();
         let catalogue = ed.object_type.clone();
-        egui::Window::new(icons::labelled(Icon::Chrono, tr("Chrono scenarios", "Хроно-сценарии"))).id(egui::Id::new("chrono")).open(&mut open).default_pos([330.0, 90.0]).default_size([500.0, 520.0]).resizable(true).show(ctx, |ui| {
-            ui.label(RichText::new(tr("How the map changes over the years: each scenario from its first day lays its own tiles, lines and tickets over the map. The view shows the map as on the day chosen here; what you edit is always the map itself.", "Как карта меняется со временем: каждый сценарий с первого дня накладывает на карту свои тайлы, линии и билеты. Вид показывает карту на выбранный здесь день; правится всегда сама карта.")).small().color(pal().text_dim));
+        egui::Window::new(icons::labelled(Icon::Chrono, tr("Chrono scenarios"))).id(egui::Id::new("chrono")).open(&mut open).default_pos([330.0, 90.0]).default_size([500.0, 520.0]).resizable(true).show(ctx, |ui| {
+            ui.label(RichText::new(tr("How the map changes over the years: each scenario from its first day lays its own tiles, lines and tickets over the map. The view shows the map as on the day chosen here; what you edit is always the map itself.")).small().color(pal().text_dim));
             ui.horizontal(|ui| {
-                ui.label(tr("Show the map as on", "Показать карту на"));
+                ui.label(tr("Show the map as on"));
                 let (mut y, mut m, mut d) = (date / 10_000, date / 100 % 100, date % 100);
                 let a = ui.add(egui::DragValue::new(&mut d).range(1..=31).clamp_existing_to_range(false)).changed();
                 ui.label(".");
@@ -412,15 +412,15 @@ impl ChronoWindow {
                 if a || b || c {
                     date = y * 10_000 + m * 100 + d;
                 }
-                if ui.button(icons::labelled(Icon::Calendar, tr("Today", "Сегодня"))).clicked() {
+                if ui.button(icons::labelled(Icon::Calendar, tr("Today"))).clicked() {
                     date = crate::doc::today_code();
                 }
             });
             let active = list.iter().filter(|s| s.cfg.active_on(date)).count();
-            ui.label(RichText::new(format!("{} {} / {}", tr("Active on that day:", "Действуют в этот день:"), active, list.len())).color(pal().text_dim));
+            ui.label(RichText::new(format!("{} {} / {}", tr("Active on that day:"), active, list.len())).color(pal().text_dim));
             ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut self.new_name).hint_text(tr("New scenario's name", "Имя нового сценария")).desired_width(200.0));
-                if ui.add_enabled(!self.new_name.trim().is_empty(), egui::Button::new(icons::labelled(Icon::Add, tr("New scenario", "Новый сценарий")))).on_hover_text(tr("A scenario starting on the day shown, after the others", "Сценарий с показанного дня, после остальных")).clicked() {
+                ui.add(egui::TextEdit::singleline(&mut self.new_name).hint_text(tr("New scenario's name")).desired_width(200.0));
+                if ui.add_enabled(!self.new_name.trim().is_empty(), egui::Button::new(icons::labelled(Icon::Add, tr("New scenario")))).on_hover_text(tr("A scenario starting on the day shown, after the others")).clicked() {
                     new_scenario = Some(self.new_name.trim().to_string());
                 }
             });
@@ -428,13 +428,13 @@ impl ChronoWindow {
                 ui.separator();
                 ui.label(RichText::new(e.dir.file_name().unwrap_or_default().to_string_lossy()).strong().color(pal().accent));
                 egui::Grid::new("chrono edit").num_columns(2).spacing(egui::Vec2::new(8.0, 5.0)).show(ui, |ui| {
-                    crate::ui::prop_row(ui, tr("Name", "Название"), |ui| {
+                    crate::ui::prop_row(ui, tr("Name"), |ui| {
                         ui.add(egui::TextEdit::singleline(&mut e.title).desired_width(260.0));
                     });
-                    crate::ui::prop_row(ui, tr("From", "С"), |ui| {
+                    crate::ui::prop_row(ui, tr("From"), |ui| {
                         ui.horizontal(|ui| date_edit(ui, &mut e.start));
                     });
-                    crate::ui::prop_row(ui, tr("To", "По"), |ui| {
+                    crate::ui::prop_row(ui, tr("To"), |ui| {
                         ui.horizontal(|ui| {
                             let mut on = e.end > 0;
                             if crate::theme::tick(ui, &mut on, "").changed() {
@@ -443,22 +443,22 @@ impl ChronoWindow {
                             if on {
                                 date_edit(ui, &mut e.end);
                             } else {
-                                ui.label(RichText::new(tr("for good", "навсегда")).color(pal().text_dim));
+                                ui.label(RichText::new(tr("for good")).color(pal().text_dim));
                             }
                         });
                     });
-                    for (label, v, list) in [(tr("Own tickets", "Свои билеты"), &mut e.tickets, &packs.1), (tr("Own money", "Своя валюта"), &mut e.money, &packs.0)] {
+                    for (label, v, list) in [(tr("Own tickets"), &mut e.tickets, &packs.1), (tr("Own money"), &mut e.money, &packs.0)] {
                         crate::ui::prop_row(ui, label, |ui| {
-                            let shown = v.clone().unwrap_or_else(|| tr("the map's", "как у карты").to_string());
+                            let shown = v.clone().unwrap_or_else(|| tr("the map's").to_string());
                             egui::ComboBox::from_id_salt(label).selected_text(shown).width(260.0).show_ui(ui, |ui| {
-                                ui.selectable_value(v, None, tr("the map's", "как у карты"));
+                                ui.selectable_value(v, None, tr("the map's"));
                                 for f in list.iter() {
                                     ui.selectable_value(v, Some(f.clone()), f);
                                 }
                             });
                         });
                     }
-                    crate::ui::prop_row(ui, tr("Takes off", "Снимает линии"), |ui| {
+                    crate::ui::prop_row(ui, tr("Takes off"), |ui| {
                         ui.horizontal_wrapped(|ui| {
                             let mut all: Vec<String> = lines.clone();
                             for l in &e.lines {
@@ -479,19 +479,19 @@ impl ChronoWindow {
                         });
                     });
                 });
-                ui.add(egui::TextEdit::multiline(&mut e.description).hint_text(tr("What changes (shown where the date is chosen)", "Что меняется (видно при выборе даты)")).desired_rows(2).desired_width(f32::INFINITY));
+                ui.add(egui::TextEdit::multiline(&mut e.description).hint_text(tr("What changes (shown where the date is chosen)")).desired_rows(2).desired_width(f32::INFINITY));
                 ui.add_space(4.0);
-                ui.label(RichText::new(tr("From its first day, the selection in the view:", "С его первого дня: выделенное в окне вида:")).strong());
+                ui.label(RichText::new(tr("From its first day, the selection in the view:")).strong());
                 ui.horizontal_wrapped(|ui| {
                     let any = n_sel > 0;
-                    if ui.add_enabled(any, egui::Button::new(icons::labelled(Icon::Add, tr("appears", "появляется")))).on_hover_text(tr("Taken out of the map into the scenario: it is there from the scenario's first day on (place it first, then press this)", "Убирается из карты в сценарий: появляется с первого дня сценария (сначала поставьте, потом нажмите)")).clicked() {
+                    if ui.add_enabled(any, egui::Button::new(icons::labelled(Icon::Add, tr("appears")))).on_hover_text(tr("Taken out of the map into the scenario: it is there from the scenario's first day on (place it first, then press this)")).clicked() {
                         change = Some(0);
                     }
-                    if ui.add_enabled(any, egui::Button::new(icons::labelled(Icon::Delete, tr("is gone", "исчезает")))).on_hover_text(tr("Stays in the map, gone from the scenario's first day on", "Остаётся в карте, исчезает с первого дня сценария")).clicked() {
+                    if ui.add_enabled(any, egui::Button::new(icons::labelled(Icon::Delete, tr("is gone")))).on_hover_text(tr("Stays in the map, gone from the scenario's first day on")).clicked() {
                         change = Some(1);
                     }
                     if let Some(n) = &catalogue {
-                        if ui.add_enabled(any, egui::Button::new(icons::labelled(Icon::Swap, &format!("{} «{n}»", tr("becomes", "становится"))))).clicked() {
+                        if ui.add_enabled(any, egui::Button::new(icons::labelled(Icon::Swap, &format!("{} «{n}»", tr("becomes"))))).clicked() {
                             change = Some(2);
                         }
                     }
@@ -499,18 +499,18 @@ impl ChronoWindow {
                 // one object with texts: they may read otherwise from the scenario's day
                 if let Some((id, texts)) = &mut self.relabel {
                     ui.horizontal_wrapped(|ui| {
-                        ui.label(tr("its texts become", "его тексты становятся"));
+                        ui.label(tr("its texts become"));
                         for t in texts.iter_mut() {
                             ui.add(egui::TextEdit::singleline(t).desired_width(140.0));
                         }
-                        if ui.button(icons::labelled(Icon::Save, tr("Write", "Записать"))).clicked() {
+                        if ui.button(icons::labelled(Icon::Save, tr("Write"))).clicked() {
                             relabel = Some((*id, texts.clone()));
                         }
                     });
                 }
                 // one road or object: its path rules may be others from the scenario's day
                 if let Some((sel, old, new)) = &mut self.rules {
-                    egui::CollapsingHeader::new(format!("{} ({} -> {})", tr("Its path rules from that day", "Его правила путей с этого дня"), old.len(), new.len())).id_salt("chrono rules").show(ui, |ui| {
+                    egui::CollapsingHeader::new(format!("{} ({} -> {})", tr("Its path rules from that day"), old.len(), new.len())).id_salt("chrono rules").show(ui, |ui| {
                         let mut remove = None;
                         for (i, r) in new.iter_mut().enumerate() {
                             ui.horizontal(|ui| {
@@ -523,7 +523,7 @@ impl ChronoWindow {
                                 if crate::ui_edit::RULES.iter().any(|(k, v)| *k == r.kind && *v) {
                                     ui.add(egui::DragValue::new(&mut r.value).speed(0.1).max_decimals(2));
                                 }
-                                if icons::small(ui, Icon::Delete, tr("Delete", "Удалить")).clicked() {
+                                if icons::small(ui, Icon::Delete, tr("Delete")).clicked() {
                                     remove = Some(i);
                                 }
                             });
@@ -532,16 +532,16 @@ impl ChronoWindow {
                             new.remove(i);
                         }
                         ui.horizontal(|ui| {
-                            if ui.button(icons::labelled(Icon::Add, tr("Add a rule", "Добавить правило"))).clicked() {
+                            if ui.button(icons::labelled(Icon::Add, tr("Add a rule"))).clicked() {
                                 new.push(omsi_map::MapRule { path_index: 0, kind: "speedlimit".into(), value: 30.0, extra: 0.0, kill: false });
                             }
-                            if ui.add_enabled(new != old, egui::Button::new(icons::labelled(Icon::Save, tr("Write", "Записать")))).clicked() {
+                            if ui.add_enabled(new != old, egui::Button::new(icons::labelled(Icon::Save, tr("Write")))).clicked() {
                                 write_rules = Some((*sel, old.clone(), new.clone()));
                             }
                         });
                     });
                 }
-                ui.label(RichText::new(tr("Written into the scenario at once (undo does not take it out of the scenario).", "Записывается в сценарий сразу (отмена не убирает это из сценария).")).small().color(pal().text_dim));
+                ui.label(RichText::new(tr("Written into the scenario at once (undo does not take it out of the scenario).")).small().color(pal().text_dim));
                 // what the scenario has, tile by tile
                 // (the map's own copy once it has one)
                 let contents = self.contents.get_or_insert_with(|| {
@@ -550,25 +550,25 @@ impl ChronoWindow {
                     crate::chrono_edit::patches(if own.is_dir() { &own } else { &e.dir }, doc_ref)
                 });
                 let total: usize = contents.iter().map(|(_, _, t)| t.objects.len() + t.splines.iter().filter(|s| !s.deleted).count() + t.chrono_changes.len()).sum();
-                egui::CollapsingHeader::new(RichText::new(format!("{} ({total})", tr("What it changes", "Что он меняет"))).strong()).id_salt("chrono contents").default_open(std::env::var_os("OPENMAPPER_CHRONO_EDIT").is_some()).show(ui, |ui| {
+                egui::CollapsingHeader::new(RichText::new(format!("{} ({total})", tr("What it changes"))).strong()).id_salt("chrono contents").default_open(std::env::var_os("OPENMAPPER_CHRONO_EDIT").is_some()).show(ui, |ui| {
                     egui::ScrollArea::vertical().id_salt("chrono contents list").max_height(220.0).show(ui, |ui| {
                         let name = |f: &str| lib.find(f).map(|a| a.name.clone()).unwrap_or_else(|| f.rsplit('\\').next().unwrap_or(f).to_string());
                         for (k, file, t) in contents.iter() {
-                            ui.label(RichText::new(format!("{} {}, {} · {file}", tr("Tile", "Тайл"), k.0, k.1)).small().color(pal().text_dim));
+                            ui.label(RichText::new(format!("{} {}, {} · {file}", tr("Tile"), k.0, k.1)).small().color(pal().text_dim));
                             let org = crate::doc::tile_origin(*k);
                             let mut row = |ui: &mut egui::Ui, mark: &str, text: String, at: Option<glam::DVec2>, part: crate::chrono_edit::Part, back: bool| {
                                 ui.horizontal(|ui| {
                                     ui.label(RichText::new(mark).monospace().color(pal().accent));
                                     ui.label(text);
                                     if let Some(p) = at {
-                                        if icons::small(ui, Icon::Focus, tr("Go there", "Перейти туда")).clicked() {
+                                        if icons::small(ui, Icon::Focus, tr("Go there")).clicked() {
                                             look = Some(p);
                                         }
                                     }
-                                    if back && ui.small_button(tr("into the map", "в карту")).on_hover_text(tr("Out of the scenario into the map itself: there on every day", "Из сценария в саму карту: будет во все дни")).clicked() {
+                                    if back && ui.small_button(tr("into the map")).on_hover_text(tr("Out of the scenario into the map itself: there on every day")).clicked() {
                                         take = Some((*k, file.clone(), part, true));
                                     }
-                                    if icons::small(ui, Icon::Delete, tr("Take it out of the scenario", "Убрать из сценария")).clicked() {
+                                    if icons::small(ui, Icon::Delete, tr("Take it out of the scenario")).clicked() {
                                         take = Some((*k, file.clone(), part, false));
                                     }
                                 });
@@ -587,65 +587,65 @@ impl ChronoWindow {
                                 } else if let Some(f) = &c.new_type {
                                     (">", format!("{what} -> {}", name(f)))
                                 } else if c.relabel.is_some() {
-                                    ("*", format!("{what}: {}", tr("new texts", "новые тексты")))
+                                    ("*", format!("{what}: {}", tr("new texts")))
                                 } else {
-                                    ("*", format!("{what}: {} {}", c.rules.len(), tr("rules", "правил")))
+                                    ("*", format!("{what}: {} {}", c.rules.len(), tr("rules")))
                                 };
                                 row(ui, mark, text, map_places.get(&c.id).copied(), crate::chrono_edit::Part::Change(i), false);
                             }
                         }
                         if contents.is_empty() {
-                            ui.label(RichText::new(tr("Nothing yet.", "Пока ничего.")).color(pal().text_dim));
+                            ui.label(RichText::new(tr("Nothing yet.")).color(pal().text_dim));
                         }
                     });
                 });
                 ui.add_space(4.0);
                 if self.session.is_some() {
-                    ui.label(RichText::new(tr("Its own things are on the map: select, move, change and place as usual. The map's own things stay the map's.", "Его вещи на карте: выделяйте, двигайте, меняйте и ставьте как обычно. Вещи самой карты остаются в карте.")).color(pal().accent));
-                    if ui.button(icons::labelled(Icon::Check, tr("Done: back into the scenario", "Готово: обратно в сценарий"))).clicked() {
+                    ui.label(RichText::new(tr("Its own things are on the map: select, move, change and place as usual. The map's own things stay the map's.")).color(pal().accent));
+                    if ui.button(icons::labelled(Icon::Check, tr("Done: back into the scenario"))).clicked() {
                         session_toggle = true;
                     }
-                } else if ui.button(icons::labelled(Icon::Edit, tr("Edit its own things on the map", "Править его вещи на карте"))).on_hover_text(tr("What it brings in is put on the map to work with as with anything else; Done writes it back (undo starts afresh)", "То, что он добавляет, ставится на карту, с ним работают как с любым другим; «Готово» записывает обратно (история отмены начинается заново)")).clicked() {
+                } else if ui.button(icons::labelled(Icon::Edit, tr("Edit its own things on the map"))).on_hover_text(tr("What it brings in is put on the map to work with as with anything else; Done writes it back (undo starts afresh)")).clicked() {
                     session_toggle = true;
                 }
                 if self.tt_session.is_some() {
-                    ui.label(RichText::new(tr("The Lines window shows its timetable (the map's with its own laid over): lines, trips and tours edited there are the scenario's; a line of the map taken away is taken off from its day.", "Окно линий показывает его расписание (карты с наложенным своим): правки линий, рейсов и выходов там: сценария; убранная линия карты снимается с его дня.")).color(pal().accent));
+                    ui.label(RichText::new(tr("The Lines window shows its timetable (the map's with its own laid over): lines, trips and tours edited there are the scenario's; a line of the map taken away is taken off from its day.")).color(pal().accent));
                     ui.horizontal(|ui| {
-                        if ui.button(icons::labelled(Icon::Check, tr("Done with its timetable", "Готово с расписанием"))).clicked() {
+                        if ui.button(icons::labelled(Icon::Check, tr("Done with its timetable"))).clicked() {
                             tt_toggle = true;
                         }
-                        if ui.button(icons::labelled(Icon::Bus, tr("Lines window", "Окно линий"))).clicked() {
+                        if ui.button(icons::labelled(Icon::Bus, tr("Lines window"))).clicked() {
                             actions.push(crate::ui::Action::OpenLines);
                         }
                     });
-                } else if ui.button(icons::labelled(Icon::Edit, tr("Edit its timetable", "Править его расписание"))).on_hover_text(tr("Its own lines, trips and tours in the Lines window; Done writes only what differs from the map's (undo starts afresh)", "Его линии, рейсы и выходы в окне линий; «Готово» записывает только отличия от карты (история отмены начинается заново)")).clicked() {
+                } else if ui.button(icons::labelled(Icon::Edit, tr("Edit its timetable"))).on_hover_text(tr("Its own lines, trips and tours in the Lines window; Done writes only what differs from the map's (undo starts afresh)")).clicked() {
                     tt_toggle = true;
                 }
                 if self.lists_session.is_some() {
-                    ui.label(RichText::new(tr("The Traffic window shows its AI lists (the map's with its own added): vehicles and type groups added there, and a depot's own depot file, are the scenario's from its day.", "Окно трафика показывает его списки ИИ (карты с добавленным своим): добавленные там машины и группы типов и свой файл депо: сценария с его дня.")).color(pal().accent));
+                    ui.label(RichText::new(tr("The Traffic window shows its AI lists (the map's with its own added): vehicles and type groups added there, and a depot's own depot file, are the scenario's from its day.")).color(pal().accent));
                     ui.horizontal(|ui| {
-                        if ui.button(icons::labelled(Icon::Check, tr("Done with its AI lists", "Готово со списками ИИ"))).clicked() {
+                        if ui.button(icons::labelled(Icon::Check, tr("Done with its AI lists"))).clicked() {
                             lists_toggle = true;
                         }
-                        if ui.button(icons::labelled(Icon::Car, tr("Traffic window", "Окно трафика"))).clicked() {
+                        if ui.button(icons::labelled(Icon::Car, tr("Traffic window"))).clicked() {
                             actions.push(crate::ui::Action::OpenTraffic);
                         }
                     });
-                } else if ui.button(icons::labelled(Icon::Edit, tr("Edit its AI lists", "Править его списки ИИ"))).on_hover_text(tr("Vehicles it adds to the groups and depots (OMSI's ailists_#upd.cfg); taking one away is the map's own business", "Машины, которые он добавляет в группы и депо (ailists_#upd.cfg OMSI); убирать машины: дело самой карты")).clicked() {
+                } else if ui.button(icons::labelled(Icon::Edit, tr("Edit its AI lists"))).on_hover_text(tr("Vehicles it adds to the groups and depots (OMSI's ailists_#upd.cfg); taking one away is the map's own business")).clicked() {
                     lists_toggle = true;
                 }
                 ui.horizontal(|ui| {
-                    if ui.button(icons::labelled(Icon::Save, tr("Write the scenario", "Записать сценарий"))).clicked() {
+                    if ui.button(icons::labelled(Icon::Save, tr("Write the scenario"))).clicked() {
                         write = true;
                     }
-                    if ui.button(icons::labelled(Icon::Close, tr("Close", "Закрыть"))).clicked() {
+                    if ui.button(icons::labelled(Icon::Close, tr("Close"))).clicked() {
                         close_edit = true;
                     }
                 });
             }
             ui.separator();
             if list.is_empty() {
-                ui.label(RichText::new(tr("The map has no chrono scenarios.", "У карты нет хроно-сценариев.")).color(pal().text_dim));
+                ui.label(RichText::new(tr("The map has no chrono scenarios.")).color(pal().text_dim));
             }
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 for s in list.iter() {
@@ -654,25 +654,25 @@ impl ChronoWindow {
                         ui.label(if on { Icon::RadioOn.text(14.0).color(pal().accent) } else { Icon::RadioOff.text(14.0).color(pal().text_dim) });
                         ui.vertical(|ui| {
                             ui.label(RichText::new(&s.name).color(if on { pal().text_strong } else { pal().text_dim }));
-                            let mut facts = format!("{} {}", tr("from", "с"), date_text(s.cfg.start_date));
+                            let mut facts = format!("{} {}", tr("from"), date_text(s.cfg.start_date));
                             if s.cfg.end_date > 0 {
-                                facts.push_str(&format!(" {} {}", tr("to", "по"), date_text(s.cfg.end_date)));
+                                facts.push_str(&format!(" {} {}", tr("to"), date_text(s.cfg.end_date)));
                             }
                             if s.tiles > 0 {
-                                facts.push_str(&format!(" · {} {}", s.tiles, tr("tiles", "тайлов")));
+                                facts.push_str(&format!(" · {} {}", s.tiles, tr("tiles")));
                             }
                             if !s.cfg.deactivate_lines.is_empty() {
-                                facts.push_str(&format!(" · {} {}", tr("takes off", "снимает"), s.cfg.deactivate_lines.join(", ")));
+                                facts.push_str(&format!(" · {} {}", tr("takes off"), s.cfg.deactivate_lines.join(", ")));
                             }
                             if s.cfg.ticket_pack.is_some() {
-                                facts.push_str(&format!(" · {}", tr("own tickets", "свои билеты")));
+                                facts.push_str(&format!(" · {}", tr("own tickets")));
                             }
                             ui.horizontal_wrapped(|ui| {
                                 ui.label(RichText::new(facts).small().color(pal().text_dim));
-                                if s.cfg.start_date > 0 && ui.small_button(tr("Its first day", "Первый день")).clicked() {
+                                if s.cfg.start_date > 0 && ui.small_button(tr("Its first day")).clicked() {
                                     date = s.cfg.start_date;
                                 }
-                                if ui.small_button(icons::labelled(Icon::Tune, tr("Properties", "Свойства"))).clicked() {
+                                if ui.small_button(icons::labelled(Icon::Tune, tr("Properties"))).clicked() {
                                     edit = Some(Edit { dir: s.dir.clone(), title: s.title.clone(), description: s.description.clone(), start: s.cfg.start_date, end: s.cfg.end_date, lines: s.cfg.deactivate_lines.clone(), tickets: s.cfg.ticket_pack.clone(), money: s.cfg.money_system.clone() });
                                 }
                             });
@@ -797,7 +797,7 @@ impl ChronoWindow {
                 Ok(())
             })();
             match res {
-                Ok(()) => ed.toast(tr("Written into the scenario", "Записано в сценарий")),
+                Ok(()) => ed.toast(tr("Written into the scenario")),
                 Err(err) => ed.error(format!("{err}")),
             }
             self.rules = None;
@@ -815,7 +815,7 @@ impl ChronoWindow {
                 Ok(())
             })();
             match res {
-                Ok(()) => ed.toast(tr("Written into the scenario", "Записано в сценарий")),
+                Ok(()) => ed.toast(tr("Written into the scenario")),
                 Err(err) => ed.error(format!("{err}")),
             }
             self.contents = None;
@@ -825,8 +825,8 @@ impl ChronoWindow {
         }
         if let (Some(c), Some(e)) = (change, &self.editing) {
             match self.apply(ed, c, e.dir.clone(), &root, catalogue.clone()) {
-                Ok(n) => ed.toast(format!("{} {n}", tr("Written into the scenario:", "Записано в сценарий:"))),
-                Err(err) => ed.error(format!("{}: {err}", tr("Could not write the scenario", "Не удалось записать сценарий"))),
+                Ok(n) => ed.toast(format!("{} {n}", tr("Written into the scenario:"))),
+                Err(err) => ed.error(format!("{}: {err}", tr("Could not write the scenario"))),
             }
             self.list = None;
             self.contents = None;
@@ -839,13 +839,13 @@ impl ChronoWindow {
                 match write_scenario(e, &root, &map_dir, source.as_deref()) {
                     Ok(dir) => {
                         e.dir = dir;
-                        ed.toast(tr("Scenario written", "Сценарий записан"));
+                        ed.toast(tr("Scenario written"));
                         self.list = None;
                         // (the view as on its first day)
                         date = e.start;
                         self.date = 0;
                     }
-                    Err(err) => ed.error(format!("{}: {err}", tr("Could not write the scenario", "Не удалось записать сценарий"))),
+                    Err(err) => ed.error(format!("{}: {err}", tr("Could not write the scenario"))),
                 }
             }
         }
@@ -853,7 +853,7 @@ impl ChronoWindow {
             self.date = date;
             if let Some(doc) = ed.doc.as_mut() {
                 let n = doc.show_chrono(date);
-                ed.toast(format!("{} {} ({} {n})", tr("The map as on", "Карта на"), date_text(date), tr("scenarios:", "сценариев:")));
+                ed.toast(format!("{} {} ({} {n})", tr("The map as on"), date_text(date), tr("scenarios:")));
             }
         }
     }

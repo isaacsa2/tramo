@@ -9,7 +9,7 @@ use omsi_map::{EntryPoint, MapObject, MapSpline, TERRAIN_SAMPLES};
 use crate::assets::Assets;
 use crate::doc::{tile_of, tile_origin, tile_size, Document, Sel, TileKey};
 use crate::history::History;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::library::{Asset, Library};
 use crate::render::{object_matrix, Brush, FrameExtras, Ghost, OverlayPoint, NEIGHBOUR_POINTS};
 use crate::reshape::{self, Handle};
@@ -37,28 +37,28 @@ impl Tool {
 
     pub fn label(self) -> &'static str {
         match self {
-            Tool::Select => tr("Select", "Выбор"),
-            Tool::Terrain => tr("Terrain", "Рельеф"),
-            Tool::Paint => tr("Paint", "Покраска"),
-            Tool::Roads => tr("Roads", "Дороги"),
-            Tool::Objects => tr("Objects", "Объекты"),
-            Tool::Logic => tr("Game logic", "Служебное"),
-            Tool::Traffic => tr("Traffic rules", "Правила движения"),
-            Tool::Tiles => tr("Tiles", "Тайлы"),
+            Tool::Select => tr("Select"),
+            Tool::Terrain => tr("Terrain"),
+            Tool::Paint => tr("Paint"),
+            Tool::Roads => tr("Roads"),
+            Tool::Objects => tr("Objects"),
+            Tool::Logic => tr("Game logic"),
+            Tool::Traffic => tr("Traffic rules"),
+            Tool::Tiles => tr("Tiles"),
         }
     }
 
     /// What the tool does with the mouse, in a line (the status bar, while nothing else is said).
     pub fn hint(self) -> &'static str {
         match self {
-            Tool::Select => tr("Click a thing to change it on the right; Shift+click adds more, Shift+drag on the ground a box", "Кликните объект, чтобы изменить его справа; Shift+клик добавляет ещё, Shift+перетаскивание по земле выделяет рамкой"),
-            Tool::Roads => tr("Pick a road type, click where the road starts and where it goes; right-click or Esc stops", "Выберите тип дороги, кликните, где дорога начинается и куда идёт; правый клик или Esc завершает"),
-            Tool::Objects => tr("Pick an object in the catalogue and click on the map to place it", "Выберите объект в каталоге и кликните по карте, чтобы поставить его"),
-            Tool::Logic => tr("Choose on the left what to place, then click on the map", "Выберите слева, что поставить, затем кликните по карте"),
-            Tool::Terrain => tr("Drag on the ground to shape it; the brush and its size are in the panel on the left", "Ведите по земле, чтобы менять рельеф; кисть и её размер на панели слева"),
-            Tool::Paint => tr("Pick a ground texture on the left and drag on the ground to paint it", "Выберите текстуру земли слева и ведите по земле, чтобы красить"),
-            Tool::Tiles => tr("Click beside the map to add a tile; click a tile for its water and imagery", "Кликните рядом с картой, чтобы добавить тайл; клик по тайлу: его вода и снимки"),
-            Tool::Traffic => tr("Pick a sign on the left, then click a road or a junction's arm, or drag the sign onto it; Shift+click sets the whole road", "Выберите знак слева и кликните дорогу или въезд перекрёстка, или перетащите знак на неё; Shift+клик ставит на всю дорогу"),
+            Tool::Select => tr("Click a thing to change it on the right; Shift+click adds more, Shift+drag on the ground a box"),
+            Tool::Roads => tr("Pick a road type, click where the road starts and where it goes; right-click or Esc stops"),
+            Tool::Objects => tr("Pick an object in the catalogue and click on the map to place it"),
+            Tool::Logic => tr("Choose on the left what to place, then click on the map"),
+            Tool::Terrain => tr("Drag on the ground to shape it; the brush and its size are in the panel on the left"),
+            Tool::Paint => tr("Pick a ground texture on the left and drag on the ground to paint it"),
+            Tool::Tiles => tr("Click beside the map to add a tile; click a tile for its water and imagery"),
+            Tool::Traffic => tr("Pick a sign on the left, then click a road or a junction's arm, or drag the sign onto it; Shift+click sets the whole road"),
         }
     }
 
@@ -133,18 +133,18 @@ impl TerrainMode {
     ];
     pub fn label(self) -> &'static str {
         match self {
-            TerrainMode::Raise => tr("Raise", "Поднять"),
-            TerrainMode::Lower => tr("Lower", "Опустить"),
-            TerrainMode::Smooth => tr("Smooth", "Сгладить"),
-            TerrainMode::Flatten => tr("Flatten", "Выровнять"),
-            TerrainMode::Roughen => tr("Roughen", "Неровности"),
-            TerrainMode::Ramp => tr("Ramp", "Пандус"),
-            TerrainMode::Water => tr("Lake / river", "Озеро / река"),
-            TerrainMode::AlongSpline => tr("Along a spline", "По сплайну"),
-            TerrainMode::ToSurface => tr("To the surface", "К поверхности"),
-            TerrainMode::SlopeLimit => tr("Slope limit", "Предел уклона"),
-            TerrainMode::Stamp => tr("Stamp", "Штамп"),
-            TerrainMode::FromObjects => tr("Objects to ground", "Объекты в землю"),
+            TerrainMode::Raise => tr("Raise"),
+            TerrainMode::Lower => tr("Lower"),
+            TerrainMode::Smooth => trc("verb", "Smooth"),
+            TerrainMode::Flatten => tr("Flatten"),
+            TerrainMode::Roughen => tr("Roughen"),
+            TerrainMode::Ramp => tr("Ramp"),
+            TerrainMode::Water => tr("Lake / river"),
+            TerrainMode::AlongSpline => tr("Along a spline"),
+            TerrainMode::ToSurface => tr("To the surface"),
+            TerrainMode::SlopeLimit => tr("Slope limit"),
+            TerrainMode::Stamp => tr("Stamp"),
+            TerrainMode::FromObjects => tr("Objects to ground"),
         }
     }
     pub fn icon(self) -> crate::icons::Icon {
@@ -206,11 +206,11 @@ impl LogicMode {
 
     pub fn label(self) -> &'static str {
         match self {
-            LogicMode::Start => tr("Start points", "Точки старта"),
-            LogicMode::Stops => tr("Bus stops", "Остановки"),
-            LogicMode::Parking => tr("Car parks", "Парковки"),
-            LogicMode::Paths => tr("AI paths", "Пути ИИ"),
-            LogicMode::Other => tr("Other", "Прочее"),
+            LogicMode::Start => tr("Start points"),
+            LogicMode::Stops => tr("Bus stops"),
+            LogicMode::Parking => tr("Car parks"),
+            LogicMode::Paths => tr("AI paths"),
+            LogicMode::Other => tr("Other"),
         }
     }
 
@@ -227,11 +227,11 @@ impl LogicMode {
 
     pub fn hint(self) -> &'static str {
         match self {
-            LogicMode::Start => tr("Where the bus appears when a drive starts. Put it on a road or in the depot, facing the way to drive.", "Где появляется автобус в начале поездки. Ставьте на дорогу или в депо, лицом по ходу движения."),
-            LogicMode::Stops => tr("Where passengers wait. Put it beside the road at the kerb; name it on the right.", "Где ждут пассажиры. Ставьте у бордюра; имя задаётся справа."),
-            LogicMode::Parking => tr("Where parked cars stand. Click for one; with a row on, click the start and end of a row along the kerb.", "Где стоят припаркованные машины. Клик: одно место; с рядом: клик в начале и в конце ряда вдоль бордюра."),
-            LogicMode::Paths => tr("Lanes the AI's cars or people follow. Draw like a road: it snaps to lane ends (green: joined, red: dead end) and along lanes. A car path runs the way you draw it.", "Полосы, по которым едут машины ИИ или идут люди. Рисуется как дорога: прилипает к концам полос (зелёные: соединены, красные: тупик) и вдоль полос. Путь машин идёт в ту сторону, куда вы его рисуете."),
-            LogicMode::Other => tr("Sound sources, help arrows and other helpers the game does not show.", "Источники звука, стрелки-подсказки и прочие помощники, которых не видно в игре."),
+            LogicMode::Start => tr("Where the bus appears when a drive starts. Put it on a road or in the depot, facing the way to drive."),
+            LogicMode::Stops => tr("Where passengers wait. Put it beside the road at the kerb; name it on the right."),
+            LogicMode::Parking => tr("Where parked cars stand. Click for one; with a row on, click the start and end of a row along the kerb."),
+            LogicMode::Paths => tr("Lanes the AI's cars or people follow. Draw like a road: it snaps to lane ends (green: joined, red: dead end) and along lanes. A car path runs the way you draw it."),
+            LogicMode::Other => tr("Sound sources, help arrows and other helpers the game does not show."),
         }
     }
 }
@@ -249,10 +249,10 @@ pub enum Xform {
 impl Xform {
     pub fn label(self) -> &'static str {
         match self {
-            Xform::Select => tr("Select", "Выбор"),
-            Xform::Move => tr("Move: drag an arrow along X, Y or Z, a square in its plane, the circle over the ground", "Перемещение: тяните стрелку вдоль X, Y или Z, квадрат: в его плоскости, круг: по земле"),
-            Xform::Rotate => tr("Rotate: drag a ring to turn about X, Y or Z", "Поворот: тяните кольцо, чтобы вращать вокруг X, Y или Z"),
-            Xform::Scale => tr("Scale: drag an arrow to scale along that axis, a square for two, the circle for all three", "Масштаб: тяните стрелку для масштаба по оси, квадрат: по двум, круг: по всем трём"),
+            Xform::Select => tr("Select"),
+            Xform::Move => tr("Move: drag an arrow along X, Y or Z, a square in its plane, the circle over the ground"),
+            Xform::Rotate => tr("Rotate: drag a ring to turn about X, Y or Z"),
+            Xform::Scale => tr("Scale: drag an arrow to scale along that axis, a square for two, the circle for all three"),
         }
     }
 
@@ -403,9 +403,9 @@ pub enum Sample {
 /// What a click is waiting to hear: one object, or every free object that was selected.
 pub(crate) fn attach_hint(n: usize) -> &'static str {
     if n > 1 {
-        tr("Click the spline they should stand on. Each follows that road and keeps its IDCode", "Щёлкните сплайн, на котором они должны стоять. Каждый следует за этой дорогой и сохраняет IDCode")
+        tr("Click the spline they should stand on. Each follows that road and keeps its IDCode")
     } else {
-        tr("Click the spline it should stand on. It follows that road and keeps its IDCode", "Щёлкните сплайн, на котором он должен стоять. Он следует за этой дорогой и сохраняет IDCode")
+        tr("Click the spline it should stand on. It follows that road and keeps its IDCode")
     }
 }
 
@@ -1591,10 +1591,10 @@ impl Editor {
             }
         }
         if free.is_empty() {
-            self.toast(tr("These roads have no lanes of their own to take apart (rails stay as they are)", "У этих дорог нет полос, которые можно разобрать (рельсы остаются как есть)"));
+            self.toast(tr("These roads have no lanes of their own to take apart (rails stay as they are)"));
             return;
         }
-        self.history.begin(tr("Make the lanes editable", "Полосы стали редактируемыми"));
+        self.history.begin(tr("Make the lanes editable"));
         let doc = self.doc.as_mut().unwrap();
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         for k in keys {
@@ -1604,7 +1604,7 @@ impl Editor {
         let n = crate::lanes_edit::detach(doc, assets, &pieces, &free, "Splines\\Marcel\\invis_street.sli", "Splines\\invis_sidewalk.sli");
         self.history.commit();
         self.show_lanes = true;
-        self.toast(format!("{} {n}", tr("Roads whose lanes are now editable:", "Дорог с редактируемыми полосами:")));
+        self.toast(format!("{} {n}", tr("Roads whose lanes are now editable:")));
     }
 
     /// The whole map's relief taken away: every tile's ground levelled to the map's mean height
@@ -1619,7 +1619,7 @@ impl Editor {
         }
         let level = (sum / n as f64) as f32;
         let all: Vec<Sel> = doc.tiles.iter().flat_map(|(k, t)| t.tile.splines.iter().filter(|s| !s.deleted).map(move |s| Sel::Spline(*k, s.id))).collect();
-        self.history.begin(tr("Flatten the terrain", "Выровнять рельеф"));
+        self.history.begin(tr("Flatten the terrain"));
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         for k in &keys {
             self.history.touch_tile(doc, *k);
@@ -1849,34 +1849,34 @@ impl Editor {
     pub fn group_selection(&mut self) {
         let ids: Vec<i64> = self.selection().iter().map(|s| crate::mapgroups::id_of(*s)).collect();
         if ids.len() < 2 {
-            self.toast(tr("Select two things or more to group them", "Выделите два объекта или больше, чтобы сгруппировать"));
+            self.toast(tr("Select two things or more to group them"));
             return;
         }
-        let name = crate::mapgroups::free_name(self.groups(), tr("Group", "Сгруппировать"));
+        let name = crate::mapgroups::free_name(self.groups(), trc("verb", "Group"));
         let n2 = name.clone();
-        self.change_groups(tr("Group", "Сгруппировать"), move |groups| {
+        self.change_groups(trc("verb", "Group"), move |groups| {
             for g in groups.iter_mut() {
                 g.ids.retain(|id| !ids.contains(id));
             }
             groups.retain(|g| g.ids.len() >= 2);
             groups.push(crate::mapgroups::MapGroup { name: n2, ids });
         });
-        self.toast(format!("{} «{name}»", tr("Grouped:", "Сгруппировано:")));
+        self.toast(format!("{} «{name}»", tr("Grouped:")));
     }
 
     /// The groups the selection touches undone (their things stay where they are).
     pub fn ungroup_selection(&mut self) {
         let ids: Vec<i64> = self.selection().iter().map(|s| crate::mapgroups::id_of(*s)).collect();
         let before = self.groups().len();
-        self.change_groups(tr("Ungroup", "Разгруппировать"), |groups| groups.retain(|g| !g.ids.iter().any(|id| ids.contains(id))));
+        self.change_groups(tr("Ungroup"), |groups| groups.retain(|g| !g.ids.iter().any(|id| ids.contains(id))));
         if self.groups().len() != before {
-            self.toast(tr("Ungrouped", "Разгруппировано"));
+            self.toast(tr("Ungrouped"));
         }
     }
 
     pub fn rename_group(&mut self, g: usize, name: &str) {
         let name = name.to_string();
-        self.change_groups(tr("Rename group", "Имя группы"), move |groups| {
+        self.change_groups(tr("Rename group"), move |groups| {
             if let Some(x) = groups.get_mut(g) {
                 x.name = name;
             }

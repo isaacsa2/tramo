@@ -57,13 +57,13 @@ pub fn parse(bytes: &[u8], warnings: &mut Vec<String>) -> anyhow::Result<Drawing
     walk(tree.root(), 1.0, &mut d, &mut skipped_images);
     let text = String::from_utf8_lossy(bytes);
     if text.contains("<text") {
-        warnings.push(tr("Its text is left out: turn it into paths (outlines) in the drawing program", "Текст пропущен: переведите его в кривые (контуры) в графическом редакторе").to_string());
+        warnings.push(tr("Its text is left out: turn it into paths (outlines) in the drawing program").to_string());
     }
     if skipped_images {
-        warnings.push(tr("Pictures inside the drawing are left out", "Картинки внутри рисунка пропущены").to_string());
+        warnings.push(tr("Pictures inside the drawing are left out").to_string());
     }
     if d.shapes.is_empty() || d.min.x > d.max.x {
-        anyhow::bail!("{}", tr("The drawing has no filled shapes or lines", "В рисунке нет залитых фигур или линий"));
+        anyhow::bail!("{}", tr("The drawing has no filled shapes or lines"));
     }
     Ok(d)
 }

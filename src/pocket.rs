@@ -77,7 +77,7 @@ pub fn cut_out(doc: &mut Document, k: TileKey, id: i64, from: f64, to: f64) -> R
     let chain = chain_of(doc, k, id);
     let total = chain.last().and_then(|(ck, cid, at)| doc.spline(*ck, *cid).map(|s| at + s.length)).unwrap_or(0.0);
     if from < -0.01 || to > total + 0.01 || to - from < 2.0 {
-        return Err(tr("The road is too short here for a pocket of that length", "Дорога здесь слишком короткая для кармана такой длины"));
+        return Err(tr("The road is too short here for a pocket of that length"));
     }
     // (the later cut first: the earlier distance stays where it was)
     for pos in [to, from] {
@@ -86,7 +86,7 @@ pub fn cut_out(doc: &mut Document, k: TileKey, id: i64, from: f64, to: f64) -> R
         let len = doc.spline(ck, cid).map(|s| s.length).unwrap_or(0.0);
         let local = pos - at;
         if local > 0.5 && local < len - 0.5 {
-            doc.split_spline(ck, cid, local).ok_or(tr("The road cannot be cut there", "Здесь дорогу нельзя разрезать"))?;
+            doc.split_spline(ck, cid, local).ok_or(tr("The road cannot be cut there"))?;
         }
     }
     let chain = chain_of(doc, k, id);
@@ -104,7 +104,7 @@ pub fn cut_out(doc: &mut Document, k: TileKey, id: i64, from: f64, to: f64) -> R
         }
     }
     if cut.inner.is_empty() {
-        return Err(tr("The road cannot be cut there", "Здесь дорогу нельзя разрезать"));
+        return Err(tr("The road cannot be cut there"));
     }
     Ok(cut)
 }

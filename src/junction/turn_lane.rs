@@ -167,7 +167,7 @@ pub(super) fn layout(model: &SplineModel, mirror: bool, at_end: bool, road_z: f6
     let m = if mirror { -1.0 } else { 1.0 };
     let vdir = if at_end { m } else { -m };
     if model.def.paths.iter().any(|p| p.kind == 2) {
-        return Err(tr("A road with tracks gets no turning lane or island here", "Дороге с рельсами здесь не делается полоса поворота или островок"));
+        return Err(tr("A road with tracks gets no turning lane or island here"));
     }
     // (right of the way in: the spline's x runs that way where its end is at the junction)
     let (mut ins, mut outs) = (Vec::new(), Vec::new());
@@ -181,7 +181,7 @@ pub(super) fn layout(model: &SplineModel, mirror: bool, at_end: bool, road_z: f6
         }
     }
     if ins.is_empty() || outs.is_empty() {
-        return Err(tr("Only a road with traffic both ways gets a turning lane", "Полоса поворота делается только на дороге с движением в обе стороны"));
+        return Err(tr("Only a road with traffic both ways gets a turning lane"));
     }
     let mean = |v: &[f64]| v.iter().sum::<f64>() / v.len() as f64;
     let sigma = if mean(&ins) > mean(&outs) { 1.0 } else { -1.0 };
@@ -189,7 +189,7 @@ pub(super) fn layout(model: &SplineModel, mirror: bool, at_end: bool, road_z: f6
     let inner = ins.iter().map(|x| x * sigma).fold(f64::MAX, f64::min);
     let outer = outs.iter().map(|x| x * sigma).fold(f64::MIN, f64::max);
     if inner <= outer + 1.0 {
-        return Err(tr("The road's lanes each way do not lie side by side", "Полосы дороги в разные стороны не лежат рядом"));
+        return Err(tr("The road's lanes each way do not lie side by side"));
     }
     // a raised median between the lanes each way: its edges
     let raised: Vec<f64> = model
@@ -212,7 +212,7 @@ pub(super) fn layout(model: &SplineModel, mirror: bool, at_end: bool, road_z: f6
         (raised.iter().cloned().fold(f64::MAX, f64::min), raised.iter().cloned().fold(f64::MIN, f64::max), true)
     };
     if !lane && !island {
-        return Err(tr("This road has no raised median to end as an island", "У этой дороги нет приподнятой разделительной полосы, которая могла бы кончиться островком"));
+        return Err(tr("This road has no raised median to end as an island"));
     }
     let width = if lane { (2.0 * (inner - x_b)).clamp(LANE_WIDTHS.0, LANE_WIDTHS.1) } else { 0.0 };
     // (a median gives up its width first, down to a narrow island; the far half the rest)
@@ -811,7 +811,7 @@ pub fn fit_roads(doc: &mut Document, assets: &mut Assets, arms: &mut [Arm], old:
             if fits.is_err() || !room {
                 problems.push(match fits {
                     Err(e) if !e.is_empty() => e,
-                    _ => tr("The road is too short before the junction for the turning lane", "Дорога перед перекрёстком слишком короткая для полосы поворота"),
+                    _ => tr("The road is too short before the junction for the turning lane"),
                 });
                 // (it stays as it was)
                 if let Some(i) = at {

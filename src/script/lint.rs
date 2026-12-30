@@ -57,7 +57,7 @@ pub fn check(text: &str, cx: &Context) -> Vec<Problem> {
             }
             let known = api.function(&name).is_some() || api.functions.iter().any(|f| f.name.starts_with(&format!("{name}."))) || matches!(name.as_str(), "data" | "save");
             if !name.is_empty() && !known {
-                out.push(Problem { line: line_of(text, toks[i].1.start), message: format!("omsi.{name}: {} {}", tr("openOMSI has no such function (the API of version", "в openOMSI нет такой функции (API версии"), api.version) + ")", error: false });
+                out.push(Problem { line: line_of(text, toks[i].1.start), message: format!("omsi.{name}: {} {}", tr("openOMSI has no such function (the API of version"), api.version) + ")", error: false });
             }
             // an event named where a handler is added
             let call = name.as_str();
@@ -69,7 +69,7 @@ pub fn check(text: &str, cx: &Context) -> Vec<Problem> {
         }
         if word(i) == "map" && word(i + 1) == "." && (i == 0 || !matches!(word(i - 1), "." | ":")) {
             if cx.object {
-                out.push(Problem { line: line_of(text, toks[i].1.start), message: tr("`map` is for the map's scripts; a script of objects has the omsi functions only", "`map` есть только у скриптов карты; у скрипта объектов только функции omsi").into(), error: false });
+                out.push(Problem { line: line_of(text, toks[i].1.start), message: tr("`map` is for the map's scripts; a script of objects has the omsi functions only").into(), error: false });
             } else if matches!(word(i + 2), "on") {
                 check_event(text, &toks, i + 3, false, &mut out);
             }
@@ -79,7 +79,7 @@ pub fn check(text: &str, cx: &Context) -> Vec<Problem> {
             if let Some(m) = literal(word(at)) {
                 let found = m == "openmapper.map" || cx.modules.iter().any(|x| x == m) || m.starts_with("scripts.");
                 if !found {
-                    out.push(Problem { line: line_of(text, toks[at].1.start), message: format!("require(\"{m}\"): {}", tr("no such module in the project (modules/…)", "такого модуля в проекте нет (modules/…)")), error: true });
+                    out.push(Problem { line: line_of(text, toks[at].1.start), message: format!("require(\"{m}\"): {}", tr("no such module in the project (modules/…)")), error: true });
                 }
             }
         }
@@ -101,7 +101,7 @@ fn check_event(text: &str, toks: &[(Tok, std::ops::Range<usize>)], at: usize, ow
         // (an event of the plugin's own, sent with omsi.emit, is fine: only warn)
         let sent = text.contains(&format!("emit(\"{ev}\"")) || text.contains(&format!("emit('{ev}'"));
         if !sent {
-            out.push(Problem { line: line_of(text, toks[at + 1].1.start), message: format!("\"{ev}\": {}", tr("the game sends no such event (unless a script sends it with omsi.emit)", "игра не посылает такого события (если только скрипт не пошлёт его через omsi.emit)")), error: false });
+            out.push(Problem { line: line_of(text, toks[at + 1].1.start), message: format!("\"{ev}\": {}", tr("the game sends no such event (unless a script sends it with omsi.emit)")), error: false });
         }
     }
 }

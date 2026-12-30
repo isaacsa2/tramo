@@ -5,38 +5,38 @@ use super::*;
 pub fn welcome(root: &mut egui::Ui, st: &mut UiState, prefs: &Prefs, omsi: Option<&std::path::Path>, actions: &mut Vec<Action>) {
     egui::Panel::top("menu").frame(Frame::new().fill(pal().bar).inner_margin(Margin::symmetric(6, 2))).show(root, |ui| {
         egui::MenuBar::new().ui(ui, |ui| {
-            ui.menu_button(tr("File", "Файл"), |ui| {
-                if menu_item(ui, Icon::NewFile, tr("New map…", "Новая карта…"), "", omsi.is_some()) {
+            ui.menu_button(tr("File"), |ui| {
+                if menu_item(ui, Icon::NewFile, tr("New map…"), "", omsi.is_some()) {
                     st.new_map = Some(Default::default());
                 }
-                if menu_item(ui, Icon::Open, tr("Open map…", "Открыть карту…"), "", omsi.is_some()) {
+                if menu_item(ui, Icon::Open, tr("Open map…"), "", omsi.is_some()) {
                     actions.push(Action::OpenDialog);
                 }
                 ui.separator();
-                if menu_item(ui, Icon::Import, tr("Import assets…", "Импорт ассетов…"), "", omsi.is_some()) {
+                if menu_item(ui, Icon::Import, tr("Import assets…"), "", omsi.is_some()) {
                     actions.push(Action::Import);
                 }
-                if menu_item(ui, Icon::People, tr("Multiplayer…", "Совместная правка…"), "", omsi.is_some()) {
+                if menu_item(ui, Icon::People, tr("Multiplayer…"), "", omsi.is_some()) {
                     actions.push(Action::Multiplayer);
                 }
                 ui.separator();
-                if menu_item(ui, Icon::Settings, tr("Settings…", "Настройки…"), &crate::controls::key_text(crate::controls::Cmd::Settings), true) {
+                if menu_item(ui, Icon::Settings, tr("Settings…"), &crate::controls::key_text(crate::controls::Cmd::Settings), true) {
                     st.help_open = true;
                 }
-                if menu_item(ui, Icon::Folder, tr("OMSI 2 folder…", "Папка OMSI 2…"), "", true) {
+                if menu_item(ui, Icon::Folder, tr("OMSI 2 folder…"), "", true) {
                     actions.push(Action::ChooseOmsi);
                 }
                 ui.separator();
-                if menu_item(ui, Icon::Logout, tr("Quit", "Выход"), "", true) {
+                if menu_item(ui, Icon::Logout, tr("Quit"), "", true) {
                     actions.push(Action::Quit);
                 }
             });
-            ui.menu_button(tr("View", "Вид"), |ui| lang_menu(ui, actions));
-            ui.menu_button(tr("Help", "Справка"), |ui| {
-                if menu_item(ui, Icon::Update, tr("Updates…", "Обновления…"), "", true) {
+            ui.menu_button(tr("View"), |ui| lang_menu(ui, actions));
+            ui.menu_button(tr("Help"), |ui| {
+                if menu_item(ui, Icon::Update, tr("Updates…"), "", true) {
                     actions.push(Action::Updates);
                 }
-                if menu_item(ui, Icon::Info, tr("About Tramo", "О программе"), "", true) {
+                if menu_item(ui, Icon::Info, tr("About Tramo"), "", true) {
                     st.about_open = true;
                 }
             });
@@ -46,7 +46,7 @@ pub fn welcome(root: &mut egui::Ui, st: &mut UiState, prefs: &Prefs, omsi: Optio
         ui.horizontal(|ui| {
             match omsi {
                 Some(p) => ui.label(RichText::new(format!("OMSI 2: {}", p.display())).small().color(pal().text_dim)),
-                None => ui.label(RichText::new(tr("OMSI 2 not found", "OMSI 2 не найдена")).small().color(pal().warn)),
+                None => ui.label(RichText::new(tr("OMSI 2 not found")).small().color(pal().warn)),
             };
         });
     });
@@ -67,20 +67,20 @@ pub fn welcome(root: &mut egui::Ui, st: &mut UiState, prefs: &Prefs, omsi: Optio
                         ui.add_space(4.0);
                         ui.vertical(|ui| {
                             ui.label(RichText::new("Tramo").size(20.0).strong().color(pal().text_strong));
-                            ui.label(RichText::new(format!("{} · v{}", tr("Map editor for openOMSI", "Редактор карт для openOMSI"), env!("CARGO_PKG_VERSION"))).small().color(pal().text_dim));
+                            ui.label(RichText::new(format!("{} · v{}", tr("Map editor for openOMSI"), env!("CARGO_PKG_VERSION"))).small().color(pal().text_dim));
                         });
                     });
                 });
                 Frame::new().inner_margin(Margin::same(18)).show(ui, |ui| {
                     if omsi.is_none() {
-                        ui.label(tr("Tramo builds maps from the content of an installed OMSI 2. Choose its folder (the one with Omsi.exe, maps and Vehicles).", "Tramo строит карты из контента установленной OMSI 2. Укажите её папку (где лежат Omsi.exe, maps и Vehicles)."));
+                        ui.label(tr("Tramo builds maps from the content of an installed OMSI 2. Choose its folder (the one with Omsi.exe, maps and Vehicles)."));
                         ui.add_space(8.0);
                         if cfg!(target_os = "android") {
-                            ui.label(tr("Copy the whole folder to here, then open Tramo again:", "Скопируйте всю папку сюда и откройте Tramo снова:"));
+                            ui.label(tr("Copy the whole folder to here, then open Tramo again:"));
                             ui.label(RichText::new(crate::install::content_dir().join("OMSI 2").to_string_lossy()).monospace().color(pal().text_strong));
                             return;
                         }
-                        if ui.button(icons::labelled(Icon::Open, tr("Choose OMSI 2 folder…", "Выбрать папку OMSI 2…"))).clicked() {
+                        if ui.button(icons::labelled(Icon::Open, tr("Choose OMSI 2 folder…"))).clicked() {
                             actions.push(Action::ChooseOmsi);
                         }
                         return;
@@ -89,7 +89,7 @@ pub fn welcome(root: &mut egui::Ui, st: &mut UiState, prefs: &Prefs, omsi: Optio
                         // the maps
                         ui.vertical(|ui| {
                             ui.set_width(if narrow { ui.available_width() } else { 490.0 });
-                            ui.label(RichText::new(tr("Maps", "Карты")).strong().color(pal().text_strong));
+                            ui.label(RichText::new(tr("Maps")).strong().color(pal().text_strong));
                             ui.add_space(2.0);
                             Frame::new().fill(pal().field).stroke(Stroke::new(1.0, pal().border)).corner_radius(CornerRadius::same(8)).show(ui, |ui| {
                                 ui.set_width(ui.available_width());
@@ -108,8 +108,8 @@ pub fn welcome(root: &mut egui::Ui, st: &mut UiState, prefs: &Prefs, omsi: Optio
                                     for p in &recent {
                                         let name = st.maps.iter().find(|m| m.cfg == *p).map(|m| m.name.clone()).unwrap_or_else(|| p.parent().and_then(|d| d.file_name()).map(|f| f.to_string_lossy().to_string()).unwrap_or_default());
                                         let kind = match st.maps.iter().find(|m| m.cfg == *p) {
-                                            Some(m) if !m.in_content => tr("recent · OMSI 2", "недавняя · OMSI 2"),
-                                            _ => tr("recent", "недавняя"),
+                                            Some(m) if !m.in_content => tr("recent · OMSI 2"),
+                                            _ => tr("recent"),
                                         };
                                         rows.push((name, p.clone(), kind));
                                     }
@@ -117,7 +117,7 @@ pub fn welcome(root: &mut egui::Ui, st: &mut UiState, prefs: &Prefs, omsi: Optio
                                         if recent.contains(&m.cfg) {
                                             continue;
                                         }
-                                        rows.push((m.name.clone(), m.cfg.clone(), if m.in_content { tr("content folder", "папка контента") } else { tr("OMSI 2 (saved as copy)", "OMSI 2 (сохр. копией)") }));
+                                        rows.push((m.name.clone(), m.cfg.clone(), if m.in_content { tr("content folder") } else { tr("OMSI 2 (saved as copy)") }));
                                     }
                                     // (one picture read a frame: the list shows at once)
                                     let mut read_one = false;
@@ -168,21 +168,21 @@ pub fn welcome(root: &mut egui::Ui, st: &mut UiState, prefs: &Prefs, omsi: Optio
                                         }
                                         let in_content = st.maps.iter().any(|m| m.cfg == *cfg && m.in_content);
                                         resp.context_menu(|ui| {
-                                            if ui.button(icons::labelled(Icon::Open, tr("Open", "Открыть"))).clicked() {
+                                            if ui.button(icons::labelled(Icon::Open, tr("Open"))).clicked() {
                                                 actions.push(Action::Open(cfg.clone()));
                                                 ui.close();
                                             }
-                                            if ui.button(icons::labelled(Icon::Copy, tr("Make a copy", "Сделать копию"))).on_hover_text(tr("A copy of the map in the content folder under a new name, to try something out", "Копия карты в папке контента под новым именем, чтобы что-то попробовать")).clicked() {
+                                            if ui.button(icons::labelled(Icon::Copy, tr("Make a copy"))).on_hover_text(tr("A copy of the map in the content folder under a new name, to try something out")).clicked() {
                                                 actions.push(Action::CopyMap(cfg.clone()));
                                                 ui.close();
                                             }
-                                            if ui.button(icons::labelled(Icon::Search, tr("Show in the file manager", "Показать в файловом менеджере"))).clicked() {
+                                            if ui.button(icons::labelled(Icon::Search, tr("Show in the file manager"))).clicked() {
                                                 actions.push(Action::RevealMap(cfg.clone()));
                                                 ui.close();
                                             }
                                             if in_content {
                                                 ui.separator();
-                                                if ui.button(icons::labelled(Icon::Delete, tr("Move to Tramo's bin", "Убрать в корзину Tramo"))).on_hover_text(tr("Its folder goes into openMapper\\bin in the content folder, from where it can be put back by hand", "Её папка переносится в openMapper\\bin в папке контента, откуда её можно вернуть вручную")).clicked() {
+                                                if ui.button(icons::labelled(Icon::Delete, tr("Move to Tramo's bin"))).on_hover_text(tr("Its folder goes into openMapper\\bin in the content folder, from where it can be put back by hand")).clicked() {
                                                     actions.push(Action::BinMap(cfg.clone()));
                                                     ui.close();
                                                 }
@@ -194,12 +194,12 @@ pub fn welcome(root: &mut egui::Ui, st: &mut UiState, prefs: &Prefs, omsi: Optio
                             ui.add_space(6.0);
                             ui.horizontal_top(|ui| {
                                 let open = st.welcome_pick.clone();
-                                let r = ui.add_enabled(open.is_some(), egui::Button::new(icons::labelled(Icon::Open, tr("Open", "Открыть"))).min_size(Vec2::new(96.0, 26.0)));
+                                let r = ui.add_enabled(open.is_some(), egui::Button::new(icons::labelled(Icon::Open, tr("Open"))).min_size(Vec2::new(96.0, 26.0)));
                                 let enter = open.is_some() && st.new_map.is_none() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                                 if let (Some(p), true) = (open, r.clicked() || enter) {
                                     actions.push(Action::Open(p));
                                 }
-                                ui.add(egui::Label::new(RichText::new(tr("Double-click a map to open it. Maps of OMSI 2 are saved as a copy into openOMSI's content folder; the original stays untouched.", "Двойной клик: открыть карту. Карты OMSI 2 сохраняются копией в папку контента openOMSI; оригинал не меняется.")).small().color(pal().text_dim)).wrap());
+                                ui.add(egui::Label::new(RichText::new(tr("Double-click a map to open it. Maps of OMSI 2 are saved as a copy into openOMSI's content folder; the original stays untouched.")).small().color(pal().text_dim)).wrap());
                             });
                         });
                         ui.add_space(12.0);
@@ -211,37 +211,37 @@ pub fn welcome(root: &mut egui::Ui, st: &mut UiState, prefs: &Prefs, omsi: Optio
                             // (the accent's own button, the one thing on the card in colour)
                             let new = ui.scope(|ui| {
                                 ui.visuals_mut().override_text_color = Some(theme::ink_on(pal().accent));
-                                ui.add(egui::Button::new(icons::labelled(Icon::NewFile, tr("New map…", "Новая карта…"))).fill(pal().accent).min_size(w))
+                                ui.add(egui::Button::new(icons::labelled(Icon::NewFile, tr("New map…"))).fill(pal().accent).min_size(w))
                             });
                             if new.inner.clicked() {
                                 st.new_map = Some(Default::default());
                             }
                             let w = Vec2::new(ui.available_width(), 28.0);
-                            if ui.add(egui::Button::new(icons::labelled(Icon::Open, tr("Open map…", "Открыть карту…"))).min_size(w)).on_hover_text(tr("A global.cfg from anywhere on the disk", "global.cfg из любого места на диске")).clicked() {
+                            if ui.add(egui::Button::new(icons::labelled(Icon::Open, tr("Open map…"))).min_size(w)).on_hover_text(tr("A global.cfg from anywhere on the disk")).clicked() {
                                 actions.push(Action::OpenDialog);
                             }
-                            if ui.add(egui::Button::new(icons::labelled(Icon::Import, tr("Import assets…", "Импорт ассетов…"))).min_size(w)).clicked() {
+                            if ui.add(egui::Button::new(icons::labelled(Icon::Import, tr("Import assets…"))).min_size(w)).clicked() {
                                 actions.push(Action::Import);
                             }
                             ui.add_space(14.0);
-                            ui.label(RichText::new(tr("How to build", "Как строить")).strong().color(pal().text_strong));
+                            ui.label(RichText::new(tr("How to build")).strong().color(pal().text_strong));
                             ui.add_space(2.0);
                             super::easy::mode_switch(ui, prefs.easy(), actions);
                             let about = if prefs.easy() {
-                                tr("As in a city builder: pick a picture, click on the map.", "Как в градостроительной игре: выберите картинку и щёлкните по карте.")
+                                tr("As in a city builder: pick a picture, click on the map.")
                             } else {
-                                tr("Every panel and setting, with the keys of OMSI's editor or of Blender.", "Все панели и настройки, клавиши редактора OMSI или Blender.")
+                                tr("Every panel and setting, with the keys of OMSI's editor or of Blender.")
                             };
                             ui.add(egui::Label::new(RichText::new(about).small().color(pal().text_dim)).wrap());
                             ui.add_space(14.0);
-                            ui.label(RichText::new(tr("First steps", "Первые шаги")).strong().color(pal().text_strong));
+                            ui.label(RichText::new(tr("First steps")).strong().color(pal().text_strong));
                             ui.add_space(2.0);
                             for (i, text) in [
-                                tr("Make a new map or open one", "Создайте карту или откройте готовую"),
-                                tr("Draw the streets with Roads", "Нарисуйте улицы инструментом «Дороги»"),
-                                tr("Place buildings and trees", "Поставьте дома и деревья"),
-                                tr("Add bus stops and a start point", "Добавьте остановки и точку старта"),
-                                tr("Drive it in openOMSI with Test drive", "Проедьте её в openOMSI: «Тест-драйв»"),
+                                tr("Make a new map or open one"),
+                                tr("Draw the streets with Roads"),
+                                tr("Place buildings and trees"),
+                                tr("Add bus stops and a start point"),
+                                tr("Drive it in openOMSI with Test drive"),
                             ]
                             .iter()
                             .enumerate()
@@ -250,7 +250,7 @@ pub fn welcome(root: &mut egui::Ui, st: &mut UiState, prefs: &Prefs, omsi: Optio
                             }
                             // (picked here on the first start; View > Theme later)
                             ui.add_space(14.0);
-                            ui.label(RichText::new(tr("Theme", "Тема")).strong().color(pal().text_strong));
+                            ui.label(RichText::new(tr("Theme")).strong().color(pal().text_strong));
                             theme_choice(ui, actions);
                         });
                     };
@@ -292,10 +292,10 @@ fn logo(ctx: &egui::Context) -> egui::TextureHandle {
 
 pub(super) fn about(ctx: &egui::Context, st: &mut UiState) {
     let mut open = st.about_open;
-    egui::Window::new(icons::labelled(Icon::Info, tr("About Tramo", "О программе"))).open(&mut open).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
+    egui::Window::new(icons::labelled(Icon::Info, tr("About Tramo"))).open(&mut open).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
         ui.label(RichText::new(format!("Tramo {}", env!("CARGO_PKG_VERSION"))).strong());
-        ui.label(tr("A simple map editor for openOMSI.", "Простой редактор карт для openOMSI."));
-        ui.label(tr("Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0.", "Сделано на основе openMapper (turbo-devv и участники). Свободная программа под лицензией AGPL-3.0."));
+        ui.label(tr("A simple map editor for openOMSI."));
+        ui.label(tr("Made from openMapper, by turbo-devv and its contributors. Free software under the AGPL-3.0."));
         ui.hyperlink_to("github.com/turbo-devv/openMapper", "https://github.com/turbo-devv/openMapper");
         ui.label(RichText::new("Icons: Material Symbols (Google, Apache 2.0)").small().color(pal().text_dim));
     });

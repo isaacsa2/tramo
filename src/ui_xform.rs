@@ -131,8 +131,8 @@ pub fn scale(ui: &mut egui::Ui, id: egui::Id, now: [f64; 3], uniform: &mut bool)
             }
         }
         ui.horizontal(|ui| {
-            crate::theme::tick(ui, uniform, tr("Keep proportions", "Сохранять пропорции"));
-            if (now[0] - 1.0).abs() + (now[1] - 1.0).abs() + (now[2] - 1.0).abs() > 1e-4 && ui.small_button("1 : 1").on_hover_text(tr("Back to its own size", "Вернуть исходный размер")).clicked() {
+            crate::theme::tick(ui, uniform, tr("Keep proportions"));
+            if (now[0] - 1.0).abs() + (now[1] - 1.0).abs() + (now[2] - 1.0).abs() > 1e-4 && ui.small_button("1 : 1").on_hover_text(tr("Back to its own size")).clicked() {
                 out = Some((true, [1.0; 3]));
             }
         });

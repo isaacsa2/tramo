@@ -114,12 +114,12 @@ impl Editor {
         let Some(c) = self.cursor else { return };
         let Some(doc) = self.doc.as_ref() else { return };
         let Some((k, id, at_end, end, ahead)) = free_end_near(doc, assets, c.truncate()) else {
-            self.toast(tr("Press on a road's free end", "Нажмите на свободный конец дороги"));
+            self.toast(tr("Press on a road's free end"));
             return;
         };
         let Some(trunk_file) = doc.spline(k, id).map(|s| s.file.clone()) else { return };
         let (Some(content), asphalt) = (self.content_dir.clone(), self.asphalt.clone()) else {
-            self.error(tr("The fork's plate needs a content folder to be written into", "Для площадки развилки нужна папка контента"));
+            self.error(tr("The fork's plate needs a content folder to be written into"));
             return;
         };
         let p = self.fork;
@@ -133,19 +133,19 @@ impl Editor {
         };
         let half = |f: &str, a: &mut Assets| a.spline_wait(f, 3000).map(|m| m.half_width as f64);
         let (Some(hl), Some(hr)) = (half(&left_file, assets), half(&right_file, assets)) else {
-            self.error(tr("The road type could not be read", "Не удалось прочитать тип дороги"));
+            self.error(tr("The road type could not be read"));
             return;
         };
         let (_, bl, br) = layout(end.truncate(), ahead, hl, hr, &p);
         if [bl, br].iter().any(|b| !doc.tiles.contains_key(&crate::doc::tile_of(b.start + roads::dir(b.heading) * p.branch))) {
-            self.error(tr("The fork leaves the map: add tiles there first", "Развилка выходит за карту: сначала добавьте тайлы"));
+            self.error(tr("The fork leaves the map: add tiles there first"));
             return;
         }
         let z = end.z;
         // (one step keeping every tile, as laying a road wants: the branches, the plate and
         // the ground brought to them are undone at once)
         let Some(doc) = self.doc.as_mut() else { return };
-        self.history.begin(tr("Fork", "Развилка"));
+        self.history.begin(tr("Fork"));
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         for key in keys {
             self.history.touch_tile(doc, key);
@@ -164,7 +164,7 @@ impl Editor {
         let Some(doc) = self.doc.as_mut() else { return };
         if arms.len() < 3 {
             self.history.rollback(doc);
-            self.error(tr("The branches could not be laid", "Не удалось проложить ветви"));
+            self.error(tr("The branches could not be laid"));
             return;
         }
         let ends: Vec<DVec3> = [end, DVec3::new(bl.start.x, bl.start.y, z), DVec3::new(br.start.x, br.start.y, z)].into();
@@ -173,12 +173,12 @@ impl Editor {
         match crate::junction::make_with(doc, assets, &content, asphalt.as_deref(), centre, &arms, &opts) {
             Ok(_) => {
                 self.history.commit();
-                self.toast(tr("Fork made: draw on from the branches' ends with the Roads tool", "Развилка сделана: продолжайте дороги от концов ветвей инструментом «Дороги»"));
+                self.toast(tr("Fork made: draw on from the branches' ends with the Roads tool"));
             }
             Err(e) => {
                 // (no branches left without their plate)
                 self.history.rollback(doc);
-                self.error(format!("{}: {e}", tr("The fork's plate could not be made", "Не удалось сделать площадку развилки")));
+                self.error(format!("{}: {e}", tr("The fork's plate could not be made")));
             }
         }
     }

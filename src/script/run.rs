@@ -514,7 +514,7 @@ fn run(setup: Setup, rx: Receiver<Cmd>, tx: Sender<Out>, wake: Option<egui::Cont
     }
 
     // the main chunk
-    cx.line(LineKind::Note, format!("{} {}", crate::i18n::tr("Test run of", "Тестовый запуск"), setup.entry), None);
+    cx.line(LineKind::Note, format!("{} {}", crate::i18n::tr("Test run of"), setup.entry), None);
     let entry_text = setup.files.iter().find(|f| f.0 == setup.entry).map(|f| f.1.clone()).unwrap_or_default();
     cx.dbg.borrow_mut().busy_since = Some(Instant::now());
     let r = lua.load(entry_text).set_name(format!("@{}", setup.entry)).exec();
@@ -938,7 +938,7 @@ fn api_table(lua: &Lua, cx: &Rc<Ctx>, setup: &Setup) -> mlua::Result<Table> {
         t.set(last, lua.create_function(move |lua, args: MultiValue| {
             check_args(&fname, &params, &args)?;
             if c.dbg.borrow_mut().noted.insert(fname.clone()) {
-                let why = if change { crate::i18n::tr("does nothing in the test run (no game): it gives false", "в тестовом запуске ничего не делает (игры нет): возвращает false") } else { crate::i18n::tr("has nothing to read in the test run (no game): it gives nil", "в тестовом запуске нечего читать (игры нет): возвращает nil") };
+                let why = if change { crate::i18n::tr("does nothing in the test run (no game): it gives false") } else { crate::i18n::tr("has nothing to read in the test run (no game): it gives nil") };
                 c.line(LineKind::Note, format!("omsi.{fname}: {why}"), caller(lua));
             }
             let mut out = MultiValue::new();

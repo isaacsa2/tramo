@@ -64,7 +64,7 @@ impl Editor {
     pub fn stamp(&mut self, assets: &mut Assets, c: DVec2) -> bool {
         let r = self.brush_radius as f64;
         if self.terrain_x.stamp == StampShape::Picture && self.terrain_x.stamp_picture.is_none() {
-            self.toast(tr("Choose a picture for the stamp first", "Сначала выберите картинку для штампа"));
+            self.toast(tr("Choose a picture for the stamp first"));
             return false;
         }
         let set = &self.terrain_x;
@@ -75,7 +75,7 @@ impl Editor {
         let height = set.stamp_height as f64;
         let top = doc.ground(c) + height;
         let (cell, n) = grid();
-        self.history.begin(tr("Stamp", "Штамп"));
+        self.history.begin(tr("Stamp"));
         let mut changes: Vec<(i64, i64, f32)> = Vec::new();
         for gy in ((c.y - reach) / cell).floor() as i64..=((c.y + reach) / cell).ceil() as i64 {
             for gx in ((c.x - reach) / cell).floor() as i64..=((c.x + reach) / cell).ceil() as i64 {
@@ -105,7 +105,7 @@ impl Editor {
         self.terrain_x.picking_height = false;
         let Some(c) = self.cursor else { return };
         self.flatten_fixed = Some(c.z as f32);
-        self.toast(format!("{} {:.2} m", tr("Flatten to", "Выравнивать до"), c.z));
+        self.toast(format!("{} {:.2} m", tr("Flatten to"), c.z));
     }
 
     /// A click of Objects to ground: the object under the cursor picked (with Shift, added to
@@ -131,11 +131,11 @@ impl Editor {
     pub fn objects_to_ground(&mut self, assets: &mut Assets) -> Result<(usize, usize), &'static str> {
         let sels: Vec<Sel> = self.selection().into_iter().filter(|s| matches!(s, Sel::Object(..) | Sel::Attached(..))).collect();
         if sels.is_empty() {
-            return Err(tr("Pick the objects first: click them in this mode (Shift adds more), or select them with the Select tool", "Сначала выберите объекты: щёлкните их в этом режиме (Shift добавляет) или выделите инструментом выбора"));
+            return Err(tr("Pick the objects first: click them in this mode (Shift adds more), or select them with the Select tool"));
         }
         let set = self.terrain_x.to_ground.clone();
         if !set.shape && !set.paint {
-            return Err(tr("Nothing to do: turn on shaping the ground or painting it", "Нечего делать: включите форму земли или покраску"));
+            return Err(tr("Nothing to do: turn on shaping the ground or painting it"));
         }
         let Some(doc) = self.doc.as_ref() else { return Err("") };
         let mut tris = Vec::new();
@@ -174,21 +174,21 @@ impl Editor {
             }
         }
         if tris.is_empty() {
-            return Err(tr("The picked objects have no top to take: no model, or no face that looks up", "У выбранных объектов нет верха: нет модели или граней, смотрящих вверх"));
+            return Err(tr("The picked objects have no top to take: no model, or no face that looks up"));
         }
         let (cell, n) = grid();
         let blend = set.blend.max(0.0) as f64;
         let edge = set.paint_edge.max(0.0) as f64;
         let Some(fp) = Footprint::build(&tris, blend.max(edge) + cell) else {
-            return Err(tr("The objects are too large to turn into ground at once", "Объекты слишком велики, чтобы превратить их в землю за раз"));
+            return Err(tr("The objects are too large to turn into ground at once"));
         };
         if fp.covered() == 0 {
-            return Err(tr("The objects' top covers no ground", "Верх объектов не накрывает землю"));
+            return Err(tr("The objects' top covers no ground"));
         }
         let (lo, hi) = fp.bounds();
         // (the ground is not raised up through a road beside them, as under the brushes)
         let roads = if self.keep_ground_under_roads && set.shape { road_points_near(doc, assets, (lo + hi) * 0.5, (hi - lo).length() * 0.5 + 10.0) } else { Vec::new() };
-        let label = tr("Objects to ground", "Объекты в землю");
+        let label = tr("Objects to ground");
         let mark = self.history.mark();
         self.history.begin(label);
         let doc = self.doc.as_mut().unwrap();

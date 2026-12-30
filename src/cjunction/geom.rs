@@ -485,7 +485,7 @@ fn bend(a: &Arm, ra: f64, b: &Arm, lb: f64) -> Bend {
             // lines meet too far away to round them: along the arms' kerbs, with a short slant
             // where one road is wider than the other, past the centre on the narrower one's side
             // (so it never cuts into either roadway)
-            let warn = f.is_some().then(|| tr("Two neighbouring arms are almost parallel: their kerbs are joined straight", "Два соседних въезда почти параллельны: их бордюры соединены прямо").to_string());
+            let warn = f.is_some().then(|| tr("Two neighbouring arms are almost parallel: their kerbs are joined straight").to_string());
             let inward = -a.right_v();
             let step = (kb - ka).dot(inward);
             if step.abs() < 0.02 {
@@ -612,12 +612,12 @@ impl Junction {
         let n = self.arms.len();
         let mut plan = Plan::default();
         if n < 2 {
-            plan.problems.push(tr("A junction needs at least two arms", "Перекрёстку нужно хотя бы два въезда").to_string());
+            plan.problems.push(tr("A junction needs at least two arms").to_string());
             return plan;
         }
         // (round a ring, what counts is the room along it between their corners: see ring_bend)
         if self.ring.is_none() && self.sharpest() < super::MIN_GAP - 1e-6 {
-            plan.problems.push(tr("Two arms are too close together: spread them out", "Два въезда слишком близко: разведите их").to_string());
+            plan.problems.push(tr("Two arms are too close together: spread them out").to_string());
         }
         plan.arms = self.arms.iter().map(|a| self.layout(a)).collect();
         // the bends, by the stop lines' kerbs
@@ -626,7 +626,7 @@ impl Junction {
             let j = (k + 1) % n;
             let b = match &self.ring {
                 Some(r) => ring_bend(&self.arms[k], plan.arms[k].gate_kerb.1, &self.arms[j], plan.arms[j].gate_kerb.0, r).unwrap_or_else(|| {
-                    let p = tr("The arms are too close together round the ring: make it bigger or the corners smaller", "Въезды на кольцо слишком близко: увеличьте кольцо или уменьшите углы").to_string();
+                    let p = tr("The arms are too close together round the ring: make it bigger or the corners smaller").to_string();
                     if !plan.problems.contains(&p) {
                         plan.problems.push(p);
                     }
@@ -770,7 +770,7 @@ impl Junction {
         }
         dedup_ring(&mut plan.roadway);
         if triangulate(&plan.roadway).is_none() {
-            plan.problems.push(tr("The roadway's outline crosses itself: make the corners smaller or the arms longer", "Контур проезжей части пересекает себя: уменьшите радиусы углов или удлините въезды").to_string());
+            plan.problems.push(tr("The roadway's outline crosses itself: make the corners smaller or the arms longer").to_string());
         }
         self.plan_islands(&mut plan);
         self.plan_links(&mut plan);
@@ -810,7 +810,7 @@ impl Junction {
                 pts.dedup();
                 plan.islands.push(PlanIsland { pts, raised: !r.flat, area: r.flat, surface: r.island.clone(), source: Source::Middle });
             } else {
-                plan.problems.push(tr("The ring is wider than the roundabout: no room for its middle island", "Кольцо шире развязки: нет места для центрального островка").to_string());
+                plan.problems.push(tr("The ring is wider than the roundabout: no room for its middle island").to_string());
             }
         }
         // splitters: where the lanes in and out lie apart
@@ -873,7 +873,7 @@ impl Junction {
             let c = &plan.corners[k];
             let bend: Vec<DVec2> = c.bend_pts().to_vec();
             if bend.len() < 3 {
-                plan.problems.push(tr("A slip lane needs a round corner: give the corner a radius", "Съезду нужен скруглённый угол: задайте углу радиус").to_string());
+                plan.problems.push(tr("A slip lane needs a round corner: give the corner a radius").to_string());
                 continue;
             }
             // (the island's outer edge: the kerb moved in by the slip lane's width)
@@ -907,7 +907,7 @@ impl Junction {
                 }
             }
             let corner = cross(a.at(0.0, ra), a.dir(), b.at(0.0, lb), b.dir()).map(|(t, _)| a.at(t, ra));
-            let small = tr("The slip lane's corner is too small for its island: make the corner's radius bigger or the slip lane narrower", "Угол съезда слишком мал для островка: увеличьте радиус угла или сузьте съезд").to_string();
+            let small = tr("The slip lane's corner is too small for its island: make the corner's radius bigger or the slip lane narrower").to_string();
             match corner {
                 Some(x) if ring.len() >= 2 => {
                     ring.push(x);
@@ -1035,12 +1035,12 @@ impl Junction {
         // (a way over a raised island)
         let raised: Vec<&PlanIsland> = plan.islands.iter().filter(|i| i.raised).collect();
         if plan.links.iter().any(|l| l.pts.iter().any(|p| raised.iter().any(|i| inside(&i.pts, *p)))) {
-            plan.warnings.push(tr("A way through crosses an island: bend it round, or move the island", "Путь проходит через островок: изогните его в обход или сдвиньте островок").to_string());
+            plan.warnings.push(tr("A way through crosses an island: bend it round, or move the island").to_string());
         }
         for (i, ap) in plan.arms.iter().enumerate() {
             for (g, l) in ap.gate.iter().enumerate() {
                 if l.kind != LaneKind::Cycle && !ap.pairs.iter().any(|p| p.0 == g) {
-                    let w = format!("{} {}: {}", tr("Arm", "Въезд"), i + 1, tr("a lane has no lane of the road to come from or go on in", "у полосы нет полосы дороги, откуда она идёт или куда"));
+                    let w = format!("{} {}: {}", tr("Arm"), i + 1, tr("a lane has no lane of the road to come from or go on in"));
                     if !plan.warnings.contains(&w) {
                         plan.warnings.push(w);
                     }

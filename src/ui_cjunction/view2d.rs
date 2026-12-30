@@ -12,7 +12,7 @@ use crate::cjunction::geom::{bez, inside, Plan};
 use crate::cjunction::mesh::{Stuff, Tri};
 use crate::cjunction::paths::PathRec;
 use crate::cjunction::{map::Draft, Free, LinkKey, Way};
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::roads;
 use crate::theme::pal;
 
@@ -373,13 +373,10 @@ pub(crate) fn show(cj: &mut ComplexJunctions, ui: &mut egui::Ui, size: Vec2, pla
     }
     if resp.hovered() && cj.drag.is_none() {
         let hint = match cj.tool {
-            Tool::Select => tr(
-                "Click: pick (Shift: add, Ctrl: toggle). Drag a handle: reshape; drag an island or crossing: move it; drag elsewhere: a box. Right or middle drag: pan, wheel: zoom",
-                "Щелчок: выбрать (Shift: добавить, Ctrl: переключить). Тянуть ручку: менять форму; тянуть островок или переход: двигать; тянуть по пустому: рамка. Правая или средняя кнопка: сдвиг вида, колесо: масштаб",
-            ),
-            Tool::Island | Tool::Painted => tr("Click the island's corners; click the first again, double-click or press Enter to close it. Backspace: the last corner back, Esc: stop", "Щёлкайте углы островка; щелчок по первому, двойной щелчок или Enter замыкают его. Backspace: убрать последний угол, Esc: отмена"),
-            Tool::Crossing => tr("Drag from one footway or island across the road to the other: a zebra crossing", "Протяните от тротуара или островка через дорогу к другому: пешеходный переход"),
-            Tool::Connect => tr("Drag from a lane coming in (at its stop line) to a lane going out: a new way through", "Протяните от входящей полосы (у её стоп-линии) к выходящей полосе: новый путь"),
+            Tool::Select => tr("Click: pick (Shift: add, Ctrl: toggle). Drag a handle: reshape; drag an island or crossing: move it; drag elsewhere: a box. Right or middle drag: pan, wheel: zoom"),
+            Tool::Island | Tool::Painted => tr("Click the island's corners; click the first again, double-click or press Enter to close it. Backspace: the last corner back, Esc: stop"),
+            Tool::Crossing => tr("Drag from one footway or island across the road to the other: a zebra crossing"),
+            Tool::Connect => tr("Drag from a lane coming in (at its stop line) to a lane going out: a new way through"),
         };
         resp.on_hover_text_at_pointer(hint);
     }
@@ -482,15 +479,15 @@ fn draw(cj: &ComplexJunctions, d: &Draft, p: &egui::Painter, view: &View, plan: 
         p.text(end, Align2::CENTER_CENTER, format!("{}", i + 1), FontId::proportional(13.0), if mine { PICKED } else { pal().text });
         let joined = d.links.get(i).copied().flatten().is_some();
         if joined {
-            p.text(end + Vec2::new(0.0, 14.0), Align2::CENTER_CENTER, tr("road", "дорога"), FontId::proportional(10.0), pal().text_dim);
+            p.text(end + Vec2::new(0.0, 14.0), Align2::CENTER_CENTER, tr("road"), FontId::proportional(10.0), pal().text_dim);
         }
         // (who goes first, by the stop line: the main road, giving way, the light's stages)
         let rule: Option<(String, Color32)> = match j.control {
             crate::cjunction::Control::Open => None,
-            crate::cjunction::Control::Priority => Some(if j.major.contains(&a.id) { (tr("main road", "главная").to_string(), Color32::from_rgb(250, 210, 60)) } else { (tr("give way", "уступи").to_string(), Color32::from_rgb(240, 120, 110)) }),
+            crate::cjunction::Control::Priority => Some(if j.major.contains(&a.id) { (tr("main road").to_string(), Color32::from_rgb(250, 210, 60)) } else { (tr("give way").to_string(), Color32::from_rgb(240, 120, 110)) }),
             crate::cjunction::Control::Lights => {
                 let on: Vec<String> = j.stages_now().iter().enumerate().filter(|(_, s)| s.arms.contains(&a.id)).map(|(k, _)| (k + 1).to_string()).collect();
-                Some(if on.is_empty() { (tr("never green", "нет зелёного").to_string(), Color32::from_rgb(240, 120, 110)) } else { (format!("{} {}", tr("green in stage", "зелёный в стадии"), on.join(", ")), Color32::from_rgb(110, 220, 120)) })
+                Some(if on.is_empty() { (tr("never green").to_string(), Color32::from_rgb(240, 120, 110)) } else { (format!("{} {}", tr("green in stage"), on.join(", ")), Color32::from_rgb(110, 220, 120)) })
             }
         };
         if let Some((text, col)) = rule {
@@ -666,7 +663,7 @@ fn view_dash(p: &egui::Painter, a: Pos2, b: Pos2, st: Stroke) {
 pub(crate) fn arrows_text(bits: u8) -> String {
     use crate::cjunction::arrow;
     let mut v: Vec<&str> = Vec::new();
-    for (b, c) in [(arrow::BACK, tr("back", "разворот")), (arrow::LEFT, tr("left", "налево")), (arrow::STRAIGHT, tr("straight", "прямо")), (arrow::RIGHT, tr("right", "направо"))] {
+    for (b, c) in [(arrow::BACK, tr("back")), (arrow::LEFT, trc("driving direction", "left")), (arrow::STRAIGHT, trc("driving direction", "straight")), (arrow::RIGHT, trc("driving direction", "right"))] {
         if bits & b != 0 {
             v.push(c);
         }
@@ -721,29 +718,29 @@ fn drag_text(cj: &ComplexJunctions) -> Option<String> {
     Some(match dr.grip {
         Grip::ArmEnd(a) => {
             let a = arm(a)?;
-            format!("{} {:.1}°   {} {}", tr("way out", "направление"), a.heading, tr("length", "длина"), a.length.map(|l| format!("{l:.1} m")).unwrap_or_default())
+            format!("{} {:.1}°   {} {}", tr("way out"), a.heading, tr("length"), a.length.map(|l| format!("{l:.1} m")).unwrap_or_default())
         }
-        Grip::ArmShift(a) => format!("{} {:.2} m · {} {:.2} m", tr("Off the centre", "Смещение"), arm(a)?.shift, tr("Length", "Длина"), arm(a)?.length.unwrap_or_default()),
-        Grip::Hold(a) => format!("{} {:.1} m", tr("lanes hold for", "полосы держатся"), arm(a)?.hold.unwrap_or(0.0)),
-        Grip::Taper(a) => format!("{} {:.1} m", tr("taper", "переход ширины"), arm(a)?.taper.unwrap_or(0.0)),
+        Grip::ArmShift(a) => format!("{} {:.2} m · {} {:.2} m", tr("Off the centre"), arm(a)?.shift, tr("Length"), arm(a)?.length.unwrap_or_default()),
+        Grip::Hold(a) => format!("{} {:.1} m", tr("lanes hold for"), arm(a)?.hold.unwrap_or(0.0)),
+        Grip::Taper(a) => format!("{} {:.1} m", tr("taper"), arm(a)?.taper.unwrap_or(0.0)),
         Grip::LaneMove(a, l) | Grip::LaneWidth(a, l) => {
             let g = arm(a)?.gate_lanes().into_iter().find(|g| g.id == l)?;
-            format!("{} {:.2} m   {} {:.2} m", tr("across", "поперёк"), g.x, tr("width", "ширина"), g.width)
+            format!("{} {:.2} m   {} {:.2} m", tr("across"), g.x, tr("width"), g.width)
         }
-        Grip::CornerRadius(a) => format!("{} {:.1} m", tr("radius", "радиус"), arm(a)?.corner),
+        Grip::CornerRadius(a) => format!("{} {:.1} m", tr("radius"), arm(a)?.corner),
         Grip::CornerFree(a, _) => {
             let f = arm(a)?.corner_free?;
-            format!("{:.1} / {:.1} m   {} {:.1} / {:.1} m", f.ta, f.tb, tr("pull", "натяжение"), f.la, f.lb)
+            format!("{:.1} / {:.1} m   {} {:.1} / {:.1} m", f.ta, f.tb, tr("pull"), f.la, f.lb)
         }
-        Grip::Crosswalk(a) => format!("{} {:.1} m", tr("crossing at", "переход на"), arm(a)?.crosswalk_at.unwrap_or(0.0)),
-        Grip::Stop(a) => format!("{} {:.1} m", tr("stop line at", "стоп-линия на"), arm(a)?.stop_at.unwrap_or(0.0)),
+        Grip::Crosswalk(a) => format!("{} {:.1} m", tr("crossing at"), arm(a)?.crosswalk_at.unwrap_or(0.0)),
+        Grip::Stop(a) => format!("{} {:.1} m", tr("stop line at"), arm(a)?.stop_at.unwrap_or(0.0)),
         Grip::LinkPull(k, _) => {
             let b = j.bends.iter().find(|(x, _)| *x == k).map(|(_, b)| *b)?;
-            format!("{} {:.1} / {:.1} m", tr("pull", "натяжение"), b[0], b[1])
+            format!("{} {:.1} / {:.1} m", tr("pull"), b[0], b[1])
         }
         Grip::Parts | Grip::CrossingEnd(..) => {
             let v = dr.to - dr.from;
-            format!("{} {:.2}, {:.2} m", tr("moved by", "сдвиг на"), v.x, v.y)
+            format!("{} {:.2}, {:.2} m", tr("moved by"), v.x, v.y)
         }
         _ => return None,
     })
@@ -1133,7 +1130,7 @@ fn finish(cj: &mut ComplexJunctions, dr: &Drag, view: &View, plan: &Plan, shift:
 pub(crate) fn icon_fit(ui: &mut egui::Ui, rect: Rect) -> bool {
     let r = Rect::from_min_size(rect.left_top() + Vec2::new(6.0, 6.0), Vec2::splat(26.0));
     let mut child = ui.new_child(egui::UiBuilder::new().max_rect(r));
-    crate::icons::small(&mut child, crate::icons::Icon::Fit, tr("Show the whole junction (F)", "Показать весь перекрёсток (F)")).clicked()
+    crate::icons::small(&mut child, crate::icons::Icon::Fit, tr("Show the whole junction (F)")).clicked()
 }
 
 #[cfg(test)]

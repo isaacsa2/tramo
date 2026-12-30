@@ -25,7 +25,7 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
         if let Some(l) = lidar {
             let c = crate::lidar::terrain::coarse(l, &crate::lidar::terrain::Lay::default());
             let doc = ed.doc.as_mut().unwrap();
-            ed.history.begin(tr("Ground from LiDAR", "Рельеф по LiDAR"));
+            ed.history.begin(tr("Ground from LiDAR"));
             crate::lidar::terrain::apply(doc, &mut ed.history, &c);
             ed.history.commit();
         }
@@ -63,7 +63,7 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
                 }
                 rep.problems.extend(dr.problems.into_iter().take(20));
             }
-            _ => rep.problems.push(tr("No asphalt texture was found in the installation's Texture folder: roads were left out", "В папке Texture установки не найдена текстура асфальта: дороги не построены").into()),
+            _ => rep.problems.push(tr("No asphalt texture was found in the installation's Texture folder: roads were left out").into()),
         }
     }
     // rails and tram tracks: each kind with its track spline, cut to the map's tiles
@@ -78,14 +78,14 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
         }
         let types: Vec<(crate::osm::Class, String)> = [(crate::osm::Class::Tram, &cat.tram_track), (crate::osm::Class::Rail, &cat.rail_track)].into_iter().filter_map(|(c, t)| t.clone().map(|t| (c, t))).collect();
         if types.is_empty() {
-            rep.problems.push(tr("No track spline in the catalogue: rails and tram tracks were left out", "В каталоге нет сплайна путей: рельсы и трамвайные пути не построены").into());
+            rep.problems.push(tr("No track spline in the catalogue: rails and tram tracks were left out").into());
         } else if !list.is_empty() {
             let (n, _) = ed.build_osm(assets, &list, &types, None);
             rep.tracks = n;
         }
     }
     // 4. buildings, 5. vegetation, 6. stops: objects put straight into their tiles
-    ed.history.begin(tr("Map generator: objects", "Генератор карты: объекты"));
+    ed.history.begin(tr("Map generator: objects"));
     if let Some(doc) = ed.doc.as_ref() {
         let keys: Vec<_> = doc.tiles.keys().copied().collect();
         for k in keys {
@@ -202,7 +202,7 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
             rep.stops += ed.place_osm_stops(assets, &tram, rel);
         }
     }
-    ed.history.merge_since(mark, tr("Map generator", "Генератор карты"));
+    ed.history.merge_since(mark, tr("Map generator"));
     rep
 }
 
@@ -348,7 +348,7 @@ fn paint_ground(ed: &mut Editor, plan: &Plan, cat: &super::catalogue::Catalogue)
             Some(i) => i + 1,
             None => {
                 let Some((_, tex)) = cat.grounds.iter().find(|(k, _)| *k == kind) else { continue };
-                ed.history.begin(tr("Ground layer for the map generator", "Слой земли для генератора карты"));
+                ed.history.begin(tr("Ground layer for the map generator"));
                 ed.history.touch_global(doc);
                 doc.global.ground_textures.push(omsi_map::GroundTex { texture: tex.clone(), detail_texture: "Texture\\noise_low.bmp".into(), params: [8.0, 16.0, 4.0] });
                 doc.sync_mask_slots();
@@ -361,7 +361,7 @@ fn paint_ground(ed: &mut Editor, plan: &Plan, cat: &super::catalogue::Catalogue)
             let (lo, hi) = (tile_origin(*k), tile_origin(*k) + DVec2::splat(crate::doc::tile_size()));
             boxes.iter().any(|(a, b)| a.x < hi.x && a.y < hi.y && b.x > lo.x && b.y > lo.y)
         }).collect();
-        painted += crate::autopaint::paint_where(doc, &mut ed.history, layer, tr("Ground by land use", "Земля по землепользованию"), &keys, |k, _, p| {
+        painted += crate::autopaint::paint_where(doc, &mut ed.history, layer, tr("Ground by land use"), &keys, |k, _, p| {
             let w = tile_origin(k) + p;
             let hit = areas.iter().zip(&boxes).any(|(a, (lo, hi))| w.x >= lo.x && w.y >= lo.y && w.x <= hi.x && w.y <= hi.y && a.contains(w));
             if hit { 1.0 } else { 0.0 }

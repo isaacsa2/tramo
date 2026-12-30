@@ -217,7 +217,7 @@ pub fn compose(d: &PlanData, st: &PlanStyle, area: &Area) -> Scene {
             .filter(|r| overlaps(*r, seen))
             .map(|(a, b)| Item::Path { rings: vec![[a, DVec2::new(b.x, a.y), b, DVec2::new(a.x, b.y)].map(to_page).to_vec()], closed: true, paint: None })
             .collect();
-        sc.layers.push(SLayer { id: "tiles", label: tr("Tiles", "Тайлы").into(), clipped: true, paint: Paint::both(st.tile_fill, st.tile_edge, 0.1), under: None, items });
+        sc.layers.push(SLayer { id: "tiles", label: tr("Tiles").into(), clipped: true, paint: Paint::both(st.tile_fill, st.tile_edge, 0.1), under: None, items });
     }
     // the ground: each kind in its layer, the shapes kept together by tile (a group per tile
     // would be thousands; one path for the whole map is hard to edit)
@@ -410,7 +410,7 @@ fn furniture(sc: &mut Scene, st: &PlanStyle, key: &[(String, Rgba)], title_size:
             entries.push((l.name().into(), item));
         }
         for (name, c) in key {
-            entries.push((format!("{} {name}", tr("Line", "Линия")), Item::Path { rings: vec![vec![DVec2::new(0.0, size * 0.5), DVec2::new(size * 2.2, size * 0.5)]], closed: false, paint: Some(Paint::line(*c, size * 0.45)) }));
+            entries.push((format!("{} {name}", tr("Line")), Item::Path { rings: vec![vec![DVec2::new(0.0, size * 0.5), DVec2::new(size * 2.2, size * 0.5)]], closed: false, paint: Some(Paint::line(*c, size * 0.45)) }));
         }
         if !entries.is_empty() {
             // (in columns of at most 14 rows, in the frame's lower left corner)
@@ -459,7 +459,7 @@ fn furniture(sc: &mut Scene, st: &PlanStyle, key: &[(String, Rgba)], title_size:
             Item::Circle { c: DVec2::new(cx, top + a * 0.55), r: a * 0.62, paint: Some(Paint::both(st.halo().with_alpha(220), ls.stroke, ls.width as f64)) },
             Item::Path { rings: vec![vec![DVec2::new(cx, top), DVec2::new(cx + a * 0.32, top + a), DVec2::new(cx, top + a * 0.78)]], closed: true, paint: Some(Paint::fill(ls.fill)) },
             Item::Path { rings: vec![vec![DVec2::new(cx, top), DVec2::new(cx, top + a * 0.78), DVec2::new(cx - a * 0.32, top + a)]], closed: true, paint: Some(Paint::both(st.halo(), ls.fill, ls.width as f64)) },
-            Item::Text { at: DVec2::new(cx, top - size * 0.25), size, text: tr("N", "С").into(), anchor: Anchor::Middle, angle: 0.0, bold: true, fill: ls.fill, halo: Some((st.halo(), size * 0.2)) },
+            Item::Text { at: DVec2::new(cx, top - size * 0.25), size, text: tr("N").into(), anchor: Anchor::Middle, angle: 0.0, bold: true, fill: ls.fill, halo: Some((st.halo(), size * 0.2)) },
         ];
         sc.layers.push(SLayer { id: Layer::North.id(), label: Layer::North.name().into(), clipped: false, paint: Paint::default(), under: None, items });
     }
@@ -468,7 +468,7 @@ fn furniture(sc: &mut Scene, st: &PlanStyle, key: &[(String, Rgba)], title_size:
         let items = vec![
             Item::Text { at: DVec2::new(f[0], f[1] - header * 0.32), size: title_size, text: sc.title.clone(), anchor: Anchor::Start, angle: 0.0, bold: true, fill: ls.fill, halo: None },
             Item::Text { at: DVec2::new(f[0] + f[2], f[1] - header * 0.32), size: title_size * 0.45, text: format!("1:{}", nice_scale(sc.scale)), anchor: Anchor::End, angle: 0.0, bold: false, fill: ls.fill, halo: None },
-            Item::Text { at: DVec2::new(f[0], f[1] + f[3] + 3.0), size: 2.2, text: tr("Made with Tramo", "Сделано в Tramo").into(), anchor: Anchor::Start, angle: 0.0, bold: false, fill: ls.fill.with_alpha(140), halo: None },
+            Item::Text { at: DVec2::new(f[0], f[1] + f[3] + 3.0), size: 2.2, text: tr("Made with Tramo").into(), anchor: Anchor::Start, angle: 0.0, bold: false, fill: ls.fill.with_alpha(140), halo: None },
         ];
         sc.layers.push(SLayer { id: Layer::Title.id(), label: Layer::Title.name().into(), clipped: false, paint: Paint::default(), under: None, items });
     }

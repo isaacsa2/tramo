@@ -100,7 +100,7 @@ pub fn load(path: &Path, progress: &Progress) -> anyhow::Result<scene::Scene> {
         "ply" => from_ply::load(path, progress),
         "svg" => from_svg::load(path),
         e if PICTURES.contains(&e) => from_picture::load(path),
-        _ => anyhow::bail!("{}", tr("Tramo cannot import this kind of file", "Этот тип файла не импортируется")),
+        _ => anyhow::bail!("{}", tr("Tramo cannot import this kind of file")),
     }
 }
 
@@ -117,18 +117,18 @@ pub fn target_rel(content: &Path, folder: &str, name: &str) -> String {
 /// Write a built object: its textures, then its meshes and `.sco` (`editable::save`).
 pub fn write(built: &build::Built, content: &Path, rel: &str, name: &str, o: &options::Options, progress: &Progress) -> anyhow::Result<Report> {
     if built.model.parts.iter().all(|p| p.mesh.is_empty()) {
-        anyhow::bail!("{}", tr("The model has no triangles", "В модели нет треугольников"));
+        anyhow::bail!("{}", tr("The model has no triangles"));
     }
     let roots = crate::install::Roots { omsi: Default::default(), content: content.to_path_buf() };
     let (dir, _) = crate::editable::folder_of(&roots, rel);
     let n = built.textures.len().max(1);
-    let copied = textures::write_all(&dir.join("texture"), &built.textures, &|i| progress.set(tr("Writing the textures", "Запись текстур"), 0.1 + 0.7 * i as f32 / n as f32))?;
-    progress.set(tr("Writing the meshes", "Запись мешей"), 0.85);
+    let copied = textures::write_all(&dir.join("texture"), &built.textures, &|i| progress.set(tr("Writing the textures"), 0.1 + 0.7 * i as f32 / n as f32))?;
+    progress.set(tr("Writing the meshes"), 0.85);
     let mut src = crate::editable::Source { name: name.to_string(), model: built.model.clone(), collision: o.collision, ..Default::default() };
     crate::editable::merge_materials(&mut src.model);
     crate::editable::save(&roots, rel, &src)?;
-    progress.set(tr("Done", "Готово"), 1.0);
-    Ok(Report { copied: copied + src.model.parts.len(), objects: vec![rel.to_string()], message: format!("{} {name}", tr("Imported:", "Импортировано:")) })
+    progress.set(tr("Done"), 1.0);
+    Ok(Report { copied: copied + src.model.parts.len(), objects: vec![rel.to_string()], message: format!("{} {name}", tr("Imported:")) })
 }
 
 /// Import a file with the given options, no dialog asked: a folder of models, a mod's models,

@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use egui::{Align2, CornerRadius, FontId, RichText, Sense, Vec2};
 
 use super::look::Look;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::install::Roots;
 use crate::library::{Asset, Category, Kind, Library};
@@ -65,19 +65,19 @@ fn sub_line(a: &Asset, folder: bool) -> String {
     let mut s = format!("{:.1} m", a.half_width * 2.0);
     let (cars, foot, rail) = a.lanes;
     if cars > 0 {
-        s.push_str(&format!(" · {} {cars}", tr("lanes", "полосы")));
+        s.push_str(&format!(" · {} {cars}", tr("lanes")));
     }
     if foot > 0 {
-        s.push_str(&format!(" · {} {foot}", tr("footways", "тротуары")));
+        s.push_str(&format!(" · {} {foot}", tr("footways")));
     }
     if rail > 0 {
-        s.push_str(&format!(" · {} {rail}", tr("tracks", "пути")));
+        s.push_str(&format!(" · {} {rail}", tr("tracks")));
     }
     if folder && !a.dir.is_empty() {
         s.push_str(&format!(" · {}", a.dir));
     }
     if a.from_content {
-        s.push_str(&format!(" · {}", tr("mod", "мод")));
+        s.push_str(&format!(" · {}", tr("mod")));
     }
     s
 }
@@ -105,18 +105,18 @@ impl Picker {
         ui.horizontal(|ui| {
             ui.label(Icon::Search.text(15.0));
             let w = (ui.available_width() - 28.0).max(60.0);
-            ui.add(egui::TextEdit::singleline(&mut self.search).hint_text(tr("Search by name or folder", "Поиск по имени или папке")).desired_width(w)).on_hover_text(tr("Letters of the spline's name or of its folder", "Буквы имени сплайна или его папки"));
-            if !self.search.is_empty() && icons::small(ui, Icon::Close, tr("Clear the search", "Очистить поиск")).clicked() {
+            ui.add(egui::TextEdit::singleline(&mut self.search).hint_text(tr("Search by name or folder")).desired_width(w)).on_hover_text(tr("Letters of the spline's name or of its folder"));
+            if !self.search.is_empty() && icons::small(ui, Icon::Close, tr("Clear the search")).clicked() {
                 self.search.clear();
             }
         });
         ui.horizontal(|ui| {
-            let shown = self.cat.map(|c| c.label()).unwrap_or(tr("Every spline", "Все сплайны"));
+            let shown = self.cat.map(|c| c.label()).unwrap_or(tr("Every spline"));
             egui::ComboBox::from_id_salt("spline pick kind")
                 .width(180.0)
                 .selected_text(icons::labelled(self.cat.map(|c| c.icon()).unwrap_or(Icon::Layers), shown))
                 .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.cat, None, icons::labelled(Icon::Layers, tr("Every spline", "Все сплайны")));
+                    ui.selectable_value(&mut self.cat, None, icons::labelled(Icon::Layers, tr("Every spline")));
                     for c in Category::SPLINES {
                         let n = shelf.lib.count(Kind::Spline, c);
                         if n > 0 {
@@ -125,8 +125,8 @@ impl Picker {
                     }
                 })
                 .response
-                .on_hover_text(tr("Which splines to list: roads, tracks, footpaths, fences or every one", "Какие сплайны показывать: дороги, рельсы, тротуары, заборы или все"));
-            ui.toggle_value(&mut self.own, icons::labelled(Icon::Folder, tr("Mine", "Мои"))).on_hover_text(tr("Only the content folder's own splines: mods, imports and those made in the spline editor", "Только сплайны папки контента: моды, импорт и сделанные в редакторе сплайнов"));
+                .on_hover_text(tr("Which splines to list: roads, tracks, footpaths, fences or every one"));
+            ui.toggle_value(&mut self.own, icons::labelled(Icon::Folder, tr("Mine"))).on_hover_text(tr("Only the content folder's own splines: mods, imports and those made in the spline editor"));
         });
         let mut items = listed(shelf.lib, self.cat, &self.search, self.own);
         // (a spline picked from outside is shown whatever the filters were)
@@ -138,8 +138,8 @@ impl Picker {
             }
         }
         let searching = !self.search.trim().is_empty();
-        let count = format!("{} {}", items.len(), tr("splines", "сплайнов"));
-        ui.label(RichText::new(if shelf.lib.scanning { format!("{count} · {}", tr("more as OMSI 2 is read…", "ещё будут, пока читается OMSI 2…")) } else { count }).small().color(pal().text_dim));
+        let count = format!("{} {}", items.len(), trc("after a number", "splines"));
+        ui.label(RichText::new(if shelf.lib.scanning { format!("{count} · {}", tr("more as OMSI 2 is read…")) } else { count }).small().color(pal().text_dim));
         let picked = self.picked.clone();
         let (shelf_favourites, shelf_recent) = (shelf.favourites.to_vec(), shelf.recent.to_vec());
         let (shelf_lib, scanning) = (shelf.lib, shelf.lib.scanning);
@@ -156,7 +156,7 @@ impl Picker {
         egui::ScrollArea::vertical().id_salt("spline pick list").max_height(height.max(120.0)).auto_shrink([false, false]).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
             if items.is_empty() {
-                ui.label(RichText::new(if scanning { tr("Reading the content of OMSI 2…", "Читается контент OMSI 2…") } else { tr("Nothing found: try fewer letters, or every spline", "Ничего не найдено: попробуйте меньше букв или «Все сплайны»") }).color(pal().text_dim));
+                ui.label(RichText::new(if scanning { tr("Reading the content of OMSI 2…") } else { tr("Nothing found: try fewer letters, or every spline") }).color(pal().text_dim));
                 return;
             }
             if searching {
@@ -167,7 +167,7 @@ impl Picker {
                 return;
             }
             // starred and lately used ones first, among what the filters show
-            for (title, icon, list) in [(tr("Favourites", "Избранное"), Icon::Star, shelf_favourites.as_slice()), (tr("Recently used", "Недавние"), Icon::History, shelf_recent.as_slice())] {
+            for (title, icon, list) in [(tr("Favourites"), Icon::Star, shelf_favourites.as_slice()), (tr("Recently used"), Icon::History, shelf_recent.as_slice())] {
                 let these: Vec<&Asset> = list.iter().filter_map(|r| items.iter().find(|a| a.rel.eq_ignore_ascii_case(r)).copied()).take(12).collect();
                 if these.is_empty() {
                     continue;
@@ -183,7 +183,7 @@ impl Picker {
             for a in &items {
                 let (top, rest) = match a.dir.split_once('\\') {
                     Some((t, r)) => (t.to_string(), r.to_string()),
-                    None => (if a.dir.is_empty() { tr("(not in a folder)", "(вне папок)").to_string() } else { a.dir.clone() }, String::new()),
+                    None => (if a.dir.is_empty() { tr("(not in a folder)").to_string() } else { a.dir.clone() }, String::new()),
                 };
                 tree.entry(top).or_default().entry(rest).or_default().push(a);
             }
@@ -241,7 +241,7 @@ impl Picker {
         let mut done = None;
         let screen = ctx.content_rect();
         let size = Vec2::new((screen.width() * 0.8).min(980.0), (screen.height() - 120.0).clamp(300.0, 660.0));
-        egui::Window::new(icons::labelled(Icon::Open, tr("Open a spline", "Открыть сплайн")))
+        egui::Window::new(icons::labelled(Icon::Open, tr("Open a spline")))
             .id(egui::Id::new("spline_picker"))
             .open(&mut open)
             .collapsible(false)
@@ -268,16 +268,16 @@ impl Picker {
                                 self.look.show(ui, &rel, (h - 200.0).clamp(200.0, 420.0));
                             }
                             None => {
-                                ui.label(RichText::new(tr("Pick a spline on the left to see it here.", "Выберите сплайн слева, чтобы увидеть его здесь.")).color(pal().text_dim));
+                                ui.label(RichText::new(tr("Pick a spline on the left to see it here.")).color(pal().text_dim));
                             }
                         }
                         ui.add_space(6.0);
                         ui.horizontal(|ui| {
-                            let r = ui.add_enabled(self.picked.is_some(), egui::Button::new(icons::labelled(Icon::Open, tr("Open", "Открыть"))));
-                            if r.on_hover_text(tr("Open the picked spline in the spline editor (a double click on it does the same)", "Открыть выбранный сплайн в редакторе сплайнов (двойной щелчок делает то же)")).clicked() {
+                            let r = ui.add_enabled(self.picked.is_some(), egui::Button::new(icons::labelled(Icon::Open, tr("Open"))));
+                            if r.on_hover_text(tr("Open the picked spline in the spline editor (a double click on it does the same)")).clicked() {
                                 done = self.picked.clone().map(Opened::Rel);
                             }
-                            if ui.button(icons::labelled(Icon::Folder, tr("From a file…", "Из файла…"))).on_hover_text(tr("Choose a .sli file anywhere on the disk", "Выбрать файл .sli в любом месте на диске")).clicked() {
+                            if ui.button(icons::labelled(Icon::Folder, tr("From a file…"))).on_hover_text(tr("Choose a .sli file anywhere on the disk")).clicked() {
                                 let mut d = crate::dialogs::FileDialog::new().add_filter("OMSI spline", &["sli"]);
                                 if let Some(r) = shelf.roots {
                                     d = d.set_directory(r.content.join("Splines"));
@@ -286,7 +286,7 @@ impl Picker {
                                     done = Some(Opened::File(p));
                                 }
                             }
-                            if ui.button(icons::labelled(Icon::Close, tr("Cancel", "Отмена"))).on_hover_text(tr("Close without opening anything", "Закрыть, ничего не открывая")).clicked() {
+                            if ui.button(icons::labelled(Icon::Close, tr("Cancel"))).on_hover_text(tr("Close without opening anything")).clicked() {
                                 self.open = false;
                             }
                         });
@@ -345,14 +345,14 @@ fn row(ui: &mut egui::Ui, a: &Asset, i: usize, folder: bool, picked: Option<&str
         icons::paint(ui.painter(), Icon::Star, rect.right_center() - Vec2::new(12.0, 0.0), 14.0, pal().accent);
     }
     let mut event = None;
-    let resp = resp.on_hover_text(format!("{}\n{}", a.rel, tr("Click: show it · double-click: open it · right-click: more", "Щелчок: показать · двойной щелчок: открыть · правый щелчок: ещё")));
+    let resp = resp.on_hover_text(format!("{}\n{}", a.rel, tr("Click: show it · double-click: open it · right-click: more")));
     resp.context_menu(|ui| {
-        if ui.button(icons::labelled(Icon::Profile, tr("Edit in spline editor…", "Править в редакторе сплайнов…"))).on_hover_text(tr("Open this spline's .sli in the spline editor", "Открыть .sli этого сплайна в редакторе сплайнов")).clicked() {
+        if ui.button(icons::labelled(Icon::Profile, tr("Edit in spline editor…"))).on_hover_text(tr("Open this spline's .sli in the spline editor")).clicked() {
             event = Some(Event::Chosen(a.rel.clone()));
             ui.close();
         }
-        let text = if starred { tr("Remove from favourites", "Убрать из избранного") } else { tr("Add to favourites", "Добавить в избранное") };
-        if ui.button(icons::labelled(Icon::Star, text)).on_hover_text(tr("Starred splines are listed first", "Избранные сплайны показываются первыми")).clicked() {
+        let text = if starred { tr("Remove from favourites") } else { tr("Add to favourites") };
+        if ui.button(icons::labelled(Icon::Star, text)).on_hover_text(tr("Starred splines are listed first")).clicked() {
             actions.push(Action::ToggleFavourite(a.rel.clone()));
             ui.close();
         }

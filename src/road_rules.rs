@@ -41,10 +41,10 @@ impl Vehicles {
 
     pub fn name(self) -> &'static str {
         match self {
-            Vehicles::All => tr("All", "Все"),
-            Vehicles::NoTrucks => tr("No trucks", "Без грузовиков"),
-            Vehicles::NoCars => tr("No cars", "Без легковых"),
-            Vehicles::BusesOnly => tr("Buses only", "Только автобусы"),
+            Vehicles::All => tr("All"),
+            Vehicles::NoTrucks => tr("No trucks"),
+            Vehicles::NoCars => tr("No cars"),
+            Vehicles::BusesOnly => tr("Buses only"),
         }
     }
 
@@ -246,7 +246,7 @@ impl Editor {
     pub fn type_rules_to_all(&mut self, rel: &str, paths: &[(i32, i32)]) -> usize {
         let Some(r) = self.road_styles.rules(rel).cloned() else { return 0 };
         let Some(doc) = self.doc.as_mut() else { return 0 };
-        self.history.begin(tr("Traffic rules of a road type", "Правила движения типа дороги"));
+        self.history.begin(tr("Traffic rules of a road type"));
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         let mut n = 0;
         for k in keys {

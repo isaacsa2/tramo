@@ -10,7 +10,7 @@ use glam::DVec2;
 
 use crate::doc::{tile_origin, Document, Sel, TileKey};
 use crate::editor::Editor;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::library::Library;
 use crate::ui::Action;
@@ -105,7 +105,7 @@ impl Find {
         let mut places: Vec<(String, &str, Sel, DVec2)> = Vec::new();
         if q.chars().count() >= 2 && q.parse::<i64>().is_err() {
             let at = |id: i64| self.groups.iter().flat_map(|g| g.at.iter()).find(|(s, _)| matches!(s, Sel::Object(_, i) if *i == id)).copied();
-            let named = doc.timetable.stops.iter().map(|s| (s.name.trim().to_string(), s.object_id, tr("stop", "остановка"))).chain(doc.global.entry_points.iter().map(|e| (e.name.trim().to_string(), e.object_id, tr("start point", "точка старта"))));
+            let named = doc.timetable.stops.iter().map(|s| (s.name.trim().to_string(), s.object_id, trc("a bus stop", "stop"))).chain(doc.global.entry_points.iter().map(|e| (e.name.trim().to_string(), e.object_id, tr("start point"))));
             for (name, id, kind) in named {
                 let Some((sel, pos)) = at(id).filter(|_| name.to_lowercase().contains(&q)) else { continue };
                 // (a stop's two sides are one place)
@@ -129,16 +129,16 @@ impl Find {
         let mut select: Option<Vec<Sel>> = None;
         let mut go: Option<(Sel, DVec2)> = None;
         let mut replace: Option<(String, bool, String)> = None;
-        egui::Window::new(icons::labelled(Icon::Search, tr("Find in map", "Поиск по карте"))).id(egui::Id::new("find in map")).open(&mut open).default_pos([320.0, 100.0]).default_size([440.0, 480.0]).resizable(true).show(ctx, |ui| {
-            let r = ui.add(egui::TextEdit::singleline(&mut self.query).hint_text(tr("Name, file, IDCode, stop, x, y or tile x y", "Название, файл, IDCode, остановка, x, y или тайл x y")).desired_width(f32::INFINITY));
+        egui::Window::new(icons::labelled(Icon::Search, tr("Find in map"))).id(egui::Id::new("find in map")).open(&mut open).default_pos([320.0, 100.0]).default_size([440.0, 480.0]).resizable(true).show(ctx, |ui| {
+            let r = ui.add(egui::TextEdit::singleline(&mut self.query).hint_text(tr("Name, file, IDCode, stop, x, y or tile x y")).desired_width(f32::INFINITY));
             if self.focus {
                 r.request_focus();
                 self.focus = false;
             }
             if let Some(p) = point {
                 ui.horizontal(|ui| {
-                    ui.label(format!("{} {:.1}, {:.1}", tr("The point", "Точка"), p.x, p.y));
-                    if ui.button(icons::labelled(Icon::Focus, tr("Go to", "Перейти"))).clicked() {
+                    ui.label(format!("{} {:.1}, {:.1}", tr("The point"), p.x, p.y));
+                    if ui.button(icons::labelled(Icon::Focus, tr("Go to"))).clicked() {
                         look = Some(p);
                     }
                 });
@@ -147,12 +147,12 @@ impl Find {
             if let Some((k, index, has)) = tile {
                 ui.horizontal(|ui| {
                     let what = match (index, has) {
-                        (Some(i), true) => format!("{} {}, {} · {} {i}", tr("Tile", "Тайл"), k.0, k.1, tr("number", "номер")),
-                        (Some(i), false) => format!("{} {}, {} · {} {i} · {}", tr("Tile", "Тайл"), k.0, k.1, tr("number", "номер"), tr("listed, no file", "в списке, без файла")),
-                        _ => format!("{} {}, {} · {}", tr("Tile", "Тайл"), k.0, k.1, tr("not on the map", "нет на карте")),
+                        (Some(i), true) => format!("{} {}, {} · {} {i}", tr("Tile"), k.0, k.1, tr("number")),
+                        (Some(i), false) => format!("{} {}, {} · {} {i} · {}", tr("Tile"), k.0, k.1, tr("number"), tr("listed, no file")),
+                        _ => format!("{} {}, {} · {}", tr("Tile"), k.0, k.1, tr("not on the map")),
                     };
                     ui.label(what);
-                    if ui.button(icons::labelled(Icon::Focus, tr("Go to", "Перейти"))).on_hover_text(tr("The camera over the tile's middle", "Камера над серединой тайла")).clicked() {
+                    if ui.button(icons::labelled(Icon::Focus, tr("Go to"))).on_hover_text(tr("The camera over the tile's middle")).clicked() {
                         look = Some(crate::doc::tile_origin(k) + DVec2::splat(crate::doc::tile_size() * 0.5));
                     }
                 });
@@ -164,7 +164,7 @@ impl Find {
                         ui.horizontal(|ui| {
                             ui.label(RichText::new(name).color(pal().text_strong));
                             ui.label(RichText::new(*kind).small().color(pal().text_dim));
-                            if ui.small_button(icons::labelled(Icon::Focus, tr("Go to", "Перейти"))).clicked() {
+                            if ui.small_button(icons::labelled(Icon::Focus, tr("Go to"))).clicked() {
                                 go = Some((*sel, *p));
                             }
                         });
@@ -180,21 +180,21 @@ impl Find {
                 match hit {
                     Some((g, &(s, p))) => {
                         ui.horizontal(|ui| {
-                            ui.label(format!("{} {id}: {}", if g.spline { tr("Spline", "Сплайн") } else { tr("Object", "Объект") }, name_of(g)));
-                            if ui.button(icons::labelled(Icon::Focus, tr("Go to", "Перейти"))).clicked() {
+                            ui.label(format!("{} {id}: {}", if g.spline { tr("Spline") } else { tr("Object") }, name_of(g)));
+                            if ui.button(icons::labelled(Icon::Focus, tr("Go to"))).clicked() {
                                 go = Some((s, p));
                             }
                         });
                     }
                     None => {
-                        ui.label(RichText::new(tr("Nothing on the map has this IDCode.", "На карте нет ничего с таким IDCode.")).color(pal().text_dim));
+                        ui.label(RichText::new(tr("Nothing on the map has this IDCode.")).color(pal().text_dim));
                     }
                 }
                 ui.separator();
             }
             let shown: Vec<&Group> = self.groups.iter().filter(|g| q.is_empty() || g.file.to_lowercase().contains(&q) || name_of(g).to_lowercase().contains(&q)).collect();
             let total: usize = shown.iter().map(|g| g.at.len()).sum();
-            ui.label(RichText::new(format!("{} {} · {} {total}", tr("kinds", "видов"), shown.len(), tr("on the map", "на карте"))).small().color(pal().text_dim));
+            ui.label(RichText::new(format!("{} {} · {} {total}", tr("kinds"), shown.len(), tr("on the map"))).small().color(pal().text_dim));
             ui.separator();
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 for g in shown.iter().take(400) {
@@ -206,10 +206,10 @@ impl Find {
                         });
                     });
                     ui.horizontal_wrapped(|ui| {
-                        if ui.small_button(icons::labelled(Icon::SelectAll, tr("Select all", "Выбрать все"))).clicked() {
+                        if ui.small_button(icons::labelled(Icon::SelectAll, tr("Select all"))).clicked() {
                             select = Some(g.at.iter().map(|a| a.0).collect());
                         }
-                        if ui.small_button(icons::labelled(Icon::Right, tr("Next", "Следующий"))).on_hover_text(tr("Select the next one and go there", "Выбрать следующий и перейти к нему")).clicked() {
+                        if ui.small_button(icons::labelled(Icon::Right, tr("Next"))).on_hover_text(tr("Select the next one and go there")).clicked() {
                             let n = match &self.walk {
                                 Some((f, i)) if f.eq_ignore_ascii_case(&g.file) => (i + 1) % g.at.len(),
                                 _ => 0,
@@ -220,8 +220,8 @@ impl Find {
                         let with = if g.spline { ed.road_type.clone() } else { ed.object_type.clone() };
                         if let Some(w) = with.filter(|w| !w.eq_ignore_ascii_case(&g.file)) {
                             let n = lib.find(&w).map(|a| a.name.clone()).unwrap_or_else(|| w.clone());
-                            let tip = if g.spline { tr("Every one of these becomes the road type chosen in the Roads tool", "Все такие станут типом дороги, выбранным в инструменте «Дороги»") } else { tr("Every one of these becomes the object chosen in the catalogue", "Все такие станут объектом, выбранным в каталоге") };
-                            if ui.small_button(icons::labelled(Icon::Swap, &format!("{} «{n}»", tr("Replace with", "Заменить на")))).on_hover_text(tip).clicked() {
+                            let tip = if g.spline { tr("Every one of these becomes the road type chosen in the Roads tool") } else { tr("Every one of these becomes the object chosen in the catalogue") };
+                            if ui.small_button(icons::labelled(Icon::Swap, &format!("{} «{n}»", tr("Replace with")))).on_hover_text(tip).clicked() {
                                 replace = Some((g.file.clone(), g.spline, w));
                             }
                         }
@@ -229,7 +229,7 @@ impl Find {
                     ui.add_space(4.0);
                 }
                 if shown.len() > 400 {
-                    ui.label(RichText::new(tr("More: type to narrow the list", "Есть ещё: уточните поиск")).color(pal().text_dim));
+                    ui.label(RichText::new(tr("More: type to narrow the list")).color(pal().text_dim));
                 }
             });
         });
@@ -246,7 +246,7 @@ impl Find {
         }
         if let Some((from, spline, to)) = replace {
             let n = ed.replace_everywhere(&from, &to, spline);
-            ed.toast(format!("{} {n}", tr("Replaced:", "Заменено:")));
+            ed.toast(format!("{} {n}", tr("Replaced:")));
         }
     }
 }

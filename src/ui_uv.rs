@@ -51,7 +51,7 @@ pub fn window(ctx: &egui::Context, st: &mut UvEditor, open: &mut bool, ed: &mut 
         });
     }
     let mut keep_open = *open;
-    egui::Window::new(icons::labelled(Icon::Texture, tr("UV editor", "UV-редактор"))).id(egui::Id::new("uv editor")).open(&mut keep_open).default_size([520.0, 560.0]).resizable(true).show(ctx, |ui| {
+    egui::Window::new(icons::labelled(Icon::Texture, tr("UV editor"))).id(egui::Id::new("uv editor")).open(&mut keep_open).default_size([520.0, 560.0]).resizable(true).show(ctx, |ui| {
         let faces: Vec<usize> = m.sel.faces.iter().copied().collect();
         ui.horizontal_wrapped(|ui| {
             use openmapper_mesh::uv;
@@ -62,10 +62,10 @@ pub fn window(ctx: &egui::Context, st: &mut UvEditor, open: &mut bool, ed: &mut 
                     None
                 });
             };
-            if ui.button(icons::labelled(Icon::AutoFix, tr("Smart unwrap", "Умная развёртка"))).on_hover_text(tr("Every flat side apart in the picture, no faces on top of one another (all faces if none is selected)", "Каждая плоская сторона отдельно на картинке, грани не лежат друг на друге (все, если ничего не выделено)")).clicked() {
+            if ui.button(icons::labelled(Icon::AutoFix, tr("Smart unwrap"))).on_hover_text(tr("Every flat side apart in the picture, no faces on top of one another (all faces if none is selected)")).clicked() {
                 op(m, &|mesh, f| uv::unwrap(mesh, f, uv::Unwrap::Smart { angle_deg: 66.0 }, 0.01));
             }
-            if ui.button(icons::labelled(Icon::Cube, tr("Box unwrap", "Развёртка коробкой"))).on_hover_text(tr("The six sides of a box apart in the picture", "Шесть сторон коробки отдельно на картинке")).clicked() {
+            if ui.button(icons::labelled(Icon::Cube, tr("Box unwrap"))).on_hover_text(tr("The six sides of a box apart in the picture")).clicked() {
                 op(m, &|mesh, f| uv::unwrap(mesh, f, uv::Unwrap::Cube { size: 1.0 }, 0.01));
             }
             ui.separator();
@@ -75,35 +75,35 @@ pub fn window(ctx: &egui::Context, st: &mut UvEditor, open: &mut bool, ed: &mut 
             if ui.button(icons::labelled(Icon::Rotate, "90°")).clicked() {
                 op(m, &|mesh, f| uv::rotate(mesh, f, -90.0));
             }
-            if ui.button(icons::labelled(Icon::Swap, tr("Flip", "Отразить"))).on_hover_text(tr("Left to right", "Слева направо")).clicked() {
+            if ui.button(icons::labelled(Icon::Swap, tr("Flip"))).on_hover_text(tr("Left to right")).clicked() {
                 op(m, &|mesh, f| uv::flip(mesh, f, true));
             }
-            if ui.button(icons::labelled(Icon::SwapVert, tr("Flip", "Отразить"))).on_hover_text(tr("Top to bottom", "Сверху вниз")).clicked() {
+            if ui.button(icons::labelled(Icon::SwapVert, tr("Flip"))).on_hover_text(tr("Top to bottom")).clicked() {
                 op(m, &|mesh, f| uv::flip(mesh, f, false));
             }
-            if ui.button(icons::labelled(Icon::ZoomIn, tr("Scale ×2", "Масштаб ×2"))).clicked() {
+            if ui.button(icons::labelled(Icon::ZoomIn, tr("Scale ×2"))).clicked() {
                 op(m, &|mesh, f| scale_about_centre(mesh, f, 2.0));
             }
-            if ui.button(icons::labelled(Icon::ZoomOut, tr("Scale ÷2", "Масштаб ÷2"))).clicked() {
+            if ui.button(icons::labelled(Icon::ZoomOut, tr("Scale ÷2"))).clicked() {
                 op(m, &|mesh, f| scale_about_centre(mesh, f, 0.5));
             }
-            if ui.button(icons::labelled(Icon::Fit, tr("Fit", "Вписать"))).on_hover_text(tr("Stretched to fill the picture", "Растянуть на всю картинку")).clicked() {
+            if ui.button(icons::labelled(Icon::Fit, tr("Fit"))).on_hover_text(tr("Stretched to fill the picture")).clicked() {
                 op(m, &|mesh, f| uv::fit(mesh, f));
             }
-            if ui.button(tr("Pack islands", "Упаковать острова")).clicked() {
+            if ui.button(tr("Pack islands")).clicked() {
                 op(m, &|mesh, f| uv::pack(mesh, f, 0.01, true));
             }
-            if ui.button(tr("Average island scale", "Выровнять масштаб островов")).clicked() {
+            if ui.button(tr("Average island scale")).clicked() {
                 op(m, &|mesh, f| uv::average_scale(mesh, f));
             }
-            if ui.button(tr("Seams from islands", "Швы по островам")).clicked() {
+            if ui.button(tr("Seams from islands")).clicked() {
                 m.apply(|mesh, _, _| {
                     uv::seams_from_islands(mesh);
                     None
                 });
             }
         });
-        ui.label(egui::RichText::new(tr("Click: a face (Shift adds) · drag: move the selected · wheel: zoom · right button: pan", "Клик: грань (Shift: добавить) · протяжка: двигать выделенное · колесо: масштаб · правая кнопка: панорама")).small().color(pal().text_dim));
+        ui.label(egui::RichText::new(tr("Click: a face (Shift adds) · drag: move the selected · wheel: zoom · right button: pan")).small().color(pal().text_dim));
         let (rect, resp) = ui.allocate_exact_size(ui.available_size().max(Vec2::splat(200.0)), Sense::click_and_drag());
         let painter = ui.painter_at(rect);
         painter.rect_filled(rect, 0.0, pal().view);

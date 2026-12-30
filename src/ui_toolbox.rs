@@ -78,7 +78,7 @@ pub struct Toolbox {
 
 /// The categories offered while none of the user's own exist.
 fn default_categories() -> [&'static str; 8] {
-    [tr("Stops", "Остановки"), tr("Junctions", "Перекрёстки"), tr("Crossings", "Переходы"), tr("Streets", "Улицы"), tr("Rail", "Рельсы"), tr("Buildings", "Здания"), tr("Nature", "Природа"), tr("Street furniture", "Уличное оборудование")]
+    [tr("Stops"), tr("Junctions"), tr("Crossings"), tr("Streets"), tr("Rail"), tr("Buildings"), tr("Nature"), tr("Street furniture")]
 }
 
 /// Open "Save as preset…" for what is selected in the view (the view's right-click menu
@@ -169,7 +169,7 @@ impl Toolbox {
             self.adopted = true;
             let old = crate::install::content_dir().join("openMapper").join("groups");
             if old.is_dir() {
-                let n = presets::adopt_groups(&old, &self.root(), tr("Groups", "Группы"), |t| picture_of(assets, lib, t, true).map(|i| thumb::png(&i)));
+                let n = presets::adopt_groups(&old, &self.root(), tr("Groups"), |t| picture_of(assets, lib, t, true).map(|i| thumb::png(&i)));
                 if n > 0 {
                     log::info!("{n} kept groups made presets");
                     self.list = None;
@@ -191,7 +191,7 @@ impl Toolbox {
         let Some(doc) = ed.doc.as_ref() else { return };
         let clip = crate::clipboard::copy(doc, &sels, |f| lib.find(f).map(|a| a.abs_height).unwrap_or(false));
         if clip.is_empty() {
-            ed.toast(tr("Select what to keep as a preset in the view first", "Сначала выделите в окне вида то, что сохранить как пресет"));
+            ed.toast(tr("Select what to keep as a preset in the view first"));
             return;
         }
         let mut tile = clip.to_tile();
@@ -213,15 +213,15 @@ impl Toolbox {
         }
         let cats: Vec<Category> = t.objects.iter().filter_map(|o| lib.find(&o.file).map(|a| a.category)).collect();
         let c = if cats.contains(&Category::Stops) {
-            tr("Stops", "Остановки")
+            tr("Stops")
         } else if cats.contains(&Category::Junctions) {
-            tr("Junctions", "Перекрёстки")
+            tr("Junctions")
         } else if t.objects.is_empty() && !t.splines.is_empty() {
-            tr("Streets", "Улицы")
+            tr("Streets")
         } else if !cats.is_empty() && cats.iter().all(|c| *c == Category::Trees) {
-            tr("Nature", "Природа")
+            tr("Nature")
         } else {
-            tr("Buildings", "Здания")
+            tr("Buildings")
         };
         c.to_string()
     }
@@ -371,7 +371,7 @@ impl Toolbox {
             self.list = Some(list);
         }
         let mut open = self.open;
-        egui::Window::new(icons::labelled(Icon::Inventory, tr("Toolbox", "Инструментарий"))).id(egui::Id::new("toolbox")).open(&mut open).default_pos([330.0, 110.0]).default_size([330.0, 520.0]).resizable(true).show(ctx, |ui| {
+        egui::Window::new(icons::labelled(Icon::Inventory, tr("Toolbox"))).id(egui::Id::new("toolbox")).open(&mut open).default_pos([330.0, 110.0]).default_size([330.0, 520.0]).resizable(true).show(ctx, |ui| {
             self.body(ui, ed, lib, actions);
         });
         self.open = open;
@@ -380,11 +380,11 @@ impl Toolbox {
     fn body(&mut self, ui: &mut egui::Ui, ed: &mut Editor, lib: &Library, actions: &mut Vec<Action>) {
         ui.horizontal(|ui| {
             let n = ed.selection().len();
-            if ui.add_enabled(n > 0 && ed.doc.is_some(), egui::Button::new(icons::labelled(Icon::Add, tr("Save as preset…", "Сохранить как пресет…")))).on_hover_text(tr("Keep what is selected in the view as a preset: objects, roads with their links, crossings, signals and paths", "Сохранить выделенное в окне вида как пресет: объекты, дороги с их связями, переходы, светофоры и пути")).on_disabled_hover_text(tr("Select what to keep in the view first", "Сначала выделите в окне вида то, что сохранить")).clicked() {
+            if ui.add_enabled(n > 0 && ed.doc.is_some(), egui::Button::new(icons::labelled(Icon::Add, tr("Save as preset…")))).on_hover_text(tr("Keep what is selected in the view as a preset: objects, roads with their links, crossings, signals and paths")).on_disabled_hover_text(tr("Select what to keep in the view first")).clicked() {
                 self.save_selection(ed, lib, None);
             }
-            let import = icons::button(ui, Icon::Import, tr("Take in presets shared as .ompreset files", "Взять пресеты из файлов .ompreset")).clicked();
-            let files = if import { crate::dialogs::FileDialog::new().add_filter(tr("Tramo preset", "Пресет Tramo"), &[presets::EXT]).pick_files() } else { None };
+            let import = icons::button(ui, Icon::Import, tr("Take in presets shared as .ompreset files")).clicked();
+            let files = if import { crate::dialogs::FileDialog::new().add_filter(tr("Tramo preset"), &[presets::EXT]).pick_files() } else { None };
             if let Some(files) = files {
                 let mut n = 0;
                 for f in files {
@@ -394,15 +394,15 @@ impl Toolbox {
                     }
                 }
                 if n > 0 {
-                    ed.toast(format!("{} {n}", tr("Presets taken in:", "Пресетов добавлено:")));
+                    ed.toast(format!("{} {n}", tr("Presets taken in:")));
                 }
                 self.reread();
             }
-            if icons::button(ui, Icon::Refresh, tr("Read the presets folder again", "Перечитать папку пресетов")).clicked() {
+            if icons::button(ui, Icon::Refresh, tr("Read the presets folder again")).clicked() {
                 self.reread();
             }
         });
-        ui.add(egui::TextEdit::singleline(&mut self.search).hint_text(tr("Search by name, category or tag", "Поиск по названию, категории или метке")).desired_width(f32::INFINITY));
+        ui.add(egui::TextEdit::singleline(&mut self.search).hint_text(tr("Search by name, category or tag")).desired_width(f32::INFINITY));
         self.placing_banner(ui, ed);
         ui.add_space(4.0);
         let list = self.list.clone().unwrap_or_default();
@@ -410,19 +410,19 @@ impl Toolbox {
         let shown: Vec<&Listed> = list.iter().filter(|p| q.is_empty() || p.meta.matches(&q)).collect();
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             if list.is_empty() {
-                ui.label(RichText::new(tr("No presets yet: select things in the view (a stop with its shelter, a crossing with its lights) and save them as a preset.", "Пресетов пока нет: выделите что-нибудь в окне вида (остановку с павильоном, перекрёсток со светофорами) и сохраните как пресет.")).color(pal().text_dim));
+                ui.label(RichText::new(tr("No presets yet: select things in the view (a stop with its shelter, a crossing with its lights) and save them as a preset.")).color(pal().text_dim));
             } else if shown.is_empty() {
-                ui.label(RichText::new(tr("Nothing found", "Ничего не найдено")).color(pal().text_dim));
+                ui.label(RichText::new(tr("Nothing found")).color(pal().text_dim));
             }
             let marks = self.marks().clone();
             if q.is_empty() {
                 let favs: Vec<&Listed> = marks.favourites.iter().filter_map(|id| list.iter().find(|p| &p.id == id)).collect();
                 if !favs.is_empty() {
-                    self.section(ui, ed, lib, Icon::Star, tr("Favourites", "Избранное"), "fav", &favs, &marks);
+                    self.section(ui, ed, lib, Icon::Star, tr("Favourites"), "fav", &favs, &marks);
                 }
                 let recent: Vec<&Listed> = marks.recent.iter().filter_map(|id| list.iter().find(|p| &p.id == id)).collect();
                 if !recent.is_empty() {
-                    self.section(ui, ed, lib, Icon::History, tr("Recently used", "Недавние"), "recent", &recent, &marks);
+                    self.section(ui, ed, lib, Icon::History, tr("Recently used"), "recent", &recent, &marks);
                 }
             }
             // by category, in the order the list has them
@@ -434,12 +434,12 @@ impl Toolbox {
             }
             for c in cats {
                 let these: Vec<&Listed> = shown.iter().copied().filter(|p| p.meta.category == c).collect();
-                let title = if c.is_empty() { tr("Other", "Прочее").to_string() } else { c.clone() };
+                let title = if c.is_empty() { tr("Other").to_string() } else { c.clone() };
                 self.section(ui, ed, lib, Icon::Folder, &format!("{title}  ({})", these.len()), &format!("cat {c}"), &these, &marks);
             }
             ui.add_space(6.0);
-            egui::CollapsingHeader::new(icons::heading(Icon::Shapes, tr("Shapes", "Фигуры"))).id_salt("toolbox shapes").default_open(false).show(ui, |ui| {
-                ui.label(RichText::new(tr("Made by Tramo as objects of the map, to change after", "Создаются Tramo как объекты карты, их можно менять потом")).small().color(pal().text_dim));
+            egui::CollapsingHeader::new(icons::heading(Icon::Shapes, tr("Shapes"))).id_salt("toolbox shapes").default_open(false).show(ui, |ui| {
+                ui.label(RichText::new(tr("Made by Tramo as objects of the map, to change after")).small().color(pal().text_dim));
                 crate::ui_mesh::primitives_grid(ui, actions);
                 crate::ui_shape::makers(ui, actions);
             });
@@ -453,25 +453,25 @@ impl Toolbox {
         }
         egui::Frame::new().fill(pal().field).stroke(egui::Stroke::new(1.0, pal().accent)).inner_margin(egui::Margin::same(6)).corner_radius(CornerRadius::same(4)).show(ui, |ui| {
             let Some(p) = ed.placing.as_ref() else { return };
-            let what = format!("{} «{}» · {:.0}°", tr("Putting down", "Ставится"), p.meta.name, p.turn);
+            let what = format!("{} «{}» · {:.0}°", tr("Putting down"), p.meta.name, p.turn);
             ui.horizontal(|ui| {
                 ui.label(icons::labelled(Icon::Paste, &what));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if icons::small(ui, Icon::Close, tr("Stop putting it down (Esc)", "Больше не ставить (Esc)")).clicked() {
+                    if icons::small(ui, Icon::Close, tr("Stop putting it down (Esc)")).clicked() {
                         ed.placing = None;
                     }
                 });
             });
             let Some(p) = ed.placing.as_mut() else { return };
-            ui.label(RichText::new(tr("Click in the view to put it down. R / Shift+R or Ctrl+wheel turn it; a free road end it comes near catches it (Shift: put it freely)", "Кликните в окне вида, чтобы поставить. R / Shift+R или Ctrl+колесо поворачивают; свободный конец дороги рядом притягивает его (Shift: ставить свободно)")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("Click in the view to put it down. R / Shift+R or Ctrl+wheel turn it; a free road end it comes near catches it (Shift: put it freely)")).small().color(pal().text_dim));
             if !p.missing.is_empty() {
-                ui.label(RichText::new(format!("{} {}", tr("Missing on this install:", "Нет в этой установке:"), p.missing.len())).color(pal().warn));
+                ui.label(RichText::new(format!("{} {}", tr("Missing on this install:"), p.missing.len())).color(pal().warn));
                 egui::ScrollArea::vertical().id_salt("missing").max_height(90.0).show(ui, |ui| {
                     for f in &p.missing {
                         ui.label(RichText::new(f).small().monospace());
                     }
                 });
-                crate::theme::tick(ui, &mut p.leave_out_missing, tr("Leave out what uses them", "Не ставить то, что их использует")).on_hover_text(tr("Otherwise they go into the map all the same, shown as markers, and appear once the files are installed", "Иначе они попадут на карту всё равно, показанные маркерами, и появятся, когда файлы будут установлены"));
+                crate::theme::tick(ui, &mut p.leave_out_missing, tr("Leave out what uses them")).on_hover_text(tr("Otherwise they go into the map all the same, shown as markers, and appear once the files are installed"));
             }
         });
     }
@@ -514,18 +514,18 @@ impl Toolbox {
         let text_rect = Rect::from_min_max(Pos2::new(rect.left() + 4.0, img.bottom() + 2.0), rect.right_bottom() - Vec2::new(4.0, 2.0));
         let galley = ui.painter().layout(p.meta.name.clone(), egui::FontId::proportional(11.0), pal().row_text(on), text_rect.width());
         ui.painter().with_clip_rect(text_rect).galley(text_rect.min, galley, pal().row_text(on));
-        let mut tip = format!("{}\n{}", p.meta.name, if p.meta.category.is_empty() { tr("Other", "Прочее") } else { &p.meta.category });
+        let mut tip = format!("{}\n{}", p.meta.name, if p.meta.category.is_empty() { tr("Other") } else { &p.meta.category });
         if !p.meta.tags.is_empty() {
-            tip += &format!("\n{} {}", tr("Tags:", "Метки:"), p.meta.tags.join(", "));
+            tip += &format!("\n{} {}", tr("Tags:"), p.meta.tags.join(", "));
         }
         if !p.meta.description.is_empty() {
             tip += &format!("\n{}", p.meta.description);
         }
-        tip += &format!("\n{} {} · {} {} · {:.0} × {:.0} m", tr("objects:", "объектов:"), p.meta.objects, tr("splines:", "сплайнов:"), p.meta.splines, p.meta.size[0], p.meta.size[1]);
+        tip += &format!("\n{} {} · {} {} · {:.0} × {:.0} m", tr("objects:"), p.meta.objects, tr("splines:"), p.meta.splines, p.meta.size[0], p.meta.size[1]);
         if missing > 0 {
-            tip += &format!("\n{} {missing}", tr("Files missing on this install:", "Файлов нет в этой установке:"));
+            tip += &format!("\n{} {missing}", tr("Files missing on this install:"));
         }
-        tip += &format!("\n\n{}", tr("Click: put it down where you click. Drag onto the map: put it there. Right-click: more", "Клик: ставить, куда кликнете. Перетащить на карту: поставить туда. Правый клик: ещё"));
+        tip += &format!("\n\n{}", tr("Click: put it down where you click. Drag onto the map: put it there. Right-click: more"));
         let resp = resp.on_hover_text(tip);
         if resp.clicked() {
             if on {
@@ -539,36 +539,36 @@ impl Toolbox {
             self.dragging = Some(p.id.clone());
         }
         resp.context_menu(|ui| {
-            if ui.button(icons::labelled(Icon::Paste, tr("Put down", "Поставить"))).on_hover_text(tr("Click in the view to put it down, as often as wanted", "Кликайте в окне вида, чтобы ставить, сколько угодно раз")).clicked() {
+            if ui.button(icons::labelled(Icon::Paste, tr("Put down"))).on_hover_text(tr("Click in the view to put it down, as often as wanted")).clicked() {
                 self.pick(p, ed, lib, false);
                 ui.close();
             }
-            if ui.button(icons::labelled(Icon::Star, if fav { tr("Not a favourite", "Убрать из избранного") } else { tr("Favourite", "В избранное") })).on_hover_text(tr("Favourites are listed first", "Избранное показывается первым")).clicked() {
+            if ui.button(icons::labelled(Icon::Star, if fav { tr("Not a favourite") } else { tr("Favourite") })).on_hover_text(tr("Favourites are listed first")).clicked() {
                 self.marks().toggle_favourite(&p.id);
                 self.save_marks(ed);
                 ui.close();
             }
-            if ui.button(icons::labelled(Icon::Edit, tr("Rename, category, tags…", "Название, категория, метки…"))).on_hover_text(tr("Change its name, category, tags and description", "Изменить название, категорию, метки и описание")).clicked() {
+            if ui.button(icons::labelled(Icon::Edit, tr("Rename, category, tags…"))).on_hover_text(tr("Change its name, category, tags and description")).clicked() {
                 self.edit = Some(EditForm { dir: p.dir.clone(), meta: p.meta.clone(), tags: p.meta.tags.join(", ") });
                 ui.close();
             }
             let n = ed.selection().len();
-            if ui.add_enabled(n > 0, egui::Button::new(icons::labelled(Icon::Refresh, tr("Update from the selection…", "Обновить из выделения…")))).on_hover_text(tr("What is selected in the view becomes this preset's content (its name and category stay)", "Выделенное в окне вида становится содержимым этого пресета (название и категория остаются)")).on_disabled_hover_text(tr("Select what it should hold in the view first", "Сначала выделите в окне вида, что он должен содержать")).clicked() {
+            if ui.add_enabled(n > 0, egui::Button::new(icons::labelled(Icon::Refresh, tr("Update from the selection…")))).on_hover_text(tr("What is selected in the view becomes this preset's content (its name and category stay)")).on_disabled_hover_text(tr("Select what it should hold in the view first")).clicked() {
                 self.save_selection(ed, lib, Some((p.dir.clone(), p.meta.clone())));
                 ui.close();
             }
-            if ui.button(icons::labelled(Icon::Share, tr("Export…", "Экспорт…"))).on_hover_text(tr("Save it as one .ompreset file to share", "Сохранить одним файлом .ompreset, чтобы поделиться")).clicked() {
+            if ui.button(icons::labelled(Icon::Share, tr("Export…"))).on_hover_text(tr("Save it as one .ompreset file to share")).clicked() {
                 ui.close();
                 let name = format!("{}.{}", presets::folder_name(&p.meta.name), presets::EXT);
-                if let Some(out) = crate::dialogs::FileDialog::new().set_file_name(&name).add_filter(tr("Tramo preset", "Пресет Tramo"), &[presets::EXT]).save_file() {
+                if let Some(out) = crate::dialogs::FileDialog::new().set_file_name(&name).add_filter(tr("Tramo preset"), &[presets::EXT]).save_file() {
                     match presets::export(&p.dir, &out) {
-                        Ok(()) => ed.toast(format!("{} {}", tr("Preset saved:", "Пресет сохранён:"), out.display())),
+                        Ok(()) => ed.toast(format!("{} {}", tr("Preset saved:"), out.display())),
                         Err(e) => ed.error(format!("{}: {e}", out.display())),
                     }
                 }
             }
             ui.separator();
-            if ui.button(icons::labelled(Icon::Delete, tr("Delete…", "Удалить…"))).on_hover_text(tr("Move it to Tramo's bin", "Переместить в корзину Tramo")).clicked() {
+            if ui.button(icons::labelled(Icon::Delete, tr("Delete…"))).on_hover_text(tr("Move it to Tramo's bin")).clicked() {
                 self.delete = Some((p.dir.clone(), p.meta.name.clone()));
                 ui.close();
             }
@@ -613,7 +613,7 @@ impl Toolbox {
         let mut open = true;
         let mut done = false;
         let mut view = false;
-        let title = if f.update.is_some() { tr("Update preset", "Обновить пресет") } else { tr("Save as preset", "Сохранить как пресет") };
+        let title = if f.update.is_some() { tr("Update preset") } else { tr("Save as preset") };
         egui::Window::new(icons::labelled(Icon::Inventory, title)).id(egui::Id::new("save preset")).open(&mut open).collapsible(false).resizable(true).default_pos([420.0, 140.0]).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 let side = 128.0;
@@ -624,15 +624,15 @@ impl Toolbox {
                     }
                     None => {
                         ui.painter().rect_filled(r, CornerRadius::same(4), pal().field);
-                        ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, tr("drawing…", "рисуется…"), egui::FontId::proportional(11.0), pal().text_dim);
+                        ui.painter().text(r.center(), egui::Align2::CENTER_CENTER, tr("drawing…"), egui::FontId::proportional(11.0), pal().text_dim);
                     }
                 }
                 ui.vertical(|ui| {
-                    ui.label(RichText::new(format!("{} {} · {} {}", tr("objects:", "объектов:"), f.tile.objects.len() + f.tile.attach_objects.len() + f.tile.spline_attachments.len(), tr("splines:", "сплайнов:"), f.tile.splines.len())).small().color(pal().text_dim));
-                    if ui.button(icons::labelled(Icon::Camera, tr("Picture from the view", "Картинка из вида"))).on_hover_text(tr("Take the middle of the 3D view as the picture (frame the selection first: F looks at it)", "Взять середину 3D-вида как картинку (сначала наведите вид на выделенное: F)")).clicked() {
+                    ui.label(RichText::new(format!("{} {} · {} {}", tr("objects:"), f.tile.objects.len() + f.tile.attach_objects.len() + f.tile.spline_attachments.len(), tr("splines:"), f.tile.splines.len())).small().color(pal().text_dim));
+                    if ui.button(icons::labelled(Icon::Camera, tr("Picture from the view"))).on_hover_text(tr("Take the middle of the 3D view as the picture (frame the selection first: F looks at it)")).clicked() {
                         view = true;
                     }
-                    if f.from_view && ui.button(icons::labelled(Icon::Map, tr("Plan picture", "Картинка-план"))).on_hover_text(tr("Draw the picture from above again, as a plan", "Снова нарисовать картинку сверху, как план")).clicked() {
+                    if f.from_view && ui.button(icons::labelled(Icon::Map, tr("Plan picture"))).on_hover_text(tr("Draw the picture from above again, as a plan")).clicked() {
                         f.from_view = false;
                         f.picture = None;
                         f.tex = None;
@@ -642,13 +642,13 @@ impl Toolbox {
             });
             ui.add_space(6.0);
             egui::Grid::new("preset form").num_columns(2).spacing(Vec2::new(8.0, 6.0)).show(ui, |ui| {
-                ui.label(tr("Name", "Название"));
-                let r = ui.add(egui::TextEdit::singleline(&mut f.name).desired_width(220.0).hint_text(tr("Bus stop with shelter", "Остановка с павильоном")));
+                ui.label(tr("Name"));
+                let r = ui.add(egui::TextEdit::singleline(&mut f.name).desired_width(220.0).hint_text(tr("Bus stop with shelter")));
                 if just_opened {
                     r.request_focus();
                 }
                 ui.end_row();
-                ui.label(tr("Category", "Категория"));
+                ui.label(tr("Category"));
                 ui.horizontal(|ui| {
                     ui.add(egui::TextEdit::singleline(&mut f.category).desired_width(190.0));
                     ui.menu_button(Icon::ExpandMore.text(15.0), |ui| {
@@ -660,20 +660,20 @@ impl Toolbox {
                         }
                     })
                     .response
-                    .on_hover_text(tr("Choose a category the toolbox has", "Выбрать категорию, которая уже есть"));
+                    .on_hover_text(tr("Choose a category the toolbox has"));
                 });
                 ui.end_row();
-                ui.label(tr("Tags", "Метки"));
-                ui.add(egui::TextEdit::singleline(&mut f.tags).desired_width(220.0).hint_text(tr("tram, shelter, city", "трамвай, павильон, город"))).on_hover_text(tr("Words to find it by, separated by commas", "Слова для поиска, через запятую"));
+                ui.label(tr("Tags"));
+                ui.add(egui::TextEdit::singleline(&mut f.tags).desired_width(220.0).hint_text(tr("tram, shelter, city"))).on_hover_text(tr("Words to find it by, separated by commas"));
                 ui.end_row();
-                ui.label(tr("Description", "Описание"));
+                ui.label(tr("Description"));
                 ui.add(egui::TextEdit::multiline(&mut f.description).desired_rows(2).desired_width(220.0));
                 ui.end_row();
             });
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 let ok = !f.name.trim().is_empty();
-                if ui.add_enabled(ok, egui::Button::new(icons::labelled(Icon::Save, tr("Save", "Сохранить")))).on_hover_text(tr("Keep it in the toolbox, for every map", "Сохранить в инструментарий, для любой карты")).on_disabled_hover_text(tr("Give it a name first", "Сначала дайте ему название")).clicked() {
+                if ui.add_enabled(ok, egui::Button::new(icons::labelled(Icon::Save, tr("Save")))).on_hover_text(tr("Keep it in the toolbox, for every map")).on_disabled_hover_text(tr("Give it a name first")).clicked() {
                     done = true;
                 }
             });
@@ -701,14 +701,14 @@ impl Toolbox {
         };
         match done {
             Ok(dir) => {
-                ed.toast(format!("{} «{}»", if f.update.is_some() { tr("Preset updated", "Пресет обновлён") } else { tr("Preset saved", "Пресет сохранён") }, meta.name));
+                ed.toast(format!("{} «{}»", if f.update.is_some() { tr("Preset updated") } else { tr("Preset saved") }, meta.name));
                 self.last_category = meta.category.clone();
                 self.open = true;
                 self.reread();
                 let _ = dir;
             }
             Err(e) => {
-                ed.error(format!("{}: {e}", tr("The preset could not be saved", "Не удалось сохранить пресет")));
+                ed.error(format!("{}: {e}", tr("The preset could not be saved")));
                 self.save = Some(f);
             }
         }
@@ -718,23 +718,23 @@ impl Toolbox {
         let Some(f) = self.edit.as_mut() else { return };
         let mut open = true;
         let mut done = false;
-        egui::Window::new(icons::labelled(Icon::Edit, tr("Preset", "Пресет"))).id(egui::Id::new("edit preset")).open(&mut open).collapsible(false).resizable(true).default_pos([420.0, 160.0]).show(ctx, |ui| {
+        egui::Window::new(icons::labelled(Icon::Edit, tr("Preset"))).id(egui::Id::new("edit preset")).open(&mut open).collapsible(false).resizable(true).default_pos([420.0, 160.0]).show(ctx, |ui| {
             egui::Grid::new("preset edit").num_columns(2).spacing(Vec2::new(8.0, 6.0)).show(ui, |ui| {
-                ui.label(tr("Name", "Название"));
+                ui.label(tr("Name"));
                 ui.add(egui::TextEdit::singleline(&mut f.meta.name).desired_width(220.0));
                 ui.end_row();
-                ui.label(tr("Category", "Категория"));
-                ui.add(egui::TextEdit::singleline(&mut f.meta.category).desired_width(220.0)).on_hover_text(tr("Presets of one category are listed together", "Пресеты одной категории показываются вместе"));
+                ui.label(tr("Category"));
+                ui.add(egui::TextEdit::singleline(&mut f.meta.category).desired_width(220.0)).on_hover_text(tr("Presets of one category are listed together"));
                 ui.end_row();
-                ui.label(tr("Tags", "Метки"));
-                ui.add(egui::TextEdit::singleline(&mut f.tags).desired_width(220.0)).on_hover_text(tr("Words to find it by, separated by commas", "Слова для поиска, через запятую"));
+                ui.label(tr("Tags"));
+                ui.add(egui::TextEdit::singleline(&mut f.tags).desired_width(220.0)).on_hover_text(tr("Words to find it by, separated by commas"));
                 ui.end_row();
-                ui.label(tr("Description", "Описание"));
+                ui.label(tr("Description"));
                 ui.add(egui::TextEdit::multiline(&mut f.meta.description).desired_rows(2).desired_width(220.0));
                 ui.end_row();
             });
             ui.add_space(6.0);
-            if ui.add_enabled(!f.meta.name.trim().is_empty(), egui::Button::new(icons::labelled(Icon::Save, tr("Save", "Сохранить")))).on_hover_text(tr("Keep the changes", "Сохранить изменения")).clicked() {
+            if ui.add_enabled(!f.meta.name.trim().is_empty(), egui::Button::new(icons::labelled(Icon::Save, tr("Save")))).on_hover_text(tr("Keep the changes")).clicked() {
                 done = true;
             }
         });
@@ -759,13 +759,13 @@ impl Toolbox {
     fn delete_window(&mut self, ctx: &egui::Context, ed: &mut Editor) {
         let Some((dir, name)) = self.delete.clone() else { return };
         let mut answer = None;
-        egui::Window::new(icons::labelled(Icon::Delete, tr("Delete preset", "Удалить пресет"))).id(egui::Id::new("delete preset")).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
-            ui.label(format!("«{name}» {}", tr("goes to Tramo's bin (content/openMapper/bin/presets), where it can be taken back from.", "переместится в корзину Tramo (content/openMapper/bin/presets), откуда его можно вернуть.")));
+        egui::Window::new(icons::labelled(Icon::Delete, tr("Delete preset"))).id(egui::Id::new("delete preset")).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
+            ui.label(format!("«{name}» {}", tr("goes to Tramo's bin (content/openMapper/bin/presets), where it can be taken back from.")));
             ui.horizontal(|ui| {
-                if ui.button(icons::labelled(Icon::Delete, tr("Delete", "Удалить"))).on_hover_text(tr("Move the preset to the bin", "Переместить пресет в корзину")).clicked() {
+                if ui.button(icons::labelled(Icon::Delete, tr("Delete"))).on_hover_text(tr("Move the preset to the bin")).clicked() {
                     answer = Some(true);
                 }
-                if ui.button(tr("Cancel", "Отмена")).on_hover_text(tr("Keep the preset", "Оставить пресет")).clicked() {
+                if ui.button(tr("Cancel")).on_hover_text(tr("Keep the preset")).clicked() {
                     answer = Some(false);
                 }
             });

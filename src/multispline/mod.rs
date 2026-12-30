@@ -124,7 +124,7 @@ impl Layout {
     pub fn spread(&mut self, total: f64) -> Result<(), &'static str> {
         let n = self.rows.len();
         if n < 2 {
-            return Err(tr("A set needs two rows or more", "В наборе нужно два ряда или больше"));
+            return Err(tr("A set needs two rows or more"));
         }
         let taken = match self.between {
             Between::Edges => self.rows.iter().map(|r| r.half * 2.0).sum::<f64>(),
@@ -132,7 +132,7 @@ impl Layout {
         };
         let gap = (total - taken) / (n - 1) as f64;
         if gap < 0.0 {
-            return Err(tr("The rows alone are wider than that", "Одни только ряды уже шире этого"));
+            return Err(tr("The rows alone are wider than that"));
         }
         self.set_all_gaps(gap);
         Ok(())

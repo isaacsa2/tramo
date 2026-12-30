@@ -161,7 +161,7 @@ impl SetLook {
     /// The set in 3D, then its cross-section. Nothing is drawn when `bands` is empty.
     pub fn show(&mut self, ui: &mut egui::Ui, bands: &[Band]) {
         if bands.is_empty() {
-            ui.label(egui::RichText::new(tr("Add spline types and the set is shown here in 3D", "Добавьте типы сплайнов, и набор будет показан здесь в 3D")).small().color(pal().text_dim));
+            ui.label(egui::RichText::new(tr("Add spline types and the set is shown here in 3D")).small().color(pal().text_dim));
             return;
         }
         self.sync(bands);
@@ -183,7 +183,7 @@ impl SetLook {
         self.road(ui, &doc, &texs, &spans);
         section(ui, &doc, &spans);
         if missing {
-            ui.label(egui::RichText::new(tr("Could not read the spline's file", "Не удалось прочитать файл сплайна")).small().color(pal().text_dim));
+            ui.label(egui::RichText::new(tr("Could not read the spline's file")).small().color(pal().text_dim));
         }
     }
 
@@ -211,10 +211,7 @@ impl SetLook {
             self.pitch = 0.0;
             self.zoom = 1.0;
         }
-        let resp = resp.on_hover_text(tr(
-            "The set as it will be laid. Drag to turn it, the wheel zooms, a double-click fits it again. The yellow line is the line you draw; each number is a row",
-            "Набор таким, каким он ляжет. Тяните, чтобы повернуть, колесо приближает, двойной щелчок снова вписывает. Жёлтая линия: та, что вы рисуете; каждое число: ряд",
-        ));
+        let resp = resp.on_hover_text(tr("The set as it will be laid. Drag to turn it, the wheel zooms, a double-click fits it again. The yellow line is the line you draw; each number is a row"));
         let (x0, x1, h0, h1) = edit::bounds(doc).unwrap_or((-3.0, 3.0, 0.0, 0.5));
         let mut cam = Cam3 { yaw: 0.55 + self.yaw, pitch: (0.40 + self.pitch).clamp(-1.4, 1.4), len: 14.0, ..Default::default() };
         let w = ((x1 - x0) as f32).max(2.0);

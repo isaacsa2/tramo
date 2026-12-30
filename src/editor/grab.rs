@@ -40,7 +40,7 @@ impl Editor {
         if self.grab.is_some() {
             self.grab_cancel();
         }
-        self.history.begin(tr("Move", "Перемещение"));
+        self.history.begin(tr("Move"));
         self.grab = Some(Grab { from, z, arms, start: at, start_mouse: mouse, at, mouse, axis: None, typed: String::new(), delta: DVec3::ZERO, asked: DVec3::ZERO, asked_key: None, links });
         self.xform_value = 0.0;
         true
@@ -336,7 +336,7 @@ impl Editor {
         if from.is_empty() || delta.length() < 1e-6 {
             return;
         }
-        self.history.begin(tr("Move", "Перемещение"));
+        self.history.begin(tr("Move"));
         let now = selection::transform(doc, &mut self.history, &from, DVec2::ZERO, 0.0, delta);
         selection::unlink_outside(doc, &mut self.history, &now);
         self.set_selection_unique(now);
@@ -348,7 +348,7 @@ impl Editor {
     /// Put the object selected at a world position (the numbers in the properties).
     pub fn put_object(&mut self, k: TileKey, id: i64, to: DVec2) {
         let Some(o) = self.doc.as_ref().and_then(|d| selection::origin_of(d, Sel::Object(k, id))) else { return };
-        self.begin_panel_step(tr("Edit object", "Изменение объекта"));
+        self.begin_panel_step(tr("Edit object"));
         let arms = self.arms_for(&[Sel::Object(k, id)]);
         let Some(doc) = self.doc.as_mut() else { return };
         let now = selection::transform(doc, &mut self.history, &[o], DVec2::ZERO, 0.0, to - o.pos);
@@ -371,7 +371,7 @@ impl Editor {
     pub fn lean_objects(&mut self, lean: bool) {
         let sels = self.selection();
         let Some(doc) = self.doc.as_mut() else { return };
-        self.history.begin(if lean { tr("Lean with the ground", "Наклон по земле") } else { tr("Stand upright", "Поставить ровно") });
+        self.history.begin(if lean { tr("Lean with the ground") } else { tr("Stand upright") });
         for s in &sels {
             let Sel::Object(k, id) = *s else { continue };
             let Some(o) = doc.object(k, id) else { continue };
@@ -398,7 +398,7 @@ impl Editor {
         if !random && first.is_none() {
             return;
         }
-        self.history.begin(tr("Turn objects", "Поворот объектов"));
+        self.history.begin(tr("Turn objects"));
         let seed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0) ^ 0x9e37_79b9_7f4a_7c15;
         for s in &sels {
             let Sel::Object(k, id) = *s else { continue };
@@ -428,7 +428,7 @@ impl Editor {
         if sels.is_empty() || dz.abs() < 1e-9 {
             return;
         }
-        self.history.begin(tr("Change height", "Изменение высоты"));
+        self.history.begin(tr("Change height"));
         for s in &sels {
             match *s {
                 Sel::Object(k, id) => {
@@ -477,7 +477,7 @@ impl Editor {
     pub fn retype_splines(&mut self, file: &str) {
         let sels = self.selection();
         let Some(doc) = self.doc.as_mut() else { return };
-        self.history.begin(tr("Change road type", "Смена типа дороги"));
+        self.history.begin(tr("Change road type"));
         for s in &sels {
             if let Sel::Spline(k, id) = *s {
                 self.history.touch_tile(doc, k);
@@ -498,10 +498,10 @@ impl Editor {
         let splines: Vec<(TileKey, i64)> = self.selection().into_iter().filter_map(|s| if let Sel::Spline(k, id) = s { Some((k, id)) } else { None }).collect();
         let Some(doc) = self.doc.as_mut() else { return };
         let Some(chain) = reshape::chain_order(doc, &splines) else {
-            self.error(tr("The selected roads are not one chain (they branch or leave gaps)", "Выбранные дороги не одна цепочка (ветвятся или с разрывами)"));
+            self.error(tr("The selected roads are not one chain (they branch or leave gaps)"));
             return;
         };
-        self.history.begin(tr("Even slope", "Ровный уклон"));
+        self.history.begin(tr("Even slope"));
         for (k, _, _) in &chain {
             self.history.touch_tile(doc, *k);
         }
@@ -525,7 +525,7 @@ impl Editor {
         if !sels.iter().any(|s| matches!(s, Sel::Spline(..))) {
             return;
         }
-        self.history.begin(tr("Lay on the ground", "Положить на землю"));
+        self.history.begin(tr("Lay on the ground"));
         for s in &sels {
             if let Sel::Spline(k, id) = s {
                 self.history.touch_tile(doc, *k);
@@ -559,7 +559,7 @@ impl Editor {
             idx.map(|i| t.tile.spline_attachments.iter().any(|a| a.spline_index == i as i32)).unwrap_or(false)
         });
         if with_rows {
-            self.error(tr("Remove the rows of objects along it first (they are measured from its start)", "Сначала уберите ряды объектов вдоль неё (они отмеряются от её начала)"));
+            self.error(tr("Remove the rows of objects along it first (they are measured from its start)"));
             return;
         }
         // the textures run on along a chain the new way
@@ -571,7 +571,7 @@ impl Editor {
                 at += doc.spline(*k, *id).map(|s| s.length).unwrap_or(0.0);
             }
         }
-        self.history.begin(tr("Reverse direction", "Разворот направления"));
+        self.history.begin(tr("Reverse direction"));
         for (k, id) in &splines {
             self.history.touch_tile(doc, *k);
             let org = tile_origin(*k);
@@ -617,7 +617,7 @@ impl Editor {
     /// junction later); both pieces selected.
     pub fn cut_road_at(&mut self, p: DVec2) {
         let Some((k, id, at)) = self.road_at(p) else {
-            self.error(tr("No road there to cut", "Здесь нет дороги, которую можно разрезать"));
+            self.error(tr("No road there to cut"));
             return;
         };
         self.cut_spline(k, id, at);
@@ -628,10 +628,10 @@ impl Editor {
         let Some(doc) = self.doc.as_ref() else { return };
         let Some(s) = doc.spline(k, id) else { return };
         if at < 1.0 || at > s.length - 1.0 {
-            self.error(tr("Too near the road's end to cut it there", "Слишком близко к концу дороги, чтобы разрезать её здесь"));
+            self.error(tr("Too near the road's end to cut it there"));
             return;
         }
-        self.history.begin(tr("Cut the road", "Разрезать дорогу"));
+        self.history.begin(tr("Cut the road"));
         self.history.touch_tile(doc, k);
         if let Some((nk, _)) = doc.find_spline(s.next_id) {
             self.history.touch_tile(doc, nk);
@@ -642,14 +642,14 @@ impl Editor {
         };
         self.history.commit();
         self.set_selection(vec![Sel::Spline(k, id), Sel::Spline(k, new)]);
-        self.toast(tr("Cut in two: each piece can now be changed on its own", "Разрезана надвое: каждый кусок теперь можно менять отдельно"));
+        self.toast(tr("Cut in two: each piece can now be changed on its own"));
     }
 
     /// Spline `id` and the one after it made one spline again, where they make one curve.
     pub fn join_with_next(&mut self, k: TileKey, id: i64) {
         let Some(doc) = self.doc.as_ref() else { return };
         let Some(s) = doc.spline(k, id) else { return };
-        self.history.begin(tr("Join the pieces", "Соединить куски"));
+        self.history.begin(tr("Join the pieces"));
         self.history.touch_tile(doc, k);
         if let Some((nk, n)) = doc.find_spline(s.next_id) {
             self.history.touch_tile(doc, nk);
@@ -661,7 +661,7 @@ impl Editor {
             Ok(()) => {
                 self.history.commit();
                 self.set_selection(vec![Sel::Spline(k, id)]);
-                self.toast(tr("Joined into one piece", "Соединены в один кусок"));
+                self.toast(tr("Joined into one piece"));
             }
             Err(why) => {
                 self.history.cancel();
@@ -678,7 +678,7 @@ impl Editor {
         if splines.is_empty() {
             return;
         }
-        self.history.begin(tr("Parallel copy", "Параллельная копия"));
+        self.history.begin(tr("Parallel copy"));
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         for k in keys {
             self.history.touch_tile(doc, k);
@@ -705,7 +705,7 @@ impl Editor {
         if splines.is_empty() {
             return 0;
         }
-        self.history.begin(tr("Overhead wire", "Контактный провод"));
+        self.history.begin(tr("Overhead wire"));
         self.history.touch_global(doc);
         let ids: std::collections::HashMap<i64, i64> = splines.iter().map(|(_, id)| (*id, doc.new_id())).collect();
         let link = |id: i64| ids.get(&id).copied().unwrap_or(0);
@@ -752,7 +752,7 @@ impl Editor {
         if !doc.tiles.contains_key(&k) {
             return;
         }
-        self.history.begin(tr("Back into the map", "Обратно в карту"));
+        self.history.begin(tr("Back into the map"));
         self.history.touch_tile(doc, k);
         let t = doc.tiles.get_mut(&k).unwrap();
         t.tile.objects.extend(objects);
@@ -765,7 +765,7 @@ impl Editor {
     /// The object `file` hung on point `at` of object `id` (`[attachObj]`); it is selected.
     pub fn attach_object(&mut self, k: TileKey, parent: i64, at: usize, file: &str) {
         let Some(doc) = self.doc.as_mut() else { return };
-        self.history.begin(tr("Hang an object", "Подвесить объект"));
+        self.history.begin(tr("Hang an object"));
         self.history.touch_tile(doc, k);
         self.history.touch_global(doc);
         let id = doc.new_id();
@@ -801,7 +801,7 @@ impl Editor {
             return Err(why);
         }
         let Some(doc) = self.doc.as_mut() else { return Err("") };
-        self.history.begin(tr("Put on a road", "Поставить на дорогу"));
+        self.history.begin(tr("Put on a road"));
         // (taking the free object away takes its start points with it: undo brings them back)
         self.history.touch_global(doc);
         let mut placed = Vec::new();
@@ -833,16 +833,16 @@ impl Editor {
     pub(super) fn plan_onto(&self, lib: &Library, k: TileKey, id: i64, which: Option<(TileKey, i64)>) -> Result<(TileKey, TileKey, i64, f64, omsi_map::SplineAttachment), &'static str> {
         let Some(doc) = self.doc.as_ref() else { return Err("") };
         let Some(o) = doc.object(k, id).cloned() else {
-            return Err(tr("Only a free object can be put on a road", "На дорогу можно поставить только свободный объект"));
+            return Err(tr("Only a free object can be put on a road"));
         };
         if o.parent_id.is_some() {
-            return Err(tr("An object hanging on another cannot go onto a road", "Объект, висящий на другом, нельзя поставить на дорогу"));
+            return Err(tr("An object hanging on another cannot go onto a road"));
         }
         let org = tile_origin(k);
         let p = org + DVec2::new(o.pos[0], o.pos[1]);
         let (sk, sid, u, beside, heading, road_z) = if let Some((sk, sid)) = which {
             let Some(s) = doc.spline(sk, sid).filter(|s| !s.deleted) else {
-                return Err(tr("The road is gone", "Дороги уже нет"));
+                return Err(tr("The road is gone"));
             };
             let torg = tile_origin(sk);
             let (u, beside) = selection::on_spline(s, torg, p).unwrap_or((0.0, 0.0));
@@ -865,7 +865,7 @@ impl Editor {
                 }
             }
             let Some((_, sk, sid, u, beside, heading, road_z)) = best else {
-                return Err(tr("There is no road within 30 m", "В пределах 30 м нет дороги"));
+                return Err(tr("There is no road within 30 m"));
             };
             (sk, sid, u, beside, heading, road_z)
         };
@@ -926,7 +926,7 @@ impl Editor {
             stage: VertexSnapStage::PickSource,
             hover: None,
         });
-        self.toast(tr("Vertex snap: click a source vertex on the selected object (Esc to cancel)", "Привязка вершины: выберите исходную вершину на объекте (Esc для отмены)"));
+        self.toast(tr("Vertex snap: click a source vertex on the selected object (Esc to cancel)"));
     }
 
     /// Vertex snap for the selected splines. Objects keep [`start_vertex_snap`](Self::start_vertex_snap).
@@ -937,7 +937,7 @@ impl Editor {
             _ => None,
         }).collect();
         if splines.is_empty() {
-            self.toast(tr("Select an object first to snap its vertex", "Сначала выберите объект для привязки вершины"));
+            self.toast(tr("Select an object first to snap its vertex"));
             return;
         }
         self.cancel_edge_snap();
@@ -947,7 +947,7 @@ impl Editor {
             stage: VertexSnapStage::PickSource,
             hover: None,
         });
-        self.toast(tr("Vertex snap: click a source vertex on the selected spline (Esc to cancel)", "Привязка вершины: выберите исходную вершину на сплайне (Esc для отмены)"));
+        self.toast(tr("Vertex snap: click a source vertex on the selected spline (Esc to cancel)"));
     }
 
     /// Cancel the active vertex-to-vertex snapping.
@@ -955,10 +955,10 @@ impl Editor {
         if let Some(snap) = self.vertex_snap.take() {
             match snap.stage {
                 VertexSnapStage::PickSource2 { .. } | VertexSnapStage::PickTarget2 { .. } => {
-                    self.toast(tr("Vertex snap complete", "Привязка вершины завершена"));
+                    self.toast(tr("Vertex snap complete"));
                 }
                 _ => {
-                    self.toast(tr("Vertex snap cancelled", "Привязка вершины отменена"));
+                    self.toast(tr("Vertex snap cancelled"));
                 }
             }
         }
@@ -1145,7 +1145,7 @@ impl Editor {
             return;
         }
 
-        self.history.begin(tr("Snap vertex to vertex", "Привязка вершины к вершине"));
+        self.history.begin(tr("Snap vertex to vertex"));
         let moved = crate::selection::transform(doc, &mut self.history, &from, glam::DVec2::ZERO, 0.0, glam::DVec2::new(delta.x, delta.y));
 
         for s in &moved {
@@ -1209,7 +1209,7 @@ impl Editor {
             return;
         }
 
-        self.history.begin(tr("Align vertex angle", "Выровнять угол вершины"));
+        self.history.begin(tr("Align vertex angle"));
         let moved = crate::selection::transform(doc, &mut self.history, &from, pivot, deg, glam::DVec2::ZERO);
 
         for s in &moved {
@@ -1309,7 +1309,7 @@ impl Editor {
             stage: EdgeSnapStage::PickSource,
             hover: None,
         });
-        self.toast(tr("Edge snap: click a source edge on the selected object (Esc to cancel)", "Привязка ребра: выберите исходное ребро на объекте (Esc для отмены)"));
+        self.toast(tr("Edge snap: click a source edge on the selected object (Esc to cancel)"));
     }
 
     /// Edge snap for the selected splines. Objects keep [`start_edge_snap`](Self::start_edge_snap).
@@ -1320,7 +1320,7 @@ impl Editor {
             _ => None,
         }).collect();
         if splines.is_empty() {
-            self.toast(tr("Select an object first to align its edge", "Сначала выберите объект для выравнивания ребра"));
+            self.toast(tr("Select an object first to align its edge"));
             return;
         }
         self.cancel_vertex_snap();
@@ -1330,13 +1330,13 @@ impl Editor {
             stage: EdgeSnapStage::PickSource,
             hover: None,
         });
-        self.toast(tr("Edge snap: click a source edge on the selected spline (Esc to cancel)", "Привязка ребра: выберите исходное ребро на сплайне (Esc для отмены)"));
+        self.toast(tr("Edge snap: click a source edge on the selected spline (Esc to cancel)"));
     }
 
     /// Cancel the active edge-to-edge snapping.
     pub fn cancel_edge_snap(&mut self) {
         if self.edge_snap.take().is_some() {
-            self.toast(tr("Edge snap cancelled", "Привязка ребра отменена"));
+            self.toast(tr("Edge snap cancelled"));
         }
     }
 
@@ -1534,7 +1534,7 @@ impl Editor {
         let delta_xy = (snap_p - source[0]).truncate();
         let delta_z = if shift { 0.0 } else { snap_p.z - source[0].z };
 
-        self.history.begin(tr("Snap edge to edge", "Привязка ребра к ребру"));
+        self.history.begin(tr("Snap edge to edge"));
         let moved = crate::selection::transform(doc, &mut self.history, &from, pivot, deg, delta_xy);
 
         for s in &moved {
@@ -1670,15 +1670,15 @@ impl Editor {
     pub fn detach_attachment(&mut self, k: TileKey, id: i64) -> Result<(), &'static str> {
         let Some(doc) = self.doc.as_ref() else { return Err("") };
         let Some(a) = doc.attachment(k, id).cloned() else {
-            return Err(tr("The object is gone", "Объекта уже нет"));
+            return Err(tr("The object is gone"));
         };
         let Some(first) = selection::attachment_first(doc, k, id) else {
-            return Err(tr("It stands on no road", "Он не стоит на дороге"));
+            return Err(tr("It stands on no road"));
         };
         let world = first.pose.pos;
         let tk = crate::doc::tile_of(world.truncate());
         if !doc.tiles.contains_key(&tk) {
-            return Err(tr("There is no tile there", "Там нет тайла"));
+            return Err(tr("There is no tile there"));
         }
         let torg = tile_origin(tk);
         let z = world.z - doc.ground(world.truncate());
@@ -1694,7 +1694,7 @@ impl Editor {
             ..Default::default()
         };
         let Some(doc) = self.doc.as_mut() else { return Err("") };
-        self.history.begin(tr("Take off the spline", "Снять со сплайна"));
+        self.history.begin(tr("Take off the spline"));
         self.history.touch_tile(doc, k);
         self.history.touch_tile(doc, tk);
         // (what hangs on its IDCode keeps hanging on it: the free object has the same IDCode)
@@ -1714,7 +1714,7 @@ impl Editor {
     /// A record's place on its road and the shape of its row, as the properties panel changes
     /// them (one step while a number is dragged).
     pub fn edit_attachment(&mut self, k: TileKey, id: i64, f: impl FnOnce(&mut omsi_map::SplineAttachment)) {
-        self.begin_panel_step(tr("Edit object", "Изменение объекта"));
+        self.begin_panel_step(tr("Edit object"));
         let Some(doc) = self.doc.as_mut() else { return };
         self.history.touch_tile(doc, k);
         if let Some(a) = doc.attachment_mut(k, id) {
@@ -1729,7 +1729,7 @@ impl Editor {
     /// its crossing's light program, a stop's display from its stop), or from none.
     pub fn set_var_parent(&mut self, k: TileKey, id: i64, parent: Option<i64>) {
         let Some(doc) = self.doc.as_mut() else { return };
-        self.history.begin(if parent.is_some() { tr("Link to an object", "Связать с объектом") } else { tr("Unlink", "Отвязать") });
+        self.history.begin(if parent.is_some() { tr("Link to an object") } else { tr("Unlink") });
         self.history.touch_tile(doc, k);
         if let Some(o) = selection::any_object_mut(doc, k, id) {
             o.var_parent = parent;
@@ -1746,11 +1746,11 @@ impl Editor {
     /// close a ring (it takes its own state, through others, from `id`).
     pub(super) fn link_to(&mut self, k: TileKey, id: i64, parent: i64) {
         if self.link_rings(id, parent) {
-            self.toast(tr("That object already takes its state from this one", "Тот объект сам берёт состояние от этого"));
+            self.toast(tr("That object already takes its state from this one"));
             return;
         }
         self.set_var_parent(k, id, Some(parent));
-        self.toast(tr("Linked", "Связано"));
+        self.toast(tr("Linked"));
     }
 
     /// Whether `id` taking its state from `parent` would close a ring: `parent` already takes
@@ -1774,12 +1774,12 @@ impl Editor {
     pub fn link_many_to(&mut self, many: &[(TileKey, i64)], parent: i64) {
         let take: Vec<(TileKey, i64)> = many.iter().copied().filter(|(_, id)| *id != parent && !self.link_rings(*id, parent)).collect();
         if take.is_empty() {
-            self.toast(tr("That object already takes its state from this one", "Тот объект сам берёт состояние от этого"));
+            self.toast(tr("That object already takes its state from this one"));
             return;
         }
         let Some(doc) = self.doc.as_mut() else { return };
         let n = take.len();
-        self.history.begin(tr("Link to an object", "Связать с объектом"));
+        self.history.begin(tr("Link to an object"));
         for (k, id) in take {
             self.history.touch_tile(doc, k);
             if let Some(o) = selection::any_object_mut(doc, k, id) {
@@ -1792,7 +1792,7 @@ impl Editor {
             }
         }
         self.history.commit();
-        self.toast(format!("{} {n}", tr("Linked", "Связано")));
+        self.toast(format!("{} {n}", tr("Linked")));
     }
 
     /// Every one of these forgets the object it takes its state from (`[varparent]`), as one
@@ -1806,7 +1806,7 @@ impl Editor {
             return;
         }
         let Some(doc) = self.doc.as_mut() else { return };
-        self.history.begin(tr("Unlink", "Отвязать"));
+        self.history.begin(tr("Unlink"));
         for (k, id) in linked {
             self.history.touch_tile(doc, k);
             if let Some(o) = selection::any_object_mut(doc, k, id) {
@@ -1829,7 +1829,7 @@ impl Editor {
     /// The same light, on every one of these heads, as one step.
     pub fn set_light_indexes(&mut self, heads: &[(TileKey, i64)], light: usize) {
         let Some(doc) = self.doc.as_mut() else { return };
-        self.history.begin(tr("Signal head's light", "Сигнал светофора"));
+        self.history.begin(tr("Signal head's light"));
         for (k, id) in heads {
             self.history.touch_tile(doc, *k);
             if let Some(o) = selection::any_object_mut(doc, *k, *id) {
@@ -1853,7 +1853,7 @@ impl Editor {
 
     /// The rules of an object's or a spline's paths (one step while a number is dragged).
     pub fn set_rules(&mut self, sel: Sel, rules: Vec<omsi_map::MapRule>) {
-        self.begin_panel_step(tr("Path rules", "Правила путей"));
+        self.begin_panel_step(tr("Path rules"));
         let Some(doc) = self.doc.as_mut() else { return };
         let k = match sel {
             Sel::Object(k, _) | Sel::Spline(k, _) | Sel::Attached(k, _) => k,
@@ -1883,7 +1883,7 @@ impl Editor {
     /// step of the history.
     pub fn set_object_file(&mut self, k: TileKey, id: i64, file: &str) {
         let Some(doc) = self.doc.as_mut() else { return };
-        self.history.begin(tr("Another crossing file", "Другой файл перекрёстка"));
+        self.history.begin(tr("Another crossing file"));
         self.history.touch_tile(doc, k);
         if let Some(o) = selection::any_object_mut(doc, k, id) {
             if o.file != file {
@@ -1898,7 +1898,7 @@ impl Editor {
     pub fn replace_selected_objects(&mut self, file: &str) {
         let sels = self.selection();
         let Some(doc) = self.doc.as_mut() else { return };
-        self.history.begin(tr("Replace objects", "Замена объектов"));
+        self.history.begin(tr("Replace objects"));
         for s in &sels {
             if let Sel::Attached(k, id) = *s {
                 self.history.touch_tile(doc, k);
@@ -1921,7 +1921,7 @@ impl Editor {
     /// Every object (or spline) of the type `from` made one of `to`, in one step. How many.
     pub fn replace_everywhere(&mut self, from: &str, to: &str, splines: bool) -> usize {
         let Some(doc) = self.doc.as_mut() else { return 0 };
-        self.history.begin(if splines { tr("Change road type", "Смена типа дороги") } else { tr("Replace objects", "Замена объектов") });
+        self.history.begin(if splines { tr("Change road type") } else { tr("Replace objects") });
         let mut n = 0;
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         for k in keys {
@@ -1955,7 +1955,7 @@ impl Editor {
         let mates = self.parallel_end_state(k, id, at_end);
         self.heading_drag = None;
         self.heading_shown = None;
-        self.begin_panel_step(tr("Edit road", "Изменение дороги"));
+        self.begin_panel_step(tr("Edit road"));
         let Some(doc) = self.doc.as_mut() else { return };
         selection::touch_spline(&mut self.history, doc, k, id);
         reshape::set_end(doc, k, id, at_end, z, g);
@@ -1990,7 +1990,7 @@ impl Editor {
         let c = omsi_geometry::SplineCurve::from_map(&built, org);
         let new_end = c.end_point();
         let new_h = c.heading_at(length);
-        self.begin_panel_step(tr("Edit road", "Изменение дороги"));
+        self.begin_panel_step(tr("Edit road"));
         let Some(doc) = self.doc.as_mut() else { return };
         selection::touch_spline(&mut self.history, doc, k, id);
         if let Some(t) = doc.tiles.get_mut(&k) {
@@ -2068,7 +2068,7 @@ impl Editor {
     /// A spline's skew at its ends and how it cuts the ground (0: not, 1: under it, 2–4: the
     /// hole held at the end, the start, both: `[spline_terrain_align_2]`).
     pub fn set_spline_extra(&mut self, k: TileKey, id: i64, skew_start: f64, skew_end: f64, ground: u8) {
-        self.begin_panel_step(tr("Edit road", "Изменение дороги"));
+        self.begin_panel_step(tr("Edit road"));
         let Some(doc) = self.doc.as_mut() else { return };
         selection::touch_spline(&mut self.history, doc, k, id);
         let Some(t) = doc.tiles.get_mut(&k) else { return };
@@ -2083,7 +2083,7 @@ impl Editor {
 
     /// Where along its texture a spline starts (m): its pictures slid along it.
     pub fn set_spline_tex_offset(&mut self, k: TileKey, id: i64, offset: f64) {
-        self.begin_panel_step(tr("Edit road", "Изменение дороги"));
+        self.begin_panel_step(tr("Edit road"));
         let Some(doc) = self.doc.as_mut() else { return };
         selection::touch_spline(&mut self.history, doc, k, id);
         let Some(t) = doc.tiles.get_mut(&k) else { return };
@@ -2113,7 +2113,7 @@ impl Editor {
             Err(e) => {
                 self.toast(e);
                 if let Some(plan) = self.heading_drag.as_ref().map(|d| d.last.clone()) {
-                    self.begin_panel_step(tr("Edit road", "Изменение дороги"));
+                    self.begin_panel_step(tr("Edit road"));
                     self.apply_plan(&plan);
                 }
                 return;
@@ -2138,7 +2138,7 @@ impl Editor {
             let saved: Vec<(TileKey, Vec<omsi_map::MapSpline>)> = tiles.iter().filter_map(|t| doc.tiles.get(t).map(|tile| (*t, tile.tile.splines.clone()))).collect();
             self.heading_drag = Some(HeadingDrag { key: k, id, at_end, tiles: saved, end_id: id, last: plan.clone() });
         }
-        self.begin_panel_step(tr("Edit road", "Изменение дороги"));
+        self.begin_panel_step(tr("Edit road"));
         self.apply_plan(&plan);
         let end_id = self.heading_piece(k, id, at_end, link);
         if let (true, Some((from, from_h)), Some((to, to_h))) = (at_end, before, self.end_pose(k, end_id, true)) {
@@ -2199,7 +2199,7 @@ impl Editor {
         let mates = self.parallel_end_state(k, id, at_end);
         self.heading_drag = None;
         self.heading_shown = None;
-        self.begin_panel_step(tr("Edit road", "Изменение дороги"));
+        self.begin_panel_step(tr("Edit road"));
         let Some(doc) = self.doc.as_mut() else { return };
         selection::touch_spline(&mut self.history, doc, k, id);
         reshape::set_cant(doc, k, id, at_end, cant);

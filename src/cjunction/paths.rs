@@ -428,7 +428,7 @@ impl Junction {
             .iter()
             .zip(&arms)
             .map(|(ph, i)| omsi_scenery::TrafficLight {
-                name: format!("{} {}", tr("Arm", "Въезд"), i + 1),
+                name: format!("{} {}", tr("Arm"), i + 1),
                 phases: ph.iter().map(|(st, secs)| omsi_scenery::TrafficLightPhase { state: *st, duration: *secs as f32 }).collect(),
                 askers: Default::default(),
                 approach_dist: Some(60.0),

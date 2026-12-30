@@ -13,7 +13,7 @@ use crate::assets::Assets;
 use crate::crossing_edit::{self, outward_flow, Crossing, Helper, Joint, Path, Sheet, TURN_LEFT, TURN_NONE, TURN_RIGHT};
 use crate::doc::Sel;
 use crate::editor::Editor;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::install::Roots;
 use crate::library::Library;
@@ -337,37 +337,37 @@ pub(crate) fn path_ways(direction: i32) -> (bool, bool) {
 
 fn kind_name(kind: i32) -> &'static str {
     match kind {
-        1 => tr("Footway", "Тротуар"),
-        2 => tr("Rail", "Рельсы"),
-        _ => tr("Street", "Проезжая часть"),
+        1 => tr("Footway"),
+        2 => tr("Rail"),
+        _ => trc("carriageway", "Street"),
     }
 }
 
 fn direction_name(d: i32) -> &'static str {
     match d {
-        1 => tr("Against", "Против"),
-        2 => tr("Both ways", "В обе стороны"),
-        _ => tr("Along", "По направлению"),
+        1 => tr("Against"),
+        2 => tr("Both ways"),
+        _ => tr("Along"),
     }
 }
 
 fn turn_name(t: i32) -> &'static str {
     match t {
-        TURN_LEFT => tr("Left", "Налево"),
-        TURN_RIGHT => tr("Right", "Направо"),
-        _ => tr("None", "Нет"),
+        TURN_LEFT => tr("Left"),
+        TURN_RIGHT => tr("Right"),
+        _ => tr("None"),
     }
 }
 
 /// What a `[phase]`'s state shows (the game's own groups).
 fn aspect_name(state: i32) -> &'static str {
     match state {
-        0..=2 => tr("Red", "Красный"),
-        3..=5 => tr("Red and yellow", "Красный и жёлтый"),
-        6 | 7 => tr("Green", "Зелёный"),
-        8 => tr("Green and yellow", "Зелёный и жёлтый"),
-        9..=11 => tr("Yellow", "Жёлтый"),
-        _ => tr("Off", "Выключен"),
+        0..=2 => tr("Red"),
+        3..=5 => tr("Red and yellow"),
+        6 | 7 => tr("Green"),
+        8 => tr("Green and yellow"),
+        9..=11 => tr("Yellow"),
+        _ => tr("Off"),
     }
 }
 
@@ -424,7 +424,7 @@ const HEAD: f32 = 18.0;
 const ROW_H: f32 = 19.0;
 
 fn unsaved_text() -> &'static str {
-    tr("There are unsaved changes here: Save or Revert first", "Здесь есть несохранённые правки: сначала сохраните или отмените их")
+    tr("There are unsaved changes here: Save or Revert first")
 }
 
 impl CrossingPaths {
@@ -1086,11 +1086,11 @@ impl CrossingPaths {
             }
             self.rot_drag = None;
             self.snap_pool = None;
-            let msg = format!("{}: {} ({})", tr("Snapped to nearby path", "Притянуто к соседнему пути"), res.ends, res.paths);
+            let msg = format!("{}: {} ({})", tr("Snapped to nearby path"), res.ends, res.paths);
             ed.toast(msg.clone());
             self.message = Some((msg, false));
         } else {
-            let msg = format!("{} ({:.1} m)", tr("No nearby path within reach", "Рядом нет пути в пределах расстояния"), self.snap_reach_m);
+            let msg = format!("{} ({:.1} m)", tr("No nearby path within reach"), self.snap_reach_m);
             ed.toast(msg.clone());
             self.message = Some((msg, false));
         }
@@ -1322,7 +1322,7 @@ impl CrossingPaths {
         self.open = true;
         log::info!("crossing editor: {} crossings on the map to pick from", self.candidates.len());
         if self.message.is_none() {
-            self.message = Some((tr("Select a crossing object, or pick one of these", "Выберите объект перекрёстка или возьмите один из этих").into(), false));
+            self.message = Some((tr("Select a crossing object, or pick one of these").into(), false));
         }
     }
 

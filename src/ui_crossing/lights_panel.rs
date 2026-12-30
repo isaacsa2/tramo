@@ -19,22 +19,22 @@ impl CrossingPaths {
         egui::Frame::group(ui.style()).show(ui, |ui| {
             ui.set_min_width(width - 12.0);
             ui.horizontal(|ui| {
-                ui.label(RichText::new(tr("Traffic light", "Светофор")).strong());
+                ui.label(RichText::new(tr("Traffic light")).strong());
                 let shown = self.light.map(|i| i + 1).unwrap_or(0);
                 ui.label(RichText::new(format!("{shown} / {count}")).monospace().small().color(pal().text_dim));
-                if ui.add_enabled(self.light.is_some_and(|i| i > 0), egui::Button::new(Icon::ChevronLeft.text(15.0)).small()).on_hover_text(tr("The light before", "Предыдущий светофор")).clicked() {
+                if ui.add_enabled(self.light.is_some_and(|i| i > 0), egui::Button::new(Icon::ChevronLeft.text(15.0)).small()).on_hover_text(tr("The light before")).clicked() {
                     self.light = self.light.map(|i| i - 1);
                     self.phase = Some(0);
                 }
-                if ui.add_enabled(self.light.is_some_and(|i| i + 1 < count), egui::Button::new(Icon::ChevronRight.text(15.0)).small()).on_hover_text(tr("The next light", "Следующий светофор")).clicked() {
+                if ui.add_enabled(self.light.is_some_and(|i| i + 1 < count), egui::Button::new(Icon::ChevronRight.text(15.0)).small()).on_hover_text(tr("The next light")).clicked() {
                     self.light = self.light.map(|i| i + 1);
                     self.phase = Some(0);
                 }
-                if icons::small(ui, Icon::Add, tr("A light", "Светофор")).clicked() {
+                if icons::small(ui, Icon::Add, tr("A light")).clicked() {
                     self.light = Some(sheet.crossing.add_light());
                     self.phase = Some(0);
                 }
-                if ui.add_enabled(self.light.is_some(), egui::Button::new(Icon::Delete.text(15.0)).small()).on_hover_text(tr("Remove this light", "Удалить этот светофор")).clicked() {
+                if ui.add_enabled(self.light.is_some(), egui::Button::new(Icon::Delete.text(15.0)).small()).on_hover_text(tr("Remove this light")).clicked() {
                     if let Some(i) = self.light {
                         sheet.crossing.remove_light(i);
                         self.light = if sheet.crossing.lights.is_empty() { None } else { Some(i.min(sheet.crossing.lights.len() - 1)) };
@@ -44,12 +44,12 @@ impl CrossingPaths {
             });
             if let Some(i) = self.light {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(tr("Name", "Имя")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("Name")).small().color(pal().text_dim));
                     ui.add(egui::TextEdit::singleline(&mut sheet.crossing.lights[i].name).desired_width(ui.available_width()));
                 });
                 ui.horizontal(|ui| {
                     let mut on = sheet.crossing.has_cycle();
-                    if crate::theme::tick(ui, &mut on, tr("Cycle", "Цикл")).on_hover_text(tr("`[traffic_lights_group]`: the seconds of one run. Unset, the longest light's phases add up to it", "`[traffic_lights_group]`: секунды одного круга. Если не задан: сумма фаз самой длинной программы")).changed() {
+                    if crate::theme::tick(ui, &mut on, tr("Cycle")).on_hover_text(tr("`[traffic_lights_group]`: the seconds of one run. Unset, the longest light's phases add up to it")).changed() {
                         sheet.crossing.cycle = if on { Some(sheet.crossing.phases_sum().max(1.0)) } else { None };
                     }
                     let len = sheet.crossing.cycle_len();
@@ -60,7 +60,7 @@ impl CrossingPaths {
                     }
                 });
             } else if count == 0 {
-                ui.label(RichText::new(tr("A crossing with lights needs the signal heads on the map: the game only runs a program that heads are linked to", "Перекрёстку со светофором нужны головки на карте: игра запускает программу, только если к ней привязаны головки")).small().color(pal().text_dim));
+                ui.label(RichText::new(tr("A crossing with lights needs the signal heads on the map: the game only runs a program that heads are linked to")).small().color(pal().text_dim));
             }
         });
 
@@ -77,19 +77,19 @@ impl CrossingPaths {
             egui::Frame::group(ui.style()).show(ui, |ui| {
                 ui.set_min_width(width - 12.0);
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(tr("Phase", "Фаза")).strong());
+                    ui.label(RichText::new(tr("Phase")).strong());
                     ui.label(RichText::new(format!("{} / {n}", self.phase.map(|p| p + 1).unwrap_or(0))).monospace().small().color(pal().text_dim));
-                    if ui.add_enabled(self.phase.is_some_and(|p| p > 0), egui::Button::new(Icon::ChevronLeft.text(15.0)).small()).on_hover_text(tr("The phase before", "Предыдущая фаза")).clicked() {
+                    if ui.add_enabled(self.phase.is_some_and(|p| p > 0), egui::Button::new(Icon::ChevronLeft.text(15.0)).small()).on_hover_text(tr("The phase before")).clicked() {
                         self.phase = self.phase.map(|p| p - 1);
                     }
-                    if ui.add_enabled(self.phase.is_some_and(|p| p + 1 < n), egui::Button::new(Icon::ChevronRight.text(15.0)).small()).on_hover_text(tr("The next phase", "Следующая фаза")).clicked() {
+                    if ui.add_enabled(self.phase.is_some_and(|p| p + 1 < n), egui::Button::new(Icon::ChevronRight.text(15.0)).small()).on_hover_text(tr("The next phase")).clicked() {
                         self.phase = self.phase.map(|p| p + 1);
                     }
-                    if icons::small(ui, Icon::Add, tr("A phase", "Фаза")).clicked() {
+                    if icons::small(ui, Icon::Add, tr("A phase")).clicked() {
                         let at = self.phase.map(|p| p + 1).unwrap_or(n);
                         self.phase = sheet.crossing.insert_phase(i, at);
                     }
-                    if ui.add_enabled(self.phase.is_some(), egui::Button::new(Icon::Delete.text(15.0)).small()).on_hover_text(tr("Delete", "Удалить")).clicked() {
+                    if ui.add_enabled(self.phase.is_some(), egui::Button::new(Icon::Delete.text(15.0)).small()).on_hover_text(tr("Delete")).clicked() {
                         if let Some(p) = self.phase {
                             sheet.crossing.remove_phase(i, p);
                             let n = sheet.crossing.lights[i].phases.len();
@@ -115,10 +115,10 @@ impl CrossingPaths {
                     let mut det = sheet.crossing.lights[i].approach_dist;
                     let mut on = det.is_some();
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new(tr("Duration", "Длительность")).small().color(pal().text_dim));
+                        ui.label(RichText::new(tr("Duration")).small().color(pal().text_dim));
                         ui.add(egui::DragValue::new(&mut sheet.crossing.lights[i].phases[p].duration).speed(0.2).range(0.0..=900.0).clamp_existing_to_range(false).suffix(" s"));
                         ui.separator();
-                        if crate::theme::tick(ui, &mut on, tr("Detector", "Мелдер")).on_hover_text(tr("`[approachdist]`: how far before the stop line a vehicle registers a request", "`[approachdist]`: за сколько метров до стоп-линии машина запрашивает")).changed() {
+                        if crate::theme::tick(ui, &mut on, tr("Detector")).on_hover_text(tr("`[approachdist]`: how far before the stop line a vehicle registers a request")).changed() {
                             det = if on { Some(det.unwrap_or(10.0).max(0.0)) } else { None };
                         }
                         if let Some(d) = det.as_mut() {
@@ -129,7 +129,7 @@ impl CrossingPaths {
                     let sum = sheet.crossing.phases_sum();
                     let len = sheet.crossing.cycle_len();
                     if (sum - len).abs() > 0.5 {
-                        ui.label(RichText::new(tr("The phases do not add up to the cycle: the last one holds to its end", "Фазы не складываются в цикл: последняя длится до его конца")).small().color(pal().text_dim));
+                        ui.label(RichText::new(tr("The phases do not add up to the cycle: the last one holds to its end")).small().color(pal().text_dim));
                     }
                 }
             });
@@ -139,7 +139,7 @@ impl CrossingPaths {
         ui.add_space(3.0);
         egui::ScrollArea::vertical().id_salt("crossing light list").max_height(96.0).auto_shrink([false, true]).show(ui, |ui| {
             for (k, l) in sheet.crossing.lights.iter().enumerate() {
-                let name = if l.name.trim().is_empty() { tr("(no name)", "(без имени)") } else { l.name.trim() };
+                let name = if l.name.trim().is_empty() { tr("(no name)") } else { l.name.trim() };
                 let color = l.phases.first().map(|p| theme::readable(aspect_color(p.state))).unwrap_or(pal().text_dim);
                 if ui.selectable_label(self.light == Some(k), RichText::new(format!("{k}: {name}")).color(color)).clicked() {
                     self.light = Some(k);
@@ -149,15 +149,15 @@ impl CrossingPaths {
         });
 
         // ---- the request loops, as the numbers they are
-        egui::CollapsingHeader::new(RichText::new(format!("{} ({})", tr("Request loops", "Петли запроса"), sheet.crossing.stops.len() + sheet.crossing.jumps.len())).small()).id_salt("crossing stops").default_open(false).show(ui, |ui| {
+        egui::CollapsingHeader::new(RichText::new(format!("{} ({})", tr("Request loops"), sheet.crossing.stops.len() + sheet.crossing.jumps.len())).small()).id_salt("crossing stops").default_open(false).show(ui, |ui| {
             let mut stop_gone = None;
             for (n, s) in sheet.crossing.stops.iter_mut().enumerate() {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(tr("stop", "стоп")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("stop")).small().color(pal().text_dim));
                     ui.add(egui::DragValue::new(&mut s[0]).speed(0.2).prefix("L"));
                     ui.add(egui::DragValue::new(&mut s[1]).speed(0.2).suffix(" s"));
                     ui.add(egui::DragValue::new(&mut s[2]).range(0.0..=1.0).clamp_existing_to_range(false).speed(0.1).prefix("req "));
-                    if icons::small(ui, Icon::Delete, tr("Delete", "Удалить")).clicked() {
+                    if icons::small(ui, Icon::Delete, tr("Delete")).clicked() {
                         stop_gone = Some(n);
                     }
                 });
@@ -168,12 +168,12 @@ impl CrossingPaths {
             let mut jump_gone = None;
             for (n, j) in sheet.crossing.jumps.iter_mut().enumerate() {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(tr("jump", "переход")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("jump")).small().color(pal().text_dim));
                     ui.add(egui::DragValue::new(&mut j[0]).speed(0.2).prefix("L"));
                     ui.add(egui::DragValue::new(&mut j[1]).speed(0.2).suffix(" s"));
                     ui.add(egui::DragValue::new(&mut j[2]).range(0.0..=1.0).clamp_existing_to_range(false).speed(0.1).prefix("req "));
-                    ui.add(egui::DragValue::new(&mut j[3]).speed(0.2).prefix(tr("to ", "к ")).suffix(" s"));
-                    if icons::small(ui, Icon::Delete, tr("Delete", "Удалить")).clicked() {
+                    ui.add(egui::DragValue::new(&mut j[3]).speed(0.2).prefix(tr("to ")).suffix(" s"));
+                    if icons::small(ui, Icon::Delete, tr("Delete")).clicked() {
                         jump_gone = Some(n);
                     }
                 });
@@ -189,17 +189,17 @@ impl CrossingPaths {
     pub(super) fn timeline_ui(&mut self, ui: &mut egui::Ui, sheet: &mut Sheet) {
         let cycle = sheet.crossing.cycle_len();
         ui.horizontal(|ui| {
-            ui.label(RichText::new(tr("Timeline", "Временная диаграмма")).strong());
+            ui.label(RichText::new(tr("Timeline")).strong());
             ui.label(RichText::new(format!("{cycle:.0} s")).monospace().small().color(pal().text_dim));
-            if icons::small(ui, Icon::ZoomOut, tr("Zoom out", "Отдалить")).clicked() {
+            if icons::small(ui, Icon::ZoomOut, tr("Zoom out")).clicked() {
                 self.sec_px = (self.sec_px / 1.25).clamp(3.0, 80.0);
                 self.sec_fit = false;
             }
-            if icons::small(ui, Icon::ZoomIn, tr("Zoom in", "Приблизить")).clicked() {
+            if icons::small(ui, Icon::ZoomIn, tr("Zoom in")).clicked() {
                 self.sec_px = (self.sec_px * 1.25).clamp(3.0, 80.0);
                 self.sec_fit = false;
             }
-            if ui.small_button(icons::labelled(Icon::Fit, tr("Fit", "Вписать"))).on_hover_text(tr("The whole cycle across the width (as the traffic light window has it)", "Весь цикл по ширине (как в окне светофора)")).clicked() {
+            if ui.small_button(icons::labelled(Icon::Fit, tr("Fit"))).on_hover_text(tr("The whole cycle across the width (as the traffic light window has it)")).clicked() {
                 self.sec_fit = true;
             }
             ui.separator();
@@ -211,7 +211,7 @@ impl CrossingPaths {
             let room = (ui.available_width() - GUTTER - 24.0).max(120.0);
             self.sec_px = (room / cycle).clamp(2.0, 40.0);
         }
-        ui.label(RichText::new(tr("Click a block to edit that phase; drag its right edge to change how long it lasts", "Нажмите на блок, чтобы править эту фазу; потяните его правый край, чтобы изменить её длительность")).small().color(pal().text_dim));
+        ui.label(RichText::new(tr("Click a block to edit that phase; drag its right edge to change how long it lasts")).small().color(pal().text_dim));
 
         // (what the check of the program finds: the timeline marks where)
         crate::ui_signal_wizard::findings_list(ui, &sheet.crossing);

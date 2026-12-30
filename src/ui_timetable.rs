@@ -12,7 +12,7 @@ use omsi_timetable::{Line, Tour, TourTrip, Trip};
 
 use crate::doc::{Document, Sel, TileKey};
 use crate::editor::{Editor, Tool};
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::ui::{small_button, check_line as check};
 use crate::icons::{self, Icon};
 use crate::install::Roots;
@@ -395,7 +395,7 @@ impl TimetableUi {
         let traffic_before = doc.traffic.clone();
         self.pick_from_view(ed);
         let mut open = self.open;
-        egui::Window::new(icons::labelled(Icon::Bus, tr("Lines and timetable", "Линии и расписание")))
+        egui::Window::new(icons::labelled(Icon::Bus, tr("Lines and timetable")))
             .id(egui::Id::new("timetable window"))
             .open(&mut open)
             .default_pos([310.0, 70.0])
@@ -414,7 +414,7 @@ impl TimetableUi {
         let timetable = !before.same_content(&doc.timetable);
         let traffic = (traffic_before != doc.traffic).then_some(traffic_before);
         if timetable || traffic.is_some() {
-            ed.history.push_snapshot(tr("Edit timetable", "Правка расписания"), crate::history::Snapshot { timetable: timetable.then_some(before), traffic, ..Default::default() });
+            ed.history.push_snapshot(tr("Edit timetable"), crate::history::Snapshot { timetable: timetable.then_some(before), traffic, ..Default::default() });
         }
         self.update_shown(ed);
     }
@@ -443,7 +443,7 @@ impl TimetableUi {
             }),
         };
         let Some(id) = hit else {
-            ed.toast(tr("No bus stop there: click one of the orange marks", "Здесь нет остановки: кликните по оранжевой метке"));
+            ed.toast(tr("No bus stop there: click one of the orange marks"));
             return;
         };
         let Some(doc) = ed.doc.as_mut() else { return };
@@ -485,21 +485,21 @@ impl TimetableUi {
     fn contents(&mut self, ui: &mut egui::Ui, ed: &mut Editor, actions: &mut Vec<Action>) {
         let Some(doc) = ed.doc.as_mut() else { return };
         if self.net.is_none() {
-            ui.label(RichText::new(tr("The roads can't be read without the OMSI 2 folder.", "Без папки OMSI 2 дороги не прочитать.")).color(pal().warn));
+            ui.label(RichText::new(tr("The roads can't be read without the OMSI 2 folder.")).color(pal().warn));
         }
         if self.stops.len() < 2 {
-            ui.label(RichText::new(tr("A line needs at least two bus stops on the map: place them with Game logic > Bus stops, beside a road.", "Линии нужны хотя бы две остановки на карте: поставьте их через Служебное > Остановки, рядом с дорогой.")).color(pal().warn));
+            ui.label(RichText::new(tr("A line needs at least two bus stops on the map: place them with Game logic > Bus stops, beside a road.")).color(pal().warn));
         }
         ui.horizontal_top(|ui| {
             // the lines
             ui.vertical(|ui| {
                 ui.set_width(150.0);
-                heading(ui, tr("Lines", "Линии"));
+                heading(ui, tr("Lines"));
                 egui::ScrollArea::vertical().id_salt("tt lines").max_height(ui.available_height() - 34.0).show(ui, |ui| {
                     let mut names: Vec<String> = doc.timetable.lines.iter().map(|l| l.name.clone()).collect();
                     names.sort_by_key(|n| (n.len(), n.to_lowercase()));
                     if names.is_empty() {
-                        ui.label(RichText::new(tr("No lines yet: New line below makes one.", "Линий пока нет: «Новая линия» ниже создаёт её.")).color(pal().text_dim));
+                        ui.label(RichText::new(tr("No lines yet: New line below makes one.")).color(pal().text_dim));
                     }
                     for n in names {
                         let on = self.line.as_deref() == Some(&n);
@@ -508,12 +508,12 @@ impl TimetableUi {
                         }
                     }
                     ui.add_space(6.0);
-                    let all = format!("{} ({})", tr("All trips", "Все рейсы"), doc.timetable.trips.len());
-                    if ui.add(egui::Button::selectable(self.all_trips, icons::labelled(Icon::Route, &all)).min_size(Vec2::new(140.0, 0.0))).on_hover_text(tr("Every trip of the map, those no tour drives too", "Все рейсы карты, и те, по которым не ездит ни один выход")).clicked() && !self.all_trips {
+                    let all = format!("{} ({})", tr("All trips"), doc.timetable.trips.len());
+                    if ui.add(egui::Button::selectable(self.all_trips, icons::labelled(Icon::Route, &all)).min_size(Vec2::new(140.0, 0.0))).on_hover_text(tr("Every trip of the map, those no tour drives too")).clicked() && !self.all_trips {
                         self.show_all_trips(&doc.timetable);
                     }
                 });
-                if ui.button(icons::labelled(Icon::Add, tr("New line", "Новая линия"))).clicked() {
+                if ui.button(icons::labelled(Icon::Add, tr("New line"))).clicked() {
                     let n = (1..).map(|i| i.to_string()).find(|n| !doc.timetable.lines.iter().any(|l| l.name.eq_ignore_ascii_case(n))).unwrap();
                     let name = doc.timetable.add_line(&n);
                     self.select_line(&doc.timetable, Some(name));
@@ -529,7 +529,7 @@ impl TimetableUi {
                         _ => {
                             self.line = None;
                             ui.add_space(20.0);
-                            ui.label(RichText::new(tr("Pick a line on the left, or make a new one.\n\nA line has trips (a way from stop to stop) and tours (one bus's day: which trip it drives when).", "Выберите линию слева или создайте новую.\n\nУ линии есть рейсы (путь от остановки к остановке) и выходы (день одного автобуса: какой рейс и когда)."))
+                            ui.label(RichText::new(tr("Pick a line on the left, or make a new one.\n\nA line has trips (a way from stop to stop) and tours (one bus's day: which trip it drives when)."))
                                 .color(pal().text_dim));
                         }
                     }
@@ -560,18 +560,18 @@ impl TimetableUi {
         let toast = |toasts: &mut Vec<crate::editor::Toast>, t: &str| toasts.push(crate::editor::Toast { text: t.to_string(), at: std::time::Instant::now(), error: true });
         // the line itself
         ui.horizontal(|ui| {
-            ui.label(tr("Line", "Линия"));
+            ui.label(tr("Line"));
             let r = ui.add(egui::TextEdit::singleline(&mut self.line_name).desired_width(90.0));
             if r.lost_focus() && self.line_name != line {
                 match doc.timetable.rename_line(line, &self.line_name) {
                     Some(n) => self.line = Some(n),
                     None => {
-                        toast(toasts, tr("That name is taken or can't be a file name", "Это имя занято или не годится для файла"));
+                        toast(toasts, tr("That name is taken or can't be a file name"));
                         self.line_name = line.to_string();
                     }
                 }
             }
-            if small_button(ui, Icon::Copy, tr("A copy of the line with its trips and tours (a variant to change)", "Копия линии с её рейсами и выходами (вариант для изменений)")) {
+            if small_button(ui, Icon::Copy, tr("A copy of the line with its trips and tours (a variant to change)")) {
                 if let Some(n) = doc.timetable.duplicate_line(line) {
                     self.line_name = n.clone();
                     self.line = Some(n);
@@ -579,7 +579,7 @@ impl TimetableUi {
                     return;
                 }
             }
-            if small_button(ui, Icon::Delete, tr("Delete the line and its trips", "Удалить линию и её рейсы")) {
+            if small_button(ui, Icon::Delete, tr("Delete the line and its trips")) {
                 doc.timetable.delete_line(line);
                 self.line = None;
                 self.trip = None;
@@ -588,7 +588,7 @@ impl TimetableUi {
         let Some(li) = doc.timetable.lines.iter().position(|l| Some(&l.name) == self.line.as_ref()) else { return };
         let line = doc.timetable.lines[li].name.clone();
         let mut user = doc.timetable.lines[li].user_allowed;
-        if check(ui, user, tr("Players can drive it", "Игрок может её водить")) {
+        if check(ui, user, tr("Players can drive it")) {
             user = !user;
             doc.timetable.lines[li].user_allowed = user;
             doc.timetable.touch_line(&line);
@@ -596,16 +596,16 @@ impl TimetableUi {
 
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            if ui.add(egui::Button::selectable(!self.tours_tab && !self.vehicles_tab, icons::labelled(Icon::Route, tr("Trips", "Рейсы")))).clicked() {
+            if ui.add(egui::Button::selectable(!self.tours_tab && !self.vehicles_tab, icons::labelled(Icon::Route, tr("Trips")))).clicked() {
                 self.tours_tab = false;
                 self.vehicles_tab = false;
             }
-            if ui.add(egui::Button::selectable(self.tours_tab, icons::labelled(Icon::Schedule, tr("Tours and times", "Выходы и время")))).clicked() {
+            if ui.add(egui::Button::selectable(self.tours_tab, icons::labelled(Icon::Schedule, tr("Tours and times")))).clicked() {
                 self.tours_tab = true;
                 self.vehicles_tab = false;
                 self.picking = false;
             }
-            if ui.add(egui::Button::selectable(self.vehicles_tab, icons::labelled(Icon::Bus, tr("Vehicles", "Транспорт")))).on_hover_text(tr("Which buses drive this line", "Какие автобусы ходят по этой линии")).clicked() {
+            if ui.add(egui::Button::selectable(self.vehicles_tab, icons::labelled(Icon::Bus, tr("Vehicles")))).on_hover_text(tr("Which buses drive this line")).clicked() {
                 self.vehicles_tab = !self.vehicles_tab;
                 self.tours_tab = false;
                 self.picking = false;
@@ -618,31 +618,31 @@ impl TimetableUi {
         }
         let trips = line_trips(&doc.timetable, &doc.timetable.lines[li]);
         if self.tours_tab {
-            ui.label(RichText::new(tr("A tour is one bus's day: the trips it drives, one after the other, and when each leaves.", "Выход: день одного автобуса: рейсы, которые он едет друг за другом, и время отправления каждого.")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("A tour is one bus's day: the trips it drives, one after the other, and when each leaves.")).small().color(pal().text_dim));
             self.holidays_panel(ui, &mut doc.timetable);
             ui.add_space(4.0);
             self.tours_panel(ui, doc, li, &trips);
             return;
         }
-        ui.label(RichText::new(tr("A trip is one way along the line: its stops in order. Most lines have two, there and back.", "Рейс: одна поездка по линии: остановки по порядку. Обычно их два: туда и обратно.")).small().color(pal().text_dim));
+        ui.label(RichText::new(tr("A trip is one way along the line: its stops in order. Most lines have two, there and back.")).small().color(pal().text_dim));
         for t in &trips {
             let Some(trip) = doc.timetable.trip(t) else { continue };
             let on = self.trip.as_deref().map(|x| x.eq_ignore_ascii_case(t)).unwrap_or(false);
             let warn = self.problems.contains_key(&lower(t));
-            let text = format!("{}  »  {}   ({} {})", t, trip.terminus.trim(), trip.stations.len().max(trip.stations_legacy.len()), tr("stops", "ост."));
+            let text = format!("{}  »  {}   ({} {})", t, trip.terminus.trim(), trip.stations.len().max(trip.stations_legacy.len()), trc("short, after a number", "stops"));
             let r = ui.add(egui::Button::selectable(on, icons::labelled(if warn { Icon::Warning } else { Icon::Route }, &text)));
             if r.clicked() && !on {
                 self.select_trip(Some(t.clone()));
             }
         }
         ui.horizontal(|ui| {
-            if ui.button(icons::labelled(Icon::Add, tr("New trip", "Новый рейс"))).clicked() {
+            if ui.button(icons::labelled(Icon::Add, tr("New trip"))).clicked() {
                 let name = doc.timetable.add_trip(&line, &format!("{line}_{}", trips.len() + 1), Vec::new());
                 self.select_trip(Some(name));
                 self.picking = true;
             }
             let can_back = self.trip.as_ref().and_then(|t| doc.timetable.trip(t)).map(|t| t.stations.len() >= 2).unwrap_or(false);
-            if ui.add_enabled(can_back, egui::Button::new(icons::labelled(Icon::Swap, tr("Make the way back", "Сделать обратный")))).on_hover_text(tr("A new trip with the same stops the other way round", "Новый рейс с теми же остановками в обратном порядке")).clicked() {
+            if ui.add_enabled(can_back, egui::Button::new(icons::labelled(Icon::Swap, tr("Make the way back")))).on_hover_text(tr("A new trip with the same stops the other way round")).clicked() {
                 let Some(src) = self.trip.as_ref().and_then(|t| doc.timetable.trip(t)).cloned() else { return };
                 let mut stops = src.stations.clone();
                 stops.reverse();
@@ -672,7 +672,7 @@ impl TimetableUi {
     fn trip_panel(&mut self, ui: &mut egui::Ui, doc: &mut Document, line: &str, trip: &str, toasts: &mut Vec<crate::editor::Toast>, actions: &mut Vec<Action>) {
         let tt = &mut doc.timetable;
         ui.horizontal(|ui| {
-            ui.label(tr("Trip", "Рейс"));
+            ui.label(tr("Trip"));
             let r = ui.add(egui::TextEdit::singleline(&mut self.trip_name).desired_width(140.0));
             if r.lost_focus() && self.trip_name != trip {
                 match tt.rename_trip(trip, &self.trip_name) {
@@ -686,12 +686,12 @@ impl TimetableUi {
                         self.trip = Some(n);
                     }
                     None => {
-                        toasts.push(crate::editor::Toast { text: tr("That name is taken or can't be a file name", "Это имя занято или не годится для файла").into(), at: std::time::Instant::now(), error: true });
+                        toasts.push(crate::editor::Toast { text: tr("That name is taken or can't be a file name").into(), at: std::time::Instant::now(), error: true });
                         self.trip_name = trip.to_string();
                     }
                 }
             }
-            if small_button(ui, Icon::Delete, tr("Delete the trip", "Удалить рейс")) {
+            if small_button(ui, Icon::Delete, tr("Delete the trip")) {
                 tt.delete_trip(trip);
                 self.trip = None;
             }
@@ -699,7 +699,7 @@ impl TimetableUi {
         let Some(name) = self.trip.clone() else { return };
         let Some(t) = tt.trip(&name).cloned() else { return };
         ui.horizontal(|ui| {
-            ui.label(tr("Destination sign", "Табличка"));
+            ui.label(tr("Destination sign"));
             let mut term = t.terminus.clone();
             if ui.add(egui::TextEdit::singleline(&mut term).desired_width(160.0)).changed() {
                 if let Some(tm) = tt.trip_mut(&name) {
@@ -707,7 +707,7 @@ impl TimetableUi {
                 }
                 tt.touch_trip(&name);
             }
-            ui.label(tr("Line", "Линия")).on_hover_text(tr("The line number the trip shows; the line of this number lists it among its trips", "Номер линии, который показывает рейс; линия с этим номером показывает его среди своих рейсов"));
+            ui.label(tr("Line")).on_hover_text(tr("The line number the trip shows; the line of this number lists it among its trips"));
             let mut l = t.line.clone();
             if ui.add(egui::TextEdit::singleline(&mut l).desired_width(60.0)).changed() {
                 if let Some(tm) = tt.trip_mut(&name) {
@@ -717,7 +717,7 @@ impl TimetableUi {
             }
         });
         if !t.stations_legacy.is_empty() {
-            ui.label(RichText::new(tr("This trip runs on a track of its own (a train): its stops are kept as they are.", "Этот рейс идёт по своему пути (поезд): его остановки остаются как есть.")).color(pal().text_dim));
+            ui.label(RichText::new(tr("This trip runs on a track of its own (a train): its stops are kept as they are.")).color(pal().text_dim));
             return;
         }
         let _ = line;
@@ -725,8 +725,8 @@ impl TimetableUi {
         let found = self.shown.as_ref().filter(|x| x.0 == name).and_then(|x| x.3.ways);
         let ways = self.ways.get(&lower(&name)).copied().or(found).unwrap_or(Ways::Road);
         ui.horizontal(|ui| {
-            ui.label(tr("Drives on", "Ездит по")).on_hover_text(tr("Found from where its stops stand; set it for a tram whose stops stand by a road as well", "Определяется по тому, у чего стоят остановки; задайте сами для трамвая, если его остановки стоят и у дороги"));
-            for (w, label) in [(Ways::Road, tr("Roads (bus)", "Дорогам (автобус)")), (Ways::Rail, tr("Tracks (tram, train)", "Рельсам (трамвай, поезд)"))] {
+            ui.label(tr("Drives on")).on_hover_text(tr("Found from where its stops stand; set it for a tram whose stops stand by a road as well"));
+            for (w, label) in [(Ways::Road, tr("Roads (bus)")), (Ways::Rail, tr("Tracks (tram, train)"))] {
                 if ui.selectable_label(ways == w, label).clicked() && ways != w {
                     self.ways.insert(lower(&name), w);
                     tt.touch_route(&name);
@@ -749,20 +749,20 @@ impl TimetableUi {
                 let known = self.stops.iter().any(|s| s.id == id);
                 let mut name = self.stop_name(tt, id);
                 if !known {
-                    name = format!("{name} ({})", tr("not on the map", "нет на карте"));
+                    name = format!("{name} ({})", tr("not on the map"));
                 }
                 ui.add(egui::Label::new(RichText::new(name).color(if known { pal().text_strong } else { pal().warn })).truncate()).on_hover_text(format!("ID {id}"));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if small_button(ui, Icon::Delete, tr("Take out", "Убрать")) {
+                    if small_button(ui, Icon::Delete, tr("Take out")) {
                         stations.remove(i);
                         changed = true;
-                    } else if i + 1 < n && small_button(ui, Icon::Lower, tr("Move down", "Ниже")) {
+                    } else if i + 1 < n && small_button(ui, Icon::Lower, tr("Move down")) {
                         stations.swap(i, i + 1);
                         changed = true;
-                    } else if i > 0 && small_button(ui, Icon::Raise, tr("Move up", "Выше")) {
+                    } else if i > 0 && small_button(ui, Icon::Raise, tr("Move up")) {
                         stations.swap(i, i - 1);
                         changed = true;
-                    } else if known && small_button(ui, Icon::Focus, tr("Show on the map", "Показать на карте")) {
+                    } else if known && small_button(ui, Icon::Focus, tr("Show on the map")) {
                         fly = Some(id);
                     }
                 });
@@ -777,16 +777,16 @@ impl TimetableUi {
             }
         }
         if n == 0 {
-            ui.label(RichText::new(tr("No stops yet: Pick stops on the map, or Add stop… below.", "Остановок пока нет: «Выбрать на карте» или «Добавить…» ниже.")).color(pal().text_dim));
+            ui.label(RichText::new(tr("No stops yet: Pick stops on the map, or Add stop… below.")).color(pal().text_dim));
         }
         ui.horizontal(|ui| {
-            let label = if self.picking { tr("Done picking", "Готово") } else { tr("Pick stops on the map", "Выбрать на карте") };
-            if ui.add(egui::Button::selectable(self.picking, icons::labelled(Icon::Select, label))).on_hover_text(tr("Click the stops in the view one after the other, in the order the bus calls at them", "Кликайте остановки в окне карты одну за другой, в том порядке, в каком их проезжает автобус")).clicked() {
+            let label = if self.picking { tr("Done picking") } else { tr("Pick stops on the map") };
+            if ui.add(egui::Button::selectable(self.picking, icons::labelled(Icon::Select, label))).on_hover_text(tr("Click the stops in the view one after the other, in the order the bus calls at them")).clicked() {
                 self.picking = !self.picking;
             }
             let mut add = None;
-            egui::ComboBox::from_id_salt("tt add stop").selected_text(tr("Add stop…", "Добавить…")).width(150.0).height(320.0).show_ui(ui, |ui| {
-                ui.add(egui::TextEdit::singleline(&mut self.stop_filter).hint_text(tr("Search", "Поиск")).desired_width(170.0));
+            egui::ComboBox::from_id_salt("tt add stop").selected_text(tr("Add stop…")).width(150.0).height(320.0).show_ui(ui, |ui| {
+                ui.add(egui::TextEdit::singleline(&mut self.stop_filter).hint_text(tr("Search")).desired_width(170.0));
                 let f = self.stop_filter.to_lowercase();
                 for s in self.stops.iter().filter(|s| f.is_empty() || s.name.to_lowercase().contains(&f)) {
                     if ui.selectable_label(false, format!("{}  ·  {}", s.name, s.id)).clicked() {
@@ -800,7 +800,7 @@ impl TimetableUi {
             }
         });
         if self.picking {
-            ui.label(RichText::new(tr("Click stops on the map (they are marked orange)…", "Кликайте остановки на карте (отмечены оранжевым)…")).color(pal().accent));
+            ui.label(RichText::new(tr("Click stops on the map (they are marked orange)…")).color(pal().accent));
         }
         if changed {
             let terminus = stations.last().map(|id| self.stop_name(tt, *id));
@@ -844,18 +844,18 @@ impl TimetableUi {
         let shown = shown.as_ref();
         match shown {
             _ if stations.len() < 2 => {
-                ui.label(RichText::new(tr("Add two stops or more: the way between them is found along the roads.", "Добавьте две остановки или больше: путь между ними найдётся по дорогам.")).color(pal().text_dim));
+                ui.label(RichText::new(tr("Add two stops or more: the way between them is found along the roads.")).color(pal().text_dim));
             }
             None => {
-                ui.label(RichText::new(tr("Finding the way…", "Ищем путь…")).color(pal().text_dim));
+                ui.label(RichText::new(tr("Finding the way…")).color(pal().text_dim));
             }
             Some(r) if r.ok() => {
-                let along = if r.ways == Some(Ways::Rail) { tr("km along the tracks (blue in the view)", "км по рельсам (синим на карте)") } else { tr("km along the roads (blue in the view)", "км по дорогам (синим на карте)") };
-                let what = if r.by_hand { tr("Way picked by hand:", "Путь выбран вручную:") } else { tr("Route found:", "Путь найден:") };
+                let along = if r.ways == Some(Ways::Rail) { tr("km along the tracks (blue in the view)") } else { tr("km along the roads (blue in the view)") };
+                let what = if r.by_hand { tr("Way picked by hand:") } else { tr("Route found:") };
                 ui.label(RichText::new(format!("{} {:.2} {}", what, r.length() / 1000.0, along)).color(pal().ok));
                 for &leg in &r.against {
                     let name_of = |i: usize| stations.get(i).map(|id| self.stop_name(tt, *id)).unwrap_or_default();
-                    let text = format!("«{}» – «{}»: {}", name_of(leg), name_of(leg + 1), tr("the way drives a one-way lane against its direction; is a path drawn the wrong way round?", "путь идёт по односторонней полосе против её направления; может, путь нарисован не в ту сторону?"));
+                    let text = format!("«{}» – «{}»: {}", name_of(leg), name_of(leg + 1), tr("the way drives a one-way lane against its direction; is a path drawn the wrong way round?"));
                     ui.label(coloured(icons::labelled(Icon::Warning, &text), pal().warn));
                 }
             }
@@ -864,14 +864,14 @@ impl TimetableUi {
                 for p in &r.problems {
                     let name_of = |i: usize| stations.get(i).map(|id| self.stop_name(tt, *id)).unwrap_or_default();
                     let text = match p {
-                        Problem::NoObject(i) => format!("{} «{}» {}", tr("Stop", "Остановка"), name_of(*i), tr("is not on the map", "нет на карте")),
-                        Problem::OffWay(i) => format!("«{}»: {}", name_of(*i), tr("the paths picked do not pass this stop", "выбранные пути не проходят у этой остановки")),
-                        Problem::NoRoad(i) if rail => format!("«{}»: {}", name_of(*i), tr("no track within 15 m", "в 15 м нет рельсов")),
-                        Problem::NoRoad(i) => format!("«{}»: {}", name_of(*i), tr("no road with car lanes within 15 m", "в 15 м нет дороги с полосами для машин")),
-                        Problem::NoWay(i) if rail => format!("{} «{}» – «{}»: {}", tr("No way", "Нет пути"), name_of(*i), name_of(*i + 1), tr("the tracks are not joined, or run the other way (see View > AI lanes)", "рельсы не соединены или идут в другую сторону (Вид > Полосы ИИ)")),
-                        Problem::NoWay(i) => format!("{} «{}» – «{}»: {}", tr("No way", "Нет пути"), name_of(*i), name_of(*i + 1), tr("the roads are not joined, or run the other way (see View > AI lanes)", "дороги не соединены или идут в другую сторону (Вид > Полосы ИИ)")),
+                        Problem::NoObject(i) => format!("{} «{}» {}", tr("Stop"), name_of(*i), tr("is not on the map")),
+                        Problem::OffWay(i) => format!("«{}»: {}", name_of(*i), tr("the paths picked do not pass this stop")),
+                        Problem::NoRoad(i) if rail => format!("«{}»: {}", name_of(*i), tr("no track within 15 m")),
+                        Problem::NoRoad(i) => format!("«{}»: {}", name_of(*i), tr("no road with car lanes within 15 m")),
+                        Problem::NoWay(i) if rail => format!("{} «{}» – «{}»: {}", tr("No way"), name_of(*i), name_of(*i + 1), tr("the tracks are not joined, or run the other way (see View > AI lanes)")),
+                        Problem::NoWay(i) => format!("{} «{}» – «{}»: {}", tr("No way"), name_of(*i), name_of(*i + 1), tr("the roads are not joined, or run the other way (see View > AI lanes)")),
                     };
-                    ui.label(coloured(icons::labelled(Icon::Warning, &text), pal().warn)).on_hover_text(tr("The trip is saved, but its way is not until this is mended", "Рейс сохранится, а его путь: когда это будет исправлено"));
+                    ui.label(coloured(icons::labelled(Icon::Warning, &text), pal().warn)).on_hover_text(tr("The trip is saved, but its way is not until this is mended"));
                 }
             }
         }
@@ -893,7 +893,7 @@ impl TimetableUi {
     /// are given (only these, or these with a chance), and a fleet number fixed for a tour.
     fn vehicles_panel(&mut self, ui: &mut egui::Ui, doc: &mut Document, line: &str) {
         use crate::timetable::caruse::{date, TypeMode};
-        ui.label(RichText::new(tr("The AI buses of this line's tours are taken from the depot group; here the vehicles can be limited by date: only some types, mostly some types, or a fleet number for one tour. A line with nothing here takes any vehicle of the group.", "ИИ-автобусы выходов этой линии берутся из группы депо; здесь транспорт можно ограничить по датам: только некоторые типы, преимущественно некоторые типы или парковый номер для одного выхода. Линия без записей берёт любой транспорт группы.")).small().color(pal().text_dim));
+        ui.label(RichText::new(tr("The AI buses of this line's tours are taken from the depot group; here the vehicles can be limited by date: only some types, mostly some types, or a fleet number for one tour. A line with nothing here takes any vehicle of the group.")).small().color(pal().text_dim));
         if self.fleet.is_none() {
             if let Some(roots) = self.roots.clone() {
                 self.fleet = Some(crate::traffic::catalogue::Catalogue::scan(&roots));
@@ -914,47 +914,47 @@ impl TimetableUi {
                 ui.horizontal(|ui| {
                     crate::ui::long_label(ui, &c.file, egui::TextStyle::Body, ui.visuals().text_color());
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if small_button(ui, Icon::Delete, tr("Delete this assignment", "Удалить это назначение")) {
+                        if small_button(ui, Icon::Delete, tr("Delete this assignment")) {
                             remove = Some(i);
                         }
                     });
                 });
                 // the dates
                 ui.horizontal(|ui| {
-                    ui.label(tr("From", "С"));
+                    ui.label(tr("From"));
                     let mut a = (c.use_.valid.0 / 10_000, c.use_.valid.0 / 100 % 100, c.use_.valid.0 % 100);
                     ui.add(egui::DragValue::new(&mut a.2).range(1..=31).clamp_existing_to_range(false));
                     ui.add(egui::DragValue::new(&mut a.1).range(1..=12).clamp_existing_to_range(false));
                     ui.add(egui::DragValue::new(&mut a.0).range(1900..=2100).clamp_existing_to_range(false));
                     c.use_.valid.0 = date(a.0, a.1, a.2);
-                    ui.label(tr("to", "по"));
+                    ui.label(tr("to"));
                     let mut b = (c.use_.valid.1 / 10_000, c.use_.valid.1 / 100 % 100, c.use_.valid.1 % 100);
                     ui.add(egui::DragValue::new(&mut b.2).range(1..=31).clamp_existing_to_range(false));
                     ui.add(egui::DragValue::new(&mut b.1).range(1..=12).clamp_existing_to_range(false));
                     ui.add(egui::DragValue::new(&mut b.0).range(1900..=2100).clamp_existing_to_range(false));
                     c.use_.valid.1 = date(b.0, b.1, b.2);
-                    ui.label(RichText::new(tr("(day, month, year)", "(день, месяц, год)")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("(day, month, year)")).small().color(pal().text_dim));
                 });
                 if c.use_.valid.0 > c.use_.valid.1 {
-                    ui.label(RichText::new(tr("It ends before it starts: the game ignores it", "Оно кончается раньше начала: игра его игнорирует")).small().color(pal().warn));
+                    ui.label(RichText::new(tr("It ends before it starts: the game ignores it")).small().color(pal().warn));
                 }
                 // the types
                 let mut mode = c.mode();
                 let mut types = c.types();
                 let mut chance = c.use_.types_prefered.as_ref().map(|t| t.0).unwrap_or(0.9);
                 ui.horizontal(|ui| {
-                    ui.selectable_value(&mut mode, TypeMode::Only, tr("Only these types", "Только эти типы"));
-                    ui.selectable_value(&mut mode, TypeMode::Preferred, tr("Mostly these types", "Преимущественно эти типы"));
+                    ui.selectable_value(&mut mode, TypeMode::Only, tr("Only these types"));
+                    ui.selectable_value(&mut mode, TypeMode::Preferred, tr("Mostly these types"));
                 });
                 if mode == TypeMode::Preferred {
-                    ui.add(egui::Slider::new(&mut chance, 0.0..=1.0).text(tr("share of the tours", "доля выходов")).custom_formatter(|v, _| format!("{:.0} %", v * 100.0)));
+                    ui.add(egui::Slider::new(&mut chance, 0.0..=1.0).text(tr("share of the tours")).custom_formatter(|v, _| format!("{:.0} %", v * 100.0)));
                 }
                 let mut drop = None;
                 for (k, t) in types.iter().enumerate() {
                     ui.horizontal(|ui| {
                         let name = self.fleet.as_ref().map(|f| f.name_of(t).to_string()).unwrap_or_else(|| t.clone());
                         ui.add(egui::Label::new(name).truncate()).on_hover_text(t);
-                        if small_button(ui, Icon::Delete, tr("Take out", "Убрать")) {
+                        if small_button(ui, Icon::Delete, tr("Take out")) {
                             drop = Some(k);
                         }
                     });
@@ -964,8 +964,8 @@ impl TimetableUi {
                 }
                 let mut add = None;
                 if let Some(f) = &self.fleet {
-                    egui::ComboBox::from_id_salt(("car use add", i)).selected_text(tr("Add a vehicle…", "Добавить транспорт…")).width(240.0).height(320.0).show_ui(ui, |ui| {
-                        ui.add(egui::TextEdit::singleline(&mut self.vehicle_filter).hint_text(tr("Search", "Поиск")).desired_width(220.0));
+                    egui::ComboBox::from_id_salt(("car use add", i)).selected_text(tr("Add a vehicle…")).width(240.0).height(320.0).show_ui(ui, |ui| {
+                        ui.add(egui::TextEdit::singleline(&mut self.vehicle_filter).hint_text(tr("Search")).desired_width(220.0));
                         let q = self.vehicle_filter.to_lowercase();
                         for v in f.vehicles.iter().filter(|v| q.is_empty() || v.name.to_lowercase().contains(&q) || v.rel.to_lowercase().contains(&q)).take(200) {
                             if ui.selectable_label(false, &v.name).on_hover_text(&v.rel).clicked() {
@@ -982,7 +982,7 @@ impl TimetableUi {
                 c.set_types(mode, types, chance);
                 // the fleet numbers of single tours
                 ui.add_space(2.0);
-                ui.label(RichText::new(tr("Fleet numbers of single tours", "Парковые номера отдельных выходов")).small().color(pal().text_dim));
+                ui.label(RichText::new(tr("Fleet numbers of single tours")).small().color(pal().text_dim));
                 let mut drop = None;
                 for (k, (num, tour)) in c.use_.number_tour.iter_mut().enumerate() {
                     ui.horizontal(|ui| {
@@ -993,7 +993,7 @@ impl TimetableUi {
                                 ui.selectable_value(tour, t.clone(), t);
                             }
                         });
-                        if small_button(ui, Icon::Delete, tr("Take out", "Убрать")) {
+                        if small_button(ui, Icon::Delete, tr("Take out")) {
                             drop = Some(k);
                         }
                     });
@@ -1001,7 +1001,7 @@ impl TimetableUi {
                 if let Some(k) = drop {
                     c.use_.number_tour.remove(k);
                 }
-                if !tours.is_empty() && ui.small_button(icons::labelled(Icon::Add, tr("A fleet number for a tour", "Парковый номер для выхода"))).clicked() {
+                if !tours.is_empty() && ui.small_button(icons::labelled(Icon::Add, tr("A fleet number for a tour"))).clicked() {
                     c.use_.number_tour.push((String::new(), tours[0].clone()));
                 }
             });
@@ -1016,7 +1016,7 @@ impl TimetableUi {
         if let Some(i) = remove {
             doc.timetable.remove_car_use(i);
         }
-        if ui.button(icons::labelled(Icon::Add, tr("A vehicle assignment", "Назначение транспорта"))).clicked() {
+        if ui.button(icons::labelled(Icon::Add, tr("A vehicle assignment"))).clicked() {
             doc.timetable.add_car_use(line);
         }
     }
@@ -1030,7 +1030,7 @@ impl TimetableUi {
     /// school day / school holiday choice look them up.
     fn holidays_panel(&mut self, ui: &mut egui::Ui, tt: &mut Timetable) {
         let before = tt.calendar.clone();
-        egui::CollapsingHeader::new(icons::labelled(Icon::Schedule, tr("Holidays and school holidays", "Праздники и каникулы"))).id_salt("tt holidays").default_open(self.holidays_open).show(ui, |ui| {
+        egui::CollapsingHeader::new(icons::labelled(Icon::Schedule, tr("Holidays and school holidays"))).id_salt("tt holidays").default_open(self.holidays_open).show(ui, |ui| {
             let c = &mut tt.calendar;
             let mut years: Vec<i32> = c.ranges.iter().map(|r| r.start / 10_000).chain(c.holidays.iter().map(|h| h.date / 10_000)).collect();
             years.sort();
@@ -1040,9 +1040,9 @@ impl TimetableUi {
                 self.holiday_year = years.iter().copied().find(|y| *y == now).or(years.last().copied()).unwrap_or(now);
             }
             let y = &mut self.holiday_year;
-            ui.label(RichText::new(tr("On a public holiday only the tours with Holidays ticked run; school holidays pick the tours for school holidays or school days.", "В праздник ходят только выходы с отметкой «Праздники»; каникулы выбирают выходы для каникул или учебных дней.")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("On a public holiday only the tours with Holidays ticked run; school holidays pick the tours for school holidays or school days.")).small().color(pal().text_dim));
             ui.horizontal(|ui| {
-                ui.label(tr("Year", "Год"));
+                ui.label(tr("Year"));
                 ui.add(egui::DragValue::new(y).range(1900..=2200).clamp_existing_to_range(false));
                 let cur = *y;
                 for k in years.iter().filter(|k| **k != cur).take(8) {
@@ -1067,7 +1067,7 @@ impl TimetableUi {
                 }
                 ch
             };
-            ui.label(RichText::new(tr("Public holidays", "Праздники")).strong());
+            ui.label(RichText::new(tr("Public holidays")).strong());
             let mut remove = None;
             egui::Grid::new("tt public holidays").num_columns(3).spacing(Vec2::new(8.0, 3.0)).show(ui, |ui| {
                 for (i, h) in c.holidays.iter_mut().enumerate().filter(|(_, h)| h.date / 10_000 == year) {
@@ -1075,7 +1075,7 @@ impl TimetableUi {
                         date_edit(ui, &mut h.date);
                     });
                     ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(&mut h.name));
-                    if small_button(ui, Icon::Delete, tr("Take out", "Убрать")) {
+                    if small_button(ui, Icon::Delete, tr("Take out")) {
                         remove = Some(i);
                     }
                     ui.end_row();
@@ -1084,11 +1084,11 @@ impl TimetableUi {
             if let Some(i) = remove {
                 c.holidays.remove(i);
             }
-            if ui.button(icons::labelled(Icon::Add, tr("Holiday", "Праздник"))).clicked() {
-                c.holidays.push(omsi_map::Holiday { date: year * 10_000 + 101, name: tr("Holiday", "Праздник").into() });
+            if ui.button(icons::labelled(Icon::Add, tr("Holiday"))).clicked() {
+                c.holidays.push(omsi_map::Holiday { date: year * 10_000 + 101, name: tr("Holiday").into() });
             }
             ui.add_space(4.0);
-            ui.label(RichText::new(tr("School holidays", "Каникулы")).strong());
+            ui.label(RichText::new(tr("School holidays")).strong());
             let mut remove = None;
             egui::Grid::new("tt school holidays").num_columns(4).spacing(Vec2::new(8.0, 3.0)).show(ui, |ui| {
                 for (i, r) in c.ranges.iter_mut().enumerate().filter(|(_, r)| r.start / 10_000 == year) {
@@ -1098,7 +1098,7 @@ impl TimetableUi {
                         date_edit(ui, &mut r.end);
                     });
                     ui.add_sized([120.0, 20.0], egui::TextEdit::singleline(&mut r.name));
-                    if small_button(ui, Icon::Delete, tr("Take out", "Убрать")) {
+                    if small_button(ui, Icon::Delete, tr("Take out")) {
                         remove = Some(i);
                     }
                     ui.end_row();
@@ -1108,10 +1108,10 @@ impl TimetableUi {
                 c.ranges.remove(i);
             }
             ui.horizontal(|ui| {
-                if ui.button(icons::labelled(Icon::Add, tr("School holidays", "Каникулы"))).clicked() {
-                    c.ranges.push(omsi_map::HolidayRange { start: year * 10_000 + 720, end: year * 10_000 + 831, name: tr("Summer", "Лето").into() });
+                if ui.button(icons::labelled(Icon::Add, tr("School holidays"))).clicked() {
+                    c.ranges.push(omsi_map::HolidayRange { start: year * 10_000 + 720, end: year * 10_000 + 831, name: tr("Summer").into() });
                 }
-                if ui.button(icons::labelled(Icon::Copy, &format!("{} {}", tr("Copy to", "Копировать в"), year + 1))).on_hover_text(tr("The same days a year later (feasts that move, like Easter, are to be set by hand)", "Те же дни годом позже (переходящие, как Пасха, поправьте вручную)")).clicked() {
+                if ui.button(icons::labelled(Icon::Copy, &format!("{} {}", tr("Copy to"), year + 1))).on_hover_text(tr("The same days a year later (feasts that move, like Easter, are to be set by hand)")).clicked() {
                     let next = |d: i32| d + 10_000;
                     let add_h: Vec<_> = c.holidays.iter().filter(|h| h.date / 10_000 == year && !c.holidays.iter().any(|x| x.date == next(h.date))).map(|h| omsi_map::Holiday { date: next(h.date), name: h.name.clone() }).collect();
                     let add_r: Vec<_> = c.ranges.iter().filter(|r| r.start / 10_000 == year && !c.ranges.iter().any(|x| x.start == next(r.start))).map(|r| omsi_map::HolidayRange { start: next(r.start), end: next(r.end), name: r.name.clone() }).collect();
@@ -1129,8 +1129,8 @@ impl TimetableUi {
     fn tours_panel(&mut self, ui: &mut egui::Ui, doc: &mut Document, li: usize, trips: &[String]) {
         let depots: Vec<String> = doc.traffic.depots().map(|d| d.name.clone()).collect();
         if depots.is_empty() {
-            ui.label(RichText::new(tr("The map has no depot (ailists.cfg): only you drive these tours, no AI buses.", "У карты нет депо (ailists.cfg): по выходам ездите только вы, автобусов ИИ не будет.")).small().color(pal().warn));
-            if self.files.exists(crate::traffic::DEPOT_BUS) && ui.button(icons::labelled(Icon::Bus, tr("Add a depot with OMSI 2's MAN buses", "Добавить депо с автобусами MAN из OMSI 2"))).on_hover_text(tr("Its buses run the tours (Map > Traffic and AI shows it)", "Его автобусы ездят по выходам (Карта > Трафик и ИИ)")).clicked() {
+            ui.label(RichText::new(tr("The map has no depot (ailists.cfg): only you drive these tours, no AI buses.")).small().color(pal().warn));
+            if self.files.exists(crate::traffic::DEPOT_BUS) && ui.button(icons::labelled(Icon::Bus, tr("Add a depot with OMSI 2's MAN buses"))).on_hover_text(tr("Its buses run the tours (Map > Traffic and AI shows it)")).clicked() {
                 add_depot(doc);
             }
         }
@@ -1140,12 +1140,12 @@ impl TimetableUi {
         ui.horizontal_wrapped(|ui| {
             for i in 0..n {
                 let t = &tt.lines[li].tours[i];
-                let text = format!("{} {}", tr("Tour", "Выход"), t.number);
+                let text = format!("{} {}", tr("Tour"), t.number);
                 if ui.add(egui::Button::selectable(self.tour == Some(i), text)).clicked() {
                     self.tour = Some(i);
                 }
             }
-            if ui.button(icons::labelled(Icon::Add, tr("New tour", "Новый выход"))).clicked() {
+            if ui.button(icons::labelled(Icon::Add, tr("New tour"))).clicked() {
                 let number = tt.lines[li].tours.iter().filter_map(|t| t.number.trim().parse::<i64>().ok()).max().unwrap_or(0) + 1;
                 tt.lines[li].tours.push(Tour { number: number.to_string(), ai_group: depots.first().cloned().unwrap_or_default(), extra: ALL_DAYS.to_string(), trips: Vec::new() });
                 self.tour = Some(n);
@@ -1154,12 +1154,12 @@ impl TimetableUi {
         });
         let Some(ti) = self.tour.filter(|i| *i < n) else {
             if n > 0 {
-                ui.label(RichText::new(tr("Pick a tour to see its departures.", "Выберите выход, чтобы увидеть отправления.")).color(pal().text_dim));
+                ui.label(RichText::new(tr("Pick a tour to see its departures.")).color(pal().text_dim));
             }
             return;
         };
         if trips.is_empty() {
-            ui.label(RichText::new(tr("Make a trip first.", "Сначала создайте рейс.")).color(pal().warn));
+            ui.label(RichText::new(tr("Make a trip first.")).color(pal().warn));
             return;
         }
         // trip times, for the arrivals and the next departure
@@ -1178,16 +1178,16 @@ impl TimetableUi {
             ui.set_width(ui.available_width());
             let tour = &mut tt.lines[li].tours[ti];
             ui.horizontal(|ui| {
-                ui.label(tr("Number", "Номер"));
+                ui.label(tr("Number"));
                 changed |= ui.add(egui::TextEdit::singleline(&mut tour.number).desired_width(50.0)).changed();
-                ui.label(tr("Buses from", "Автобусы из"));
-                egui::ComboBox::from_id_salt("tt depot").selected_text(if tour.ai_group.is_empty() { tr("(none)", "(нет)").to_string() } else { tour.ai_group.clone() }).show_ui(ui, |ui| {
+                ui.label(tr("Buses from"));
+                egui::ComboBox::from_id_salt("tt depot").selected_text(if tour.ai_group.is_empty() { tr("(none)").to_string() } else { tour.ai_group.clone() }).show_ui(ui, |ui| {
                     for d in &depots {
                         changed |= ui.selectable_value(&mut tour.ai_group, d.clone(), d).changed();
                     }
                 });
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if small_button(ui, Icon::Delete, tr("Delete the tour", "Удалить выход")) {
+                    if small_button(ui, Icon::Delete, tr("Delete the tour")) {
                         delete_tour = true;
                     }
                 });
@@ -1195,28 +1195,28 @@ impl TimetableUi {
             // the days
             let mut mask = tour.extra.trim().parse::<i32>().unwrap_or(ALL_DAYS);
             ui.horizontal_wrapped(|ui| {
-                ui.label(tr("Runs on", "Дни"));
-                let days = [tr("Mo", "Пн"), tr("Tu", "Вт"), tr("We", "Ср"), tr("Th", "Чт"), tr("Fr", "Пт"), tr("Sa", "Сб"), tr("Su", "Вс"), tr("Holidays", "Праздники")];
+                ui.label(tr("Runs on"));
+                let days = [tr("Mo"), tr("Tu"), tr("We"), tr("Th"), tr("Fr"), tr("Sa"), tr("Su"), tr("Holidays")];
                 for (b, d) in days.iter().enumerate() {
                     if check(ui, mask & (1 << b) != 0, d) {
                         mask ^= 1 << b;
                     }
                 }
                 ui.menu_button("…", |ui| {
-                    if ui.button(tr("Every day", "Каждый день")).clicked() {
+                    if ui.button(tr("Every day")).clicked() {
                         mask = ALL_DAYS;
                     }
-                    if ui.button(tr("Monday to Friday", "Пн–Пт")).clicked() {
+                    if ui.button(tr("Monday to Friday")).clicked() {
                         mask = 0x1f | 0x300;
                     }
-                    if ui.button(tr("Weekends and holidays", "Выходные и праздники")).clicked() {
+                    if ui.button(tr("Weekends and holidays")).clicked() {
                         mask = 0x60 | 0x80 | 0x300;
                     }
                     ui.separator();
-                    if check(ui, mask & 0x100 != 0, tr("In the school holidays", "В каникулы")) {
+                    if check(ui, mask & 0x100 != 0, tr("In the school holidays")) {
                         mask ^= 0x100;
                     }
-                    if check(ui, mask & 0x200 != 0, tr("On school days", "В учебные дни")) {
+                    if check(ui, mask & 0x200 != 0, tr("On school days")) {
                         mask ^= 0x200;
                     }
                 });
@@ -1231,7 +1231,7 @@ impl TimetableUi {
             }
 
             ui.horizontal(|ui| {
-                if ui.button(icons::labelled(Icon::Add, tr("Next departure", "Следующее отправление"))).on_hover_text(tr("The next trip of the line, when the bus is back and has had its break", "Следующий рейс линии, когда автобус вернулся и отстоял перерыв")).clicked() {
+                if ui.button(icons::labelled(Icon::Add, tr("Next departure"))).on_hover_text(tr("The next trip of the line, when the bus is back and has had its break")).clicked() {
                     let (trip, dep) = match tour.trips.last() {
                         Some(last) => {
                             let k = trips.iter().position(|t| t.eq_ignore_ascii_case(&last.trip)).unwrap_or(0);
@@ -1244,13 +1244,13 @@ impl TimetableUi {
                 }
             });
             ui.horizontal_wrapped(|ui| {
-                ui.label(tr("Fill from", "Заполнить с"));
+                ui.label(tr("Fill from"));
                 time_edit(ui, &mut self.fill_from);
-                ui.label(tr("to", "до"));
+                ui.label(trc("limit", "to"));
                 time_edit(ui, &mut self.fill_to);
-                ui.label(tr("break", "перерыв"));
-                ui.add(egui::DragValue::new(&mut self.layover).range(0..=120).suffix(tr(" min", " мин")));
-                if ui.button(icons::labelled(Icon::Schedule, tr("Fill", "Заполнить"))).on_hover_text(tr("Replace the tour's departures: the line's trips one after the other, a break after each", "Заменить отправления выхода: рейсы линии друг за другом, перерыв после каждого")).clicked() {
+                ui.label(tr("break"));
+                ui.add(egui::DragValue::new(&mut self.layover).range(0..=120).suffix(tr(" min")));
+                if ui.button(icons::labelled(Icon::Schedule, tr("Fill"))).on_hover_text(tr("Replace the tour's departures: the line's trips one after the other, a break after each")).clicked() {
                     let from = (self.fill_from.0 * 60 + self.fill_from.1) as f32;
                     let to = (self.fill_to.0 * 60 + self.fill_to.1) as f32;
                     tour.trips.clear();
@@ -1271,7 +1271,7 @@ impl TimetableUi {
             let mut remove = None;
             let count = tour.trips.len();
             if count == 0 {
-                ui.label(RichText::new(tr("No departures yet: add them above.", "Отправлений пока нет: добавьте их выше.")).color(pal().text_dim));
+                ui.label(RichText::new(tr("No departures yet: add them above.")).color(pal().text_dim));
             }
             egui::Grid::new("tt deps").num_columns(5).spacing(Vec2::new(8.0, 3.0)).show(ui, |ui| {
                 for k in 0..count {
@@ -1295,7 +1295,7 @@ impl TimetableUi {
                         }
                         if !others.is_empty() {
                             ui.separator();
-                            ui.label(RichText::new(tr("Other trips", "Другие рейсы")).small().color(pal().text_dim));
+                            ui.label(RichText::new(tr("Other trips")).small().color(pal().text_dim));
                             for t in &others {
                                 changed |= ui.selectable_value(&mut tr_.trip, t.clone(), t).changed();
                             }
@@ -1314,13 +1314,13 @@ impl TimetableUi {
                             }
                         })
                         .response
-                        .on_hover_text(tr("The time profile this departure runs to", "Профиль времени этого отправления"));
+                        .on_hover_text(tr("The time profile this departure runs to"));
                     } else {
                         ui.label("");
                     }
                     let arrive = ps.get(tr_.profile.max(0) as usize).or(ps.first()).map(|p| p.1).unwrap_or(0.0);
                     ui.label(RichText::new(format!("» {}", clock(tr_.departure + arrive))).color(pal().text_dim));
-                    if small_button(ui, Icon::Delete, tr("Delete the departure", "Удалить отправление")) {
+                    if small_button(ui, Icon::Delete, tr("Delete the departure")) {
                         remove = Some(k);
                     }
                     ui.end_row();

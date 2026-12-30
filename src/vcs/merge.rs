@@ -12,7 +12,7 @@ use omsi_map::{SplineAttachment, Tile};
 use super::diff::{self, Element, What};
 use super::{Files, Repo};
 use crate::doc::TileKey;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 
 /// Which side a part is taken from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -126,9 +126,9 @@ pub fn merge(repo: &Repo, base: &Files, mine: &Files, theirs: &Files, choice: &B
             // a file whole: added, removed or changed by theirs, or by both
             let conflict = m != b;
             let what = match (b, t) {
-                (None, _) => tr("added", "добавлен"),
-                (_, None) => tr("removed", "удалён"),
-                _ => tr("changed", "изменён"),
+                (None, _) => trc("one thing", "added"),
+                (_, None) => trc("one thing", "removed"),
+                _ => trc("one thing", "changed"),
             };
             let label = format!("{rel} ({}): {what}", diff::about(rel));
             let at = diff::tile_of_file(&keys, rel).map(|k| diff::world(k, DVec2::splat(crate::doc::tile_size() / 2.0)));
@@ -188,17 +188,17 @@ fn head(t: &Tile) -> Tile {
 
 fn kind_of(b: Option<&Element>, x: Option<&Element>) -> &'static str {
     match (b, x) {
-        (None, _) => tr("added", "добавлен"),
-        (_, None) => tr("removed", "удалён"),
-        _ => tr("changed", "изменён"),
+        (None, _) => trc("one thing", "added"),
+        (_, None) => trc("one thing", "removed"),
+        _ => trc("one thing", "changed"),
     }
 }
 
 fn what_label(w: What) -> &'static str {
     match w {
-        What::Object => tr("object", "объект"),
-        What::Spline => tr("spline", "сплайн"),
-        What::Row => tr("row of objects", "ряд объектов"),
+        What::Object => tr("object"),
+        What::Spline => tr("spline"),
+        What::Row => tr("row of objects"),
     }
 }
 
@@ -367,7 +367,7 @@ fn merge_text(cx: &mut Ctx, rel: &str, base: &[u8], mine: &[u8], theirs: &[u8]) 
             let both_added = s == e && !mh.is_empty();
             let conflict = !mh.is_empty() && !both_added;
             let first = ta.iter().chain(o[s..e].iter()).map(|l| String::from_utf8_lossy(l).trim().to_string()).find(|l| !l.is_empty()).unwrap_or_default();
-            let label = format!("{rel}, {} {}: {}", tr("line", "строка"), s + 1, first.chars().take(60).collect::<String>());
+            let label = format!("{rel}, {} {}: {}", trc("a line of text", "line"), s + 1, first.chars().take(60).collect::<String>());
             match cx.pick(format!("text:{rel}:{n}"), label, None, conflict) {
                 Side::Mine => out.extend(ma),
                 Side::Theirs if both_added => {

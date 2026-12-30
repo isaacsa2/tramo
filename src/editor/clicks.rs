@@ -39,10 +39,10 @@ impl Editor {
                         s.stage = VertexSnapStage::PickTarget { source };
                         s.hover = None;
                     }
-                    self.toast(tr("Source vertex chosen. Click a target vertex to snap (Shift: horizontal only, Esc: cancel)", "Исходная точка выбрана. Щёлкните целевую вершину для привязки (Shift: только по горизонтали, Esc: отмена)"));
+                    self.toast(tr("Source vertex chosen. Click a target vertex to snap (Shift: horizontal only, Esc: cancel)"));
                 }
                 (VertexSnapStage::PickSource, None) => {
-                    self.toast(tr("Aim at a vertex of the selected object", "Наведите на вершину выбранного объекта"));
+                    self.toast(tr("Aim at a vertex of the selected object"));
                 }
                 (VertexSnapStage::PickTarget { source }, Some(target)) => {
                     let mut delta = target - source;
@@ -55,10 +55,10 @@ impl Editor {
                         s.stage = VertexSnapStage::PickSource2 { anchor };
                         s.hover = None;
                     }
-                    self.toast(tr("Point 1 aligned! Click a 2nd point on object to rotate, or Esc to finish", "Точка 1 совмещена! Кликните вторую точку на объекте для поворота или Esc для завершения"));
+                    self.toast(tr("Point 1 aligned! Click a 2nd point on object to rotate, or Esc to finish"));
                 }
                 (VertexSnapStage::PickTarget { .. }, None) => {
-                    self.toast(tr("Aim at a target vertex or spline endpoint", "Наведите на целевую вершину или конец дороги"));
+                    self.toast(tr("Aim at a target vertex or spline endpoint"));
                 }
                 (VertexSnapStage::PickSource2 { anchor }, Some(source2)) => {
                     if (source2 - anchor).length() > 0.02 {
@@ -66,13 +66,13 @@ impl Editor {
                             s.stage = VertexSnapStage::PickTarget2 { anchor, source2 };
                             s.hover = None;
                         }
-                        self.toast(tr("Reference angle set. Click a target point or spline to align (Esc: finish)", "Опорный угол задан. Кликните целевую точку или дорогу для выравнивания (Esc: завершить)"));
+                        self.toast(tr("Reference angle set. Click a target point or spline to align (Esc: finish)"));
                     } else {
-                        self.toast(tr("Pick a different vertex on the object", "Выберите другую вершину на объекте"));
+                        self.toast(tr("Pick a different vertex on the object"));
                     }
                 }
                 (VertexSnapStage::PickSource2 { .. }, None) => {
-                    self.toast(tr("Click a 2nd reference point on the object, or Esc to finish", "Кликните 2-ю опорную точку на объекте или нажмите Esc для завершения"));
+                    self.toast(tr("Click a 2nd reference point on the object, or Esc to finish"));
                 }
                 (VertexSnapStage::PickTarget2 { anchor, source2 }, Some(target2)) => {
                     let v_src = (source2 - anchor).truncate();
@@ -82,12 +82,12 @@ impl Editor {
                         let h_tgt = roads::heading_of(v_tgt);
                         let deg = (h_tgt - h_src + 540.0).rem_euclid(360.0) - 180.0;
                         self.apply_vertex_snap_rotation(assets, anchor.truncate(), deg);
-                        self.toast(tr("Aligned angle! (Ctrl+Z to undo)", "Угол выровнен! (Ctrl+Z для отмены)"));
+                        self.toast(tr("Aligned angle! (Ctrl+Z to undo)"));
                     }
                     self.vertex_snap = None;
                 }
                 (VertexSnapStage::PickTarget2 { .. }, None) => {
-                    self.toast(tr("Aim at a target vertex or spline endpoint", "Наведите на целевую вершину или конец дороги"));
+                    self.toast(tr("Aim at a target vertex or spline endpoint"));
                 }
             }
             return;
@@ -113,18 +113,18 @@ impl Editor {
                         s.stage = EdgeSnapStage::PickTarget { source };
                         s.hover = None;
                     }
-                    self.toast(tr("Source edge chosen. Click a target edge or road to align (Shift: horizontal only, Esc: cancel)", "Исходное ребро выбрано. Щёлкните целевое ребро или дорогу для выравнивания (Shift: только по горизонтали, Esc: отмена)"));
+                    self.toast(tr("Source edge chosen. Click a target edge or road to align (Shift: horizontal only, Esc: cancel)"));
                 }
                 (EdgeSnapStage::PickSource, None) => {
-                    self.toast(tr("Aim at an edge of the selected object", "Наведите на ребро выбранного объекта"));
+                    self.toast(tr("Aim at an edge of the selected object"));
                 }
                 (EdgeSnapStage::PickTarget { source }, Some((target, target_hit))) => {
                     self.edge_snap = None;
                     self.apply_edge_snap(assets, source, target, target_hit, shift);
-                    self.toast(tr("Aligned edge to edge! (Ctrl+Z to undo)", "Ребро выровнено по ребру! (Ctrl+Z для отмены)"));
+                    self.toast(tr("Aligned edge to edge! (Ctrl+Z to undo)"));
                 }
                 (EdgeSnapStage::PickTarget { .. }, None) => {
-                    self.toast(tr("Aim at a target edge or road", "Наведите на целевое ребро или дорогу"));
+                    self.toast(tr("Aim at a target edge or road"));
                 }
             }
             return;
@@ -136,7 +136,7 @@ impl Editor {
                     let from = self.path_connect.take().unwrap();
                     self.connect_path_points(from, (to, h));
                 }
-                _ => self.toast(tr("Click an end point of a path", "Щёлкните конечную точку пути")),
+                _ => self.toast(tr("Click an end point of a path")),
             }
             return;
         }
@@ -144,7 +144,7 @@ impl Editor {
             self.link_pick = None;
             match self.hover {
                 Some(Sel::Object(_, p) | Sel::Attached(_, p)) if p != id => self.link_to(k, id, p),
-                _ => self.toast(tr("No object clicked: nothing linked", "Объект не выбран: ничего не связано")),
+                _ => self.toast(tr("No object clicked: nothing linked")),
             }
             return;
         }
@@ -152,7 +152,7 @@ impl Editor {
         if let (Some(many), Tool::Select) = (self.link_pick_many.take(), self.tool) {
             match self.hover {
                 Some(Sel::Object(_, p) | Sel::Attached(_, p)) => self.link_many_to(&many, p),
-                _ => self.toast(tr("No object clicked: nothing linked", "Объект не выбран: ничего не связано")),
+                _ => self.toast(tr("No object clicked: nothing linked")),
             }
             return;
         }
@@ -168,8 +168,8 @@ impl Editor {
         if self.cutting {
             match self.cut_preview() {
                 Some(c) if c.fits => self.cut_spline(c.key, c.id, c.at),
-                Some(_) => self.error(tr("Too near the road's end to cut it there", "Слишком близко к концу дороги, чтобы разрезать её здесь")),
-                None => self.toast(tr("No road under the cursor", "Под курсором нет дороги")),
+                Some(_) => self.error(tr("Too near the road's end to cut it there")),
+                None => self.toast(tr("No road under the cursor")),
             }
             return;
         }
@@ -223,7 +223,7 @@ impl Editor {
                     None => self.ramp_start = Some(c),
                     Some(a) => {
                         let grade = self.ramp(a, c);
-                        self.toast(format!("{} {:+.1} %", tr("Ramp:", "Пандус:"), grade));
+                        self.toast(format!("{} {:+.1} %", tr("Ramp:"), grade));
                     }
                 }
             }
@@ -241,7 +241,7 @@ impl Editor {
                 }
             }
             Tool::Terrain | Tool::Paint => {
-                self.history.begin(if self.tool == Tool::Terrain { tr("Shape terrain", "Рельеф") } else { tr("Paint ground", "Покраска") });
+                self.history.begin(if self.tool == Tool::Terrain { tr("Shape terrain") } else { tr("Paint ground") });
                 self.flatten_to = self.flatten_fixed.or(self.cursor.map(|c| c.z as f32));
                 // (a lake's surface: the tile's water if it has some, else a little under where the stroke starts)
                 self.water_level = self.cursor.map(|c| {
@@ -329,7 +329,7 @@ impl Editor {
                         self.took(file, true);
                     }
                 }
-                _ => miss(self, tr("Click a spline in the view", "Щёлкните сплайн в виде")),
+                _ => miss(self, tr("Click a spline in the view")),
             },
             Sample::Object => match hit {
                 Some(sel @ (Sel::Object(_, _) | Sel::Attached(_, _))) => {
@@ -337,7 +337,7 @@ impl Editor {
                         self.took(file, false);
                     }
                 }
-                _ => miss(self, tr("Click an object in the view", "Щёлкните объект в виде")),
+                _ => miss(self, tr("Click an object in the view")),
             },
             Sample::Either => match hit {
                 Some(Sel::Spline(k, id)) => {
@@ -350,7 +350,7 @@ impl Editor {
                         self.took(file, false);
                     }
                 }
-                _ => miss(self, tr("Click an object or a spline in the view", "Щёлкните объект или сплайн в виде")),
+                _ => miss(self, tr("Click an object or a spline in the view")),
             },
         }
     }
@@ -373,7 +373,7 @@ impl Editor {
         }
         self.reveal = Some((file, self.sample_browser));
         self.sample_browser = false;
-        self.toast(tr("That is the one", "Это он"));
+        self.toast(tr("That is the one"));
     }
 
 
@@ -413,23 +413,23 @@ impl Editor {
                 VertexSnapStage::PickTarget { .. } => {
                     snap.stage = VertexSnapStage::PickSource;
                     snap.hover = None;
-                    self.toast(tr("Target cancelled. Pick a source vertex again", "Выбор цели отменен. Выберите исходную вершину снова"));
+                    self.toast(tr("Target cancelled. Pick a source vertex again"));
                     return false;
                 }
                 VertexSnapStage::PickSource2 { .. } => {
                     self.vertex_snap = None;
-                    self.toast(tr("Vertex snap complete", "Привязка вершины завершена"));
+                    self.toast(tr("Vertex snap complete"));
                     return false;
                 }
                 VertexSnapStage::PickTarget2 { anchor, .. } => {
                     snap.stage = VertexSnapStage::PickSource2 { anchor };
                     snap.hover = None;
-                    self.toast(tr("Point 1 aligned! Click a 2nd point on object to rotate, or Esc to finish", "Точка 1 совмещена! Кликните вторую точку на объекте для поворота или Esc для завершения"));
+                    self.toast(tr("Point 1 aligned! Click a 2nd point on object to rotate, or Esc to finish"));
                     return false;
                 }
                 VertexSnapStage::PickSource => {
                     self.vertex_snap = None;
-                    self.toast(tr("Vertex snap cancelled", "Привязка вершины отменена"));
+                    self.toast(tr("Vertex snap cancelled"));
                     return false;
                 }
             }
@@ -438,11 +438,11 @@ impl Editor {
             if let EdgeSnapStage::PickTarget { .. } = snap.stage {
                 snap.stage = EdgeSnapStage::PickSource;
                 snap.hover = None;
-                self.toast(tr("Target cancelled. Pick a source edge again", "Выбор цели отменен. Выберите исходное ребро снова"));
+                self.toast(tr("Target cancelled. Pick a source edge again"));
                 return false;
             } else {
                 self.edge_snap = None;
-                self.toast(tr("Edge snap cancelled", "Привязка ребра отменена"));
+                self.toast(tr("Edge snap cancelled"));
                 return false;
             }
         }
@@ -554,7 +554,7 @@ impl Editor {
                     ([one], true) => snap_deg(one.heading + deg, self.angle_step) - one.heading,
                     _ => deg,
                 };
-                self.history.begin(if sels.len() > 1 { tr("Rotate selection", "Поворот выделенного") } else { tr("Rotate", "Поворот") });
+                self.history.begin(if sels.len() > 1 { tr("Rotate selection") } else { tr("Rotate") });
                 let now = selection::transform(doc, &mut self.history, &from, pivot, deg, DVec2::ZERO);
                 if !tail.is_empty() {
                     selection::transform(doc, &mut self.history, &tail, pivot, deg, DVec2::ZERO);
@@ -604,7 +604,7 @@ impl Editor {
         if self.rot.is_some() {
             self.rot_cancel();
         }
-        self.history.begin(tr("Rotate", "Поворот"));
+        self.history.begin(tr("Rotate"));
         let start_angle = pivot_px.map(|q| screen_angle(q, mouse)).unwrap_or(0.0);
         let tail = self.doc.as_ref().map(|d| spline_tail(d, &sels)).unwrap_or_default();
         let tilt = self.doc.as_ref().map(|d| object_tilt(d, &sels)).unwrap_or_default();
@@ -864,10 +864,10 @@ impl Editor {
             return;
         }
         self.history.begin(match sels[..] {
-            [Sel::Object(..)] => tr("Delete object", "Удаление объекта"),
-            [Sel::Spline(..)] => tr("Delete road", "Удаление дороги"),
-            [Sel::Attached(..)] => tr("Delete object along a road", "Удаление объекта вдоль дороги"),
-            _ => tr("Delete selection", "Удаление выделенного"),
+            [Sel::Object(..)] => tr("Delete object"),
+            [Sel::Spline(..)] => tr("Delete road"),
+            [Sel::Attached(..)] => tr("Delete object along a road"),
+            _ => tr("Delete selection"),
         });
         // a junction's signal heads go with it
         let mut sels = sels;

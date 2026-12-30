@@ -32,7 +32,7 @@ fn read_picture(path: &Path) -> anyhow::Result<image::RgbaImage> {
 }
 
 fn load(roots: &Roots, rel: &str) -> anyhow::Result<editable::Source> {
-    editable::load(roots, rel).ok_or_else(|| anyhow::anyhow!("{}", tr("This object has no Tramo source", "У этого объекта нет исходника Tramo")))
+    editable::load(roots, rel).ok_or_else(|| anyhow::anyhow!("{}", tr("This object has no Tramo source")))
 }
 
 /// Write the building as `path` (.obj), its `.mtl` and its textures as PNG beside it; the
@@ -110,7 +110,7 @@ pub fn painted_copy(roots: &Roots, rel: &str) -> anyhow::Result<String> {
     }
     let stem = rel.strip_suffix(".sco").unwrap_or(rel);
     let out = (1..10_000).map(|n| format!("{stem}_p{n}.sco")).find(|r| editable::sco_path(roots, r).is_none()).ok_or_else(|| anyhow::anyhow!("no free name"))?;
-    src.name = format!("{} ({})", src.name, tr("painted", "раскраска"));
+    src.name = format!("{} ({})", src.name, tr("painted"));
     to_packed(roots, &out, &mut src)?;
     Ok(out)
 }

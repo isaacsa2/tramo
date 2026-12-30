@@ -131,7 +131,7 @@ pub fn tile(src: &Source, prefs: &GeoPrefs, z: u8, x: u32, y: u32) -> Result<Til
     }
     let key = prefs.key(&src.name);
     if src.needs_key && key.is_none() {
-        return Err(format!("{}: {}", src.name, tr("no key entered", "не введён ключ")));
+        return Err(format!("{}: {}", src.name, tr("no key entered")));
     }
     // (a key never shows in a message)
     let scrub = |e: Error| match key {
@@ -152,7 +152,7 @@ pub fn tile(src: &Source, prefs: &GeoPrefs, z: u8, x: u32, y: u32) -> Result<Til
         keep(&expiry, (now_secs() + max_age.unwrap_or(3600)).to_string().as_bytes());
     }
     if terrain && !(status == 200 && is_picture(&body)) {
-        return Err(format!("{}: {} (HTTP {status}, {} B)", src.name, tr("no height picture in the answer", "в ответе нет картинки высот"), body.len()));
+        return Err(format!("{}: {} (HTTP {status}, {} B)", src.name, tr("no height picture in the answer"), body.len()));
     }
     match status {
         200 if !body.is_empty() && !(src.kind != Kind::Terrarium && is_placeholder(&body)) => {
@@ -163,8 +163,8 @@ pub fn tile(src: &Source, prefs: &GeoPrefs, z: u8, x: u32, y: u32) -> Result<Til
             keep(&none, b"");
             Ok(Tile::Missing)
         }
-        401 | 403 => Err(format!("{}: {} (HTTP {status})", src.name, tr("the server refused the key", "сервер не принял ключ"))),
-        429 => Err(format!("{}: {}", src.name, tr("too many requests, try again later", "слишком много запросов, попробуйте позже"))),
+        401 | 403 => Err(format!("{}: {} (HTTP {status})", src.name, tr("the server refused the key"))),
+        429 => Err(format!("{}: {}", src.name, tr("too many requests, try again later"))),
         _ => Err(format!("{}: HTTP {status}", src.name)),
     }
 }
@@ -209,7 +209,7 @@ fn get_once(url: &str) -> Result<(u16, Vec<u8>, Option<u64>), Error> {
 
 fn net_error(e: ureq::Error) -> Error {
     match e {
-        ureq::Error::Io(_) | ureq::Error::HostNotFound | ureq::Error::ConnectionFailed | ureq::Error::Timeout(_) => format!("{} ({e})", tr("No connection to the server: are you online?", "Нет связи с сервером: есть ли интернет?")),
+        ureq::Error::Io(_) | ureq::Error::HostNotFound | ureq::Error::ConnectionFailed | ureq::Error::Timeout(_) => format!("{} ({e})", tr("No connection to the server: are you online?")),
         e => e.to_string(),
     }
 }
@@ -250,10 +250,7 @@ fn google_session(key: &str) -> Result<String, Error> {
 /// tiles from Google at all, whatever the key: the answer says so, and the other sources work.
 fn google_refusal(status: u16, message: &str) -> Error {
     if status == 403 && message.contains("not available for your account and region") {
-        return tr(
-            "Google (HTTP 403): Google gives no satellite imagery to accounts billed in the European Economic Area, so this key cannot work. Use another source (Esri, Bing, Mapbox, MapTiler), or a key from a Google account billed outside the EEA.",
-            "Google (HTTP 403): Google не отдаёт спутниковые снимки аккаунтам с платёжным адресом в Европейской экономической зоне, поэтому этот ключ работать не может. Выберите другой источник (Esri, Bing, Mapbox, MapTiler) или ключ от аккаунта Google вне ЕЭЗ.",
-        )
+        return tr("Google (HTTP 403): Google gives no satellite imagery to accounts billed in the European Economic Area, so this key cannot work. Use another source (Esri, Bing, Mapbox, MapTiler), or a key from a Google account billed outside the EEA.")
         .to_string();
     }
     format!("Google (HTTP {status}): {message}")
@@ -261,7 +258,7 @@ fn google_refusal(status: u16, message: &str) -> Error {
 
 /// Google's copyright line and finest zoom for an area around (lat, lon).
 pub fn google_viewport(prefs: &GeoPrefs, lat: f64, lon: f64, zoom: u8) -> Result<sources::Viewport, Error> {
-    let key = prefs.key(sources::GOOGLE).ok_or_else(|| tr("Enter your Google key first", "Сначала введите ключ Google").to_string())?;
+    let key = prefs.key(sources::GOOGLE).ok_or_else(|| tr("Enter your Google key first").to_string())?;
     let session = google_session(key).map_err(|e| e.replace(key, "…"))?;
     let d = 0.01;
     let url = format!("https://tile.googleapis.com/tile/v1/viewport?session={session}&key={key}&zoom={zoom}&north={}&south={}&east={}&west={}", lat + d, lat - d, lon + d, lon - d);
@@ -369,7 +366,7 @@ pub fn overpass(q: &str) -> Result<String, Error> {
                 last.clear();
                 break;
             }
-            Ok((429 | 502 | 503 | 504, _)) => last = tr("OpenStreetMap's servers are busy: try again in a minute", "Серверы OpenStreetMap заняты: попробуйте через минуту").into(),
+            Ok((429 | 502 | 503 | 504, _)) => last = tr("OpenStreetMap's servers are busy: try again in a minute").into(),
             Ok((status, _)) => return Err(format!("Overpass: HTTP {status}")),
             Err(e) => last = e,
         }

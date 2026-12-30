@@ -10,7 +10,7 @@ use glam::DVec3;
 use serde::{Deserialize, Serialize};
 
 use crate::camera::Camera;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::theme::pal;
 
@@ -70,7 +70,7 @@ impl Views {
 
     fn write(&mut self) {
         if let Some(d) = &self.dir {
-            self.error = save(d, &self.list).err().map(|e| format!("{}: {e}", tr("Could not keep the views", "Не удалось сохранить виды")));
+            self.error = save(d, &self.list).err().map(|e| format!("{}: {e}", tr("Could not keep the views")));
         }
     }
 
@@ -81,7 +81,7 @@ impl Views {
 
     /// The camera kept as view `n` (0-based; past the end: added after the last).
     pub fn store(&mut self, n: usize, cam: &Camera) -> usize {
-        let name = self.list.get(n).map(|v| v.name.clone()).unwrap_or_else(|| format!("{} {}", tr("View", "Вид"), self.list.len() + 1));
+        let name = self.list.get(n).map(|v| v.name.clone()).unwrap_or_else(|| format!("{} {}", tr("View"), self.list.len() + 1));
         let v = SavedView::of(cam, name);
         let at = if n < self.list.len() {
             self.list[n] = v;
@@ -100,15 +100,15 @@ impl Views {
         }
         let mut open = self.open;
         let mut changed = false;
-        egui::Window::new(icons::labelled(Icon::Bookmark, tr("Saved views", "Сохранённые виды"))).id(egui::Id::new("saved views")).open(&mut open).default_pos([360.0, 140.0]).resizable(true).show(ctx, |ui| {
-            ui.label(RichText::new(tr("Places of the map to come back to: Ctrl+1…9 goes to the first nine, Ctrl+Shift+1…9 keeps the view there", "Места карты, к которым удобно возвращаться: Ctrl+1…9 ведёт к первым девяти, Ctrl+Shift+1…9 запоминает вид туда")).small().color(pal().text_dim));
-            if ui.button(icons::labelled(Icon::Add, tr("Keep this view", "Запомнить этот вид"))).clicked() {
+        egui::Window::new(icons::labelled(Icon::Bookmark, tr("Saved views"))).id(egui::Id::new("saved views")).open(&mut open).default_pos([360.0, 140.0]).resizable(true).show(ctx, |ui| {
+            ui.label(RichText::new(tr("Places of the map to come back to: Ctrl+1…9 goes to the first nine, Ctrl+Shift+1…9 keeps the view there")).small().color(pal().text_dim));
+            if ui.button(icons::labelled(Icon::Add, tr("Keep this view"))).clicked() {
                 let n = self.list.len();
                 self.store(n, cam);
             }
             ui.separator();
             if self.list.is_empty() {
-                ui.label(RichText::new(tr("None yet", "Пока нет")).italics().color(pal().text_dim));
+                ui.label(RichText::new(tr("None yet")).italics().color(pal().text_dim));
             }
             let mut remove = None;
             let mut retake = None;
@@ -119,21 +119,21 @@ impl Views {
                     ui.horizontal(|ui| {
                         let key = if i < 9 { format!("{}", i + 1) } else { " ".into() };
                         ui.label(RichText::new(key).monospace().color(pal().text_dim));
-                        if ui.button(icons::labelled(Icon::Focus, tr("Go", "К нему"))).clicked() {
+                        if ui.button(icons::labelled(Icon::Focus, trc("to a saved view", "Go"))).clicked() {
                             v.apply(cam);
                         }
                         changed |= ui.add(egui::TextEdit::singleline(&mut v.name).desired_width(170.0)).lost_focus();
                         ui.spacing_mut().item_spacing = Vec2::new(2.0, 0.0);
-                        if icons::small(ui, Icon::Raise, tr("Earlier in the list", "Выше в списке")).clicked() && i > 0 {
+                        if icons::small(ui, Icon::Raise, tr("Earlier in the list")).clicked() && i > 0 {
                             swap = Some(i - 1);
                         }
-                        if icons::small(ui, Icon::Lower, tr("Later in the list", "Ниже в списке")).clicked() && i + 1 < n {
+                        if icons::small(ui, Icon::Lower, tr("Later in the list")).clicked() && i + 1 < n {
                             swap = Some(i);
                         }
-                        if icons::small(ui, Icon::Save, tr("Take the view now instead", "Заменить нынешним видом")).clicked() {
+                        if icons::small(ui, Icon::Save, tr("Take the view now instead")).clicked() {
                             retake = Some(i);
                         }
-                        if icons::small(ui, Icon::Delete, tr("Forget it", "Забыть")).clicked() {
+                        if icons::small(ui, Icon::Delete, tr("Forget it")).clicked() {
                             remove = Some(i);
                         }
                     });

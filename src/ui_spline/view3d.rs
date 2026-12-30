@@ -8,7 +8,7 @@ use glam::Vec3;
 
 use super::view::{self, Plane, Which};
 use super::{Mode, Season, SplineEditor};
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::install::Roots;
 use crate::sli::edit::{self, Item, Selection};
 use crate::theme::pal;
@@ -208,10 +208,7 @@ pub(crate) fn show(ed: &mut SplineEditor, ui: &mut egui::Ui, size: Vec2, roots: 
     }
     overlay(ed, ui, rect);
     if resp.hovered() {
-        resp.on_hover_text_at_pointer(tr(
-            "Click: pick (Shift: add, Ctrl: toggle). Drag what is picked: move it across the road; drag elsewhere: a box. Right drag (or Alt + drag): turn the view, middle drag: pan, wheel: zoom. Double-click: the whole strip",
-            "Щелчок: выбрать (Shift: добавить, Ctrl: переключить). Тянуть выбранное: двигать поперёк дороги; тянуть по пустому: рамка. Правая кнопка (или Alt + тянуть): вращать вид, средняя: сдвиг, колесо: масштаб. Двойной щелчок: вся полоса",
-        ));
+        resp.on_hover_text_at_pointer(tr("Click: pick (Shift: add, Ctrl: toggle). Drag what is picked: move it across the road; drag elsewhere: a box. Right drag (or Alt + drag): turn the view, middle drag: pan, wheel: zoom. Double-click: the whole strip"));
     }
 }
 
@@ -523,14 +520,14 @@ fn overlay(ed: &mut SplineEditor, ui: &mut egui::Ui, rect: Rect) {
                 }
             })
             .response
-            .on_hover_text(tr("Which pictures of the textures to show: OMSI takes a season's from the Winter, WinterSnow and WinterSnowfall folders beside them", "Какие картинки текстур показывать: OMSI берёт картинки сезона из папок Winter, WinterSnow и WinterSnowfall рядом с ними"));
-        ui.label(RichText::new(tr("Length", "Длина")).small());
+            .on_hover_text(tr("Which pictures of the textures to show: OMSI takes a season's from the Winter, WinterSnow and WinterSnowfall folders beside them"));
+        ui.label(RichText::new(tr("Length")).small());
         let r = ui.add(egui::DragValue::new(&mut ed.v3.len).range(2.0..=200.0).speed(0.2).suffix(" m").max_decimals(1));
-        r.on_hover_text(tr("How long a stretch of the road the view shows (only the view)", "Какой длины участок дороги показан (только вид)"));
-        ui.label(RichText::new(tr("Radius", "Радиус")).small());
+        r.on_hover_text(tr("How long a stretch of the road the view shows (only the view)"));
+        ui.label(RichText::new(tr("Radius")).small());
         let r = ui.add(egui::DragValue::new(&mut ed.v3.radius).range(-2000.0..=2000.0).speed(0.5).suffix(" m").max_decimals(1));
-        r.on_hover_text(tr("Bend the stretch to this radius to see the cross-section in a curve: positive to the right, 0 straight (only the view)", "Изогнуть участок с этим радиусом, чтобы увидеть сечение в повороте: положительный вправо, 0 прямо (только вид)"));
-        if ui.small_button(tr("Front", "Спереди")).on_hover_text(tr("Look along the road from its start", "Смотреть вдоль дороги с её начала")).clicked() {
+        r.on_hover_text(tr("Bend the stretch to this radius to see the cross-section in a curve: positive to the right, 0 straight (only the view)"));
+        if ui.small_button(trc("view from the front", "Front")).on_hover_text(tr("Look along the road from its start")).clicked() {
             ed.v3.yaw = 0.0;
             ed.v3.pitch = 0.12;
         }

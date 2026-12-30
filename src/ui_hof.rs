@@ -133,23 +133,20 @@ impl HofUi {
     }
 
     fn contents(&mut self, ui: &mut egui::Ui, doc: &mut Document, roots: Option<&crate::install::Roots>) {
-        hint(ui, tr(
-            "A depot file tells the buses of the map their destinations, the names their displays and announcements give the stops, and the routes the IBIS knows (the line, the route's code, its stops). OMSI 2 finds it in the map's folder, openOMSI in the content's HOFs folder: saving puts it in both.",
-            "Файл депо сообщает автобусам карты их конечные, имена остановок для табло и объявлений и маршруты, которые знает IBIS (линия, код маршрута, его остановки). OMSI 2 ищет его в папке карты, openOMSI в папке HOFs контента: при сохранении он попадает в обе.",
-        ));
+        hint(ui, tr("A depot file tells the buses of the map their destinations, the names their displays and announcements give the stops, and the routes the IBIS knows (the line, the route's code, its stops). OMSI 2 finds it in the map's folder, openOMSI in the content's HOFs folder: saving puts it in both."));
         ui.add_space(4.0);
         let has_trips = doc.timetable.trips.iter().any(|t| t.stations.len() >= 2);
         if doc.traffic.depots.is_empty() {
             // (OMSI 2's own maps keep theirs in the buses' folders: the game finds them there)
             let found = self.found_elsewhere(doc, roots).to_vec();
             if !found.is_empty() {
-                ui.label(RichText::new(tr("The map's depot files are not in its folder but where the game finds them as well, in the buses' folders or the content's HOFs:", "Файлы депо карты лежат не в её папке, а там, где их тоже находит игра: в папках автобусов или в HOFs контента:")).color(pal().text));
+                ui.label(RichText::new(tr("The map's depot files are not in its folder but where the game finds them as well, in the buses' folders or the content's HOFs:")).color(pal().text));
                 let mut take = None;
                 for (name, path) in &found {
                     ui.horizontal(|ui| {
                         let shown = roots.and_then(|r| path.strip_prefix(&r.content).or_else(|_| path.strip_prefix(&r.omsi)).ok()).unwrap_or(path).display().to_string();
                         ui.label(RichText::new(format!("{name}: {shown}")).small());
-                        if ui.small_button(tr("Copy into the map to edit", "Скопировать в карту, чтобы править")).on_hover_text(tr("A copy of it goes into the map's folder (and the content's HOFs) when the map is saved; the bus's own file is not touched", "Его копия ляжет в папку карты (и в HOFs контента) при сохранении карты; файл автобуса не трогается")).clicked() {
+                        if ui.small_button(tr("Copy into the map to edit")).on_hover_text(tr("A copy of it goes into the map's folder (and the content's HOFs) when the map is saved; the bus's own file is not touched")).clicked() {
                             take = Some(path.clone());
                         }
                     });
@@ -161,12 +158,12 @@ impl HofUi {
                 }
                 return;
             }
-            ui.label(RichText::new(tr("The map has no depot file.", "У карты нет файла депо.")).color(pal().warn));
+            ui.label(RichText::new(tr("The map has no depot file.")).color(pal().warn));
             ui.horizontal(|ui| {
-                if ui.add_enabled(has_trips, egui::Button::new(icons::labelled(Icon::Add, tr("Make one from the lines", "Создать по линиям")))).on_disabled_hover_text(tr("The map has no trips yet (Map > Lines and timetable)", "У карты ещё нет рейсов (Карта > Линии и расписание)")).clicked() {
+                if ui.add_enabled(has_trips, egui::Button::new(icons::labelled(Icon::Add, tr("Make one from the lines")))).on_disabled_hover_text(tr("The map has no trips yet (Map > Lines and timetable)")).clicked() {
                     self.add(doc, true);
                 }
-                if ui.button(icons::labelled(Icon::NewFile, tr("Empty one", "Пустой"))).clicked() {
+                if ui.button(icons::labelled(Icon::NewFile, tr("Empty one"))).clicked() {
                     self.add(doc, false);
                 }
             });
@@ -183,10 +180,10 @@ impl HofUi {
                     }
                 }
             });
-            if ui.button(icons::labelled(Icon::Add, tr("New", "Новый"))).on_hover_text(tr("A new depot file from the map's lines", "Новый файл депо по линиям карты")).clicked() {
+            if ui.button(icons::labelled(Icon::Add, tr("New"))).on_hover_text(tr("A new depot file from the map's lines")).clicked() {
                 self.add(doc, has_trips);
             }
-            if small_button(ui, Icon::Delete, tr("Delete this depot file", "Удалить этот файл депо")) {
+            if small_button(ui, Icon::Delete, tr("Delete this depot file")) {
                 doc.traffic.depots.remove(self.pick);
                 self.pick = self.pick.saturating_sub(1);
                 self.file_name = None;
@@ -200,8 +197,8 @@ impl HofUi {
         let need = missing(&doc.traffic.depots[i], doc);
         if need != (0, 0, 0) {
             ui.horizontal_wrapped(|ui| {
-                ui.label(RichText::new(format!("{} {} {}, {} {}, {} {}", tr("The lines need", "Линиям не хватает:"), need.0, tr("destinations", "конечных"), need.1, tr("stops", "остановок"), need.2, tr("routes", "маршрутов"))).color(pal().warn));
-                if ui.button(icons::labelled(Icon::Add, tr("Add them", "Добавить"))).on_hover_text(tr("What is there stays as it is", "Существующее не меняется")).clicked() {
+                ui.label(RichText::new(format!("{} {} {}, {} {}, {} {}", tr("The lines need"), need.0, tr("destinations"), need.1, tr("stops"), need.2, tr("routes"))).color(pal().warn));
+                if ui.button(icons::labelled(Icon::Add, tr("Add them"))).on_hover_text(tr("What is there stays as it is")).clicked() {
                     doc.traffic.depots[i].fill_from(&doc.timetable);
                 }
             });
@@ -212,12 +209,12 @@ impl HofUi {
         ui.horizontal_wrapped(|ui| {
             let users: Vec<String> = doc.traffic.depots().filter(|g| g.hof.as_deref().unwrap_or("").eq_ignore_ascii_case(&file)).map(|g| g.name.clone()).collect();
             if users.is_empty() {
-                ui.label(RichText::new(tr("No depot group uses it.", "Ни одна группа депо его не использует.")).color(pal().warn));
+                ui.label(RichText::new(tr("No depot group uses it.")).color(pal().warn));
             } else {
-                ui.label(RichText::new(format!("{} {}", tr("Used by the depot", "Используется депо"), users.join(", "))).color(pal().text_dim));
+                ui.label(RichText::new(format!("{} {}", tr("Used by the depot"), users.join(", "))).color(pal().text_dim));
             }
             let others: Vec<usize> = doc.traffic.groups.iter().enumerate().filter(|(_, g)| g.is_depot && !g.hof.as_deref().unwrap_or("").eq_ignore_ascii_case(&file)).map(|(k, _)| k).collect();
-            if !others.is_empty() && ui.button(icons::labelled(Icon::DoneAll, tr("Use it for every depot", "Для всех депо"))).on_hover_text(tr("The AI's depot groups (Vehicle groups tab) take their buses' destinations from it", "Группы депо ИИ (вкладка «Группы машин») берут из него конечные своих автобусов")).clicked() {
+            if !others.is_empty() && ui.button(icons::labelled(Icon::DoneAll, tr("Use it for every depot"))).on_hover_text(tr("The AI's depot groups (Vehicle groups tab) take their buses' destinations from it")).clicked() {
                 for k in others {
                     doc.traffic.groups[k].hof = Some(file.clone());
                 }
@@ -226,7 +223,7 @@ impl HofUi {
         });
         ui.add_space(4.0);
         egui::Grid::new("hof head").num_columns(2).spacing(Vec2::new(8.0, 4.0)).show(ui, |ui| {
-            ui.label(tr("File", "Файл"));
+            ui.label(tr("File"));
             ui.horizontal(|ui| {
                 let typed = self.file_name.get_or_insert_with(|| file.clone());
                 ui.add(egui::TextEdit::singleline(typed).desired_width(180.0));
@@ -235,7 +232,7 @@ impl HofUi {
                 let ok = crate::timetable::valid_file_name(&t) && !doc.traffic.depots.iter().enumerate().any(|(k, h)| k != i && h.file.eq_ignore_ascii_case(&t));
                 if t != file {
                     if ok {
-                        if ui.button(icons::labelled(Icon::Edit, tr("Rename", "Переименовать"))).clicked() {
+                        if ui.button(icons::labelled(Icon::Edit, tr("Rename"))).clicked() {
                             for g in doc.traffic.groups.iter_mut().filter(|g| g.hof.as_deref().unwrap_or("").eq_ignore_ascii_case(&file)) {
                                 g.hof = Some(t.clone());
                             }
@@ -243,28 +240,28 @@ impl HofUi {
                             doc.traffic.depots[i].file = t;
                         }
                     } else {
-                        ui.label(RichText::new(tr("not a usable name", "недопустимое имя")).color(pal().warn));
+                        ui.label(RichText::new(tr("not a usable name")).color(pal().warn));
                     }
                 }
             });
             ui.end_row();
             let h = &mut doc.traffic.depots[i];
-            ui.label(tr("Name", "Название"));
+            ui.label(tr("Name"));
             ui.add(egui::TextEdit::singleline(&mut h.name).desired_width(220.0));
             ui.end_row();
-            ui.label(tr("Service trip", "Служебный рейс"));
-            ui.add(egui::TextEdit::singleline(&mut h.service_trip).desired_width(220.0)).on_hover_text(tr("The destination a bus shows on its way to and from the depot", "Конечная, которую автобус показывает по пути в депо и из него"));
+            ui.label(tr("Service trip"));
+            ui.add(egui::TextEdit::singleline(&mut h.service_trip).desired_width(220.0)).on_hover_text(tr("The destination a bus shows on its way to and from the depot"));
             ui.end_row();
         });
         ui.add_space(4.0);
         ui.horizontal(|ui| {
             let h = &doc.traffic.depots[i];
-            for (p, icon, label, n) in [(Part::Termini, Icon::Signpost, tr("Destinations", "Конечные"), h.termini.len()), (Part::Stops, Icon::Bus, tr("Stops", "Остановки"), h.stops.len()), (Part::Routes, Icon::Route, tr("Routes", "Маршруты"), h.routes.len())] {
+            for (p, icon, label, n) in [(Part::Termini, Icon::Signpost, tr("Destinations"), h.termini.len()), (Part::Stops, Icon::Bus, tr("Stops"), h.stops.len()), (Part::Routes, Icon::Route, tr("Routes"), h.routes.len())] {
                 if ui.add(egui::Button::selectable(self.part == p, icons::labelled(icon, &format!("{label} ({n})")))).clicked() {
                     self.part = p;
                 }
             }
-            ui.add(egui::TextEdit::singleline(&mut self.filter).hint_text(tr("Search", "Поиск")).desired_width(120.0));
+            ui.add(egui::TextEdit::singleline(&mut self.filter).hint_text(tr("Search")).desired_width(120.0));
         });
         ui.separator();
         let f = self.filter.trim().to_lowercase();
@@ -305,22 +302,22 @@ fn termini(ui: &mut egui::Ui, h: &mut Hof, f: &str) {
             continue;
         }
         let twice = codes.iter().filter(|c| **c == t.code).count() > 1;
-        let title = format!("{:>3}   {}{}", t.code, t.ident, if t.all_exit { "  ·  ".to_string() + tr("nobody gets on", "без посадки") } else { String::new() });
+        let title = format!("{:>3}   {}{}", t.code, t.ident, if t.all_exit { "  ·  ".to_string() + tr("nobody gets on") } else { String::new() });
         egui::CollapsingHeader::new(RichText::new(title).color(if twice { pal().warn } else { ui.visuals().text_color() })).id_salt(("hof terminus", k)).show(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.label(tr("Code", "Код"));
+                ui.label(tr("Code"));
                 ui.add(egui::DragValue::new(&mut t.code).range(0..=999).clamp_existing_to_range(false));
                 if twice {
-                    ui.label(RichText::new(tr("another destination has this code", "этот код есть у другой конечной")).color(pal().warn));
+                    ui.label(RichText::new(tr("another destination has this code")).color(pal().warn));
                 }
             });
             ui.horizontal(|ui| {
-                ui.label(tr("Name", "Название"));
-                ui.add(egui::TextEdit::singleline(&mut t.ident).desired_width(200.0)).on_hover_text(tr("As a trip's terminus is named in the timetable: the stop where everybody gets off", "Как названа конечная рейса в расписании: остановка, где все выходят"));
+                ui.label(tr("Name"));
+                ui.add(egui::TextEdit::singleline(&mut t.ident).desired_width(200.0)).on_hover_text(tr("As a trip's terminus is named in the timetable: the stop where everybody gets off"));
             });
-            crate::theme::tick(ui, &mut t.all_exit, tr("Nobody gets on (service trip, empty sign)", "Без посадки (служебный рейс, пустой указатель)"));
+            crate::theme::tick(ui, &mut t.all_exit, tr("Nobody gets on (service trip, empty sign)"));
             texts(ui, ("hof terminus texts", k), &mut t.strings, hof::terminus_label);
-            if ui.button(icons::labelled(Icon::Delete, tr("Delete destination", "Удалить конечную"))).clicked() {
+            if ui.button(icons::labelled(Icon::Delete, tr("Delete destination"))).clicked() {
                 remove = Some(k);
             }
         });
@@ -329,8 +326,8 @@ fn termini(ui: &mut egui::Ui, h: &mut Hof, f: &str) {
         h.termini.remove(k);
     }
     ui.add_space(4.0);
-    if ui.button(icons::labelled(Icon::Add, tr("Add destination", "Добавить конечную"))).clicked() {
-        let t = hof::terminus_for(h, h.free_code(), tr("New destination", "Новая конечная"));
+    if ui.button(icons::labelled(Icon::Add, tr("Add destination"))).clicked() {
+        let t = hof::terminus_for(h, h.free_code(), tr("New destination"));
         h.termini.push(t);
     }
 }
@@ -343,11 +340,11 @@ fn stops(ui: &mut egui::Ui, h: &mut Hof, f: &str) {
         }
         egui::CollapsingHeader::new(&s.ident).id_salt(("hof stop", k)).show(ui, |ui| {
             ui.horizontal(|ui| {
-                ui.label(tr("Name", "Название"));
-                ui.add(egui::TextEdit::singleline(&mut s.ident).desired_width(200.0)).on_hover_text(tr("As the timetable names the stop", "Как остановка названа в расписании"));
+                ui.label(tr("Name"));
+                ui.add(egui::TextEdit::singleline(&mut s.ident).desired_width(200.0)).on_hover_text(tr("As the timetable names the stop"));
             });
             texts(ui, ("hof stop texts", k), &mut s.strings, hof::stop_label);
-            if ui.button(icons::labelled(Icon::Delete, tr("Delete stop", "Удалить остановку"))).clicked() {
+            if ui.button(icons::labelled(Icon::Delete, tr("Delete stop"))).clicked() {
                 remove = Some(k);
             }
         });
@@ -356,8 +353,8 @@ fn stops(ui: &mut egui::Ui, h: &mut Hof, f: &str) {
         h.stops.remove(k);
     }
     ui.add_space(4.0);
-    if ui.button(icons::labelled(Icon::Add, tr("Add stop", "Добавить остановку"))).clicked() {
-        let s = hof::stop_for(h, tr("New stop", "Новая остановка"));
+    if ui.button(icons::labelled(Icon::Add, tr("Add stop"))).clicked() {
+        let s = hof::stop_for(h, tr("New stop"));
         h.stops.push(s);
     }
 }
@@ -372,19 +369,19 @@ fn routes(ui: &mut egui::Ui, h: &mut Hof, f: &str) {
         if !f.is_empty() && !r.line.to_lowercase().contains(f) && !r.code.contains(f) && !r.name.to_lowercase().contains(f) && !r.stops.iter().any(|s| s.to_lowercase().contains(f)) {
             continue;
         }
-        let title = format!("{:>5}   {} {}  »  {}", r.code, tr("line", "линия"), r.line.trim(), to.clone().unwrap_or_else(|| "?".into()));
+        let title = format!("{:>5}   {} {}  »  {}", r.code, tr("line"), r.line.trim(), to.clone().unwrap_or_else(|| "?".into()));
         egui::CollapsingHeader::new(RichText::new(title).color(if to.is_none() { pal().warn } else { ui.visuals().text_color() })).id_salt(("hof route", k)).default_open(k == 0 && f.is_empty()).show(ui, |ui| {
             egui::Grid::new(("hof route grid", k)).num_columns(2).spacing(Vec2::new(8.0, 3.0)).show(ui, |ui| {
-                ui.label(tr("Code", "Код"));
-                ui.add(egui::TextEdit::singleline(&mut r.code).desired_width(80.0)).on_hover_text(tr("What the driver types: the line's number and two digits (7601: line 76, route 01)", "Что набирает водитель: номер линии и две цифры (7601: линия 76, маршрут 01)"));
+                ui.label(tr("Code"));
+                ui.add(egui::TextEdit::singleline(&mut r.code).desired_width(80.0)).on_hover_text(tr("What the driver types: the line's number and two digits (7601: line 76, route 01)"));
                 ui.end_row();
-                ui.label(tr("Line", "Линия"));
+                ui.label(tr("Line"));
                 ui.add(egui::TextEdit::singleline(&mut r.line).desired_width(80.0));
                 ui.end_row();
-                ui.label(tr("IBIS text", "Текст IBIS"));
+                ui.label(tr("IBIS text"));
                 ui.add(egui::TextEdit::singleline(&mut r.name).font(egui::TextStyle::Monospace).desired_width(220.0));
                 ui.end_row();
-                ui.label(tr("Destination", "Конечная"));
+                ui.label(tr("Destination"));
                 egui::ComboBox::from_id_salt(("hof route to", k)).selected_text(to.clone().unwrap_or_else(|| format!("? ({})", r.terminus))).width(200.0).show_ui(ui, |ui| {
                     for (c, n) in &termini {
                         if ui.selectable_label(*c == r.terminus.trim(), format!("{c:>3}  {n}")).clicked() {
@@ -394,7 +391,7 @@ fn routes(ui: &mut egui::Ui, h: &mut Hof, f: &str) {
                 });
                 ui.end_row();
             });
-            ui.label(RichText::new(tr("Stops in order", "Остановки по порядку")).strong());
+            ui.label(RichText::new(tr("Stops in order")).strong());
             let mut op = None;
             let n = r.stops.len();
             egui::Grid::new(("hof route stops", k)).num_columns(3).spacing(Vec2::new(6.0, 2.0)).show(ui, |ui| {
@@ -403,20 +400,20 @@ fn routes(ui: &mut egui::Ui, h: &mut Hof, f: &str) {
                     let unknown = !known.contains(&s.trim().to_lowercase());
                     let l = ui.label(if unknown { RichText::new(s).color(pal().warn) } else { RichText::new(s) });
                     if unknown {
-                        l.on_hover_text(tr("Not in the Stops list: the displays have no texts for it", "Нет в списке остановок: у табло нет для неё текстов"));
+                        l.on_hover_text(tr("Not in the Stops list: the displays have no texts for it"));
                     }
                     ui.horizontal(|ui| {
                         ui.add_enabled_ui(j > 0, |ui| {
-                            if small_button(ui, Icon::Raise, tr("Move up", "Выше")) {
+                            if small_button(ui, Icon::Raise, tr("Move up")) {
                                 op = Some((j, -1));
                             }
                         });
                         ui.add_enabled_ui(j + 1 < n, |ui| {
-                            if small_button(ui, Icon::Lower, tr("Move down", "Ниже")) {
+                            if small_button(ui, Icon::Lower, tr("Move down")) {
                                 op = Some((j, 1));
                             }
                         });
-                        if small_button(ui, Icon::Delete, tr("Take out", "Убрать")) {
+                        if small_button(ui, Icon::Delete, tr("Take out")) {
                             op = Some((j, 0));
                         }
                     });
@@ -430,14 +427,14 @@ fn routes(ui: &mut egui::Ui, h: &mut Hof, f: &str) {
                 Some((j, d)) => r.stops.swap(j, (j as i32 + d) as usize),
                 None => {}
             }
-            egui::ComboBox::from_id_salt(("hof route add", k)).selected_text(tr("Add a stop…", "Добавить остановку…")).width(200.0).height(320.0).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt(("hof route add", k)).selected_text(tr("Add a stop…")).width(200.0).height(320.0).show_ui(ui, |ui| {
                 for s in &stop_names {
                     if ui.selectable_label(false, s).clicked() {
                         r.stops.push(s.clone());
                     }
                 }
             });
-            if ui.button(icons::labelled(Icon::Delete, tr("Delete route", "Удалить маршрут"))).clicked() {
+            if ui.button(icons::labelled(Icon::Delete, tr("Delete route"))).clicked() {
                 remove = Some(k);
             }
         });
@@ -446,11 +443,11 @@ fn routes(ui: &mut egui::Ui, h: &mut Hof, f: &str) {
         h.routes.remove(k);
     }
     ui.add_space(4.0);
-    if ui.button(icons::labelled(Icon::Add, tr("Add route", "Добавить маршрут"))).clicked() {
+    if ui.button(icons::labelled(Icon::Add, tr("Add route"))).clicked() {
         let code = h.routes.iter().filter_map(|r| r.code.trim().parse::<u32>().ok()).max().map(|c| c + 1).unwrap_or(101);
         h.routes.push(hof::Route { code: code.to_string(), line: (code / 100).to_string(), ..Default::default() });
     }
     if h.routes.is_empty() {
-        hint(ui, tr("No routes: the IBIS knows the destinations' codes only. Add them from the lines above.", "Маршрутов нет: IBIS знает только коды конечных. Добавьте их по линиям выше."));
+        hint(ui, tr("No routes: the IBIS knows the destinations' codes only. Add them from the lines above."));
     }
 }

@@ -546,7 +546,7 @@ impl Editor {
 
     pub(super) fn road_click(&mut self, assets: &mut Assets, lib: &Library) {
         let Some(rel) = self.road_type.clone() else {
-            self.toast(tr("Pick a road type in the catalogue first", "Сначала выберите тип дороги в каталоге"));
+            self.toast(tr("Pick a road type in the catalogue first"));
             return;
         };
         let Some(c) = self.cursor else { return };
@@ -582,7 +582,7 @@ impl Editor {
             return;
         }
         let Some((segs, z0, z1, end)) = self.road_plan.clone() else {
-            self.error(tr("That bend is too sharp", "Слишком крутой поворот"));
+            self.error(tr("That bend is too sharp"));
             return;
         };
         let (start, _) = self.road_start.unwrap();
@@ -616,14 +616,14 @@ impl Editor {
                     }
                 }
                 if switched {
-                    self.toast(tr("Switch made", "Стрелка создана"));
+                    self.toast(tr("Switch made"));
                 }
             } else if self.auto_junctions && !self.drawing_paths() && self.joins(assets) {
                 let start_mid = start.mid.map(|m| (m, start.pos));
                 let end_mid = end.and_then(|e| e.mid.map(|m| (m, e.pos)));
                 let n = self.make_junctions(assets, made, half as f64, start_mid, end_mid);
                 if n > 0 {
-                    self.toast(format!("{} {n}", tr("Junctions made:", "Перекрёстков создано:")));
+                    self.toast(format!("{} {n}", tr("Junctions made:")));
                 }
                 if self.auto_adapt {
                     self.adapt_joints(assets, [start.spline, end.and_then(|e| e.spline)].into_iter().flatten().collect());
@@ -713,11 +713,11 @@ impl Editor {
         let pieces = roads::split(segs, 50.0);
         for p in &pieces {
             if !doc.tiles.contains_key(&tile_of(p.start)) {
-                self.error(tr("The road leaves the map: add tiles there first", "Дорога выходит за карту: сначала добавьте тайлы"));
+                self.error(tr("The road leaves the map: add tiles there first"));
                 return None;
             }
         }
-        self.history.begin(tr("Build road", "Строительство дороги"));
+        self.history.begin(tr("Build road"));
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         for k in keys {
             self.history.touch_tile(doc, k);
@@ -917,7 +917,7 @@ impl Editor {
             let (cx, cy) = cell(p);
             (cx - 1..=cx + 1).any(|x| (cy - 1..=cy + 1).any(|y| had.get(&(x, y)).map(|v| v.iter().any(|q| (*q - p).length() < 4.0)).unwrap_or(false)))
         };
-        self.history.begin(tr("Roads from OpenStreetMap", "Дороги из OpenStreetMap"));
+        self.history.begin(tr("Roads from OpenStreetMap"));
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         for k in keys {
             self.history.touch_tile(doc, k);
@@ -1450,7 +1450,7 @@ impl Editor {
     /// already). In a circle, or the whole map. One undo step. (roads gone over, junctions made)
     pub fn auto_junctions_on_map(&mut self, assets: &mut Assets, area: Option<(DVec2, f64)>) -> (usize, usize) {
         let Some(doc) = self.doc.as_ref() else { return (0, 0) };
-        self.history.begin(tr("Junctions where the roads meet", "Перекрёстки, где дороги встречаются"));
+        self.history.begin(tr("Junctions where the roads meet"));
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         for k in &keys {
             self.history.touch_tile(doc, *k);

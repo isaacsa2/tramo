@@ -209,13 +209,13 @@ impl Collab {
         self.error = None;
         let Some(doc) = ed.doc.as_mut() else { return };
         if self.internet && self.password.chars().count() < MIN_PASSWORD {
-            self.error = Some(format!("{} {MIN_PASSWORD}", tr("A host on the internet needs a password of at least", "Хосту в интернете нужен пароль не короче")));
+            self.error = Some(format!("{} {MIN_PASSWORD}", tr("A host on the internet needs a password of at least")));
             return;
         }
         // (no password only when chosen and confirmed, and never on the internet)
         let open = self.password.is_empty() && self.no_password && !self.internet;
         if self.password.is_empty() && !open {
-            self.error = Some(tr("Type a password, or choose explicitly to host without one", "Введите пароль или явно выберите открыть без пароля").into());
+            self.error = Some(tr("Type a password, or choose explicitly to host without one").into());
             return;
         }
         ed.history.commit();
@@ -227,7 +227,7 @@ impl Collab {
         let host = match Host::start(cfg, sync::all_states(doc)) {
             Ok(h) => h,
             Err(e) => {
-                self.error = Some(format!("{} {}: {e}", tr("Could not listen on port", "Не удалось открыть порт"), self.port));
+                self.error = Some(format!("{} {}: {e}", tr("Could not listen on port"), self.port));
                 return;
             }
         };
@@ -257,14 +257,14 @@ impl Collab {
                     });
                     gw = Some(g);
                 }
-                Err(e) => self.error = Some(format!("{}: {e}", tr("The way in for the tunnel could not be opened", "Не удалось открыть вход для туннеля"))),
+                Err(e) => self.error = Some(format!("{}: {e}", tr("The way in for the tunnel could not be opened"))),
             }
         }
         let sync = Sync::new(&w.states, w.ids, true, doc);
         let addrs = if self.lan { omsi_net::addrs::joinable_addresses().iter().map(|a| (format!("{}:{port}", a.ip), a.label())).collect() } else { Vec::new() };
         let hosting = Hosting { host, _gateway: gw, addrs, tunnel };
         self.phase = Phase::Live(Box::new(Live { client, sync, you: w.you, peers: w.peers, map: w.map, seen: HashMap::new(), chat: Vec::new(), presence: Default::default(), held: Default::default(), held_bytes: 0, hosting: Some(hosting), way: None, lost: None, made: Default::default(), made_all: false, written: Vec::new(), look_at: None, looking: None, missing: Vec::new(), warned: None, dir: doc.dir.clone() }));
-        ed.toast(tr("Hosting this map: others can join it now", "Карта открыта для совместной правки"));
+        ed.toast(tr("Hosting this map: others can join it now"));
     }
 
     /// Join the host at the address typed (a LAN `host:port` or a tunnel's `https://…`).
@@ -376,14 +376,14 @@ impl Collab {
         if doc.dir != l.dir {
             // another map was opened
             self.phase = Phase::Off;
-            ed.toast(tr("Multiplayer ended: another map was opened", "Совместная правка завершена: открыта другая карта"));
+            ed.toast(tr("Multiplayer ended: another map was opened"));
             return;
         }
         // (everything that came is read now, whatever the editor is doing: a reader left
         // waiting would fill the host's queue for this editor, and the host would let it go)
         let (mut gone, mut over) = (None, None);
         match l.get_back() {
-            Ok(true) => ed.toast(tr("Back in the session", "Снова в сессии")),
+            Ok(true) => ed.toast(tr("Back in the session")),
             Ok(false) => {}
             Err(why) => {
                 gone = Some(why.clone());
@@ -397,7 +397,7 @@ impl Collab {
                     log::info!("multiplayer: connection closed: {why}; trying to get back");
                     l.seen.clear();
                     l.lost = Some(Lost { since: Instant::now(), next: Instant::now(), trying: None });
-                    ed.toast(tr("The connection broke: joining again. You can go on; it is sent then.", "Связь прервалась: подключаемся снова. Можно продолжать, всё отправится потом."));
+                    ed.toast(tr("The connection broke: joining again. You can go on; it is sent then."));
                 }
                 Event::Closed(why) => gone = Some(why),
                 Event::Msg(Msg::Peers(p)) => {
@@ -405,16 +405,16 @@ impl Collab {
                     if let Some(me) = p.iter().find(|q| q.id == l.you.id) {
                         if me.role != l.you.role && l.hosting.is_none() {
                             ed.toast(match me.role {
-                                Role::Viewer => tr("The host lets you look on, not edit", "Хост разрешает вам смотреть, но не править"),
-                                _ => tr("The host lets you edit now", "Хост разрешил вам править"),
+                                Role::Viewer => tr("The host lets you look on, not edit"),
+                                _ => tr("The host lets you edit now"),
                             });
                         }
                         l.you = me.clone();
                     }
                     l.peers = p;
                 }
-                Event::Msg(Msg::Refused(Refusal::Removed)) => over = Some(tr("The host took you out of the session. The map stays open; it can be saved as a copy.", "Хост исключил вас из сессии. Карта остаётся открытой, её можно сохранить как копию.").into()),
-                Event::Msg(Msg::Refused(_)) => over = Some(tr("The host ended the session. The map stays open; it can be saved as a copy.", "Хост завершил сессию. Карта остаётся открытой, её можно сохранить как копию.").into()),
+                Event::Msg(Msg::Refused(Refusal::Removed)) => over = Some(tr("The host took you out of the session. The map stays open; it can be saved as a copy.").into()),
+                Event::Msg(Msg::Refused(_)) => over = Some(tr("The host ended the session. The map stays open; it can be saved as a copy.").into()),
                 Event::Msg(Msg::Seen { peer, presence }) => {
                     l.seen.insert(peer, (presence, Instant::now()));
                 }
@@ -430,7 +430,7 @@ impl Collab {
                     }
                     for name in l.made.kept.drain(..) {
                         log::warn!("multiplayer: {name} here is another one than in the session: left as it is");
-                        ed.toast(format!("{}: {name}", tr("You have another file of this name; yours stays", "У вас другой файл с этим именем; ваш остаётся")));
+                        ed.toast(format!("{}: {name}", tr("You have another file of this name; yours stays")));
                     }
                 }
                 Event::Msg(m) => {
@@ -451,7 +451,7 @@ impl Collab {
             l.warned = first;
             let other = first.and_then(|f| l.seen.iter().find(|(id, (p, _))| **id != l.you.id && p.selected.contains(&f))).and_then(|(id, _)| l.peers.iter().find(|p| p.id == *id));
             if let Some(p) = other {
-                ed.toast(format!("{} {}", p.name, tr("has this selected too", "тоже выбрал(а) это")));
+                ed.toast(format!("{} {}", p.name, tr("has this selected too")));
             }
         }
         let Some(doc) = ed.doc.as_mut() else { return };
@@ -526,7 +526,7 @@ impl Collab {
         if let Some(missing) = l.looking.as_ref().and_then(|r| r.try_recv().ok()) {
             l.looking = None;
             if !missing.is_empty() {
-                ed.error(format!("{} ({})", tr("Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them", "Объектов и дорог этой карты здесь нет: вы их не видите. Список в Файл > Совместная правка"), missing.len()));
+                ed.error(format!("{} ({})", tr("Objects and roads of this map are not installed here: you do not see them. File > Multiplayer lists them"), missing.len()));
             }
             l.missing = missing;
         }
@@ -536,26 +536,26 @@ impl Collab {
             match n {
                 Note::TurnedDown { tiles, why } => {
                     let what = match why {
-                        Why::Stale => tr("Somebody changed the same thing first: your edit was put back", "Кто-то раньше изменил то же самое: ваша правка отменена"),
-                        Why::TooMuch => tr("The host takes no more: the edit is too big, or the session holds as much as it may. Your edit was put back", "Хост больше не принимает: правка слишком большая или сессия заполнена. Ваша правка отменена"),
-                        Why::NotThere => tr("That lies too far from the map for this session: your edit was put back", "Это слишком далеко от карты для этой сессии: ваша правка отменена"),
-                        Why::ViewOnly => tr("The host lets you look on, not edit: your edit was put back", "Хост разрешает вам только смотреть: ваша правка отменена"),
+                        Why::Stale => tr("Somebody changed the same thing first: your edit was put back"),
+                        Why::TooMuch => tr("The host takes no more: the edit is too big, or the session holds as much as it may. Your edit was put back"),
+                        Why::NotThere => tr("That lies too far from the map for this session: your edit was put back"),
+                        Why::ViewOnly => tr("The host lets you look on, not edit: your edit was put back"),
                     };
-                    ed.error(format!("{what} ({tiles} {})", tr("tiles", "тайлов")));
+                    ed.error(format!("{what} ({tiles} {})", tr("tiles")));
                 }
                 Note::Joined { points: 0 } => {}
-                Note::Joined { points } => ed.toast(format!("{} ({points})", tr("Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in", "Где кто-то менял ту же землю, осталось его; остальная ваша правка принята"))),
-                Note::HostOnly => ed.error(tr("The timetable, the traffic and the descriptions are the host's in multiplayer: your change was put back", "Расписание, трафик и описания в совместной правке: у хоста: ваша правка отменена")),
+                Note::Joined { points } => ed.toast(format!("{} ({points})", tr("Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in"))),
+                Note::HostOnly => ed.error(tr("The timetable, the traffic and the descriptions are the host's in multiplayer: your change was put back")),
                 Note::Unreadable(p) => log::warn!("multiplayer: {p:?} could not be read, left as it was"),
-                Note::Recovered(path) => ed.toast(format!("{}: {}", tr("Your conflicting edit was kept", "Ваша конфликтующая правка сохранена"), path.display())),
+                Note::Recovered(path) => ed.toast(format!("{}: {}", tr("Your conflicting edit was kept"), path.display())),
                 Note::RecoveryFailed(error) => {
-                    ed.error(format!("{}: {error}", tr("Could not keep your conflicting edit; multiplayer stopped", "Не удалось сохранить конфликтующую правку; совместная правка остановлена")));
+                    ed.error(format!("{}: {error}", tr("Could not keep your conflicting edit; multiplayer stopped")));
                     gone = Some(error);
                 }
             }
         }
         if overflow {
-            ed.error(tr("Too much of the others' work came in while your edit was held open: multiplayer stopped. The map stays open; it can be saved as a copy.", "Пока ваша правка была открыта, пришло слишком много чужих правок: совместная правка остановлена. Карта остаётся открытой, её можно сохранить как копию."));
+            ed.error(tr("Too much of the others' work came in while your edit was held open: multiplayer stopped. The map stays open; it can be saved as a copy."));
         }
         if let Some(why) = gone {
             log::info!("multiplayer: connection closed: {why}");
@@ -564,14 +564,14 @@ impl Collab {
             if let (Some(why), false) = (over, host) {
                 ed.error(why);
             } else if !host && !overflow {
-                ed.error(tr("The connection to the host was lost. The map stays open; it can be saved as a copy.", "Связь с хостом потеряна. Карта остаётся открытой, её можно сохранить как копию."));
+                ed.error(tr("The connection to the host was lost. The map stays open; it can be saved as a copy."));
             }
         }
     }
 
     fn joined_now(&mut self, client: Client, w: Welcome, roots: Option<&Roots>) {
         let Some(roots) = roots else {
-            self.error = Some(tr("No OMSI 2 installation: the map has nowhere to go", "Нет установки OMSI 2: карте некуда сохраниться").into());
+            self.error = Some(tr("No OMSI 2 installation: the map has nowhere to go").into());
             self.phase = Phase::Off;
             return;
         };
@@ -619,7 +619,7 @@ impl Live {
         let (Some(lost), Some(way)) = (&mut self.lost, &self.way) else { return Ok(false) };
         let Some(rx) = &lost.trying else {
             if lost.since.elapsed() > TRY_FOR {
-                return Err(tr("The connection to the host was lost. The map stays open; it can be saved as a copy.", "Связь с хостом потеряна. Карта остаётся открытой, её можно сохранить как копию.").into());
+                return Err(tr("The connection to the host was lost. The map stays open; it can be saved as a copy.").into());
             }
             if Instant::now() >= lost.next {
                 let (tx, rx) = mpsc::channel();
@@ -641,7 +641,7 @@ impl Live {
                 self.lost = None;
                 Ok(true)
             }
-            Ok(Err(e @ JoinError::Refused(_))) if !matches!(e, JoinError::Refused(Refusal::Full)) => Err(format!("{}: {}", tr("The connection to the host was lost", "Связь с хостом потеряна"), join_error(&e))),
+            Ok(Err(e @ JoinError::Refused(_))) if !matches!(e, JoinError::Refused(Refusal::Full)) => Err(format!("{}: {}", tr("The connection to the host was lost"), join_error(&e))),
             Ok(Err(_)) | Err(mpsc::TryRecvError::Disconnected) => {
                 lost.trying = None;
                 lost.next = Instant::now() + TRY_EVERY;
@@ -654,7 +654,7 @@ impl Live {
 /// The map a host sent, as a document: in its own folder beside the guest's maps
 /// (`<folder>_multiplayer`), never over a map of the same name the guest has.
 fn guest_doc(roots: &Roots, w: &Welcome) -> Result<Document, String> {
-    let global = w.states.iter().find(|s| s.part == Part::Global).and_then(|s| s.data.as_deref()).ok_or_else(|| tr("The host sent no map", "Хост не прислал карту").to_string())?;
+    let global = w.states.iter().find(|s| s.part == Part::Global).and_then(|s| s.data.as_deref()).ok_or_else(|| tr("The host sent no map").to_string())?;
     let base: String = w.map.folder.chars().filter(|c| c.is_alphanumeric() || " _-".contains(*c)).take(60).collect::<String>().trim().to_string();
     let base = if base.is_empty() { "Map".to_string() } else { base };
     let maps = roots.content.join("maps");
@@ -663,7 +663,7 @@ fn guest_doc(roots: &Roots, w: &Welcome) -> Result<Document, String> {
     doc.dir = dir.clone();
     doc.global.path = dir.join("global.cfg");
     if !codec::apply_global(&mut doc, global) {
-        return Err(tr("The host's map could not be read", "Не удалось прочитать карту хоста").into());
+        return Err(tr("The host's map could not be read").into());
     }
     omsi_map::configure_grid(&doc.global);
     for s in &w.states {
@@ -715,14 +715,14 @@ fn keep_selection(ed: &mut Editor) {
 
 pub fn join_error(e: &JoinError) -> String {
     match e {
-        JoinError::Io(e) => format!("{}: {e}", tr("No connection", "Нет связи")),
-        JoinError::NotAHost => tr("That address is not an Tramo host", "По этому адресу нет хоста Tramo").into(),
-        JoinError::Refused(Refusal::Password) => tr("Wrong password", "Неверный пароль").into(),
-        JoinError::Refused(Refusal::Full) => tr("The session is full", "Сессия заполнена").into(),
-        JoinError::Refused(Refusal::Removed) => tr("The host took you out of this session", "Хост исключил вас из этой сессии").into(),
-        JoinError::Refused(Refusal::Ended) => tr("That session is over", "Эта сессия завершена").into(),
-        JoinError::Refused(Refusal::Name) => tr("Type a name (up to 32 letters)", "Введите имя (до 32 букв)").into(),
-        JoinError::Refused(Refusal::Protocol(v)) => format!("{} ({v})", tr("The host has another version of Tramo", "У хоста другая версия Tramo")),
+        JoinError::Io(e) => format!("{}: {e}", tr("No connection")),
+        JoinError::NotAHost => tr("That address is not an Tramo host").into(),
+        JoinError::Refused(Refusal::Password) => tr("Wrong password").into(),
+        JoinError::Refused(Refusal::Full) => tr("The session is full").into(),
+        JoinError::Refused(Refusal::Removed) => tr("The host took you out of this session").into(),
+        JoinError::Refused(Refusal::Ended) => tr("That session is over").into(),
+        JoinError::Refused(Refusal::Name) => tr("Type a name (up to 32 letters)").into(),
+        JoinError::Refused(Refusal::Protocol(v)) => format!("{} ({v})", tr("The host has another version of Tramo")),
     }
 }
 

@@ -38,7 +38,7 @@ fn srgb(c: f32) -> f32 {
 }
 
 pub fn load(path: &Path, progress: &Progress) -> anyhow::Result<Scene> {
-    progress.set(tr("Reading the model", "Чтение модели"), 0.05);
+    progress.set(tr("Reading the model"), 0.05);
     let gltf::Gltf { document: doc, blob } = gltf::Gltf::open(path)?;
     let dir = path.parent().unwrap_or(Path::new("."));
     let buffers = gltf::import_buffers(&doc, Some(dir), blob)?;
@@ -46,7 +46,7 @@ pub fn load(path: &Path, progress: &Progress) -> anyhow::Result<Scene> {
     scene.metres_per_unit = Some(1.0);
     let file_stem = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "model".into());
     // the pictures, each read once
-    progress.set(tr("Reading the textures", "Чтение текстур"), 0.2);
+    progress.set(tr("Reading the textures"), 0.2);
     let mut images: Vec<Option<Texture>> = Vec::new();
     for (i, img) in doc.images().enumerate() {
         let (bytes, file): (Option<Vec<u8>>, Option<std::path::PathBuf>) = match img.source() {
@@ -60,7 +60,7 @@ pub fn load(path: &Path, progress: &Progress) -> anyhow::Result<Scene> {
         let stem = img.name().map(str::to_string).or_else(|| file.as_ref().and_then(|f| f.file_stem()).map(|s| s.to_string_lossy().to_string())).unwrap_or_else(|| format!("{file_stem}_{i}"));
         let t = crate::models::picture(bytes.as_deref(), file.as_deref()).map(|img| Texture::new(file.clone(), &stem, img));
         if t.is_none() {
-            scene.warnings.push(format!("{} {stem}", tr("The texture cannot be read:", "Текстура не читается:")));
+            scene.warnings.push(format!("{} {stem}", tr("The texture cannot be read:")));
         }
         images.push(t);
     }
@@ -117,13 +117,13 @@ pub fn load(path: &Path, progress: &Progress) -> anyhow::Result<Scene> {
     // (primitives with no material)
     let default_mat = scene.mats.len() as u32;
     let mut used_default = false;
-    let root = doc.default_scene().or_else(|| doc.scenes().next()).ok_or_else(|| anyhow::anyhow!("{}", tr("The file has no scene", "В файле нет сцены")))?;
+    let root = doc.default_scene().or_else(|| doc.scenes().next()).ok_or_else(|| anyhow::anyhow!("{}", tr("The file has no scene")))?;
     let mut stack: Vec<(gltf::Node, Mat4)> = root.nodes().map(|n| (n, Mat4::IDENTITY)).collect();
     let nodes = doc.nodes().len().max(1);
     let mut done = 0;
     while let Some((node, parent)) = stack.pop() {
         done += 1;
-        progress.set(tr("Reading the model", "Чтение модели"), 0.3 + 0.6 * done as f32 / nodes as f32);
+        progress.set(tr("Reading the model"), 0.3 + 0.6 * done as f32 / nodes as f32);
         let world = parent * Mat4::from_cols_array_2d(&node.transform().matrix());
         if let Some(mesh) = node.mesh() {
             let mut p = Piece { name: node.name().or_else(|| mesh.name()).unwrap_or("part").to_string(), transform: world, ..Default::default() };
@@ -196,10 +196,10 @@ pub fn load(path: &Path, progress: &Progress) -> anyhow::Result<Scene> {
         scene.mats.push(Mat::default());
     }
     if scene.pieces.is_empty() {
-        anyhow::bail!("{}", tr("The file has no meshes", "В файле нет мешей"));
+        anyhow::bail!("{}", tr("The file has no meshes"));
     }
     if doc.skins().next().is_some() || doc.animations().next().is_some() {
-        scene.warnings.push(tr("Its animation and skinning are left out: it comes in as it stands", "Анимация и скиннинг пропущены: модель импортируется в исходной позе").to_string());
+        scene.warnings.push(tr("Its animation and skinning are left out: it comes in as it stands").to_string());
     }
     Ok(scene)
 }

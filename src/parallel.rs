@@ -14,7 +14,7 @@ use crate::i18n::tr;
 /// runs; a chain keeps one side however its splines are turned. Their keys and IDCodes.
 pub fn copy(doc: &mut Document, splines: &[(TileKey, i64)], d: f64) -> Result<Vec<(TileKey, i64)>, &'static str> {
     if d.abs() < 0.01 {
-        return Err(tr("Give a distance", "Укажите расстояние"));
+        return Err(tr("Give a distance"));
     }
     let wanted: HashMap<i64, TileKey> = splines.iter().map(|(k, id)| (*id, *k)).collect();
     // each spline's side, walked along the links: a neighbour running back has its right on
@@ -56,13 +56,13 @@ pub fn copy(doc: &mut Document, splines: &[(TileKey, i64)], d: f64) -> Result<Ve
             // (the centre lies on the side the arc turns to: right for a positive radius)
             let r = s.radius - off;
             if r == 0.0 || r.signum() != s.radius.signum() {
-                return Err(tr("The bend is too tight for that distance on its inner side", "Поворот слишком крутой для такого расстояния с внутренней стороны"));
+                return Err(tr("The bend is too tight for that distance on its inner side"));
             }
             (r, s.length * r / s.radius)
         };
         let nk = tile_of(start);
         if !doc.tiles.contains_key(&nk) {
-            return Err(tr("The copy leaves the map: add tiles there first", "Копия выходит за карту: сначала добавьте тайлы"));
+            return Err(tr("The copy leaves the map: add tiles there first"));
         }
         let no = tile_origin(nk);
         let scale = s.length / length.max(0.01);

@@ -11,7 +11,7 @@ use egui::{Color32, RichText, Vec2};
 use serde::{Deserialize, Serialize};
 
 use crate::editor::Editor;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::retexture::{self, Picture, TexEdit};
 use crate::theme::pal;
@@ -154,7 +154,7 @@ impl RetextureWindow {
     }
 
     fn look_name(&self) -> String {
-        if self.is_variant() { self.rel.split('\\').rev().nth(1).unwrap_or("").to_string() } else { tr("Original", "Оригинал").to_string() }
+        if self.is_variant() { self.rel.split('\\').rev().nth(1).unwrap_or("").to_string() } else { tr("Original").to_string() }
     }
 
     pub fn window(&mut self, ctx: &egui::Context, ed: &Editor, actions: &mut Vec<Action>) {
@@ -164,7 +164,7 @@ impl RetextureWindow {
         // (a picture dropped onto the window goes into the texture chosen)
         let dropped: Vec<PathBuf> = std::mem::take(&mut self.dropped);
         let mut open = self.open;
-        let title = icons::labelled(Icon::Texture, tr("Textures", "Текстуры"));
+        let title = icons::labelled(Icon::Texture, tr("Textures"));
         egui::Window::new(title).id(egui::Id::new("retexture window")).open(&mut open).resizable(true).default_width(620.0).show(ctx, |ui| {
             let sel_files = selected_files(ed);
             let n_sel = sel_files.len();
@@ -172,15 +172,15 @@ impl RetextureWindow {
             let name = self.base_rel.rsplit('\\').next().unwrap_or("").to_string();
             ui.horizontal(|ui| {
                 ui.label(RichText::new(&name).strong().color(pal().text_strong));
-                ui.label(RichText::new(format!("·  {} {}", tr("look:", "образ:"), self.look_name())).color(pal().accent));
+                ui.label(RichText::new(format!("·  {} {}", tr("look:"), self.look_name())).color(pal().accent));
             });
             // the looks: a click puts one on
-            ui.label(RichText::new(tr("Looks — click one to put it on", "Образы — щёлкните, чтобы надеть")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("Looks — click one to put it on")).small().color(pal().text_dim));
             let mut put: Option<String> = None;
             egui::ScrollArea::horizontal().id_salt("looks").max_height(THUMB + 34.0).show(ui, |ui| {
                 ui.horizontal(|ui| {
                     let base_first = self.rows.first().map(|r| r.original.clone());
-                    if self.look_tile(ui, ctx, tr("Original", "Оригинал"), base_first.as_deref(), !self.is_variant()).clicked() {
+                    if self.look_tile(ui, ctx, tr("Original"), base_first.as_deref(), !self.is_variant()).clicked() {
                         put = Some(self.base_rel.clone());
                     }
                     for (vname, sco) in self.looks.clone() {
@@ -193,17 +193,17 @@ impl RetextureWindow {
                 });
             });
             ui.horizontal(|ui| {
-                ui.label(RichText::new(tr("Put on:", "Надеть на:")).small());
-                if ui.radio(!self.all_of_kind, format!("{} ({n_sel})", tr("the selected", "выделенные"))).clicked() {
+                ui.label(RichText::new(tr("Put on:")).small());
+                if ui.radio(!self.all_of_kind, format!("{} ({n_sel})", tr("the selected"))).clicked() {
                     self.all_of_kind = false;
                 }
-                if ui.radio(self.all_of_kind, format!("{} ({n_kind})", tr("all of this kind on the map", "все такие на карте"))).on_hover_text(tr("Every object on the map of the same file as the selected ones", "Все объекты на карте того же файла, что и выделенные")).clicked() {
+                if ui.radio(self.all_of_kind, format!("{} ({n_kind})", tr("all of this kind on the map"))).on_hover_text(tr("Every object on the map of the same file as the selected ones")).clicked() {
                     self.all_of_kind = true;
                 }
             });
             if let Some(rel) = put {
                 if n_sel == 0 {
-                    self.error = Some(tr("Select the objects to put the look on first", "Сначала выделите объекты, на которые надеть образ").into());
+                    self.error = Some(tr("Select the objects to put the look on first").into());
                 } else {
                     actions.push(Action::PutLook { rel: rel.clone(), all: self.all_of_kind });
                     actions.push(Action::Retexture(Some(rel)));
@@ -211,7 +211,7 @@ impl RetextureWindow {
             }
             ui.separator();
             if self.rows.is_empty() {
-                ui.label(tr("This object has no textures to change.", "У этого объекта нет текстур, которые можно поменять."));
+                ui.label(tr("This object has no textures to change."));
                 return;
             }
             // the pictures: chosen on the left, changed on the right
@@ -324,7 +324,7 @@ impl RetextureWindow {
         }
         let r = &mut self.rows[i];
         ui.horizontal(|ui| {
-            for (t, label) in [(&r.before, tr("Before", "До")), (&r.shown, tr("After", "После"))] {
+            for (t, label) in [(&r.before, tr("Before")), (&r.shown, tr("After"))] {
                 ui.vertical(|ui| {
                     if let Some(t) = t {
                         let s = t.size_vec2();
@@ -338,42 +338,42 @@ impl RetextureWindow {
         let before = r.edit.clone();
         let mut pick = false;
         ui.horizontal(|ui| {
-            if ui.button(icons::labelled(Icon::Open, tr("Another picture…", "Другая картинка…"))).on_hover_text(tr("Put a picture of your own in its place (or drop one onto this window): it is made the original's size", "Поставить свою картинку вместо этой (или перетащите файл на это окно): она подгоняется под размер оригинала")).clicked() {
+            if ui.button(icons::labelled(Icon::Open, tr("Another picture…"))).on_hover_text(tr("Put a picture of your own in its place (or drop one onto this window): it is made the original's size")).clicked() {
                 pick = true;
             }
-            if r.edit.replace.is_some() && ui.small_button(icons::labelled(Icon::Close, tr("Own picture off", "Убрать свою"))).clicked() {
+            if r.edit.replace.is_some() && ui.small_button(icons::labelled(Icon::Close, tr("Own picture off"))).clicked() {
                 r.edit.replace = None;
                 r.other_small = None;
             }
         });
         egui::Grid::new("retex sliders").num_columns(2).spacing(Vec2::new(8.0, 4.0)).show(ui, |ui| {
             let e = &mut r.edit;
-            ui.label(tr("Hue", "Оттенок"));
+            ui.label(tr("Hue"));
             ui.add(egui::Slider::new(&mut e.hue, -180.0..=180.0).suffix("°"));
             ui.end_row();
-            ui.label(tr("Saturation", "Насыщенность"));
+            ui.label(tr("Saturation"));
             ui.add(egui::Slider::new(&mut e.saturation, 0.0..=2.0).custom_formatter(|v, _| format!("{:.0} %", v * 100.0)));
             ui.end_row();
-            ui.label(tr("Brightness", "Яркость"));
+            ui.label(tr("Brightness"));
             ui.add(egui::Slider::new(&mut e.brightness, -1.0..=1.0));
             ui.end_row();
-            ui.label(tr("Contrast", "Контраст"));
+            ui.label(tr("Contrast"));
             ui.add(egui::Slider::new(&mut e.contrast, 0.0..=2.0).custom_formatter(|v, _| format!("{:.0} %", v * 100.0)));
             ui.end_row();
-            ui.label(tr("Colour", "Цвет")).on_hover_text(tr("Laid over the picture, its light and dark kept: a white sign takes the colour, its black letters stay black", "Накладывается на картинку с сохранением светлого и тёмного: белая табличка окрашивается, чёрные буквы остаются чёрными"));
+            ui.label(tr("Colour")).on_hover_text(tr("Laid over the picture, its light and dark kept: a white sign takes the colour, its black letters stay black"));
             ui.horizontal(|ui| {
                 ui.color_edit_button_srgb(&mut e.tint);
                 ui.add(egui::Slider::new(&mut e.tint_amount, 0.0..=1.0).custom_formatter(|v, _| format!("{:.0} %", v * 100.0)));
             });
             ui.end_row();
-            ui.label(tr("Mirror", "Отразить"));
+            ui.label(trc("verb", "Mirror"));
             ui.horizontal(|ui| {
-                ui.toggle_value(&mut e.flip_x, icons::labelled(Icon::Flip, tr("left–right", "слева-направо")));
-                ui.toggle_value(&mut e.flip_y, icons::labelled(Icon::SwapVert, tr("up–down", "сверху-вниз")));
+                ui.toggle_value(&mut e.flip_x, icons::labelled(Icon::Flip, tr("left–right")));
+                ui.toggle_value(&mut e.flip_y, icons::labelled(Icon::SwapVert, tr("up–down")));
             });
             ui.end_row();
         });
-        if ui.small_button(icons::labelled(Icon::Restart, tr("As the original", "Как в оригинале"))).clicked() {
+        if ui.small_button(icons::labelled(Icon::Restart, tr("As the original"))).clicked() {
             r.edit = TexEdit::default();
             r.other_small = None;
         }
@@ -381,7 +381,7 @@ impl RetextureWindow {
             r.dirty = true;
         }
         if pick {
-            if let Some(f) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file() {
+            if let Some(f) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file() {
                 self.put_picture(i, f);
             }
         }
@@ -399,18 +399,18 @@ impl RetextureWindow {
     fn saving(&mut self, ui: &mut egui::Ui, n_sel: usize, actions: &mut Vec<Action>) {
         let changed = self.rows.iter().any(|r| r.dirty);
         ui.horizontal(|ui| {
-            ui.label(tr("New look:", "Новый образ:"));
+            ui.label(tr("New look:"));
             ui.add(egui::TextEdit::singleline(&mut self.new_name).desired_width(140.0));
-            let tip = tr("The pictures as changed here saved as a look of their own (the original is not touched) and put on the objects chosen above", "Картинки с этими изменениями сохраняются отдельным образом (оригинал не трогается) и надеваются на выбранные выше объекты");
-            if ui.add_enabled(self.rows.iter().any(|r| !r.edit.is_identity()), egui::Button::new(icons::labelled(Icon::AddBox, tr("Save as new look", "Сохранить как новый образ")))).on_hover_text(tip).clicked() {
+            let tip = tr("The pictures as changed here saved as a look of their own (the original is not touched) and put on the objects chosen above");
+            if ui.add_enabled(self.rows.iter().any(|r| !r.edit.is_identity()), egui::Button::new(icons::labelled(Icon::AddBox, tr("Save as new look")))).on_hover_text(tip).clicked() {
                 let name = retexture::clean_name(&self.new_name);
                 if self.looks.iter().any(|(n, _)| n.eq_ignore_ascii_case(&name)) {
-                    self.error = Some(tr("A look of that name is there already", "Образ с таким именем уже есть").into());
+                    self.error = Some(tr("A look of that name is there already").into());
                 } else {
                     match self.write(&name) {
                         Ok(files) => {
                             let rel = retexture::variant_rel(&self.base_rel, &name);
-                            actions.push(Action::LookWritten { rel: rel.clone(), files, toast: format!("{} «{name}»", tr("Look saved:", "Образ сохранён:")) });
+                            actions.push(Action::LookWritten { rel: rel.clone(), files, toast: format!("{} «{name}»", tr("Look saved:")) });
                             if n_sel > 0 {
                                 actions.push(Action::PutLook { rel: rel.clone(), all: self.all_of_kind });
                             }
@@ -424,11 +424,11 @@ impl RetextureWindow {
         if self.is_variant() {
             let name = self.look_name();
             ui.horizontal(|ui| {
-                let tip = tr("Every object wearing this look changes with it", "Меняются все объекты с этим образом");
-                if ui.add_enabled(changed, egui::Button::new(icons::labelled(Icon::Save, &format!("{} «{name}»", tr("Save into", "Сохранить в"))))).on_hover_text(tip).clicked() {
+                let tip = tr("Every object wearing this look changes with it");
+                if ui.add_enabled(changed, egui::Button::new(icons::labelled(Icon::Save, &format!("{} «{name}»", tr("Save into"))))).on_hover_text(tip).clicked() {
                     match self.write(&name) {
                         Ok(files) => {
-                            actions.push(Action::LookWritten { rel: self.rel.clone(), files, toast: format!("{} «{name}»", tr("Look saved:", "Образ сохранён:")) });
+                            actions.push(Action::LookWritten { rel: self.rel.clone(), files, toast: format!("{} «{name}»", tr("Look saved:")) });
                             for r in &mut self.rows {
                                 r.dirty = false;
                             }
@@ -437,23 +437,23 @@ impl RetextureWindow {
                     }
                 }
                 if !self.confirm_delete {
-                    if ui.button(icons::labelled(Icon::Delete, tr("Delete look", "Удалить образ"))).on_hover_text(tr("The objects wearing it go back to the original", "Объекты с ним возвращаются к оригиналу")).clicked() {
+                    if ui.button(icons::labelled(Icon::Delete, tr("Delete look"))).on_hover_text(tr("The objects wearing it go back to the original")).clicked() {
                         self.confirm_delete = true;
                     }
                 } else {
-                    ui.label(RichText::new(tr("Delete its files?", "Удалить его файлы?")).color(pal().warn));
-                    if ui.button(tr("Delete", "Удалить")).clicked() {
+                    ui.label(RichText::new(tr("Delete its files?")).color(pal().warn));
+                    if ui.button(tr("Delete")).clicked() {
                         actions.push(Action::DeleteLook { rel: self.rel.clone(), base_rel: self.base_rel.clone() });
                         actions.push(Action::Retexture(Some(self.base_rel.clone())));
                         self.confirm_delete = false;
                     }
-                    if ui.button(tr("Cancel", "Отмена")).clicked() {
+                    if ui.button(tr("Cancel")).clicked() {
                         self.confirm_delete = false;
                     }
                 }
             });
         } else if changed {
-            ui.label(RichText::new(tr("The original stays as it is: changes are saved as a look of its own.", "Оригинал остаётся как есть: изменения сохраняются отдельным образом.")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("The original stays as it is: changes are saved as a look of its own.")).small().color(pal().text_dim));
         }
     }
 

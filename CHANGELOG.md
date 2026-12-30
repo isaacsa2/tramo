@@ -5,6 +5,24 @@ Releases are tagged `v<version>`; the downloads are on the
 version from this file. Up to 0.3.15 the program was
 [openMapper](https://github.com/turbo-devv/openMapper), and those notes are its own.
 
+## Unreleased
+
+### Changed
+- **Translations are gettext `.po` files** (`locales/`), which Poedit, Weblate and Crowdin read. The
+  code has only the English; Brazilian Portuguese, English and Russian are the standard languages,
+  always complete and first in the menu. The other twenty-five stay. See docs/TRANSLATING.md.
+- About a hundred words that mean two things (Copy, Light, Stop, Turn) now have a Portuguese translation for
+  each meaning.
+- The command search finds a command by its Portuguese name too, in any interface language.
+- The program keeps its translations packed.
+
+### Added
+- `TRAMO_LOCALES=<folder>` shows a translator's own files without building the program.
+
+### Fixed
+- Eleven long hints had no translation in any language but Russian, unnoticed by the check.
+  Portuguese has them now.
+
 ## 0.5.0 - 2026-12-30
 
 ### Added

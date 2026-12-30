@@ -20,7 +20,7 @@ use crate::geo::job::{self, Job, Msg};
 use crate::geo::own::{self, Fit, Picture};
 use crate::geo::sources::{self, GeoPrefs, Kind, Source};
 use crate::geo::{self as g, Anchor, GeoFile, Georef};
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::install::Prefs;
 use crate::render::imagery::{Imagery, Mips};
@@ -66,12 +66,12 @@ pub enum Request {
 /// View menu: the overlay on or off, and how opaque it is.
 pub fn view_menu(ui: &mut egui::Ui, b: &mut Bridge) {
     let mut on = b.overlay;
-    if crate::ui::check(ui, &mut on, icons::labelled(Icon::Satellite, tr("Satellite overlay", "Спутниковая подложка"))).changed() {
+    if crate::ui::check(ui, &mut on, icons::labelled(Icon::Satellite, tr("Satellite overlay"))).changed() {
         b.requests.push(Request::Overlay(on));
     }
     if on {
         let mut op = b.opacity;
-        if ui.add(egui::Slider::new(&mut op, 0.0..=1.0).text(tr("opacity", "непрозрачность"))).changed() {
+        if ui.add(egui::Slider::new(&mut op, 0.0..=1.0).text(tr("opacity"))).changed() {
             b.requests.push(Request::OverlayOpacity(op));
         }
     }
@@ -80,33 +80,33 @@ pub fn view_menu(ui: &mut egui::Ui, b: &mut Bridge) {
 /// The Tiles tool's panel: the overlay of the tile clicked last.
 pub fn tiles_panel(ui: &mut egui::Ui, b: &mut Bridge) {
     ui.add_space(10.0);
-    ui.label(RichText::new(tr("Satellite and own pictures", "Спутник и свои картинки")).strong());
+    ui.label(RichText::new(tr("Satellite and own pictures")).strong());
     let Some(t) = &b.tile else {
-        ui.label(RichText::new(tr("Click a tile to see its overlay here.", "Кликните тайл, чтобы увидеть здесь его подложку.")).color(pal().text_dim));
+        ui.label(RichText::new(tr("Click a tile to see its overlay here.")).color(pal().text_dim));
         osm_map_row(ui, b, None);
-        if ui.button(icons::labelled(Icon::Satellite, tr("Real place: satellite, terrain, OSM…", "Реальное место: спутник, рельеф, OSM…"))).clicked() {
+        if ui.button(icons::labelled(Icon::Satellite, tr("Real place: satellite, terrain, OSM…"))).clicked() {
             b.requests.push(Request::Open);
         }
         return;
     };
     let k = t.key;
-    ui.label(format!("{} {}, {}: {}", tr("Tile", "Тайл"), k.0, k.1, t.what));
+    ui.label(format!("{} {}, {}: {}", tr("Tile"), k.0, k.1, t.what));
     let mut vis = t.visible;
-    if crate::ui::check(ui, &mut vis, tr("Show the overlay", "Показывать подложку")).changed() {
+    if crate::ui::check(ui, &mut vis, tr("Show the overlay")).changed() {
         b.requests.push(Request::Visible(k, vis));
     }
     let mut op = t.opacity;
-    if ui.add(egui::Slider::new(&mut op, 0.0..=1.0).text(tr("opacity", "непрозрачность"))).changed() {
+    if ui.add(egui::Slider::new(&mut op, 0.0..=1.0).text(tr("opacity"))).changed() {
         b.requests.push(Request::Opacity(k, op));
     }
     ui.horizontal_wrapped(|ui| {
-        if ui.add_enabled(t.placed, egui::Button::new(icons::labelled(Icon::Import, tr("Load satellite imagery", "Загрузить спутник")))).on_disabled_hover_text(tr("Place the map on the Earth first (Real place: satellite, terrain, OSM…)", "Сначала разместите карту на Земле (Реальное место…)")).clicked() {
+        if ui.add_enabled(t.placed, egui::Button::new(icons::labelled(Icon::Import, tr("Load satellite imagery")))).on_disabled_hover_text(tr("Place the map on the Earth first (Real place: satellite, terrain, OSM…)")).clicked() {
             b.requests.push(Request::LoadImagery(k));
         }
-        if ui.button(icons::labelled(Icon::Image, tr("Load image file…", "Загрузить картинку…"))).on_hover_text(tr("Your own picture for this tile (a scan, a screenshot): or drop it on the window", "Своя картинка для этого тайла (скан, скриншот): или перетащите её в окно")).clicked() {
+        if ui.button(icons::labelled(Icon::Image, tr("Load image file…"))).on_hover_text(tr("Your own picture for this tile (a scan, a screenshot): or drop it on the window")).clicked() {
             b.requests.push(Request::OwnPicture(k));
         }
-        if ui.button(icons::labelled(Icon::Satellite, tr("Real place: satellite, terrain, OSM…", "Реальное место: спутник, рельеф, OSM…"))).clicked() {
+        if ui.button(icons::labelled(Icon::Satellite, tr("Real place: satellite, terrain, OSM…"))).clicked() {
             b.requests.push(Request::Open);
         }
     });
@@ -118,10 +118,10 @@ pub fn tiles_panel(ui: &mut egui::Ui, b: &mut Bridge) {
 fn osm_map_row(ui: &mut egui::Ui, b: &mut Bridge, tile: Option<TileKey>) {
     ui.add_space(4.0);
     ui.horizontal_wrapped(|ui| {
-        let label = if tile.is_some() { tr("Load the OpenStreetMap map", "Загрузить карту OpenStreetMap") } else { tr("OpenStreetMap map for all tiles", "Карта OpenStreetMap для всех тайлов") };
+        let label = if tile.is_some() { tr("Load the OpenStreetMap map") } else { tr("OpenStreetMap map for all tiles") };
         let r = ui.add_enabled(b.placed, egui::Button::new(icons::labelled(Icon::Map, label)));
-        let r = r.on_hover_text(tr("The map as openstreetmap.org draws it (streets with their names, houses, water, green, stop signs), drawn sharp from OpenStreetMap data and laid on the tile in place of a satellite picture: to build roads and houses over by eye. Nothing is generated from it.", "Карта как на openstreetmap.org (улицы с названиями, дома, вода, зелень, значки остановок) рисуется чётко из данных OpenStreetMap и кладётся на тайл вместо спутника: чтобы строить дороги и дома поверх. Ничего не генерируется."));
-        let r = r.on_disabled_hover_text(tr("Place the map on the Earth first (Real place: satellite, terrain, OSM…)", "Сначала разместите карту на Земле (Реальное место…)"));
+        let r = r.on_hover_text(tr("The map as openstreetmap.org draws it (streets with their names, houses, water, green, stop signs), drawn sharp from OpenStreetMap data and laid on the tile in place of a satellite picture: to build roads and houses over by eye. Nothing is generated from it."));
+        let r = r.on_disabled_hover_text(tr("Place the map on the Earth first (Real place: satellite, terrain, OSM…)"));
         if r.clicked() {
             b.requests.push(Request::LoadOsmMap(tile));
         }
@@ -690,15 +690,15 @@ impl GeoUi {
     fn what(&self, k: TileKey) -> String {
         let t = self.file.tile(k);
         if t.own.is_some() {
-            return tr("own picture", "своя картинка").into();
+            return tr("own picture").into();
         }
         match (&t.imagery, self.georef()) {
             // (a photo of OMSI's is of this tile by its name: it holds wherever the map lies)
             (Some(m), _) if m.source == g::aerial::SOURCE => m.source.clone(),
-            (Some(m), Some(geo)) if m.stamp != geo.stamp() => format!("{} z{} ({})", m.source, m.zoom, tr("for an earlier placement", "для прежнего размещения")),
-            (Some(m), _) if !m.kept => format!("Google z{} ({})", m.zoom, tr("not kept with the map", "не хранится с картой")),
-            (Some(m), _) => format!("{} z{}{}", m.source, m.zoom, if m.coarser { tr(", partly coarser", ", местами грубее") } else { "" }),
-            (None, _) => tr("nothing", "ничего").into(),
+            (Some(m), Some(geo)) if m.stamp != geo.stamp() => format!("{} z{} ({})", m.source, m.zoom, tr("for an earlier placement")),
+            (Some(m), _) if !m.kept => format!("Google z{} ({})", m.zoom, tr("not kept with the map")),
+            (Some(m), _) => format!("{} z{}{}", m.source, m.zoom, if m.coarser { tr(", partly coarser") } else { "" }),
+            (None, _) => tr("nothing").into(),
         }
     }
 
@@ -802,7 +802,7 @@ impl GeoUi {
     /// `from`: this source at this zoom (else the chosen or the sharpest one).
     fn load_with(&mut self, ed: &mut Editor, prefs: &GeoPrefs, keys: Vec<TileKey>, imagery: bool, from: Option<(Source, u8)>, terrain: bool) {
         let (Some(geo), Some(doc), Some(dir)) = (self.georef(), ed.doc.as_ref(), self.dir.clone()) else {
-            self.status = Some((tr("Place the map on the Earth first.", "Сначала разместите карту на Земле.").into(), true));
+            self.status = Some((tr("Place the map on the Earth first.").into(), true));
             return;
         };
         if self.job.is_some() {
@@ -887,7 +887,7 @@ impl GeoUi {
                     self.save_at = Some(Instant::now());
                 }
                 Msg::Zoom(z, mpp) => self.detail = Some((z, mpp)),
-                Msg::Error(k, e) => self.errors.push(format!("{} {}, {}: {e}", tr("Tile", "Тайл"), k.0, k.1)),
+                Msg::Error(k, e) => self.errors.push(format!("{} {}, {}: {e}", tr("Tile"), k.0, k.1)),
                 Msg::Done(e) => end = Some(e),
                 _ => {}
             }
@@ -897,7 +897,7 @@ impl GeoUi {
         let n = j.done.load(Ordering::Relaxed);
         if mine && !self.heights.is_empty() {
             if let Some(doc) = ed.doc.as_mut() {
-                ed.history.begin(tr("Load terrain heights", "Загрузка высот рельефа"));
+                ed.history.begin(tr("Load terrain heights"));
                 let batch: BTreeSet<TileKey> = self.heights.iter().map(|h| h.0).collect();
                 for (k, h) in std::mem::take(&mut self.heights) {
                     let Some(t) = doc.tiles.get(&k) else { continue };
@@ -921,8 +921,8 @@ impl GeoUi {
             }
         }
         self.status = Some(match e {
-            None if self.errors.is_empty() => (format!("{} {n} {}", tr("Done:", "Готово:"), tr("tiles", "тайлов")), false),
-            None => (format!("{} {n}, {} {}", tr("Done:", "Готово:"), self.errors.len(), tr("with problems", "с ошибками")), true),
+            None if self.errors.is_empty() => (format!("{} {n} {}", tr("Done:"), tr("tiles")), false),
+            None => (format!("{} {n}, {} {}", tr("Done:"), self.errors.len(), tr("with problems")), true),
             Some(e) => (e, true),
         });
     }
@@ -953,40 +953,34 @@ impl GeoUi {
         if self.dir.is_none() {
             return;
         }
-        crate::ui::section(ui, Icon::Image, tr("OMSI's aerial photos", "Аэроснимки OMSI"));
+        crate::ui::section(ui, Icon::Image, tr("OMSI's aerial photos"));
         // (copying now: how far it is, and nothing else to press)
         if let Some(job) = &self.aerial_job {
             let at = job.at.load(Ordering::Relaxed);
-            ui.label(RichText::new(format!("{} {at} / {}", tr("Copying the photos", "Копирование снимков"), job.total)).small().color(pal().text_dim));
+            ui.label(RichText::new(format!("{} {at} / {}", tr("Copying the photos"), job.total)).small().color(pal().text_dim));
             return;
         }
         match self.aerial.clone() {
             Some((folder, n)) => {
                 ui.label(
-                    RichText::new(tr(
-                        "One photo a tile, as OMSI's editor lays them on the ground: they are copied into the map and used as they are.",
-                        "По одному снимку на тайл, как их кладёт на землю редактор OMSI: копируются в карту и используются как есть.",
-                    ))
+                    RichText::new(tr("One photo a tile, as OMSI's editor lays them on the ground: they are copied into the map and used as they are."))
                     .small()
                     .color(pal().text_dim),
                 );
                 ui.label(RichText::new(folder.display().to_string()).small().color(pal().text_dim));
-                let label = format!("{} ({n})", tr("Import them", "Импортировать"));
+                let label = format!("{} ({n})", tr("Import them"));
                 if ui.button(icons::labelled(Icon::Import, &label)).clicked() {
                     self.import_aerial(ed, &folder);
                 }
             }
             None => {
                 ui.label(
-                    RichText::new(tr(
-                        "This map has none beside it: OMSI keeps them in maps/aerials/<the map's folder>.",
-                        "У этой карты их нет рядом: OMSI хранит их в maps/aerials/<папка карты>.",
-                    ))
+                    RichText::new(tr("This map has none beside it: OMSI keeps them in maps/aerials/<the map's folder>."))
                     .small()
                     .color(pal().text_dim),
                 );
-                if ui.button(icons::labelled(Icon::Import, tr("Choose a folder of them…", "Выбрать папку с ними…"))).clicked() {
-                    if let Some(p) = crate::dialogs::FileDialog::new().set_title(tr("A folder of aerial photos", "Папка аэроснимков")).pick_folder() {
+                if ui.button(icons::labelled(Icon::Import, tr("Choose a folder of them…"))).clicked() {
+                    if let Some(p) = crate::dialogs::FileDialog::new().set_title(tr("A folder of aerial photos")).pick_folder() {
                         self.import_aerial(ed, &p);
                     }
                 }
@@ -1001,7 +995,7 @@ impl GeoUi {
     /// "Only the tiles near the camera" for the photos, and how many.
     fn photos_near_ui(&mut self, ui: &mut egui::Ui) {
         let mut on = self.file.photos_near.is_some();
-        if crate::ui::check(ui, &mut on, tr("Hold only the photos of the tiles near the camera", "Держать только снимки тайлов рядом с камерой")).changed() {
+        if crate::ui::check(ui, &mut on, tr("Hold only the photos of the tiles near the camera")).changed() {
             self.file.photos_near = on.then_some(25);
             self.near = None;
             self.touch();
@@ -1009,16 +1003,13 @@ impl GeoUi {
         if let Some(n) = &mut self.file.photos_near {
             let mut c = false;
             ui.horizontal(|ui| {
-                ui.label(tr("Tiles", "Тайлов"));
+                ui.label(trc("before a number", "Tiles"));
                 c = ui.add(egui::DragValue::new(n).speed(1.0).range(1..=2000)).changed();
                 let side = ((*n as f64).sqrt() * ts() * 0.5 / 1000.0) as f32;
                 ui.label(RichText::new(format!("≈ ±{side:.1} km")).small().color(pal().text_dim));
             });
             ui.label(
-                RichText::new(tr(
-                    "The others keep their photo in the map's folder, and are put up again when you go back to them.",
-                    "У остальных снимок остаётся в папке карты и ставится снова, когда вы к ним вернётесь.",
-                ))
+                RichText::new(tr("The others keep their photo in the map's folder, and are put up again when you go back to them."))
                 .small()
                 .color(pal().text_dim),
             );
@@ -1042,11 +1033,11 @@ impl GeoUi {
         let found = match g::aerial::pick(folder, &tiles) {
             Ok(f) => f,
             Err(g::aerial::NotTaken::NoPhotos) => {
-                ed.error(format!("{}: {}", tr("No aerial photos in that folder", "В той папке нет аэроснимков"), folder.display()));
+                ed.error(format!("{}: {}", tr("No aerial photos in that folder"), folder.display()));
                 return;
             }
             Err(_) => {
-                ed.error(tr("The photos are of tiles this map does not have", "Снимки относятся к тайлам, которых у этой карты нет"));
+                ed.error(tr("The photos are of tiles this map does not have"));
                 return;
             }
         };
@@ -1085,16 +1076,16 @@ impl GeoUi {
                     None => self.aerial = Some((job.folder, done.len())),
                 }
                 self.touch();
-                ed.toast(format!("{} ({})", tr("The photos are on the tiles", "Снимки на тайлах"), done.len()));
+                ed.toast(format!("{} ({})", tr("The photos are on the tiles"), done.len()));
             }
-            Err(e) => ed.error(format!("{}: {e}", tr("Could not copy the photos", "Не удалось скопировать снимки"))),
+            Err(e) => ed.error(format!("{}: {e}", tr("Could not copy the photos"))),
         }
     }
 
     // -------------------------------------------------------------- own pictures
 
     fn pick_picture(&mut self, ed: &mut Editor, rect: [i32; 4]) {
-        let Some(p) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &PICTURES).set_title(tr("A picture for the tiles", "Картинка для тайлов")).pick_file() else { return };
+        let Some(p) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures"), &PICTURES).set_title(tr("A picture for the tiles")).pick_file() else { return };
         self.own_picture(ed, &p, rect);
     }
 
@@ -1104,7 +1095,7 @@ impl GeoUi {
         let img = match image::open(path) {
             Ok(i) => i.to_rgba8(),
             Err(e) => {
-                ed.error(format!("{}: {e}", tr("Could not read the picture", "Не удалось прочитать картинку")));
+                ed.error(format!("{}: {e}", tr("Could not read the picture")));
                 return;
             }
         };
@@ -1118,7 +1109,7 @@ impl GeoUi {
         let file = format!("{id}.{ext}");
         let target = g::dir_of(&dir).join("imagery").join(&file);
         if let Err(e) = std::fs::create_dir_all(target.parent().unwrap()).and_then(|_| std::fs::copy(path, &target)) {
-            ed.error(format!("{}: {e}", tr("Could not copy the picture", "Не удалось скопировать картинку")));
+            ed.error(format!("{}: {e}", tr("Could not copy the picture")));
             return;
         }
         let pic = Picture { file, rect, fit: Fit::default() };
@@ -1139,7 +1130,7 @@ impl GeoUi {
         self.bake_pieces(&id, true);
         self.touch();
         self.open = true;
-        ed.toast(tr("The picture is on the tiles: line it up in Satellite and terrain, Own pictures.", "Картинка на тайлах: подгоните её в «Реальное место», «Свои картинки»."));
+        ed.toast(tr("The picture is on the tiles: line it up in Satellite and terrain, Own pictures."));
     }
 
     fn picture_image(&mut self, id: &str) -> Option<Arc<image::RgbaImage>> {
@@ -1184,7 +1175,7 @@ impl GeoUi {
                 match b.rx.try_recv() {
                     Ok((k, m, failed)) => {
                         if let Some(e) = failed {
-                            self.errors.push(format!("{} {}, {}: {e}", tr("Tile", "Тайл"), k.0, k.1));
+                            self.errors.push(format!("{} {}, {}: {e}", tr("Tile"), k.0, k.1));
                         }
                         if b.full {
                             // (the file is new: the next look at it reads it again)
@@ -1389,7 +1380,7 @@ impl GeoUi {
                             self.map.look_at(first.lat, first.lon, 16.0);
                         }
                         if p.is_empty() {
-                            self.status = Some((tr("Nothing found by that name.", "Ничего не найдено.").into(), true));
+                            self.status = Some((tr("Nothing found by that name.").into(), true));
                         }
                         self.places = p;
                     }
@@ -1419,7 +1410,7 @@ impl GeoUi {
             let google = prefs.geo.all().into_iter().find(|s| s.kind == Kind::Google);
             match (google, prefs.geo.key(sources::GOOGLE).is_some()) {
                 (Some(src), true) => self.load_with(ed, &prefs.geo, keys, true, Some((src, z)), false),
-                _ => self.status = Some((tr("Some tiles had Google imagery: enter your Google key to see it again (it is not kept with the map).", "У некоторых тайлов были снимки Google: введите ключ Google, чтобы снова их видеть (они не хранятся с картой).").into(), true)),
+                _ => self.status = Some((tr("Some tiles had Google imagery: enter your Google key to see it again (it is not kept with the map).").into(), true)),
             }
         }
         self.confirm_dialog(ctx, ed, &prefs.geo);
@@ -1427,7 +1418,7 @@ impl GeoUi {
             return;
         }
         let mut open = self.open;
-        egui::Window::new(icons::labelled(Icon::Satellite, tr("Real place: satellite, terrain, OSM", "Реальное место: спутник, рельеф, OSM")))
+        egui::Window::new(icons::labelled(Icon::Satellite, tr("Real place: satellite, terrain, OSM")))
             .id(egui::Id::new("geo window"))
             .open(&mut open)
             .default_pos([300.0, 70.0])
@@ -1446,7 +1437,7 @@ impl GeoUi {
         // ---- where the map is
         ui.horizontal(|ui| {
             ui.label(Icon::Focus.text(16.0));
-            let r = ui.add(egui::TextEdit::singleline(&mut self.search).hint_text(tr("Find a place: a town, a street, an address… (Enter)", "Найти место: город, улица, адрес… (Enter)")).desired_width(ui.available_width() - 8.0));
+            let r = ui.add(egui::TextEdit::singleline(&mut self.search).hint_text(tr("Find a place: a town, a street, an address… (Enter)")).desired_width(ui.available_width() - 8.0));
             if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) && !self.search.trim().is_empty() && self.search_rx.is_none() {
                 let (tx, rx) = channel();
                 let q = self.search.trim().to_string();
@@ -1457,7 +1448,7 @@ impl GeoUi {
             }
         });
         if self.search_rx.is_some() {
-            ui.label(RichText::new(tr("Searching…", "Поиск…")).color(pal().text_dim));
+            ui.label(RichText::new(tr("Searching…")).color(pal().text_dim));
         }
         if !self.places.is_empty() {
             let mut pick = None;
@@ -1501,7 +1492,7 @@ impl GeoUi {
             }
         }
         // (the source's attribution on the map, as its terms ask)
-        let att = format!("{}  ·  {}", view_src.attribution, tr("Search © OpenStreetMap contributors", "Поиск © участники OpenStreetMap"));
+        let att = format!("{}  ·  {}", view_src.attribution, tr("Search © OpenStreetMap contributors"));
         let painter = ui.painter_at(rect);
         let galley = painter.layout_no_wrap(att, egui::FontId::proportional(10.0), Color32::WHITE);
         let at = rect.right_bottom() - galley.size() - Vec2::splat(3.0);
@@ -1522,21 +1513,21 @@ impl GeoUi {
         }
         ui.add_space(4.0);
         if world {
-            ui.label(RichText::new(tr("This map has world coordinates ([worldcoordinates]): it lies on the Earth by itself, its tiles are Web Mercator tiles.", "У этой карты мировые координаты ([worldcoordinates]): она сама лежит на Земле, её тайлы: тайлы Web Mercator.")).color(pal().text_dim));
+            ui.label(RichText::new(tr("This map has world coordinates ([worldcoordinates]): it lies on the Earth by itself, its tiles are Web Mercator tiles.")).color(pal().text_dim));
         } else {
             ui.horizontal_wrapped(|ui| {
-                let label = if self.placing { tr("Click on the map where the orange tile goes…", "Кликните на карте, где будет оранжевый тайл…") } else { tr("Place the map here", "Разместить карту здесь") };
-                if ui.add(egui::Button::new(icons::labelled(Icon::Flag, label)).selected(self.placing)).on_hover_text(tr("Then click on the map: the middle of the orange tile goes there", "Затем кликните на карте: туда встанет середина оранжевого тайла")).clicked() {
+                let label = if self.placing { tr("Click on the map where the orange tile goes…") } else { tr("Place the map here") };
+                if ui.add(egui::Button::new(icons::labelled(Icon::Flag, label)).selected(self.placing)).on_hover_text(tr("Then click on the map: the middle of the orange tile goes there")).clicked() {
                     self.placing = !self.placing;
                 }
-                if ui.button(icons::labelled(Icon::Focus, tr("At the view's middle", "В центр вида"))).clicked() {
+                if ui.button(icons::labelled(Icon::Focus, tr("At the view's middle"))).clicked() {
                     let (la, lo) = g::lat_lon_of_merc(self.map.centre);
                     self.file.anchor = Some(self.anchor_at(anchor_tile, la, lo));
                     self.probe = None;
                     self.touch();
                 }
                 if let Some(a) = &mut self.file.anchor {
-                    ui.label(tr("North turned", "Поворот севера"));
+                    ui.label(tr("North turned"));
                     if ui.add(egui::DragValue::new(&mut a.rotation).speed(0.1).range(-180.0..=180.0).suffix("°")).changed() {
                         self.save_at = Some(Instant::now());
                     }
@@ -1544,10 +1535,10 @@ impl GeoUi {
             });
             match &self.file.anchor {
                 Some(a) => {
-                    ui.label(RichText::new(format!("{} {}, {}: {:.6}°, {:.6}° · {}", tr("Orange tile", "Оранжевый тайл"), a.tile[0], a.tile[1], a.lat, a.lon, tr("click the map to fly there in the view", "клик по карте: перелёт туда в окне вида"))).color(pal().text_dim));
+                    ui.label(RichText::new(format!("{} {}, {}: {:.6}°, {:.6}° · {}", tr("Orange tile"), a.tile[0], a.tile[1], a.lat, a.lon, tr("click the map to fly there in the view"))).color(pal().text_dim));
                 }
                 None => {
-                    ui.label(RichText::new(tr("1. Find the place.  2. Press \"Place the map here\" and click on the map: the orange tile (the map's middle) goes there.", "1. Найдите место.  2. Нажмите «Разместить карту здесь» и кликните на карте: туда встанет оранжевый тайл (середина карты).")).color(pal().text_dim));
+                    ui.label(RichText::new(tr("1. Find the place.  2. Press \"Place the map here\" and click on the map: the orange tile (the map's middle) goes there.")).color(pal().text_dim));
                 }
             }
             self.precise_ui(ui, ed, prefs);
@@ -1559,12 +1550,12 @@ impl GeoUi {
             self.probe_here(&prefs.geo, la, lo);
         }
         let lat = here.map(|h| h.0).unwrap_or(50.0);
-        crate::ui::section(ui, Icon::Satellite, tr("Imagery", "Снимки"));
+        crate::ui::section(ui, Icon::Satellite, tr("Imagery"));
         let ranked = self.ranked(&prefs.geo, lat);
         let current = self.source(&prefs.geo, lat);
         let best = ranked.first().map(|r| r.0.name.clone());
         ui.horizontal(|ui| {
-            if ui.radio(self.file.source.is_empty(), tr("The sharpest here", "Самые чёткие здесь")).clicked() {
+            if ui.radio(self.file.source.is_empty(), tr("The sharpest here")).clicked() {
                 self.file.source.clear();
                 self.touch();
             }
@@ -1579,9 +1570,9 @@ impl GeoUi {
                     self.touch();
                 }
                 let note = match (m, self.probe.as_ref().and_then(|p| p.results.get(&s.name))) {
-                    (Some(m), _) => format!("~{:.0} {}", m * 100.0, tr("cm a pixel here", "см на пиксель здесь")),
+                    (Some(m), _) => format!("~{:.0} {}", m * 100.0, tr("cm a pixel here")),
                     (None, Some(Err(e))) => e.clone(),
-                    (None, None) if here.is_some() => tr("checking…", "проверка…").into(),
+                    (None, None) if here.is_some() => tr("checking…").into(),
                     _ => s.note(),
                 };
                 ui.label(RichText::new(note).color(pal().text_dim));
@@ -1591,11 +1582,11 @@ impl GeoUi {
             let cm = ranked.iter().find(|r| r.0.name == c.name).and_then(|r| r.1);
             if let Some(cm) = cm {
                 if cm > bm * 1.5 {
-                    ui.colored_label(pal().warn, format!("{} {} ({:.0} cm)", ranked[0].0.name, tr("is sharper here", "здесь чётче"), bm * 100.0));
+                    ui.colored_label(pal().warn, format!("{} {} ({:.0} cm)", ranked[0].0.name, tr("is sharper here"), bm * 100.0));
                 }
             }
             if *bm > 0.25 && !prefs.geo.keys.values().any(|k| !k.trim().is_empty()) {
-                ui.label(RichText::new(tr("Sharper imagery may be had here with your own free key for Mapbox, MapTiler or Google (Keys below).", "Более чёткие снимки здесь могут быть с вашим бесплатным ключом Mapbox, MapTiler или Google (ниже, «Ключи»).")).color(pal().text_dim));
+                ui.label(RichText::new(tr("Sharper imagery may be had here with your own free key for Mapbox, MapTiler or Google (Keys below).")).color(pal().text_dim));
             }
         }
         if let Some(c) = &current {
@@ -1605,7 +1596,7 @@ impl GeoUi {
             }
             ui.label(RichText::new(line).small().color(pal().text_dim));
             if !c.key_link.is_empty() && !c.needs_key {
-                ui.hyperlink_to(RichText::new(tr("Terms of use", "Условия использования")).small(), &c.key_link);
+                ui.hyperlink_to(RichText::new(tr("Terms of use")).small(), &c.key_link);
             }
         }
         self.keys_ui(ui, prefs);
@@ -1613,10 +1604,10 @@ impl GeoUi {
         ui.add_space(4.0);
         // ---- loading
         egui::Grid::new("geo opts").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
-            ui.label(tr("Zoom", "Масштаб"));
+            ui.label(tr("Zoom"));
             let src_max = current.as_ref().map(|s| s.useful_zoom(lat)).unwrap_or(19);
             let finest = current.as_ref().and_then(|c| self.probe.as_ref().and_then(|p| p.results.get(&c.name)).and_then(|r| r.clone().ok().flatten()));
-            let name = |z: u8| if z == 0 { format!("{}{}", tr("the finest here", "самый подробный здесь"), finest.map(|f| format!(" (z{f})")).unwrap_or_default()) } else { format!("z{z}") };
+            let name = |z: u8| if z == 0 { format!("{}{}", tr("the finest here"), finest.map(|f| format!(" (z{f})")).unwrap_or_default()) } else { format!("z{z}") };
             egui::ComboBox::from_id_salt("geo zoom").selected_text(name(self.file.zoom)).show_ui(ui, |ui| {
                 for z in std::iter::once(0).chain((14..=src_max).rev()) {
                     if ui.selectable_value(&mut self.file.zoom, z, name(z)).changed() {
@@ -1625,8 +1616,8 @@ impl GeoUi {
                 }
             });
             ui.end_row();
-            ui.label(tr("Picture of a tile", "Картинка тайла"));
-            let sz = |s: u32| if s == 0 { tr("every pixel of the source (up to 4096)", "каждый пиксель источника (до 4096)").to_string() } else { format!("{s} × {s}") };
+            ui.label(tr("Picture of a tile"));
+            let sz = |s: u32| if s == 0 { tr("every pixel of the source (up to 4096)").to_string() } else { format!("{s} × {s}") };
             egui::ComboBox::from_id_salt("geo size").selected_text(sz(self.file.size)).show_ui(ui, |ui| {
                 for s in [0, 1024, 2048, 4096] {
                     if ui.selectable_value(&mut self.file.size, s, sz(s)).changed() {
@@ -1637,11 +1628,11 @@ impl GeoUi {
             ui.end_row();
         });
         if let Some((z, m)) = self.detail {
-            ui.label(RichText::new(format!("{} z{z}, ~{:.0} {}", tr("Loaded at", "Загружено с"), m * 100.0, tr("cm a pixel", "см на пиксель"))).color(pal().text_dim));
+            ui.label(RichText::new(format!("{} z{z}, ~{:.0} {}", tr("Loaded at"), m * 100.0, tr("cm a pixel"))).color(pal().text_dim));
         }
         let mut c = false;
-        c |= crate::ui::check(ui, &mut self.file.with_terrain, tr("Also load terrain heights", "Загружать и высоты рельефа")).changed();
-        c |= crate::ui::check(ui, &mut self.file.auto_new, tr("New tiles get imagery by themselves", "Новые тайлы получают снимки сами")).changed();
+        c |= crate::ui::check(ui, &mut self.file.with_terrain, tr("Also load terrain heights")).changed();
+        c |= crate::ui::check(ui, &mut self.file.auto_new, tr("New tiles get imagery by themselves")).changed();
         if c {
             self.touch();
         }
@@ -1650,25 +1641,25 @@ impl GeoUi {
         let busy = self.job.is_some();
         ui.horizontal_wrapped(|ui| {
             let placed = geo.is_some();
-            if ui.add_enabled(placed && !busy, egui::Button::new(icons::labelled(Icon::Import, tr("Load for all tiles", "Загрузить для всех тайлов")))).clicked() {
+            if ui.add_enabled(placed && !busy, egui::Button::new(icons::labelled(Icon::Import, tr("Load for all tiles")))).clicked() {
                 self.load_checked(ed, &prefs.geo, keys.clone(), self.file.with_terrain);
             }
-            let r = ui.add_enabled(placed && !busy && picked.is_some(), egui::Button::new(icons::labelled(Icon::Import, tr("For the selected tile", "Для выбранного тайла"))));
-            let r = r.on_disabled_hover_text(tr("Click a tile with the Tiles tool (7)", "Кликните тайл инструментом «Тайлы» (7)"));
+            let r = ui.add_enabled(placed && !busy && picked.is_some(), egui::Button::new(icons::labelled(Icon::Import, tr("For the selected tile"))));
+            let r = r.on_disabled_hover_text(tr("Click a tile with the Tiles tool (7)"));
             if r.clicked() {
                 if let Some(k) = picked {
                     self.load_checked(ed, &prefs.geo, vec![k], self.file.with_terrain);
                 }
             }
-            if ui.add_enabled(placed && !busy, egui::Button::new(icons::labelled(Icon::Terrain, tr("Terrain heights only", "Только высоты рельефа")))).clicked() {
+            if ui.add_enabled(placed && !busy, egui::Button::new(icons::labelled(Icon::Terrain, tr("Terrain heights only")))).clicked() {
                 self.load(ed, &prefs.geo, keys.clone(), false, true);
             }
         });
         if let Some(j) = &self.job {
             ui.horizontal(|ui| {
                 let d = j.done.load(Ordering::Relaxed);
-                ui.add(egui::ProgressBar::new(d as f32 / j.total.max(1) as f32).text(format!("{d} {} {} {}", tr("of", "из"), j.total, tr("tiles", "тайлов"))).desired_width(ui.available_width() - 90.0));
-                if ui.button(tr("Cancel", "Отмена")).clicked() {
+                ui.add(egui::ProgressBar::new(d as f32 / j.total.max(1) as f32).text(format!("{d} {} {} {}", tr("of"), j.total, tr("tiles"))).desired_width(ui.available_width() - 90.0));
+                if ui.button(tr("Cancel")).clicked() {
                     j.cancel.store(true, Ordering::Relaxed);
                 }
             });
@@ -1681,56 +1672,56 @@ impl GeoUi {
         }
         if !self.edges.is_empty() {
             ui.horizontal_wrapped(|ui| {
-                ui.colored_label(pal().warn, format!("{} {}", self.edges.len(), tr("tiles beside the loaded heights were not loaded: the ground steps at their edge.", "тайлов рядом с загруженными высотами не загружены: на их краю ступенька.")));
-                if ui.button(icons::labelled(Icon::Build, tr("Fit their edges", "Подогнать их края"))).on_hover_text(tr("Their edge takes the loaded heights, fading out 60 m into the tile", "Их край берёт загруженные высоты, переходя на нет за 60 м вглубь тайла")).clicked() {
+                ui.colored_label(pal().warn, format!("{} {}", self.edges.len(), tr("tiles beside the loaded heights were not loaded: the ground steps at their edge.")));
+                if ui.button(icons::labelled(Icon::Build, tr("Fit their edges"))).on_hover_text(tr("Their edge takes the loaded heights, fading out 60 m into the tile")).clicked() {
                     self.fit_edges(ed);
                 }
-                if ui.small_button(tr("Leave them", "Оставить")).clicked() {
+                if ui.small_button(tr("Leave them")).clicked() {
                     self.edges.clear();
                 }
             });
         }
-        ui.collapsing(tr("Terrain heights", "Высоты рельефа"), |ui| {
+        ui.collapsing(tr("Terrain heights"), |ui| {
             let t = &mut self.file.terrain;
-            let mut c = crate::ui::check(ui, &mut t.relative, tr("Relative: the orange tile's mean height is 0 m", "Относительные: средняя высота оранжевого тайла: 0 м")).changed();
+            let mut c = crate::ui::check(ui, &mut t.relative, tr("Relative: the orange tile's mean height is 0 m")).changed();
             ui.horizontal(|ui| {
-                ui.label(tr("Raise everything by", "Поднять всё на"));
+                ui.label(tr("Raise everything by"));
                 c |= ui.add(egui::DragValue::new(&mut t.offset).speed(0.5).suffix(" m")).changed();
-                ui.label(tr("Smoothing", "Сглаживание"));
+                ui.label(tr("Smoothing"));
                 c |= ui.add(egui::DragValue::new(&mut t.smooth).speed(0.5).range(0.0..=60.0).suffix(" m")).changed();
             });
-            c |= crate::ui::check(ui, &mut t.despike, tr("Take out single-pixel spikes and pits", "Убирать одиночные пики и ямы")).on_hover_text(tr("A point of the data far above or below all the points round it (a building, a bridge or a hole the satellite saw) takes their height", "Точка данных намного выше или ниже всех точек вокруг (здание, мост или яма, увиденные спутником) получает их высоту")).changed();
-            c |= crate::ui::check(ui, &mut t.flatten_water, tr("Lay lakes and rivers flat at their banks (OpenStreetMap)", "Выравнивать озёра и реки по высоте берегов (OpenStreetMap)")).on_hover_text(tr("The water areas of OpenStreetMap are fetched with the heights; the ground under each is laid flat at the height of its banks", "Водные области OpenStreetMap загружаются вместе с высотами; земля под каждой выравнивается по высоте её берегов")).changed();
+            c |= crate::ui::check(ui, &mut t.despike, tr("Take out single-pixel spikes and pits")).on_hover_text(tr("A point of the data far above or below all the points round it (a building, a bridge or a hole the satellite saw) takes their height")).changed();
+            c |= crate::ui::check(ui, &mut t.flatten_water, tr("Lay lakes and rivers flat at their banks (OpenStreetMap)")).on_hover_text(tr("The water areas of OpenStreetMap are fetched with the heights; the ground under each is laid flat at the height of its banks")).changed();
             if let Some(b) = t.base {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(format!("{} {b:.2} m", tr("Taken off:", "Вычтено:"))).color(pal().text_dim));
-                    if ui.small_button(icons::labelled(Icon::Refresh, tr("Measure again", "Измерить заново"))).clicked() {
+                    ui.label(RichText::new(format!("{} {b:.2} m", tr("Taken off:"))).color(pal().text_dim));
+                    if ui.small_button(icons::labelled(Icon::Refresh, tr("Measure again"))).clicked() {
                         t.base = None;
                         c = true;
                     }
                 });
             }
             ui.label(RichText::new(sources::builtin().into_iter().find(|s| s.is_terrain()).map(|s| s.attribution).unwrap_or_default()).small().color(pal().text_dim));
-            ui.hyperlink_to(RichText::new(tr("Terrain data attribution", "Источники данных рельефа")).small(), "https://github.com/tilezen/joerd/blob/master/docs/attribution.md");
+            ui.hyperlink_to(RichText::new(tr("Terrain data attribution")).small(), "https://github.com/tilezen/joerd/blob/master/docs/attribution.md");
             if c {
                 self.save_at = Some(Instant::now());
             }
         });
         ui.separator();
         // ---- the map made from OpenStreetMap (and LiDAR)
-        crate::ui::section(ui, Icon::Public, tr("Generate the map from OpenStreetMap (+ LiDAR)", "Сгенерировать карту по OpenStreetMap (+ LiDAR)"));
+        crate::ui::section(ui, Icon::Public, tr("Generate the map from OpenStreetMap (+ LiDAR)"));
         mapgen.contents(ui, ed, geo.clone());
         ui.separator();
         // ---- the overlay
-        crate::ui::section(ui, Icon::Layers, tr("Overlay on the ground", "Подложка на земле"));
+        crate::ui::section(ui, Icon::Layers, tr("Overlay on the ground"));
         ui.horizontal(|ui| {
-            let mut c = crate::ui::check(ui, &mut self.file.overlay, tr("Show", "Показывать")).changed();
-            c |= ui.add(egui::Slider::new(&mut self.file.opacity, 0.0..=1.0).text(tr("opacity", "непрозрачность"))).changed();
+            let mut c = crate::ui::check(ui, &mut self.file.overlay, tr("Show")).changed();
+            c |= ui.add(egui::Slider::new(&mut self.file.opacity, 0.0..=1.0).text(tr("opacity"))).changed();
             if c {
                 self.save_at = Some(Instant::now());
             }
         });
-        if crate::ui::check(ui, &mut self.file.export_imagery, tr("Put the imagery into maps exported for sharing (check its licence first)", "Класть снимки в карты для обмена (сначала проверьте лицензию)")).changed() {
+        if crate::ui::check(ui, &mut self.file.export_imagery, tr("Put the imagery into maps exported for sharing (check its licence first)")).changed() {
             self.touch();
         }
         egui::ScrollArea::vertical().id_salt("geo tiles").max_height(170.0).show(ui, |ui| {
@@ -1761,7 +1752,7 @@ impl GeoUi {
     /// Bend the unloaded tiles beside loaded heights to meet them (one undo step).
     fn fit_edges(&mut self, ed: &mut Editor) {
         let Some(doc) = ed.doc.as_mut() else { return };
-        ed.history.begin(tr("Fit tile edges", "Подгонка краёв тайлов"));
+        ed.history.begin(tr("Fit tile edges"));
         for nk in std::mem::take(&mut self.edges) {
             for (dx, dy) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
                 let lk = (nk.0 + dx, nk.1 + dy);
@@ -1799,20 +1790,20 @@ impl GeoUi {
     }
 
     fn keys_ui(&mut self, ui: &mut egui::Ui, prefs: &mut Prefs) {
-        ui.collapsing(tr("Keys for more sources (optional)", "Ключи для других источников (необязательно)"), |ui| {
-            ui.label(RichText::new(tr("Everything works without a key. With your own free key these may be sharper in some places; the key stays on this computer.", "Всё работает без ключа. С вашим бесплатным ключом эти источники местами чётче; ключ остаётся на этом компьютере.")).color(pal().text_dim));
+        ui.collapsing(tr("Keys for more sources (optional)"), |ui| {
+            ui.label(RichText::new(tr("Everything works without a key. With your own free key these may be sharper in some places; the key stays on this computer.")).color(pal().text_dim));
             let mut changed = false;
             for s in sources::builtin().into_iter().filter(|s| s.needs_key) {
-                let name = if s.kind == Kind::Google { tr("Google satellite (needs your API key)", "Google спутник (нужен ваш API-ключ)").to_string() } else { s.name.clone() };
+                let name = if s.kind == Kind::Google { tr("Google satellite (needs your API key)").to_string() } else { s.name.clone() };
                 ui.horizontal(|ui| {
                     ui.label(name);
-                    ui.hyperlink_to(tr("get a key", "получить ключ"), &s.key_link);
+                    ui.hyperlink_to(tr("get a key"), &s.key_link);
                 });
                 if s.kind == Kind::Google {
-                    ui.label(RichText::new(tr("In Google Cloud: make a project, enable the Map Tiles API, create an API key, paste it here. Google bills by use above its free amount.", "В Google Cloud: создайте проект, включите Map Tiles API, создайте API-ключ и вставьте сюда. Сверх бесплатного объёма Google берёт плату.")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("In Google Cloud: make a project, enable the Map Tiles API, create an API key, paste it here. Google bills by use above its free amount.")).small().color(pal().text_dim));
                 }
                 let key = prefs.geo.keys.entry(s.name.clone()).or_default();
-                changed |= ui.add(egui::TextEdit::singleline(key).password(true).hint_text(tr("key", "ключ")).desired_width(f32::INFINITY)).changed();
+                changed |= ui.add(egui::TextEdit::singleline(key).password(true).hint_text(tr("key")).desired_width(f32::INFINITY)).changed();
             }
             if changed {
                 prefs.geo.keys.retain(|_, v| !v.trim().is_empty());
@@ -1823,13 +1814,13 @@ impl GeoUi {
     }
 
     fn custom_ui(&mut self, ui: &mut egui::Ui, prefs: &mut Prefs) {
-        ui.collapsing(tr("Your own tile server", "Свой сервер тайлов"), |ui| {
+        ui.collapsing(tr("Your own tile server"), |ui| {
             let mut remove = None;
             for (i, s) in prefs.geo.sources.iter().enumerate() {
                 ui.horizontal(|ui| {
                     ui.label(&s.name);
                     ui.label(RichText::new(&s.url).small().color(pal().text_dim));
-                    if icons::small(ui, Icon::Delete, tr("Delete", "Удалить")).clicked() {
+                    if icons::small(ui, Icon::Delete, tr("Delete")).clicked() {
                         remove = Some(i);
                     }
                 });
@@ -1840,29 +1831,29 @@ impl GeoUi {
             }
             let c = &mut self.custom;
             egui::Grid::new("geo custom").num_columns(2).show(ui, |ui| {
-                ui.label(tr("Name", "Название"));
+                ui.label(tr("Name"));
                 ui.text_edit_singleline(&mut c.name);
                 ui.end_row();
-                ui.label(tr("URL", "URL"));
+                ui.label(tr("URL"));
                 ui.add(egui::TextEdit::singleline(&mut c.url).hint_text("https://…/{z}/{x}/{y}.jpg").desired_width(f32::INFINITY));
                 ui.end_row();
-                ui.label(tr("Attribution", "Авторство"));
+                ui.label(tr("Attribution"));
                 ui.text_edit_singleline(&mut c.attribution);
                 ui.end_row();
-                ui.label(tr("Finest zoom", "Наибольший масштаб"));
+                ui.label(tr("Finest zoom"));
                 ui.add(egui::DragValue::new(&mut c.max_zoom).range(1..=23));
                 ui.end_row();
-                ui.label(tr("Kind", "Вид"));
+                ui.label(tr("Kind"));
                 ui.horizontal(|ui| {
-                    ui.radio_value(&mut c.kind, Kind::Imagery, tr("XYZ / WMTS tiles", "тайлы XYZ / WMTS"));
+                    ui.radio_value(&mut c.kind, Kind::Imagery, tr("XYZ / WMTS tiles"));
                     ui.radio_value(&mut c.kind, Kind::Wms, "WMS ({bbox})");
-                    ui.radio_value(&mut c.kind, Kind::Terrarium, tr("Terrarium heights", "высоты Terrarium"));
+                    ui.radio_value(&mut c.kind, Kind::Terrarium, tr("Terrarium heights"));
                 });
                 ui.end_row();
             });
-            ui.label(RichText::new(tr("{z} {x} {y} are filled in; a WMS gets {bbox} (EPSG:3857) and {width} {height}; {key} is your key.", "Подставляются {z} {x} {y}; WMS получает {bbox} (EPSG:3857) и {width} {height}; {key}: ваш ключ.")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("{z} {x} {y} are filled in; a WMS gets {bbox} (EPSG:3857) and {width} {height}; {key} is your key.")).small().color(pal().text_dim));
             let ok = !c.name.trim().is_empty() && c.url.starts_with("http") && (c.url.contains("{z}") || c.url.contains("{bbox}"));
-            if ui.add_enabled(ok, egui::Button::new(icons::labelled(Icon::Add, tr("Add", "Добавить")))).clicked() {
+            if ui.add_enabled(ok, egui::Button::new(icons::labelled(Icon::Add, tr("Add")))).clicked() {
                 let mut s = c.clone();
                 s.builtin = false;
                 s.ortho = false;
@@ -1879,31 +1870,31 @@ impl GeoUi {
     }
 
     fn own_ui(&mut self, ui: &mut egui::Ui, ed: &mut Editor, keys: &[TileKey]) {
-        crate::ui::section(ui, Icon::Image, tr("Own pictures", "Свои картинки"));
-        ui.label(RichText::new(tr("A scan, a screenshot, an old plan: laid on tiles and lined up by eye. No place on the Earth needed.", "Скан, скриншот, старый план: кладётся на тайлы и подгоняется на глаз. Размещение на Земле не нужно.")).color(pal().text_dim));
+        crate::ui::section(ui, Icon::Image, tr("Own pictures"));
+        ui.label(RichText::new(tr("A scan, a screenshot, an old plan: laid on tiles and lined up by eye. No place on the Earth needed.")).color(pal().text_dim));
         let bound = keys.iter().fold(None, |r: Option<[i32; 4]>, k| Some(match r {
             None => [k.0, k.1, k.0, k.1],
             Some([a, b, c, d]) => [a.min(k.0), b.min(k.1), c.max(k.0), d.max(k.1)],
         }));
         let rect = self.rect.get_or_insert(bound.unwrap_or([0, 0, 0, 0]));
         ui.horizontal_wrapped(|ui| {
-            ui.label(tr("Tiles from", "Тайлы от"));
+            ui.label(tr("Tiles from"));
             ui.add(egui::DragValue::new(&mut rect[0]).prefix("x "));
             ui.add(egui::DragValue::new(&mut rect[1]).prefix("y "));
-            ui.label(tr("to", "до"));
+            ui.label(trc("limit", "to"));
             ui.add(egui::DragValue::new(&mut rect[2]).prefix("x "));
             ui.add(egui::DragValue::new(&mut rect[3]).prefix("y "));
         });
         let r = *rect;
         let r = [r[0].min(r[2]), r[1].min(r[3]), r[0].max(r[2]), r[1].max(r[3])];
-        if ui.button(icons::labelled(Icon::Image, tr("Load image file over these tiles…", "Загрузить картинку на эти тайлы…"))).clicked() {
+        if ui.button(icons::labelled(Icon::Image, tr("Load image file over these tiles…"))).clicked() {
             self.pick_picture(ed, r);
         }
         let ids: Vec<String> = self.file.pictures.keys().cloned().collect();
         for id in &ids {
             let p = &self.file.pictures[id];
             let n = p.tiles().count();
-            let label = format!("{} ({} {}, {} {})", p.file, n, tr("tiles", "тайлов"), tr("from", "от"), format_args!("{}, {}", p.rect[0], p.rect[1]));
+            let label = format!("{} ({} {}, {} {})", p.file, n, tr("tiles"), trc("distance", "from"), format_args!("{}, {}", p.rect[0], p.rect[1]));
             if ui.selectable_label(self.pic_sel.as_deref() == Some(id), label).clicked() {
                 self.pic_sel = Some(id.clone());
             }
@@ -1913,28 +1904,28 @@ impl GeoUi {
         let before = fit;
         let mut remove = false;
         ui.horizontal_wrapped(|ui| {
-            if ui.button(icons::labelled(Icon::RotateLeft, tr("Turn left 90°", "Влево на 90°"))).clicked() {
+            if ui.button(icons::labelled(Icon::RotateLeft, tr("Turn left 90°"))).clicked() {
                 fit.rotation = ((fit.rotation - 90.0 + 180.0).rem_euclid(360.0)) - 180.0;
             }
-            if ui.button(icons::labelled(Icon::Rotate, tr("Turn right 90°", "Вправо на 90°"))).clicked() {
+            if ui.button(icons::labelled(Icon::Rotate, tr("Turn right 90°"))).clicked() {
                 fit.rotation = ((fit.rotation + 90.0 + 180.0).rem_euclid(360.0)) - 180.0;
             }
             ui.add(egui::DragValue::new(&mut fit.rotation).speed(0.1).range(-180.0..=180.0).suffix("°"));
-            crate::theme::tick(ui, &mut fit.flip_x, tr("mirror left-right", "отразить слева направо"));
-            crate::theme::tick(ui, &mut fit.flip_y, tr("mirror top-bottom", "отразить сверху вниз"));
+            crate::theme::tick(ui, &mut fit.flip_x, tr("mirror left-right"));
+            crate::theme::tick(ui, &mut fit.flip_y, tr("mirror top-bottom"));
         });
         let (_, w, h, _) = Picture { fit, ..self.file.pictures[&id].clone() }.frame(ts());
         ui.horizontal_wrapped(|ui| {
-            ui.label(tr("Move", "Сдвиг"));
+            ui.label(tr("Move"));
             ui.add(egui::DragValue::new(&mut fit.offset[0]).speed(0.2).prefix("x ").suffix(" m"));
             ui.add(egui::DragValue::new(&mut fit.offset[1]).speed(0.2).prefix("y ").suffix(" m"));
-            ui.label(tr("Size", "Размер"));
+            ui.label(tr("Size"));
             let s0 = fit.scale.max(1e-3);
             ui.add(egui::DragValue::new(&mut fit.scale).speed(0.002).range(0.05..=20.0).custom_formatter(move |v, _| format!("{:.1} × {:.1} m", w / s0 * v, h / s0 * v)));
-            if ui.small_button(icons::labelled(Icon::Restart, tr("Reset", "Сбросить"))).clicked() {
+            if ui.small_button(icons::labelled(Icon::Restart, tr("Reset"))).clicked() {
                 fit = Fit::default();
             }
-            if ui.small_button(icons::labelled(Icon::Delete, tr("Remove", "Убрать"))).clicked() {
+            if ui.small_button(icons::labelled(Icon::Delete, tr("Remove"))).clicked() {
                 remove = true;
             }
         });
@@ -1968,13 +1959,13 @@ impl GeoUi {
         let Some((keys, terrain)) = self.confirm.clone() else { return };
         let own = keys.iter().filter(|k| self.file.tile(**k).own.is_some()).count();
         let mut answer = None;
-        egui::Window::new(icons::labelled(Icon::Image, tr("Your own pictures", "Ваши картинки"))).id(egui::Id::new("geo confirm")).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
-            ui.label(format!("{own} {}", tr("of these tiles have your own pictures. Replace them with satellite imagery?", "из этих тайлов с вашими картинками. Заменить их спутниковыми снимками?")));
+        egui::Window::new(icons::labelled(Icon::Image, tr("Your own pictures"))).id(egui::Id::new("geo confirm")).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+            ui.label(format!("{own} {}", tr("of these tiles have your own pictures. Replace them with satellite imagery?")));
             ui.horizontal(|ui| {
-                if ui.button(icons::labelled(Icon::Swap, tr("Replace them", "Заменить"))).clicked() {
+                if ui.button(icons::labelled(Icon::Swap, tr("Replace them"))).clicked() {
                     answer = Some(true);
                 }
-                if ui.button(tr("Keep my pictures", "Оставить мои")).clicked() {
+                if ui.button(tr("Keep my pictures")).clicked() {
                     answer = Some(false);
                 }
             });

@@ -41,8 +41,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Every interface text has a translation in every language
-        run: python3 tools/i18n/check.py
+      - name: Every interface text is in Brazilian Portuguese and Russian, and no translation breaks a placeholder
+        run: python3 tools/i18n/i18n.py check
 
   files:
     if: github.event_name == 'pull_request'

@@ -38,7 +38,7 @@ pub(super) fn window(ctx: &egui::Context, st: &mut UiState, ed: &Editor) {
     // has room for, their buttons kept in view)
     let screen = ctx.content_rect();
     let list_h = (screen.height() - 330.0).clamp(160.0, 520.0);
-    egui::Window::new(icons::heading(Icon::Tune, tr("Customize the top bar", "Настройка верхней панели")))
+    egui::Window::new(icons::heading(Icon::Tune, tr("Customize the top bar")))
         .id(Id::new("quick customize"))
         .open(&mut open)
         .pivot(egui::Align2::CENTER_TOP)
@@ -58,11 +58,11 @@ pub(super) fn window(ctx: &egui::Context, st: &mut UiState, ed: &Editor) {
 
 /// Every command, to add: a search, the menus as tabs, a row each with its "+".
 fn commands_column(ui: &mut egui::Ui, st: &mut UiState, ed: &Editor, cmds: &[Command], list_h: f32) {
-    section(ui, Icon::Command, tr("Commands", "Команды"));
+    section(ui, Icon::Command, tr("Commands"));
     ui.add_space(4.0);
     let cz = &mut st.quick_edit;
-    ui.add(egui::TextEdit::singleline(&mut cz.search).hint_text(tr("Search commands", "Поиск команд")).desired_width(f32::INFINITY));
-    let shown = |c: Option<Cat>| c.map(Cat::label).unwrap_or(tr("All", "Все"));
+    ui.add(egui::TextEdit::singleline(&mut cz.search).hint_text(tr("Search commands")).desired_width(f32::INFINITY));
+    let shown = |c: Option<Cat>| c.map(Cat::label).unwrap_or(tr("All"));
     egui::ComboBox::from_id_salt("quick cat").selected_text(shown(cz.cat)).width(ui.available_width()).show_ui(ui, |ui| {
         for c in std::iter::once(None).chain(Cat::ALL.map(Some)) {
             ui.selectable_value(&mut cz.cat, c, shown(c));
@@ -78,8 +78,8 @@ fn commands_column(ui: &mut egui::Ui, st: &mut UiState, ed: &Editor, cmds: &[Com
         st.quick_edit.target = None;
     }
     let into = match &group {
-        Some((_, n)) => format!("{} «{n}»", tr("Adding to the group", "Добавляется в группу")),
-        None => tr("Adding to the bar, before its right end", "Добавляется на панель, перед её правым краем").to_string(),
+        Some((_, n)) => format!("{} «{n}»", tr("Adding to the group")),
+        None => tr("Adding to the bar, before its right end").to_string(),
     };
     ui.label(RichText::new(into).small().color(pal().text_dim));
     let q: Vec<String> = st.quick_edit.search.to_lowercase().split_whitespace().map(str::to_string).collect();
@@ -135,10 +135,10 @@ fn command_row(ui: &mut egui::Ui, c: &Command, there: bool, toggle: bool) -> boo
     let mut hint = c.name.to_string();
     hint.push('\n');
     if toggle {
-        hint.push_str(tr("Switches on and off: shown pressed while on", "Включается и выключается: нажата, пока включена"));
+        hint.push_str(tr("Switches on and off: shown pressed while on"));
         hint.push('\n');
     }
-    hint.push_str(if there { tr("Already in the bar", "Уже на панели") } else { tr("Click + or double-click to add it", "Щёлкните + или дважды по строке, чтобы добавить") });
+    hint.push_str(if there { tr("Already in the bar") } else { tr("Click + or double-click to add it") });
     let twice = resp.double_clicked();
     resp.on_hover_text(&hint);
     let pr = pr.on_hover_text(&hint);
@@ -148,14 +148,14 @@ fn command_row(ui: &mut egui::Ui, c: &Command, there: bool, toggle: bool) -> boo
 /// The bar's buttons: the layouts, names by the icons, the list to order, and what more can
 /// be added.
 fn bar_column(ui: &mut egui::Ui, st: &mut UiState, cmds: &[Command], list_h: f32) {
-    section(ui, Icon::Tune, tr("The bar", "Панель"));
+    section(ui, Icon::Tune, tr("The bar"));
     ui.add_space(4.0);
     layouts_row(ui, st);
     let mut text = st.quick.current().text;
-    if check(ui, &mut text, tr("Names by the icons (icon and text)", "Названия у значков (значок и текст)")).changed() {
+    if check(ui, &mut text, tr("Names by the icons (icon and text)")).changed() {
         st.quick.layout_mut().text = text;
     }
-    ui.label(RichText::new(tr("Drag the handles to change the order; right-click a command to put it in a group", "Тяните за ручки, чтобы поменять порядок; правый клик по команде: положить её в группу")).small().color(pal().text_dim));
+    ui.label(RichText::new(tr("Drag the handles to change the order; right-click a command to put it in a group")).small().color(pal().text_dim));
     let mut drop = None;
     egui::ScrollArea::vertical().id_salt("quick bar list").auto_shrink([false, false]).min_scrolled_height(list_h).max_height(list_h).show(ui, |ui| {
         drop = bar_list(ui, st, cmds);
@@ -171,18 +171,18 @@ fn bar_column(ui: &mut egui::Ui, st: &mut UiState, cmds: &[Command], list_h: f32
         }
     }
     ui.horizontal_wrapped(|ui| {
-        if ui.button(icons::labelled(Icon::Flatten, tr("Separator", "Разделитель"))).on_hover_text(tr("A line between buttons", "Линия между кнопками")).clicked() {
+        if ui.button(icons::labelled(Icon::Flatten, tr("Separator"))).on_hover_text(tr("A line between buttons")).clicked() {
             st.quick.add_item(Item::Separator);
         }
-        if ui.button(icons::labelled(Icon::Inventory, tr("Group", "Группа"))).on_hover_text(tr("A button that opens a menu of commands: choose it, then add commands to it", "Кнопка с меню команд: выберите её и добавляйте в неё команды")).clicked() {
-            let at = st.quick.add_item(Item::Group { name: tr("Group", "Группа").to_string(), items: Vec::new() });
+        if ui.button(icons::labelled(Icon::Inventory, tr("Group"))).on_hover_text(tr("A button that opens a menu of commands: choose it, then add commands to it")).clicked() {
+            let at = st.quick.add_item(Item::Group { name: tr("Group").to_string(), items: Vec::new() });
             st.quick_edit.target = Some(at);
         }
         let has_space = st.quick.items().contains(&Item::Spacer);
-        if ui.add_enabled(!has_space, egui::Button::new(icons::labelled(Icon::Right, tr("Right end", "Правый край")))).on_hover_text(tr("What comes after it stands at the bar's right end", "То, что после него, стоит у правого края панели")).clicked() {
+        if ui.add_enabled(!has_space, egui::Button::new(icons::labelled(Icon::Right, tr("Right end")))).on_hover_text(tr("What comes after it stands at the bar's right end")).clicked() {
             st.quick.add_item(Item::Spacer);
         }
-        if ui.add_enabled(!st.quick.is_default(), egui::Button::new(icons::labelled(Icon::Restart, tr("Reset to default", "По умолчанию")))).on_hover_text(tr("The bar's buttons as Tramo first had them", "Кнопки панели такими, какими они были изначально")).clicked() {
+        if ui.add_enabled(!st.quick.is_default(), egui::Button::new(icons::labelled(Icon::Restart, tr("Reset to default")))).on_hover_text(tr("The bar's buttons as Tramo first had them")).clicked() {
             st.quick.reset();
             st.quick_edit.target = None;
         }
@@ -193,7 +193,7 @@ fn bar_column(ui: &mut egui::Ui, st: &mut UiState, cmds: &[Command], list_h: f32
 fn layouts_row(ui: &mut egui::Ui, st: &mut UiState) {
     let q = &mut st.quick;
     ui.horizontal(|ui| {
-        ui.label(tr("Layout", "Набор"));
+        ui.label(tr("Layout"));
         let names: Vec<String> = q.layouts.iter().map(|l| layout_name(&l.name)).collect();
         let now = q.active.min(names.len().saturating_sub(1));
         egui::ComboBox::from_id_salt("quick layout").selected_text(names.get(now).cloned().unwrap_or_default()).width(130.0).show_ui(ui, |ui| {
@@ -204,12 +204,12 @@ fn layouts_row(ui: &mut egui::Ui, st: &mut UiState) {
             }
         });
         let n = q.layouts.len() + 1;
-        if crate::icons::small(ui, Icon::Add, tr("A new layout, starting from this one: switch between them by right-clicking the bar", "Новый набор, начиная с этого: переключаются правым кликом по панели")).clicked() {
-            q.add_layout(format!("{} {n}", tr("Layout", "Набор")));
+        if crate::icons::small(ui, Icon::Add, tr("A new layout, starting from this one: switch between them by right-clicking the bar")).clicked() {
+            q.add_layout(format!("{} {n}", tr("Layout")));
             st.quick_edit.target = None;
         }
         let one = q.layouts.len() == 1;
-        if ui.add_enabled(!one, egui::Button::new(Icon::Delete.text(15.0)).small()).on_hover_text(tr("Delete this layout", "Удалить этот набор")).clicked() {
+        if ui.add_enabled(!one, egui::Button::new(Icon::Delete.text(15.0)).small()).on_hover_text(tr("Delete this layout")).clicked() {
             q.remove_layout();
             st.quick_edit.target = None;
         }
@@ -217,8 +217,8 @@ fn layouts_row(ui: &mut egui::Ui, st: &mut UiState) {
     // (the first one's name may stay empty: it is then called Standard in every language)
     let l = st.quick.layout_mut();
     ui.horizontal(|ui| {
-        ui.label(tr("Name", "Название"));
-        ui.add(egui::TextEdit::singleline(&mut l.name).hint_text(tr("Standard", "Стандартная")).desired_width(f32::INFINITY));
+        ui.label(tr("Name"));
+        ui.add(egui::TextEdit::singleline(&mut l.name).hint_text(tr("Standard")).desired_width(f32::INFINITY));
     });
 }
 
@@ -230,8 +230,8 @@ fn bar_list(ui: &mut egui::Ui, st: &mut UiState, cmds: &[Command]) -> Option<Dro
     for (i, item) in items.iter().enumerate() {
         let rect = match item {
             Item::Command { id, text } => command_item(ui, st, i, id, *text, cmds, &items),
-            Item::Separator => plain_row(ui, st, i, Icon::Flatten, tr("Separator", "Разделитель"), tr("A line between buttons", "Линия между кнопками")),
-            Item::Spacer => plain_row(ui, st, i, Icon::Right, tr("Right end", "Правый край"), tr("Right end: what follows stands at the bar's right end", "Правый край: следующее стоит у правого края панели")),
+            Item::Separator => plain_row(ui, st, i, Icon::Flatten, tr("Separator"), tr("A line between buttons")),
+            Item::Spacer => plain_row(ui, st, i, Icon::Right, tr("Right end"), tr("Right end: what follows stands at the bar's right end")),
             Item::Group { name, items: members } => {
                 let (rect, member_rects) = group_item(ui, st, i, name, members, cmds);
                 inner.push((i, member_rects));
@@ -241,7 +241,7 @@ fn bar_list(ui: &mut egui::Ui, st: &mut UiState, cmds: &[Command]) -> Option<Dro
         rows.push(rect);
     }
     if items.is_empty() {
-        ui.label(RichText::new(tr("The bar is empty: add commands from the list on the left", "Панель пуста: добавьте команды из списка слева")).italics().color(pal().text_dim));
+        ui.label(RichText::new(tr("The bar is empty: add commands from the list on the left")).italics().color(pal().text_dim));
     }
     // the row taken: a line where it would go; let go, it goes there
     let (group, from) = st.quick_edit.drag?;
@@ -277,7 +277,7 @@ fn handle(ui: &mut egui::Ui, st: &mut UiState, group: Option<usize>, at: usize) 
     if r.drag_started() {
         st.quick_edit.drag = Some((group, at));
     }
-    r.on_hover_text(tr("Drag to move it", "Тяните, чтобы переместить"));
+    r.on_hover_text(tr("Drag to move it"));
 }
 
 /// A row's frame: drawn highlighted while it is the one dragged.
@@ -292,7 +292,7 @@ fn row(ui: &mut egui::Ui, dragged: bool, add: impl FnOnce(&mut egui::Ui)) -> egu
 }
 
 fn remove_button(ui: &mut egui::Ui) -> bool {
-    ui.with_layout(Layout::right_to_left(Align::Center), |ui| crate::icons::small(ui, Icon::Close, tr("Remove from the bar", "Убрать с панели")).clicked()).inner
+    ui.with_layout(Layout::right_to_left(Align::Center), |ui| crate::icons::small(ui, Icon::Close, tr("Remove from the bar")).clicked()).inner
 }
 
 fn plain_row(ui: &mut egui::Ui, st: &mut UiState, at: usize, icon: Icon, text: &str, hint: &str) -> egui::Rect {
@@ -327,14 +327,14 @@ fn command_item(ui: &mut egui::Ui, st: &mut UiState, at: usize, id: &str, text: 
             // (from a later version's settings, or a mended file)
             None => {
                 ui.label(Icon::Warning.text(16.0).color(pal().text_dim));
-                ui.label(RichText::new(format!("{id} ({})", tr("no such command", "нет такой команды"))).color(pal().text_dim));
+                ui.label(RichText::new(format!("{id} ({})", tr("no such command"))).color(pal().text_dim));
             }
         }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            gone = crate::icons::small(ui, Icon::Close, tr("Remove from the bar", "Убрать с панели")).clicked();
+            gone = crate::icons::small(ui, Icon::Close, tr("Remove from the bar")).clicked();
             if c.is_some() {
                 let col = if text { pal().accent } else { pal().text_off };
-                let hint = if text { tr("Its name is shown by its icon: click for the icon only", "Название показано у значка: щёлкните, чтобы оставить только значок") } else { tr("Show its name by its icon", "Показывать название у значка") };
+                let hint = if text { tr("Its name is shown by its icon: click for the icon only") } else { tr("Show its name by its icon") };
                 name_flip = ui.add(egui::Button::new(Icon::Label.text(15.0).color(col)).small().frame(false)).on_hover_text(hint).clicked();
                 if text && let Some(c) = c {
                     ui.label(RichText::new(short_name(c)).small().color(pal().text_dim));
@@ -348,10 +348,10 @@ fn command_item(ui: &mut egui::Ui, st: &mut UiState, at: usize, id: &str, text: 
     let mut into = None;
     r.context_menu(|ui| {
         if groups.is_empty() {
-            ui.label(RichText::new(tr("No groups yet: add one below", "Групп пока нет: добавьте внизу")).color(pal().text_dim));
+            ui.label(RichText::new(tr("No groups yet: add one below")).color(pal().text_dim));
         }
         for (g, n) in &groups {
-            if menu_item(ui, Icon::Inventory, &format!("{} «{n}»", tr("Into the group", "В группу")), "", true) {
+            if menu_item(ui, Icon::Inventory, &format!("{} «{n}»", tr("Into the group")), "", true) {
                 into = Some(*g);
                 ui.close();
             }
@@ -386,11 +386,11 @@ fn group_item(ui: &mut egui::Ui, st: &mut UiState, at: usize, name: &str, member
             ui.horizontal(|ui| {
                 handle(ui, st, None, at);
                 ui.label(Icon::Inventory.text(16.0));
-                ui.add(egui::TextEdit::singleline(&mut new_name).desired_width(140.0)).on_hover_text(tr("The group's name, in its button's help", "Название группы, в подсказке её кнопки"));
+                ui.add(egui::TextEdit::singleline(&mut new_name).desired_width(140.0)).on_hover_text(tr("The group's name, in its button's help"));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    gone = crate::icons::small(ui, Icon::Close, tr("Remove the group and its commands from the bar", "Убрать группу и её команды с панели")).clicked();
-                    let hint = if targeted { tr("Commands chosen on the left go into this group: click to add to the bar instead", "Команды слева добавляются в эту группу: щёлкните, чтобы добавлять на панель") } else { tr("Add the commands chosen on the left to this group", "Добавлять выбранные слева команды в эту группу") };
-                    aim = ui.add(egui::Button::new(icons::labelled(Icon::Add, tr("Add here", "Сюда"))).small().selected(targeted)).on_hover_text(hint).clicked();
+                    gone = crate::icons::small(ui, Icon::Close, tr("Remove the group and its commands from the bar")).clicked();
+                    let hint = if targeted { tr("Commands chosen on the left go into this group: click to add to the bar instead") } else { tr("Add the commands chosen on the left to this group") };
+                    aim = ui.add(egui::Button::new(icons::labelled(Icon::Add, tr("Add here"))).small().selected(targeted)).on_hover_text(hint).clicked();
                 });
             });
             for (j, id) in members.iter().enumerate() {
@@ -402,10 +402,10 @@ fn group_item(ui: &mut egui::Ui, st: &mut UiState, at: usize, name: &str, member
                     ui.label(c.map(|c| c.icon).unwrap_or(Icon::Warning).text(16.0));
                     ui.label(c.map(|c| c.name).unwrap_or(id));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if crate::icons::small(ui, Icon::Close, tr("Remove from the group", "Убрать из группы")).clicked() {
+                        if crate::icons::small(ui, Icon::Close, tr("Remove from the group")).clicked() {
                             drop_member = Some(j);
                         }
-                        if crate::icons::small(ui, Icon::Up, tr("Take it out of the group, onto the bar", "Вынуть из группы на панель")).clicked() {
+                        if crate::icons::small(ui, Icon::Up, tr("Take it out of the group, onto the bar")).clicked() {
                             out = Some(j);
                         }
                     });
@@ -415,7 +415,7 @@ fn group_item(ui: &mut egui::Ui, st: &mut UiState, at: usize, name: &str, member
             if members.is_empty() {
                 ui.horizontal(|ui| {
                     ui.add_space(34.0);
-                    ui.label(RichText::new(tr("Empty: choose Add here, then commands on the left", "Пусто: нажмите «Сюда», затем команды слева")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("Empty: choose Add here, then commands on the left")).small().color(pal().text_dim));
                 });
             }
         })

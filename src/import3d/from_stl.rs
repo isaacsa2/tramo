@@ -39,9 +39,9 @@ pub fn parse(bytes: &[u8], stem: &str, progress: &Progress) -> anyhow::Result<Sc
         let mut any_colour = false;
         for t in 0..n {
             if t % 65536 == 0 {
-                progress.set(tr("Reading the model", "Чтение модели"), t as f32 / n.max(1) as f32);
+                progress.set(tr("Reading the model"), t as f32 / n.max(1) as f32);
                 if progress.cancelled() {
-                    anyhow::bail!("{}", tr("Cancelled", "Отменено"));
+                    anyhow::bail!("{}", tr("Cancelled"));
                 }
             }
             let o = 84 + t * 50;
@@ -124,7 +124,7 @@ pub fn parse(bytes: &[u8], stem: &str, progress: &Progress) -> anyhow::Result<Sc
         }
     }
     if scene.pieces.is_empty() {
-        anyhow::bail!("{}", tr("The STL file has no triangles", "В файле STL нет треугольников"));
+        anyhow::bail!("{}", tr("The STL file has no triangles"));
     }
     scene.mats.push(Mat { name: "STL".into(), ..Default::default() });
     Ok(scene)

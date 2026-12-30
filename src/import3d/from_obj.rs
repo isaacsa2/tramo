@@ -117,7 +117,7 @@ pub fn find_file(name: &str, dirs: &[&Path]) -> Option<PathBuf> {
 /// Read the picture a material names (each file once).
 pub fn texture(name: &str, dirs: &[&Path], cache: &mut HashMap<PathBuf, Option<Texture>>, warnings: &mut Vec<String>) -> Option<Texture> {
     let Some(f) = find_file(name, dirs) else {
-        warnings.push(format!("{} {name}", tr("Texture not found:", "Текстура не найдена:")));
+        warnings.push(format!("{} {name}", tr("Texture not found:")));
         return None;
     };
     cache
@@ -126,7 +126,7 @@ pub fn texture(name: &str, dirs: &[&Path], cache: &mut HashMap<PathBuf, Option<T
             let stem = f.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "texture".into());
             let t = crate::models::picture(None, Some(&f)).map(|img| Texture::new(Some(f.clone()), &stem, img));
             if t.is_none() {
-                warnings.push(format!("{} {}", tr("The texture cannot be read:", "Текстура не читается:"), f.display()));
+                warnings.push(format!("{} {}", tr("The texture cannot be read:"), f.display()));
             }
             t
         })
@@ -155,9 +155,9 @@ pub fn load(path: &Path, progress: &Progress) -> anyhow::Result<Scene> {
     for raw in text.lines() {
         read += raw.len() + 1;
         if read % (1 << 20) < raw.len() + 1 {
-            progress.set(tr("Reading the model", "Чтение модели"), read as f32 / total as f32 * 0.8);
+            progress.set(tr("Reading the model"), read as f32 / total as f32 * 0.8);
             if progress.cancelled() {
-                anyhow::bail!("{}", tr("Cancelled", "Отменено"));
+                anyhow::bail!("{}", tr("Cancelled"));
             }
         }
         // (a line ending in a backslash goes on in the next)
@@ -211,7 +211,7 @@ pub fn load(path: &Path, progress: &Progress) -> anyhow::Result<Scene> {
                     None => rest.split_whitespace().filter_map(|n| find_file(n, &[dir])).collect(),
                 };
                 if files.is_empty() {
-                    scene.warnings.push(format!("{} {rest}", tr("Materials file not found:", "Файл материалов не найден:")));
+                    scene.warnings.push(format!("{} {rest}", tr("Materials file not found:")));
                 }
                 for f in files {
                     if let Ok(b) = std::fs::read(&f) {
@@ -273,7 +273,7 @@ pub fn load(path: &Path, progress: &Progress) -> anyhow::Result<Scene> {
     }
     scene.pieces.retain(|p| !p.tris.is_empty());
     if scene.pieces.is_empty() {
-        anyhow::bail!("{}", tr("The .obj file has no faces", "В файле .obj нет полигонов"));
+        anyhow::bail!("{}", tr("The .obj file has no faces"));
     }
     // (normals missing at some corners: none of the piece's are trusted)
     for p in &mut scene.pieces {
@@ -284,7 +284,7 @@ pub fn load(path: &Path, progress: &Progress) -> anyhow::Result<Scene> {
     if used.is_empty() {
         used.push("default".into());
     }
-    progress.set(tr("Reading the textures", "Чтение текстур"), 0.85);
+    progress.set(tr("Reading the textures"), 0.85);
     let mut cache = HashMap::new();
     for name in &used {
         let Some((m, at)) = mtl.iter().find(|(m, _)| m.name == *name) else {

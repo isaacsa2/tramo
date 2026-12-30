@@ -61,7 +61,7 @@ pub fn start(spec: Spec) -> Job {
     std::thread::Builder::new().name("geo-job".into()).stack_size(16 << 20).spawn(move || {
         // (a panic on an odd answer ends the job with a message, it does not leave the window
         // waiting for a job that is gone)
-        let end = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(&spec, &tx, &cancel, &done))).unwrap_or_else(|_| Err(tr("Stopped by an internal error (see the log)", "Остановлено внутренней ошибкой (см. журнал)").into()));
+        let end = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(&spec, &tx, &cancel, &done))).unwrap_or_else(|_| Err(tr("Stopped by an internal error (see the log)").into()));
         if let Err(e) = &end {
             log::warn!("geo job ended: {e}");
         }
@@ -95,7 +95,7 @@ fn best(srcs: &[Source], prefs: &GeoPrefs, lat: f64, lon: f64) -> Result<(Source
             let z = zooms[&s.name];
             Ok((s, z))
         }
-        None => Err(err.unwrap_or_else(|| tr("No source has imagery here", "Здесь нет снимков ни у одного источника").into())),
+        None => Err(err.unwrap_or_else(|| tr("No source has imagery here").into())),
     }
 }
 
@@ -183,7 +183,7 @@ fn run(spec: &Spec, tx: &Sender<Msg>, cancel: &AtomicBool, done: &AtomicUsize) -
     };
     for &(k, cells) in &spec.tiles {
         if cancel.load(Ordering::Relaxed) {
-            return Err(tr("Cancelled", "Отменено").into());
+            return Err(tr("Cancelled").into());
         }
         let picture = || -> Result<(), String> {
             let Some((src, z, size)) = &img else { return Ok(()) };
@@ -234,7 +234,7 @@ fn run(spec: &Spec, tx: &Sender<Msg>, cancel: &AtomicBool, done: &AtomicUsize) -
                     if cancel.load(Ordering::Relaxed) {
                         return Err(e);
                     }
-                    let e = format!("{}: {e}", tr("terrain heights", "высоты рельефа"));
+                    let e = format!("{}: {e}", tr("terrain heights"));
                     let _ = tx.send(Msg::Error(k, e.clone()));
                     heights_failed += 1;
                     // (the height server does not answer: the pictures go on without them)
@@ -250,7 +250,7 @@ fn run(spec: &Spec, tx: &Sender<Msg>, cancel: &AtomicBool, done: &AtomicUsize) -
         done.fetch_add(1, Ordering::Relaxed);
     }
     if let Some(e) = heights_off {
-        return Err(format!("{} {e}", tr("The pictures are loaded, the terrain heights are not:", "Снимки загружены, высоты рельефа нет:")));
+        return Err(format!("{} {e}", tr("The pictures are loaded, the terrain heights are not:")));
     }
     Ok(())
 }

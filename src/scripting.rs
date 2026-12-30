@@ -149,7 +149,7 @@ const OSC_START: &str = "' A script of a scenery object (OMSI 2 and openOMSI): {
 /// installation is never changed: the caller makes it the map's own first. The script's file.
 pub fn add_script(roots: &crate::install::Roots, rel: &str, lua: bool) -> anyhow::Result<PathBuf> {
     let sco = editable::sco_path(roots, rel).ok_or_else(|| anyhow::anyhow!("{rel}: no .sco"))?;
-    anyhow::ensure!(sco.starts_with(&roots.content), "{}", tr("an object of the OMSI 2 installation is never changed: make it an object of your own first", "объект установки OMSI 2 не меняется: сначала сделайте его своим"));
+    anyhow::ensure!(sco.starts_with(&roots.content), "{}", tr("an object of the OMSI 2 installation is never changed: make it an object of your own first"));
     let dir = sco.parent().unwrap_or(Path::new("")).to_path_buf();
     let stem: String = sco.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default().chars().map(|c| if c.is_alphanumeric() || c == '_' || c == '-' { c } else { '_' }).collect();
     let text = omsi_cfg::decode_text(&std::fs::read(&sco)?);

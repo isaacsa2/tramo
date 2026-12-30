@@ -13,7 +13,7 @@ use glam::DVec2;
 
 use crate::doc::{tile_origin, tile_size, TileKey};
 use crate::editor::Editor;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::library::Library;
 use crate::lidar::{self, source, surface, terrain, Crs, Info, Placement, Surface};
@@ -116,22 +116,22 @@ impl LidarUi {
     pub fn panel(&mut self, ui: &mut egui::Ui, ed: &mut Editor) {
         ui.add_space(8.0);
         ui.label(RichText::new("LiDAR").strong());
-        ui.label(RichText::new(tr("A point cloud (LAS, LAZ, XYZ) or an elevation GeoTIFF laid on the map as its ground", "Облако точек (LAS, LAZ, XYZ) или GeoTIFF высот как рельеф карты")).small().color(pal().text_dim));
+        ui.label(RichText::new(tr("A point cloud (LAS, LAZ, XYZ) or an elevation GeoTIFF laid on the map as its ground")).small().color(pal().text_dim));
         ui.horizontal(|ui| {
-            if ui.add_enabled(ed.doc.is_some(), egui::Button::new(icons::labelled(Icon::Import, tr("Import LiDAR…", "Импорт LiDAR…")))).clicked() {
+            if ui.add_enabled(ed.doc.is_some(), egui::Button::new(icons::labelled(Icon::Import, tr("Import LiDAR…")))).clicked() {
                 self.open = true;
                 if self.infos.is_empty() {
                     self.choose();
                 }
             }
-            if self.surface(ed).is_some() && ui.button(icons::labelled(Icon::Road, tr("Road types…", "Типы дорог…"))).on_hover_text(tr("The roads whose type does not fit what the LiDAR measured", "Дороги, тип которых не совпадает с измеренным LiDAR")).clicked() {
+            if self.surface(ed).is_some() && ui.button(icons::labelled(Icon::Road, tr("Road types…"))).on_hover_text(tr("The roads whose type does not fit what the LiDAR measured")).clicked() {
                 self.suggest_open = true;
             }
         });
     }
 
     fn choose(&mut self) {
-        let Some(files) = crate::dialogs::FileDialog::new().add_filter("LiDAR", source::EXTENSIONS).set_title(tr("LiDAR point clouds or elevation rasters", "Облака точек LiDAR или растры высот")).pick_files() else { return };
+        let Some(files) = crate::dialogs::FileDialog::new().add_filter("LiDAR", source::EXTENSIONS).set_title(tr("LiDAR point clouds or elevation rasters")).pick_files() else { return };
         self.scan(files);
     }
 
@@ -158,7 +158,7 @@ impl LidarUi {
                 .collect();
             let _ = tx.send(Msg::Scanned(out));
         });
-        self.job = Some(Job { rx, progress, total, what: tr("Reading the files…", "Чтение файлов…") });
+        self.job = Some(Job { rx, progress, total, what: tr("Reading the files…") });
     }
 
     /// The coordinate system all the files share (Unknown when they differ).
@@ -178,21 +178,21 @@ impl LidarUi {
                 // (a shift by hand moves the map's point the cloud is put on)
                 let place = Placement::Geo { crs, georef };
                 if shift == DVec2::ZERO {
-                    return (place, format!("{} ({})", tr("By its coordinates on the map's place on the Earth", "По координатам на месте карты на Земле"), crs.describe()));
+                    return (place, format!("{} ({})", tr("By its coordinates on the map's place on the Earth"), crs.describe()));
                 }
                 let (lo, hi) = self.bounds();
                 if let Some(w) = place.warp(lo, hi) {
                     let mid = (lo + hi) / 2.0;
-                    return (Placement::At { from: mid, to: w.apply(mid) + shift }, tr("By its coordinates, moved by hand", "По координатам, сдвинуто вручную").into());
+                    return (Placement::At { from: mid, to: w.apply(mid) + shift }, tr("By its coordinates, moved by hand").into());
                 }
             }
         }
         let why = if self.opts.place == Place::View {
-            tr("Its middle on the view's middle", "Середина облака в центре вида")
+            tr("Its middle on the view's middle")
         } else if crs.lat_lon(DVec2::ZERO).is_none() {
-            tr("Its coordinate system is not known: its middle goes on the view's middle", "Система координат неизвестна: середина облака в центре вида")
+            tr("Its coordinate system is not known: its middle goes on the view's middle")
         } else {
-            tr("The map is not placed on the Earth (Real place): its middle goes on the view's middle", "Карта не привязана к Земле («Реальное место»): середина облака в центре вида")
+            tr("The map is not placed on the Earth (Real place): its middle goes on the view's middle")
         };
         let (lo, hi) = self.bounds();
         let to = eye.unwrap_or_else(|| ed.doc.as_ref().and_then(crate::heightmap::extent).map(|(a, b)| (tile_origin(a) + tile_origin((b.0 + 1, b.1 + 1))) / 2.0).unwrap_or(DVec2::ZERO));
@@ -211,7 +211,7 @@ impl LidarUi {
     fn import(&mut self, ed: &mut Editor, eye: Option<DVec2>) {
         let Some(doc) = ed.doc.as_ref() else { return };
         let Some((a, b)) = crate::heightmap::extent(doc) else {
-            ed.error(tr("The map has no tiles", "На карте нет тайлов"));
+            ed.error(tr("The map has no tiles"));
             return;
         };
         let clip = (tile_origin(a), tile_origin((b.0 + 1, b.1 + 1)));
@@ -233,7 +233,7 @@ impl LidarUi {
                 let g = lidar::Gather { cell: o.cell, ground_only: o.ground_only, ..Default::default() };
                 let mut new = lidar::gather(&infos, &place, clip, g, &p)?;
                 if new.filled() == 0 {
-                    anyhow::bail!("{}", tr("no ground points fell on the map's tiles", "ни одна точка земли не попала на тайлы карты"));
+                    anyhow::bail!("{}", tr("no ground points fell on the map's tiles"));
                 }
                 if o.relative {
                     let b = base.unwrap_or_else(|| lidar::natural_base(&new));
@@ -250,7 +250,7 @@ impl LidarUi {
             };
             let _ = tx.send(Msg::Laid(run().map_err(|e| format!("{e:#}"))));
         });
-        self.job = Some(Job { rx, progress, total, what: tr("Gathering the points…", "Сбор точек…") });
+        self.job = Some(Job { rx, progress, total, what: tr("Gathering the points…") });
     }
 
     /// What came back from the background.
@@ -262,7 +262,7 @@ impl LidarUi {
             Err(mpsc::TryRecvError::Empty) => return,
             Err(mpsc::TryRecvError::Disconnected) => {
                 self.job = None;
-                ed.error(tr("The LiDAR import stopped", "Импорт LiDAR прервался"));
+                ed.error(tr("The LiDAR import stopped"));
                 return;
             }
         };
@@ -281,7 +281,7 @@ impl LidarUi {
                     self.opts.ground_only = true;
                 }
             }
-            Msg::Laid(Err(e)) => ed.error(format!("{}: {e}", tr("The LiDAR could not be imported", "Не удалось импортировать LiDAR"))),
+            Msg::Laid(Err(e)) => ed.error(format!("{}: {e}", tr("The LiDAR could not be imported"))),
             Msg::Laid(Ok(l)) => {
                 let n = match ed.doc.as_mut() {
                     Some(doc) => terrain::apply(doc, &mut ed.history, &l.coarse),
@@ -293,12 +293,12 @@ impl LidarUi {
                 self.fits.clear();
                 self.rows.clear();
                 if let Some(e) = l.saved {
-                    ed.error(format!("{}: {e}", tr("The LiDAR surface could not be kept with the map", "Поверхность LiDAR не сохранилась с картой")));
+                    ed.error(format!("{}: {e}", tr("The LiDAR surface could not be kept with the map")));
                 }
                 if n == 0 {
-                    ed.error(tr("The cloud covers none of the map's terrain", "Облако не покрывает рельеф карты"));
+                    ed.error(tr("The cloud covers none of the map's terrain"));
                 } else {
-                    ed.toast(format!("{} {n} {} ({} {})", tr("LiDAR laid on", "LiDAR наложен на"), tr("tiles", "тайлов"), l.cells, tr("cells of ground", "ячеек земли")));
+                    ed.toast(format!("{} {n} {} ({} {})", tr("LiDAR laid on"), tr("tiles"), l.cells, tr("cells of ground")));
                     self.open = false;
                 }
             }
@@ -310,7 +310,7 @@ impl LidarUi {
         self.poll(ctx, ed);
         if self.open && ed.doc.is_some() {
             let mut open = self.open;
-            egui::Window::new(icons::labelled(Icon::Terrain, tr("Import LiDAR", "Импорт LiDAR")))
+            egui::Window::new(icons::labelled(Icon::Terrain, tr("Import LiDAR")))
                 .id(egui::Id::new("lidar import"))
                 .open(&mut open)
                 .default_pos([320.0, 90.0])
@@ -321,7 +321,7 @@ impl LidarUi {
         }
         if self.suggest_open && ed.doc.is_some() {
             let mut open = self.suggest_open;
-            egui::Window::new(icons::labelled(Icon::Road, tr("Road types from LiDAR", "Типы дорог по LiDAR")))
+            egui::Window::new(icons::labelled(Icon::Road, tr("Road types from LiDAR")))
                 .id(egui::Id::new("lidar suggest"))
                 .open(&mut open)
                 .default_pos([340.0, 110.0])
@@ -346,7 +346,7 @@ impl LidarUi {
             return;
         }
         ui.horizontal(|ui| {
-            if ui.button(icons::labelled(Icon::Open, tr("Choose files…", "Выбрать файлы…"))).clicked() {
+            if ui.button(icons::labelled(Icon::Open, tr("Choose files…"))).clicked() {
                 self.choose();
             }
             ui.label(RichText::new("LAS · LAZ · XYZ/TXT/CSV · GeoTIFF").small().color(pal().text_dim));
@@ -355,7 +355,7 @@ impl LidarUi {
             ui.label(RichText::new(e).small().color(pal().error));
         }
         if self.infos.is_empty() {
-            ui.label(RichText::new(tr("Choose one or more files of one area. Classified clouds (ground = class 2) give the cleanest ground; LAZ is read as it is.", "Выберите один или несколько файлов одной местности. Классифицированные облака (земля = класс 2) дают самый чистый рельеф; LAZ читается как есть.")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("Choose one or more files of one area. Classified clouds (ground = class 2) give the cleanest ground; LAZ is read as it is.")).small().color(pal().text_dim));
             return;
         }
         // what the files hold
@@ -365,70 +365,70 @@ impl LidarUi {
                 let name = i.path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
                 ui.label(RichText::new(format!("{name}  ({})", i.format.name())).strong());
                 let size = DVec2::new(i.max[0] - i.min[0], i.max[1] - i.min[1]);
-                let mut line = format!("{} {}", fmt_count(i.points), tr("points", "точек"));
+                let mut line = format!("{} {}", fmt_count(i.points), tr("points"));
                 if i.crs.metric() {
                     line += &format!(", {:.0} × {:.0} m", size.x, size.y);
                     if let Some(c) = i.cell {
-                        line += &format!(", {:.2} m {}", c, tr("a pixel", "на пиксель"));
+                        line += &format!(", {:.2} m {}", c, tr("a pixel"));
                     } else if i.density() > 0.0 {
-                        line += &format!(", {:.1} {}", i.density(), tr("points/m²", "точек/м²"));
+                        line += &format!(", {:.1} {}", i.density(), tr("points/m²"));
                     }
                 }
-                line += &format!(", {} {:.1}…{:.1} m", tr("heights", "высоты"), i.min[2], i.max[2]);
+                line += &format!(", {} {:.1}…{:.1} m", tr("heights"), i.min[2], i.max[2]);
                 ui.label(RichText::new(line).small());
                 let crs = match i.epsg {
                     Some(e) => format!("{} (EPSG:{e})", i.crs.describe()),
                     None => i.crs.describe(),
                 };
-                ui.label(RichText::new(format!("{}: {crs}", tr("Coordinates", "Координаты"))).small());
+                ui.label(RichText::new(format!("{}: {crs}", tr("Coordinates"))).small());
                 let mut classes: Vec<&(u8, u64)> = i.classes.iter().collect();
                 classes.sort_by(|a, b| b.1.cmp(&a.1));
                 let total: u64 = classes.iter().map(|c| c.1).sum::<u64>().max(1);
                 let list: Vec<String> = classes.iter().take(6).map(|(c, n)| format!("{} {:.0}%", lidar::class_name(*c), *n as f64 * 100.0 / total as f64)).collect();
                 if !i.classified() {
-                    ui.label(RichText::new(tr("No ground class: the lowest point of each cell is taken as the ground", "Нет класса «земля»: землёй считается нижняя точка каждой ячейки")).small().color(pal().warn));
+                    ui.label(RichText::new(tr("No ground class: the lowest point of each cell is taken as the ground")).small().color(pal().warn));
                 }
-                ui.label(RichText::new(format!("{}: {}", tr("Classes", "Классы"), list.join(", "))).small().color(pal().text_dim));
+                ui.label(RichText::new(format!("{}: {}", tr("Classes"), list.join(", "))).small().color(pal().text_dim));
             }
         });
         let (_, why) = self.placement(ed, eye);
         ui.add_space(4.0);
         egui::Grid::new("lidar opts").num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
-            ui.label(tr("Placement", "Размещение"));
+            ui.label(tr("Placement"));
             ui.horizontal(|ui| {
-                ui.selectable_value(&mut self.opts.place, Place::Auto, tr("By coordinates", "По координатам"));
-                ui.selectable_value(&mut self.opts.place, Place::View, tr("At the view's middle", "В центре вида"));
+                ui.selectable_value(&mut self.opts.place, Place::Auto, tr("By coordinates"));
+                ui.selectable_value(&mut self.opts.place, Place::View, tr("At the view's middle"));
             });
             ui.end_row();
             ui.label("");
             ui.label(RichText::new(why).small().color(pal().text_dim));
             ui.end_row();
-            ui.label(tr("Move by", "Сдвиг"));
+            ui.label(tr("Move by"));
             ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut self.opts.shift[0]).speed(0.5).prefix(tr("east ", "восток ")).suffix(" m"));
-                ui.add(egui::DragValue::new(&mut self.opts.shift[1]).speed(0.5).prefix(tr("north ", "север ")).suffix(" m"));
+                ui.add(egui::DragValue::new(&mut self.opts.shift[0]).speed(0.5).prefix(tr("east ")).suffix(" m"));
+                ui.add(egui::DragValue::new(&mut self.opts.shift[1]).speed(0.5).prefix(tr("north ")).suffix(" m"));
             });
             ui.end_row();
-            ui.label(tr("Ground", "Рельеф"));
+            ui.label(trc("the shape of the terrain", "Ground"));
             ui.horizontal(|ui| {
-                ui.selectable_value(&mut self.opts.blend, false, tr("Replace", "Заменить"));
-                ui.selectable_value(&mut self.opts.blend, true, tr("Blend at the edges", "Сгладить края"));
+                ui.selectable_value(&mut self.opts.blend, false, tr("Replace"));
+                ui.selectable_value(&mut self.opts.blend, true, tr("Blend at the edges"));
                 if self.opts.blend {
                     ui.add(egui::DragValue::new(&mut self.opts.blend_width).range(2.0..=200.0).speed(0.5).suffix(" m"));
                 }
             });
             ui.end_row();
-            ui.label(tr("Heights", "Высоты"));
+            ui.label(tr("Heights"));
             ui.horizontal(|ui| {
-                ui.selectable_value(&mut self.opts.relative, true, tr("The map's (base taken off)", "Карты (без базы)"))
-                    .on_hover_text(tr("The height the map's fetched terrain was lowered by (or an earlier LiDAR import's) is taken off, so the ground lies near 0 m", "Вычитается высота, на которую опущен загруженный рельеф карты (или прошлый импорт LiDAR): земля около 0 м"));
-                ui.selectable_value(&mut self.opts.relative, false, tr("Above the sea", "Над уровнем моря"));
+                ui.selectable_value(&mut self.opts.relative, true, tr("The map's (base taken off)"))
+                    .on_hover_text(tr("The height the map's fetched terrain was lowered by (or an earlier LiDAR import's) is taken off, so the ground lies near 0 m"));
+                ui.selectable_value(&mut self.opts.relative, false, tr("Above the sea"));
             });
             ui.end_row();
-            ui.label(tr("Raise by", "Поднять на"));
+            ui.label(tr("Raise by"));
             ui.add(egui::DragValue::new(&mut self.opts.raise).speed(0.1).suffix(" m"));
             ui.end_row();
-            ui.label(tr("Detail", "Детали"));
+            ui.label(tr("Detail"));
             egui::ComboBox::from_id_salt("lidar cell").selected_text(format!("{:.2} m", self.opts.cell)).show_ui(ui, |ui| {
                 for c in [0.25, 0.5, 1.0, 2.0] {
                     ui.selectable_value(&mut self.opts.cell, c, format!("{c:.2} m"));
@@ -437,13 +437,13 @@ impl LidarUi {
             ui.end_row();
         });
         let classified = self.infos.iter().any(|i| i.classified());
-        crate::theme::tick_box(ui, classified, egui::Checkbox::new(&mut self.opts.ground_only, tr("Ground points only (class 2)", "Только точки земли (класс 2)")));
-        ui.label(RichText::new(tr("Roads and objects keep their heights: best done before building. The fine surface is kept with the map for the road types' fit.", "Дороги и объекты остаются на своей высоте: лучше делать до строительства. Подробная поверхность хранится с картой для подбора типов дорог.")).small().color(pal().text_dim));
+        crate::theme::tick_box(ui, classified, egui::Checkbox::new(&mut self.opts.ground_only, tr("Ground points only (class 2)")));
+        ui.label(RichText::new(tr("Roads and objects keep their heights: best done before building. The fine surface is kept with the map for the road types' fit.")).small().color(pal().text_dim));
         ui.horizontal(|ui| {
-            if ui.button(icons::labelled(Icon::Terrain, tr("Import", "Импортировать"))).clicked() {
+            if ui.button(icons::labelled(Icon::Terrain, tr("Import"))).clicked() {
                 self.import(ed, eye);
             }
-            if ui.button(tr("Clear", "Очистить")).clicked() {
+            if ui.button(tr("Clear")).clicked() {
                 self.infos.clear();
                 self.errors.clear();
             }
@@ -468,25 +468,25 @@ impl LidarUi {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
                 ui.label(RichText::new("LiDAR").strong());
-                ui.label(RichText::new(format!("{} {}", tr("Measured:", "Измерено:"), f.measured.describe())).small());
+                ui.label(RichText::new(format!("{} {}", tr("Measured:"), f.measured.describe())).small());
             });
             if f.measured.kerbs < 0.3 {
-                ui.label(RichText::new(tr("Few kerbs found: the edges are read from the asphalt", "Бордюров мало: края взяты по асфальту")).small().color(pal().text_dim));
+                ui.label(RichText::new(tr("Few kerbs found: the edges are read from the asphalt")).small().color(pal().text_dim));
             }
             let Some(best) = f.best.first() else { return };
             ui.horizontal_wrapped(|ui| {
                 if f.mismatch() {
-                    ui.label(RichText::new(format!("→ {} {}", tr("Recommended:", "Рекомендуется:"), best.name)).color(pal().accent));
-                    if ui.small_button(icons::labelled(Icon::Swap, tr("Apply", "Применить"))).on_hover_text(type_hint(best)).clicked() {
+                    ui.label(RichText::new(format!("→ {} {}", tr("Recommended:"), best.name)).color(pal().accent));
+                    if ui.small_button(icons::labelled(Icon::Swap, tr("Apply"))).on_hover_text(type_hint(best)).clicked() {
                         apply = Some(best.rel.clone());
                     }
                 } else {
-                    ui.label(RichText::new(tr("The road's type fits", "Тип дороги подходит")).small().color(pal().ok));
+                    ui.label(RichText::new(tr("The road's type fits")).small().color(pal().ok));
                 }
-                ui.menu_button(tr("▾ other fits", "▾ другие варианты"), |ui| {
+                ui.menu_button(tr("▾ other fits"), |ui| {
                     for c in &f.best {
                         let cur = c.rel.eq_ignore_ascii_case(&f.current);
-                        let label = format!("{}{}  (±{:.1} m)", c.name, if cur { tr(" · now", " · сейчас") } else { "" }, c.score);
+                        let label = format!("{}{}  (±{:.1} m)", c.name, if cur { tr(" · now") } else { "" }, c.score);
                         if ui.add_enabled(!cur, egui::Button::new(label)).on_hover_text(type_hint(c)).clicked() {
                             apply = Some(c.rel.clone());
                             ui.close();
@@ -502,43 +502,43 @@ impl LidarUi {
 
     fn suggest_contents(&mut self, ui: &mut egui::Ui, ed: &mut Editor, lib: &Library) {
         let Some(s) = self.surface(ed) else {
-            ui.label(tr("The map has no LiDAR yet: Terrain tool > Import LiDAR…", "На карте ещё нет LiDAR: инструмент «Рельеф» > Импорт LiDAR…"));
+            ui.label(tr("The map has no LiDAR yet: Terrain tool > Import LiDAR…"));
             return;
         };
         ui.horizontal(|ui| {
-            if ui.button(icons::labelled(Icon::Search, tr("Look at every road", "Проверить все дороги"))).clicked() {
+            if ui.button(icons::labelled(Icon::Search, tr("Look at every road"))).clicked() {
                 if let Some(doc) = ed.doc.as_ref() {
                     self.rows = lidar_fit::suggest_all(doc, lib, &s).into_iter().filter(|x| x.mismatch()).map(|x| (x, 0)).collect();
                     self.looked = true;
                 }
             }
-            if !self.rows.is_empty() && ui.button(icons::labelled(Icon::DoneAll, tr("Apply all", "Применить все"))).clicked() {
+            if !self.rows.is_empty() && ui.button(icons::labelled(Icon::DoneAll, tr("Apply all"))).clicked() {
                 let changes: Vec<(TileKey, i64, String)> = self.rows.iter().filter_map(|(r, c)| r.best.get(*c).map(|b| (r.tile, r.id, b.rel.clone()))).collect();
                 if let Some(doc) = ed.doc.as_mut() {
                     lidar_fit::retype(doc, &mut ed.history, &changes);
-                    ed.toast(format!("{} {}", tr("Roads given another type:", "Дорог с другим типом:"), changes.len()));
+                    ed.toast(format!("{} {}", tr("Roads given another type:"), changes.len()));
                 }
                 self.rows.clear();
                 self.fits.clear();
             }
         });
-        ui.label(RichText::new(tr("Each road read across every 3 m: kerbs, the asphalt's width and the footways, compared with the road types of the catalogue", "Каждая дорога через каждые 3 м: бордюры, ширина асфальта и тротуары, сравниваются с типами дорог каталога")).small().color(pal().text_dim));
+        ui.label(RichText::new(tr("Each road read across every 3 m: kerbs, the asphalt's width and the footways, compared with the road types of the catalogue")).small().color(pal().text_dim));
         if self.looked && self.rows.is_empty() {
-            ui.label(RichText::new(tr("Every road the LiDAR covers has a type that fits", "У всех дорог, покрытых LiDAR, подходящий тип")).color(pal().ok));
+            ui.label(RichText::new(tr("Every road the LiDAR covers has a type that fits")).color(pal().ok));
             return;
         }
         let mut apply: Option<usize> = None;
         let mut focus: Option<(TileKey, i64)> = None;
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             egui::Grid::new("lidar rows").num_columns(4).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
-                ui.label(RichText::new(tr("Road", "Дорога")).strong());
-                ui.label(RichText::new(tr("Measured", "Измерено")).strong());
-                ui.label(RichText::new(tr("Recommended", "Рекомендуется")).strong());
+                ui.label(RichText::new(tr("Road")).strong());
+                ui.label(RichText::new(tr("Measured")).strong());
+                ui.label(RichText::new(tr("Recommended")).strong());
                 ui.label("");
                 ui.end_row();
                 for (i, (r, chosen)) in self.rows.iter_mut().enumerate() {
                     let now = lib.find(&r.current).map(|a| a.name.clone()).unwrap_or_else(|| r.current.clone());
-                    if ui.link(format!("#{}  {now}", r.id)).on_hover_text(tr("Select it", "Выбрать её")).clicked() {
+                    if ui.link(format!("#{}  {now}", r.id)).on_hover_text(trc("the road", "Select it")).clicked() {
                         focus = Some((r.tile, r.id));
                     }
                     ui.label(RichText::new(r.measured.describe()).small());
@@ -548,7 +548,7 @@ impl LidarUi {
                             ui.selectable_value(chosen, j, format!("{}  (±{:.1} m)", c.name, c.score)).on_hover_text(type_hint(c));
                         }
                     });
-                    if ui.small_button(tr("Apply", "Применить")).clicked() {
+                    if ui.small_button(tr("Apply")).clicked() {
                         apply = Some(i);
                     }
                     ui.end_row();
@@ -576,7 +576,7 @@ impl LidarUi {
 /// What a candidate type measures.
 fn type_hint(c: &lidar_fit::Candidate) -> String {
     let p = &c.profile;
-    format!("{}\n{} {:.1} m, {} {}, {} {:.1} / {:.1} m", c.rel, tr("roadway", "проезжая часть"), p.roadway, p.lanes, tr("lanes", "полос"), tr("footways", "тротуары"), p.foot_left, p.foot_right)
+    format!("{}\n{} {:.1} m, {} {}, {} {:.1} / {:.1} m", c.rel, tr("roadway"), p.roadway, p.lanes, trc("after a number", "lanes"), tr("footways"), p.foot_left, p.foot_right)
 }
 
 fn fmt_count(n: u64) -> String {

@@ -107,7 +107,7 @@ impl Timetable {
     /// A new, empty assignment for `line` valid for all years (its file name made unique).
     pub fn add_car_use(&mut self, line: &str) -> usize {
         let base: String = line.chars().map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).collect();
-        let base = format!("{}_{}", crate::i18n::tr("Vehicles", "Транспорт"), base);
+        let base = format!("{}_{}", crate::i18n::tr("Vehicles"), base);
         let mut file = base.clone();
         let mut n = 2;
         while self.car_use.iter().any(|c| c.file.eq_ignore_ascii_case(&file)) {

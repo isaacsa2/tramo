@@ -112,9 +112,9 @@ impl Lamp {
 
     pub fn label(self) -> &'static str {
         match self {
-            Lamp::Red => tr("Red", "Красный"),
-            Lamp::Yellow => tr("Yellow", "Жёлтый"),
-            Lamp::Green => tr("Green", "Зелёный"),
+            Lamp::Red => tr("Red"),
+            Lamp::Yellow => tr("Yellow"),
+            Lamp::Green => tr("Green"),
         }
     }
 }
@@ -458,10 +458,10 @@ pub fn source_of(roots: &Roots, rel: &str, dir: &Path) -> anyhow::Result<Source>
         copy_tree_missing(&from.join("script"), &dir.join("script"));
         return Ok(src);
     }
-    let path = sco_path(roots, rel).ok_or_else(|| anyhow::anyhow!("{rel}: {}", tr("file not found", "файл не найден")))?;
+    let path = sco_path(roots, rel).ok_or_else(|| anyhow::anyhow!("{rel}: {}", tr("file not found")))?;
     let sco = omsi_scenery::sco::SceneryObject::load(&path).map_err(|e| anyhow::anyhow!("{e}"))?;
     if sco.model_file.is_some() {
-        anyhow::bail!("{}", tr("this object takes its model from a model file and cannot be edited here", "модель этого объекта лежит в отдельном файле модели: её нельзя редактировать здесь"));
+        anyhow::bail!("{}", tr("this object takes its model from a model file and cannot be edited here"));
     }
     let sco_dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
     let model = &sco.model;
@@ -503,7 +503,7 @@ pub fn source_of(roots: &Roots, rel: &str, dir: &Path) -> anyhow::Result<Source>
     }
     out.extra = kept_lines(&omsi_cfg::decode_text(&std::fs::read(&path)?), &sco_dir, dir);
     if out.model.parts.is_empty() {
-        anyhow::bail!("{}", tr("the object has no mesh to edit", "у объекта нет меша для редактирования"));
+        anyhow::bail!("{}", tr("the object has no mesh to edit"));
     }
     merge_materials(&mut out.model);
     Ok(out)
@@ -655,7 +655,7 @@ pub fn merge_into(into_src: &mut Source, into: DMat4, other: &Source, from: DMat
 /// A copy of an openMapper object scaled along its own axes by `f` (its meshes, lamps and
 /// the rest of its files), beside it; the copy's file.
 pub fn scaled_copy(roots: &Roots, rel: &str, f: DVec3) -> anyhow::Result<String> {
-    let mut src = load(roots, rel).ok_or_else(|| anyhow::anyhow!("{rel}: {}", tr("cannot read the object", "объект не читается")))?;
+    let mut src = load(roots, rel).ok_or_else(|| anyhow::anyhow!("{rel}: {}", tr("cannot read the object")))?;
     let k = f.as_vec3();
     for p in &mut src.model.parts {
         p.mesh.transform(Mat4::from_scale(k));

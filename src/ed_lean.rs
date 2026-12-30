@@ -207,7 +207,7 @@ impl Editor {
             return 0;
         }
         let Some(doc) = self.doc.as_mut() else { return 0 };
-        self.history.begin(tr("Lean with the surface", "Наклон по поверхности"));
+        self.history.begin(tr("Lean with the surface"));
         for u in &updates {
             match *u {
                 Target::Free(k, id, rot) => {

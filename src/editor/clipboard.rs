@@ -12,7 +12,7 @@ impl Editor {
         let n = clip.len();
         if n > 0 {
             self.clip = Some(clip);
-            self.toast(format!("{} {n}", tr("Copied:", "Скопировано:")));
+            self.toast(format!("{} {n}", tr("Copied:")));
         }
         n
     }
@@ -31,14 +31,14 @@ impl Editor {
     /// Paste what was copied round the cursor (without one, a little beside where it was).
     pub fn paste(&mut self, lib: &Library) {
         let Some(clip) = self.clip.clone() else {
-            self.toast(tr("Nothing copied yet", "Ещё ничего не скопировано"));
+            self.toast(tr("Nothing copied yet"));
             return;
         };
         let at = match self.cursor {
             Some(c) => self.snap_point(c.truncate()),
             None => clip.at.truncate() + DVec2::splat(5.0),
         };
-        self.paste_clip(&clip, at, tr("Paste", "Вставка"), lib);
+        self.paste_clip(&clip, at, tr("Paste"), lib);
     }
 
     /// Copy the selection and put the copy down beside it (the clipboard stays as it was).
@@ -50,7 +50,7 @@ impl Editor {
         }
         let step = if self.snap_grid { self.grid_step.max(1.0) * (4.0 / self.grid_step.max(1.0)).ceil() } else { 4.0 };
         let at = clip.at.truncate() + DVec2::splat(step);
-        self.paste_clip(&clip, at, tr("Duplicate", "Дублирование"), lib);
+        self.paste_clip(&clip, at, tr("Duplicate"), lib);
     }
 
     /// The ground under each selected object made level with its foot (where it stands at its
@@ -59,7 +59,7 @@ impl Editor {
         let sels = self.selection();
         let Some(doc) = self.doc.as_mut() else { return 0 };
         let mut done = 0;
-        self.history.begin(tr("Level the ground", "Выравнивание земли"));
+        self.history.begin(tr("Level the ground"));
         for s in &sels {
             let Sel::Object(k, id) = *s else { continue };
             let Some(o) = doc.object(k, id).cloned() else { continue };
@@ -112,7 +112,7 @@ impl Editor {
         if turns.is_empty() {
             return 0;
         }
-        self.history.begin(tr("Turn objects", "Поворот объектов"));
+        self.history.begin(tr("Turn objects"));
         for (k, id, h) in &turns {
             self.history.touch_tile(doc, *k);
             if let Some(o) = doc.object_mut(*k, *id) {
@@ -137,7 +137,7 @@ impl Editor {
         if clip.is_empty() || (n == 0 && rows < 2) || (step.length() < 0.01 && turn.abs() < 1e-6 && rows < 2) {
             return;
         }
-        self.history.begin(tr("Copies in a row", "Копии в ряд"));
+        self.history.begin(tr("Copies in a row"));
         self.history.touch_global(doc);
         let mut all = sels.clone();
         let mut lost = 0;
@@ -162,7 +162,7 @@ impl Editor {
         }
         self.history.commit();
         if lost > 0 {
-            self.toast(format!("{} {lost}", tr("Left out (off the map):", "Пропущено (за картой):")));
+            self.toast(format!("{} {lost}", tr("Left out (off the map):")));
         }
         self.set_selection(all);
     }
@@ -171,7 +171,7 @@ impl Editor {
         let Some(doc) = self.doc.as_mut() else { return };
         let tiles = crate::clipboard::tiles_touched(doc, clip, at);
         if tiles.is_empty() {
-            self.error(tr("There is no tile here: add one with the Tiles tool", "Здесь нет тайла: добавьте его инструментом «Тайлы»"));
+            self.error(tr("There is no tile here: add one with the Tiles tool"));
             return;
         }
         self.history.begin(label);
@@ -187,7 +187,7 @@ impl Editor {
         self.history.commit();
         let n = got.len();
         if n < clip.len() {
-            self.toast(format!("{} {n} / {}", tr("Pasted (the rest is off the map):", "Вставлено (остальное за картой):"), clip.len()));
+            self.toast(format!("{} {n} / {}", tr("Pasted (the rest is off the map):"), clip.len()));
         }
         self.set_selection(got);
     }

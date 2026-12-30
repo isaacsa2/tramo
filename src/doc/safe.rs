@@ -220,19 +220,19 @@ pub fn versions_window(ctx: &egui::Context, open: &mut bool, map_dir: &Path, act
         return;
     }
     let list = backups(map_dir);
-    egui::Window::new(icons::labelled(Icon::Backup, tr("Earlier versions", "Прошлые версии"))).open(open).collapsible(false).resizable(true).show(ctx, |ui| {
+    egui::Window::new(icons::labelled(Icon::Backup, tr("Earlier versions"))).open(open).collapsible(false).resizable(true).show(ctx, |ui| {
         ui.set_width(380.0);
-        ui.label(egui::RichText::new(tr("Before every save, the files it replaces are kept (the last 10 saves). Going back puts the map as it was before that save; later changes go.", "Перед каждым сохранением файлы, которые оно заменяет, сохраняются (последние 10 сохранений). Возврат вернёт карту к виду до того сохранения; более поздние изменения пропадут.")).small().color(pal().text_dim));
+        ui.label(egui::RichText::new(tr("Before every save, the files it replaces are kept (the last 10 saves). Going back puts the map as it was before that save; later changes go.")).small().color(pal().text_dim));
         ui.add_space(6.0);
         if list.is_empty() {
-            ui.label(tr("No earlier versions yet: they appear once the map is saved again.", "Прошлых версий пока нет: они появятся при следующем сохранении."));
+            ui.label(tr("No earlier versions yet: they appear once the map is saved again."));
         }
         for b in &list {
             let name = b.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
             ui.horizontal(|ui| {
-                ui.label(format!("{} {}", tr("before the save of", "до сохранения"), pretty(&name)));
+                ui.label(format!("{} {}", tr("before the save of"), pretty(&name)));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.small_button(icons::labelled(Icon::Backup, tr("Go back to this", "Вернуться к этой"))).clicked() {
+                    if ui.small_button(icons::labelled(Icon::Backup, tr("Go back to this"))).clicked() {
                         actions.push(crate::ui::Action::RestoreBackup(b.clone()));
                     }
                 });
@@ -240,7 +240,7 @@ pub fn versions_window(ctx: &egui::Context, open: &mut bool, map_dir: &Path, act
         }
         ui.add_space(4.0);
         ui.label(egui::RichText::new(backups_of(map_dir).display().to_string()).small().color(pal().text_dim));
-        if ui.link(tr("Every version since the map's history began: File > History and branches", "Все версии с начала истории карты: Файл > История и ветки")).clicked() {
+        if ui.link(tr("Every version since the map's history began: File > History and branches")).clicked() {
             actions.push(crate::ui::Action::MapHistory);
         }
     });

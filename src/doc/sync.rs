@@ -105,19 +105,19 @@ impl Changes {
         use crate::i18n::tr;
         let mut parts: Vec<String> = Vec::new();
         if !self.tiles.is_empty() {
-            parts.push(format!("{} {}", self.tiles.len(), tr("tile(s)", "тайл(ов)")));
+            parts.push(format!("{} {}", self.tiles.len(), tr("tile(s)")));
         }
         if self.global {
-            parts.push(tr("the global settings", "общие настройки").to_string());
+            parts.push(tr("the global settings").to_string());
         }
         if self.timetable {
-            parts.push(tr("the timetable", "расписание").to_string());
+            parts.push(tr("the timetable").to_string());
         }
         if self.traffic {
-            parts.push(tr("the traffic", "трафик").to_string());
+            parts.push(tr("the traffic").to_string());
         }
         if self.descriptions {
-            parts.push(tr("the descriptions", "описания").to_string());
+            parts.push(tr("the descriptions").to_string());
         }
         parts.join(", ")
     }

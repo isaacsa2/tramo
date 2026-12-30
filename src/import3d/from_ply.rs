@@ -100,7 +100,7 @@ pub fn load(path: &Path, progress: &Progress) -> anyhow::Result<Scene> {
 }
 
 pub fn parse(bytes: &[u8], stem: &str, progress: &Progress) -> anyhow::Result<Scene> {
-    let bad = || anyhow::anyhow!("{}", tr("This is not a PLY file", "Это не файл PLY"));
+    let bad = || anyhow::anyhow!("{}", tr("This is not a PLY file"));
     let end = bytes.windows(10).position(|w| w == b"end_header").ok_or_else(bad)?;
     let head = String::from_utf8_lossy(&bytes[..end]).to_string();
     if !head.starts_with("ply") {
@@ -156,9 +156,9 @@ pub fn parse(bytes: &[u8], stem: &str, progress: &Progress) -> anyhow::Result<Sc
         let mut vals = vec![0f64; e.props.len()];
         for i in 0..e.count {
             if i % 65536 == 0 {
-                progress.set(tr("Reading the model", "Чтение модели"), i as f32 / e.count.max(1) as f32);
+                progress.set(tr("Reading the model"), i as f32 / e.count.max(1) as f32);
                 if progress.cancelled() {
-                    anyhow::bail!("{}", tr("Cancelled", "Отменено"));
+                    anyhow::bail!("{}", tr("Cancelled"));
                 }
             }
             let mut list: Vec<u32> = Vec::new();
@@ -207,7 +207,7 @@ pub fn parse(bytes: &[u8], stem: &str, progress: &Progress) -> anyhow::Result<Sc
     }
     p.uvs = vec![if uvs.len() == n { uvs } else { vec![Vec2::ZERO; n] }];
     if p.tris.is_empty() {
-        anyhow::bail!("{}", tr("The PLY file has no faces (a point cloud cannot be imported)", "В файле PLY нет граней (облако точек не импортируется)"));
+        anyhow::bail!("{}", tr("The PLY file has no faces (a point cloud cannot be imported)"));
     }
     let mut scene = Scene::new(Kind::Model);
     scene.pieces.push(p);

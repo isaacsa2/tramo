@@ -72,13 +72,13 @@ impl Prop {
     pub fn label(self) -> &'static str {
         use crate::i18n::tr;
         match self {
-            Prop::Lamp => tr("street lamps", "фонарей"),
-            Prop::Bench => tr("benches", "скамеек"),
-            Prop::Bin => tr("bins", "урн"),
-            Prop::Hydrant => tr("hydrants", "гидрантов"),
-            Prop::Bollard => tr("bollards", "столбиков"),
-            Prop::PostBox => tr("post boxes", "почтовых ящиков"),
-            Prop::BikeRack => tr("bicycle stands", "велопарковок"),
+            Prop::Lamp => tr("street lamps"),
+            Prop::Bench => tr("benches"),
+            Prop::Bin => tr("bins"),
+            Prop::Hydrant => tr("hydrants"),
+            Prop::Bollard => tr("bollards"),
+            Prop::PostBox => tr("post boxes"),
+            Prop::BikeRack => tr("bicycle stands"),
         }
     }
 }

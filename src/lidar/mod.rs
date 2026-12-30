@@ -36,20 +36,20 @@ pub struct Point {
 pub fn class_name(c: u8) -> String {
     use crate::i18n::tr;
     match c {
-        0 => tr("never classified", "не классифицировано").into(),
-        1 => tr("unclassified", "без класса").into(),
-        2 => tr("ground", "земля").into(),
-        3 => tr("low vegetation", "низкая растительность").into(),
-        4 => tr("medium vegetation", "средняя растительность").into(),
-        5 => tr("high vegetation", "высокая растительность").into(),
-        6 => tr("building", "здания").into(),
-        7 => tr("noise", "шум").into(),
-        9 => tr("water", "вода").into(),
-        10 => tr("rail", "рельсы").into(),
-        11 => tr("road surface", "дорожное покрытие").into(),
-        17 => tr("bridge deck", "настил моста").into(),
-        18 => tr("high noise", "сильный шум").into(),
-        c => format!("{} {c}", tr("class", "класс")),
+        0 => tr("never classified").into(),
+        1 => tr("unclassified").into(),
+        2 => tr("ground").into(),
+        3 => tr("low vegetation").into(),
+        4 => tr("medium vegetation").into(),
+        5 => tr("high vegetation").into(),
+        6 => tr("building").into(),
+        7 => tr("noise").into(),
+        9 => tr("water").into(),
+        10 => tr("rail").into(),
+        11 => tr("road surface").into(),
+        17 => tr("bridge deck").into(),
+        18 => tr("high noise").into(),
+        c => format!("{} {c}", tr("class")),
     }
 }
 
@@ -176,12 +176,12 @@ pub fn gather(infos: &[Info], place: &Placement, clip: (DVec2, DVec2), g: Gather
     use std::sync::atomic::Ordering;
     let mut warps = Vec::new();
     for i in infos {
-        warps.push(place.warp(DVec2::new(i.min[0], i.min[1]), DVec2::new(i.max[0], i.max[1])).ok_or_else(|| anyhow::anyhow!("{}", crate::i18n::tr("the cloud cannot be placed on the map", "облако нельзя поставить на карту")))?);
+        warps.push(place.warp(DVec2::new(i.min[0], i.min[1]), DVec2::new(i.max[0], i.max[1])).ok_or_else(|| anyhow::anyhow!("{}", crate::i18n::tr("the cloud cannot be placed on the map")))?);
     }
-    let Some((lo, hi)) = world_extent(infos, &warps) else { anyhow::bail!("{}", crate::i18n::tr("the cloud is empty", "облако пустое")) };
+    let Some((lo, hi)) = world_extent(infos, &warps) else { anyhow::bail!("{}", crate::i18n::tr("the cloud is empty")) };
     let (lo, hi) = (lo.max(clip.0), hi.min(clip.1));
     if lo.x >= hi.x || lo.y >= hi.y {
-        anyhow::bail!("{}", crate::i18n::tr("the cloud lies outside the map's tiles", "облако лежит вне тайлов карты"));
+        anyhow::bail!("{}", crate::i18n::tr("the cloud lies outside the map's tiles"));
     }
     let area = (hi - lo).x * (hi - lo).y;
     let cell = g.cell.max((area / g.max_cells as f64).sqrt()).max(0.05);

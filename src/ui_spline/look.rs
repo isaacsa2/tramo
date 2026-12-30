@@ -63,24 +63,24 @@ pub(crate) fn lanes_text(l: &Lanes) -> String {
     if l.along + l.against + l.both > 0 {
         let mut cars = Vec::new();
         if l.along > 0 {
-            cars.push(format!("{} {}", l.along, tr("along", "по ходу")));
+            cars.push(format!("{} {}", l.along, tr("along")));
         }
         if l.against > 0 {
-            cars.push(format!("{} {}", l.against, tr("against", "против")));
+            cars.push(format!("{} {}", l.against, tr("against")));
         }
         if l.both > 0 {
-            cars.push(format!("{} {}", l.both, tr("both ways", "в обе стороны")));
+            cars.push(format!("{} {}", l.both, tr("both ways")));
         }
-        parts.push(format!("{} {}", tr("lanes", "полосы"), cars.join(", ")));
+        parts.push(format!("{} {}", tr("lanes"), cars.join(", ")));
     }
     if l.foot > 0 {
-        parts.push(format!("{} {}", tr("footways", "тротуары"), l.foot));
+        parts.push(format!("{} {}", tr("footways"), l.foot));
     }
     if l.rail > 0 {
-        parts.push(format!("{} {}", tr("tracks", "пути"), l.rail));
+        parts.push(format!("{} {}", tr("tracks"), l.rail));
     }
     if parts.is_empty() {
-        tr("no lanes", "без полос").to_string()
+        tr("no lanes").to_string()
     } else {
         parts.join(" · ")
     }
@@ -121,7 +121,7 @@ impl Look {
     pub fn show(&mut self, ui: &mut egui::Ui, rel: &str, height: f32) {
         self.load(rel);
         let Some(doc) = self.doc.take() else {
-            ui.label(RichText::new(tr("Could not read the spline's file", "Не удалось прочитать файл сплайна")).color(pal().text_dim));
+            ui.label(RichText::new(tr("Could not read the spline's file")).color(pal().text_dim));
             return;
         };
         let texs = self.pictures(ui.ctx(), &doc);
@@ -136,7 +136,7 @@ impl Look {
     pub fn show_small(&mut self, ui: &mut egui::Ui, rel: &str, height: f32) {
         self.load(rel);
         let Some(doc) = self.doc.take() else {
-            ui.label(RichText::new(tr("Could not read the spline's file", "Не удалось прочитать файл сплайна")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("Could not read the spline's file")).small().color(pal().text_dim));
             return;
         };
         let texs = self.pictures(ui.ctx(), &doc);
@@ -157,7 +157,7 @@ impl Look {
         if resp.dragged() {
             self.turn += resp.drag_delta().x * 0.01;
         }
-        let resp = resp.on_hover_text(tr("Drag to turn the road round", "Тяните, чтобы повернуть дорогу"));
+        let resp = resp.on_hover_text(tr("Drag to turn the road round"));
         if resp.double_clicked() {
             self.turn = 0.0;
         }
@@ -198,7 +198,7 @@ impl Look {
             }
         }
         if doc.profiles.is_empty() {
-            p.text(rect.center(), Align2::CENTER_CENTER, tr("Nothing drawn: a spline only the AI uses", "Ничего не видно: сплайн только для ИИ"), FontId::proportional(12.0), pal().text_dim);
+            p.text(rect.center(), Align2::CENTER_CENTER, tr("Nothing drawn: a spline only the AI uses"), FontId::proportional(12.0), pal().text_dim);
         }
     }
 }
@@ -242,13 +242,13 @@ fn section(ui: &mut egui::Ui, doc: &Sli, size: Vec2) {
 /// Its width, lanes and textures, each texture with its picture.
 fn facts(ui: &mut egui::Ui, doc: &Sli, texs: &[Option<egui::TextureId>]) {
     egui::Grid::new("spline look facts").num_columns(2).spacing(Vec2::new(10.0, 3.0)).show(ui, |ui| {
-        ui.label(RichText::new(tr("Width", "Ширина")).color(pal().text_dim));
+        ui.label(RichText::new(tr("Width")).color(pal().text_dim));
         ui.label(width(doc).map(|w| format!("{w:.2} m")).unwrap_or_else(|| "—".into()));
         ui.end_row();
-        ui.label(RichText::new(tr("Lanes", "Полосы")).color(pal().text_dim));
+        ui.label(RichText::new(tr("Lanes")).color(pal().text_dim));
         ui.label(lanes_text(&lanes(doc)));
         ui.end_row();
-        ui.label(RichText::new(tr("Textures", "Текстуры")).color(pal().text_dim));
+        ui.label(RichText::new(tr("Textures")).color(pal().text_dim));
         ui.vertical(|ui| {
             for (i, t) in doc.textures.iter().enumerate() {
                 ui.horizontal(|ui| {

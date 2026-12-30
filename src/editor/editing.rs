@@ -82,7 +82,7 @@ impl Editor {
         let Some(doc) = self.doc.as_ref() else { return false };
         let Some(s) = doc.spline(k, id).cloned() else { return false };
         if s.next_id != 0 {
-            self.toast(tr("This end is already joined to something", "Этот конец уже к чему-то присоединён"));
+            self.toast(tr("This end is already joined to something"));
             return true;
         }
         let org = tile_origin(k);
@@ -94,7 +94,7 @@ impl Editor {
         let seg = Seg { start: start.truncate(), heading, length, radius };
         let nk = tile_of(start.truncate());
         if !doc.tiles.contains_key(&nk) {
-            self.error(tr("The road leaves the map: add tiles there first", "Дорога выходит за карту: сначала добавьте тайлы"));
+            self.error(tr("The road leaves the map: add tiles there first"));
             return true;
         }
         let z1 = if self.auto_terrain && !self.keep_height { doc.ground(seg.end()) } else { start.z + curve.slope_at(s.length) * length };
@@ -102,7 +102,7 @@ impl Editor {
         let norg = tile_origin(nk);
         let tex = s.tex_offset + s.length;
         let chain = s.map_chain_offset.map(|c| c + s.length);
-        self.history.begin(tr("Build road", "Строительство дороги"));
+        self.history.begin(tr("Build road"));
         let doc = self.doc.as_mut().unwrap();
         self.history.touch_tile(doc, k);
         if nk != k {
@@ -274,7 +274,7 @@ impl Editor {
             Handle::End if s.next_id != 0 => (Some((k, id)), doc.find_spline(s.next_id).map(|(nk, n)| (nk, n.id))),
             Handle::Start if s.prev_id != 0 => (doc.find_spline(s.prev_id).map(|(pk, p)| (pk, p.id)), Some((k, id))),
             Handle::Mid => {
-                self.toast(tr("Pick a point (a dot at an end or where pieces meet) to take it out", "Выберите точку (кружок на конце или на стыке кусков), чтобы убрать её"));
+                self.toast(tr("Pick a point (a dot at an end or where pieces meet) to take it out"));
                 return;
             }
             // an end of the path: its last piece goes, if there is another
@@ -293,10 +293,10 @@ impl Editor {
                 )
                 .or_else(|| reshape::fit(reshape::End { pos: p0.truncate(), heading: None }, reshape::End { pos: p1.truncate(), heading: None }));
                 let Some(segs) = segs else {
-                    self.error(tr("That bend is too sharp", "Слишком крутой поворот"));
+                    self.error(tr("That bend is too sharp"));
                     return;
                 };
-                self.history.begin(tr("Remove a point of the path", "Убрать точку пути"));
+                self.history.begin(tr("Remove a point of the path"));
                 let plan = reshape::Plan { pieces: vec![reshape::Piece { key: a.0, id: a.1, segs, z0: p0.z, z1: p1.z, g0: None, g1: None }] };
                 self.apply_plan(&plan);
                 if let Some(doc) = self.doc.as_mut() {
@@ -329,16 +329,16 @@ impl Editor {
                 }
                 self.history.commit();
                 self.select_path_pieces(a.0, a.1);
-                self.toast(tr("Point taken out", "Точка убрана"));
+                self.toast(tr("Point taken out"));
             }
             _ => {
                 // an end: the piece that ends the path goes, if the path has more than that one
                 let linked = if h == Handle::Start { s.next_id != 0 } else { s.prev_id != 0 };
                 if !linked {
-                    self.toast(tr("A path of one piece: Del with nothing picked deletes it", "Путь из одного куска: Del без выбранной точки удалит его целиком"));
+                    self.toast(tr("A path of one piece: Del with nothing picked deletes it"));
                     return;
                 }
-                self.history.begin(tr("Remove a point of the path", "Убрать точку пути"));
+                self.history.begin(tr("Remove a point of the path"));
                 if let Some(doc) = self.doc.as_mut() {
                     let (other, other_end) = if h == Handle::Start { (s.next_id, false) } else { (s.prev_id, true) };
                     self.history.touch_tile(doc, k);
@@ -449,37 +449,37 @@ impl Editor {
             };
             let d = g.delta;
             let path = if self.path_count > 0 {
-                format!(" · {} {}", tr("Path", "Путь"), self.path_snap % self.path_count)
+                format!(" · {} {}", tr("Path"), self.path_snap % self.path_count)
             } else {
                 String::new()
             };
             return Some(format!(
                 "{} {axis} {:.3} m ({:.3}, {:.3}, {:.3}){path} · {} · {}",
-                tr("Grab", "Захват"),
+                tr("Grab"),
                 d.length(),
                 d.x,
                 d.y,
                 d.z,
-                tr("Ctrl: snap onto a path, F9: the next one", "Ctrl: привязать к пути, F9: следующий"),
-                tr("X / Y / Z: lock the axis, numbers: how far, Enter or a click: done, Esc: cancel", "X / Y / Z: закрепить ось, цифры: как далеко, Enter или клик: готово, Esc: отмена")
+                tr("Ctrl: snap onto a path, F9: the next one"),
+                tr("X / Y / Z: lock the axis, numbers: how far, Enter or a click: done, Esc: cancel")
             ));
         }
         if let Some((kind, v)) = self.mesh.as_ref().and_then(|m| m.modal_value()) {            let what = match kind {
-                crate::meshedit::Sizing::Extrude => tr("Extrude", "Выдавливание"),
-                crate::meshedit::Sizing::Inset => tr("Inset", "Вставка"),
-                crate::meshedit::Sizing::Bevel => tr("Bevel", "Фаска"),
-                crate::meshedit::Sizing::LoopCut(_) => tr("Loop cut", "Разрез петлёй"),
+                crate::meshedit::Sizing::Extrude => tr("Extrude"),
+                crate::meshedit::Sizing::Inset => tr("Inset"),
+                crate::meshedit::Sizing::Bevel => tr("Bevel"),
+                crate::meshedit::Sizing::LoopCut(_) => tr("Loop cut"),
             };
-            return Some(format!("{what} {v:.3} · {}", tr("click: done, right click / Esc: cancel, wheel: segments", "клик: готово, правый клик / Esc: отмена, колесо: сегменты")));
+            return Some(format!("{what} {v:.3} · {}", tr("click: done, right click / Esc: cancel, wheel: segments")));
         }
         // (a turn taken hold of by R: how far it has turned, and the keys that steer it)
         if let Some(g) = &self.rot {
             return Some(format!(
                 "{} {} · {} · {}",
-                tr("Rotate", "Поворот"),
+                tr("Rotate"),
                 g.readout(),
-                tr("Shift: tenths of a degree", "Shift: десятые градуса"),
-                tr("numbers: a turn in degrees, Enter or a click: done, Esc: cancel", "цифры: поворот в градусах, Enter или клик: готово, Esc: отмена")
+                tr("Shift: tenths of a degree"),
+                tr("numbers: a turn in degrees, Enter or a click: done, Esc: cancel")
             ));
         }
         let mode = match self.drag {
@@ -487,9 +487,9 @@ impl Editor {
             _ => return None,
         };
         Some(match mode {
-            Mode::Move => format!("{} {:.3} m", tr("Move", "Перемещение"), self.xform_value),
-            Mode::Rotate => format!("{} {:.1}°", tr("Rotate", "Поворот"), self.xform_value),
-            Mode::Scale => format!("{} ×{:.3}", tr("Scale", "Масштаб"), self.xform_value),
+            Mode::Move => format!("{} {:.3} m", tr("Move"), self.xform_value),
+            Mode::Rotate => format!("{} {:.1}°", tr("Rotate"), self.xform_value),
+            Mode::Scale => format!("{} ×{:.3}", tr("Scale"), self.xform_value),
         })
     }
 
@@ -511,7 +511,7 @@ impl Editor {
             let had = from.len();
             from.retain(|o| matches!(o.sel, Sel::Object(..)));
             if from.is_empty() {
-                self.toast(tr("Roads are not scaled: change their length and width in their properties", "Дороги не масштабируются: длина и ширина меняются в их свойствах"));
+                self.toast(tr("Roads are not scaled: change their length and width in their properties"));
                 return;
             }
             partial = from.len() < had;
@@ -532,7 +532,7 @@ impl Editor {
         self.xform_value = 0.0;
         self.drag = Drag::Gizmo { grab: crate::gizmo::Grab::new(gz, part, view), started: false };
         if partial {
-            self.toast(tr("Only the objects are scaled, the roads stay", "Масштабируются только объекты, дороги остаются"));
+            self.toast(tr("Only the objects are scaled, the roads stay"));
         }
     }
 
@@ -546,9 +546,9 @@ impl Editor {
                 return;
             }
             self.history.begin(match change {
-                Change::Move(_) => tr("Move", "Перемещение"),
-                Change::Turn(..) => tr("Rotate", "Поворот"),
-                Change::Scale(_) => tr("Scale", "Масштаб"),
+                Change::Move(_) => tr("Move"),
+                Change::Turn(..) => tr("Rotate"),
+                Change::Scale(_) => tr("Scale"),
             });
             self.drag = Drag::Gizmo { grab, started: true };
             self.move_arms = self.arms_for(&self.selection());
@@ -685,7 +685,7 @@ impl Editor {
         }
         self.history.commit();
         if let Some(e) = failed {
-            self.error(format!("{}: {e}", tr("Could not scale", "Не удалось масштабировать")));
+            self.error(format!("{}: {e}", tr("Could not scale")));
         }
     }
 
@@ -858,11 +858,11 @@ impl Editor {
         let at = (0..=n).map(|i| s.length * i as f64 / n as f64).min_by(|a, b| (c.point_at(*a).truncate() - p).length().total_cmp(&(c.point_at(*b).truncate() - p).length())).unwrap_or(s.length * 0.5);
         // (a point right at an end would leave a piece too short to grab)
         if at < 1.0 || at > s.length - 1.0 {
-            self.toast(tr("Too near the end: drag the end's dot instead", "Слишком близко к концу: тяните точку конца"));
+            self.toast(tr("Too near the end: drag the end's dot instead"));
             return;
         }
         let next = doc.find_spline(s.next_id).map(|(nk, _)| nk);
-        self.history.begin(tr("Add a point to the path", "Точка в пути"));
+        self.history.begin(tr("Add a point to the path"));
         let doc = self.doc.as_ref().unwrap();
         self.history.touch_global(doc);
         self.history.touch_tile(doc, k);
@@ -873,7 +873,7 @@ impl Editor {
         self.doc.as_mut().unwrap().split_spline(k, id, at);
         self.history.commit();
         self.select_path_pieces(k, id);
-        self.toast(tr("Point added: drag the dot where the pieces meet", "Точка добавлена: тяните кружок на стыке"));
+        self.toast(tr("Point added: drag the dot where the pieces meet"));
     }
 
     /// "Connect to" is waiting for the second point.
@@ -893,14 +893,14 @@ impl Editor {
             return;
         }
         let Some((sp, h)) = self.path_point else {
-            self.toast(tr("Pick an end point of a path first", "Сначала выберите конечную точку пути"));
+            self.toast(tr("Pick an end point of a path first"));
             return;
         };
         if h == Handle::Mid || !self.path_end_free(sp, h) {
             self.toast(if h == Handle::Mid {
-                tr("Pick an end point of a path first", "Сначала выберите конечную точку пути")
+                tr("Pick an end point of a path first")
             } else {
-                tr("That point is already joined", "Эта точка уже соединена")
+                tr("That point is already joined")
             });
             return;
         }
@@ -933,15 +933,15 @@ impl Editor {
     /// path it belongs to with it, so traffic keeps one direction.
     pub(super) fn connect_path_points(&mut self, a: ((TileKey, i64), Handle), b: ((TileKey, i64), Handle)) {
         if a.1 == Handle::Mid || b.1 == Handle::Mid {
-            self.toast(tr("Click an end point of a path", "Щёлкните конечную точку пути"));
+            self.toast(tr("Click an end point of a path"));
             return;
         }
         if a.0 == b.0 && a.1 == b.1 {
-            self.toast(tr("Click the other point", "Щёлкните другую точку"));
+            self.toast(tr("Click the other point"));
             return;
         }
         if !self.path_end_free(a.0, a.1) || !self.path_end_free(b.0, b.1) {
-            self.toast(tr("That point is already joined", "Эта точка уже соединена"));
+            self.toast(tr("That point is already joined"));
             return;
         }
         let Some((pa, ha)) = self.path_end_at(a.0, a.1) else { return };
@@ -983,22 +983,22 @@ impl Editor {
             {
                 Some(s) => s,
                 None => {
-                    self.error(tr("That bend is too sharp", "Слишком крутой поворот"));
+                    self.error(tr("That bend is too sharp"));
                     return;
                 }
             }
         };
         for p in &segs {
             if !doc.tiles.contains_key(&tile_of(p.start)) {
-                self.toast(tr("There is no tile there", "Там нет клетки"));
+                self.toast(tr("There is no tile there"));
                 return;
             }
         }
         if turn.iter().any(|(k, id)| chain_has_rows(doc, &[(*k, *id)])) {
-            self.error(tr("Remove the rows of objects along it first (they are measured from its start)", "Сначала уберите ряды объектов вдоль неё (они отмеряются от её начала)"));
+            self.error(tr("Remove the rows of objects along it first (they are measured from its start)"));
             return;
         }
-        self.history.begin(tr("Connect the path", "Соединить путь"));
+        self.history.begin(tr("Connect the path"));
         let doc = self.doc.as_ref().unwrap();
         self.history.touch_global(doc);
         let mut tiles: Vec<TileKey> = turn.iter().map(|p| p.0).chain([from.0, to.0]).chain(segs.iter().map(|p| tile_of(p.start))).collect();
@@ -1036,7 +1036,7 @@ impl Editor {
         self.history.commit();
         self.path_point = None;
         self.select_path_pieces(from.0, from.1);
-        self.toast(tr("Path connected", "Путь соединён"));
+        self.toast(tr("Path connected"));
     }
 
     /// A new spline between a free path of each selected spline, so those paths meet. The two
@@ -1044,7 +1044,7 @@ impl Editor {
     pub fn connect_selected_splines(&mut self) {
         let splines: Vec<(TileKey, i64)> = self.selection().into_iter().filter_map(|s| if let Sel::Spline(k, id) = s { Some((k, id)) } else { None }).collect();
         if splines.len() != 2 {
-            self.toast(tr("Select one path, then the other with Shift+click", "Выберите один путь, затем другой с Shift+щелчком"));
+            self.toast(tr("Select one path, then the other with Shift+click"));
             return;
         }
         let from = self.align_reference().filter(|a| splines.contains(a)).unwrap_or(splines[0]);
@@ -1053,7 +1053,7 @@ impl Editor {
         let Some(template) = doc.spline(from.0, from.1).cloned() else { return };
         let mirror = if template.mirror { -1.0 } else { 1.0 };
         let Some(defs) = load_spline_paths(&template.file) else {
-            self.toast(tr("These two have no path", "У этих двух нет пути"));
+            self.toast(tr("These two have no path"));
             return;
         };
         let Some(a_s) = doc.spline(from.0, from.1) else { return };
@@ -1062,11 +1062,11 @@ impl Editor {
         let b_defs = load_spline_paths(&b_s.file).unwrap_or_default();
         let b_tips = path_tips(b_s, to.0, &b_defs);
         let Some(join) = pick_path_join(&a_tips, &b_tips) else {
-            self.toast(tr("No piece of spline can join these two ends", "Никакой кусок сплайна не соединит эти два конца"));
+            self.toast(tr("No piece of spline can join these two ends"));
             return;
         };
         let Some((x, h, dir)) = connector_path(&defs, mirror, join.kind) else {
-            self.toast(tr("These two have no path", "У этих двух нет пути"));
+            self.toast(tr("These two have no path"));
             return;
         };
         let mut segs = join.segs;
@@ -1077,15 +1077,15 @@ impl Editor {
             (join.leave.z - h, join.leave_slope, join.arrive.z - h, join.arrive_slope)
         };
         let Some(segs) = offset_centerline(&segs, x) else {
-            self.toast(tr("No piece of spline can join these two ends", "Никакой кусок сплайна не соединит эти два конца"));
+            self.toast(tr("No piece of spline can join these two ends"));
             return;
         };
         let pieces = roads::split(&segs, 50.0);
         if pieces.iter().any(|p| !doc.tiles.contains_key(&tile_of(p.start))) {
-            self.toast(tr("The road leaves the map: add tiles there first", "Дорога выходит за карту: сначала добавьте тайлы"));
+            self.toast(tr("The road leaves the map: add tiles there first"));
             return;
         }
-        self.history.begin(tr("Connect the path", "Соединить путь"));
+        self.history.begin(tr("Connect the path"));
         let doc = self.doc.as_ref().unwrap();
         self.history.touch_global(doc);
         let mut tiles: Vec<TileKey> = pieces.iter().map(|p| tile_of(p.start)).collect();
@@ -1134,14 +1134,14 @@ impl Editor {
             t.touch_content();
         }
         self.history.commit();
-        self.toast(tr("Path connected", "Путь соединён"));
+        self.toast(tr("Path connected"));
     }
 
     /// The button let go after dragging a grip: the new shape goes in.
     pub(super) fn finish_reshape(&mut self, k: TileKey, id: i64) {
         match self.reshape.take() {
             Some(Ok(plan)) => {
-                self.history.begin(tr("Reshape road", "Изменение формы дороги"));
+                self.history.begin(tr("Reshape road"));
                 self.apply_plan(&plan);
                 if let Some((jid, centre, r)) = self.reshape_plate.take() {
                     let doc = self.doc.as_mut().unwrap();
@@ -1203,7 +1203,7 @@ impl Editor {
         let n = v.len();
         self.set_selection(v);
         if n > 0 {
-            self.toast(format!("{} {n}", tr("Selected:", "Выбрано:")));
+            self.toast(format!("{} {n}", tr("Selected:")));
         }
     }
 

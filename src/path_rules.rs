@@ -158,7 +158,7 @@ impl Editor {
     /// (roads changed, paths chosen on them)
     pub fn rules_to_selection(&mut self, lib: &Library, pick: &Pick, change: &Change) -> (usize, usize) {
         let sels = self.selection();
-        self.rules_to_roads(lib, &sels, pick, change, tr("Path rules on the selection", "Правила путей на выделении"))
+        self.rules_to_roads(lib, &sels, pick, change, tr("Path rules on the selection"))
     }
 
     /// `change` made to the chosen paths of the roads among `sels`, in one step of the history

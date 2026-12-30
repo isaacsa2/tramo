@@ -19,7 +19,7 @@ pub fn can_revert(doc: &Document, k: TileKey) -> bool {
 /// Tile `k` read again from the saved files (one undo step). Whether it was.
 pub fn revert(doc: &mut Document, hist: &mut History, k: TileKey) -> bool {
     let Some(dir) = sync::read_dir(doc).filter(|_| can_revert(doc, k)) else { return false };
-    hist.begin(tr("Tile back as saved", "Тайл как был сохранён"));
+    hist.begin(tr("Tile back as saved"));
     hist.touch_tile(doc, k);
     let done = sync::reload(doc, &dir, &Changes { tiles: BTreeSet::from([k]), ..Default::default() }, true);
     if done.tiles.contains(&k) && doc.tiles.contains_key(&k) {
@@ -36,7 +36,7 @@ impl Editor {
     pub fn revert_tile(&mut self, k: TileKey) {
         let Some(doc) = self.doc.as_mut() else { return };
         if !revert(doc, &mut self.history, k) {
-            self.error(tr("The tile has no saved file to go back to", "У тайла нет сохранённого файла, к которому можно вернуться"));
+            self.error(tr("The tile has no saved file to go back to"));
             return;
         }
         let on_it = |s: &Sel| match *s {
@@ -45,7 +45,7 @@ impl Editor {
         if self.selection().iter().any(on_it) {
             self.select(None);
         }
-        self.toast(format!("{} {}, {}", tr("Tile back as saved:", "Тайл как был сохранён:"), k.0, k.1));
+        self.toast(format!("{} {}, {}", tr("Tile back as saved:"), k.0, k.1));
     }
 }
 

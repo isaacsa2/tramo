@@ -149,10 +149,7 @@ impl NodeDrag {
         assets: &mut Assets,
         delta: DVec2,
     ) -> Result<(), String> {
-        let fail = tr(
-            "Cannot find all attached roads",
-            "Не удалось найти все подключённые дороги"
-        );
+        let fail = tr("Cannot find all attached roads");
         let doc = ed.doc.as_ref().ok_or(fail)?;
         let o = doc.object(self.key, self.id).ok_or(fail)?;
         if crate::editor::is_own_junction(&o.file) {

@@ -1,8 +1,8 @@
-//! The interface's languages, the same twenty-eight as openOMSI's. English and Russian are
-//! written side by side where a text is used: `tr("Save", "Сохранить")`. Every other language
-//! is a table found by the English text (`locales/<code>.tsv`: the English, a tab, the
-//! translation), so a new text needs no change at the call sites and a text without an entry
-//! is shown in English.
+//! The interface's languages, the same twenty-eight as openOMSI's. A text is written in English
+//! where it is used, `tr("Save")`, and its translations are in `locales/<language>.po`, found by
+//! that English (docs/TRANSLATING.md). Where one English word needs two translations the place
+//! says which it means: `trc("a bus stop", "Stop")`. A text without a translation is shown in
+//! English. The build packs the files (build.rs); only the language in use is unpacked.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
@@ -93,40 +93,19 @@ pub const LANGUAGES: &[Language] = &[
     lang!(Hi, "hi", "हिन्दी", ["hindi", "हिन्दी"]),
 ];
 
-/// The translations of each language (the same order as `Lang`; English and Russian have
-/// none here: they are in the code).
-const SOURCES: [&str; 28] = [
-    "",
-    "",
-    include_str!("../locales/de.tsv"),
-    include_str!("../locales/fr.tsv"),
-    include_str!("../locales/uk.tsv"),
-    include_str!("../locales/be.tsv"),
-    include_str!("../locales/kk.tsv"),
-    include_str!("../locales/pl.tsv"),
-    include_str!("../locales/cs.tsv"),
-    include_str!("../locales/hu.tsv"),
-    include_str!("../locales/es.tsv"),
-    include_str!("../locales/ca.tsv"),
-    include_str!("../locales/pt.tsv"),
-    include_str!("../locales/pt-pt.tsv"),
-    include_str!("../locales/it.tsv"),
-    include_str!("../locales/nl.tsv"),
-    include_str!("../locales/sv.tsv"),
-    include_str!("../locales/tr.tsv"),
-    include_str!("../locales/ja.tsv"),
-    include_str!("../locales/zh-tw.tsv"),
-    include_str!("../locales/ko.tsv"),
-    include_str!("../locales/th.tsv"),
-    include_str!("../locales/vi.tsv"),
-    include_str!("../locales/id.tsv"),
-    include_str!("../locales/ms.tsv"),
-    include_str!("../locales/tl.tsv"),
-    include_str!("../locales/zh.tsv"),
-    include_str!("../locales/hi.tsv"),
-];
+/// Every text is translated into these; the menus name them first.
+pub const STANDARD: [Lang; 3] = [Lang::Pt, Lang::En, Lang::Ru];
 
-type Table = HashMap<&'static str, &'static str, std::hash::BuildHasherDefault<crate::library::Fx>>;
+/// The languages in the menus' order: the standard ones, then the others.
+pub fn listed() -> impl Iterator<Item = &'static Language> {
+    STANDARD.iter().map(|l| l.info()).chain(LANGUAGES.iter().filter(|l| !STANDARD.contains(&l.lang)))
+}
+
+// (`PACKED`: every file of `locales/` by its name without the ending, packed)
+include!(concat!(env!("OUT_DIR"), "/locales.rs"));
+
+/// (context, English) -> the translation; most texts have no context.
+type Table = HashMap<(&'static str, &'static str), &'static str, std::hash::BuildHasherDefault<crate::library::Fx>>;
 
 impl Lang {
     fn from_index(i: u8) -> Lang {
@@ -215,50 +194,82 @@ fn platform_locales() -> Vec<String> {
     Vec::new()
 }
 
-/// A table's text with its escapes (`\n`, `\t`, `\\`) undone; plain text stays borrowed.
-fn unescape(s: &'static str) -> &'static str {
-    if !s.contains('\\') {
-        return s;
+/// The name of a language's file in `locales/`, as gettext's tools name them.
+fn file(l: Lang) -> &'static str {
+    match l {
+        Lang::Pt => "pt_BR",
+        Lang::PtPt => "pt_PT",
+        Lang::Zh => "zh_CN",
+        Lang::ZhTw => "zh_HK",
+        Lang::Tl => "fil",
+        l => code(l),
     }
-    let mut out = String::with_capacity(s.len());
-    let mut it = s.chars();
-    while let Some(c) = it.next() {
-        if c != '\\' {
-            out.push(c);
-            continue;
-        }
-        match it.next() {
-            Some('n') => out.push('\n'),
-            Some('t') => out.push('\t'),
-            Some('\\') => out.push('\\'),
-            Some(o) => {
-                out.push('\\');
-                out.push(o);
+}
+
+/// The packed texts of a language: context, English and translation, each ended by a zero.
+fn packed(name: &str) -> Table {
+    let Some((_, bytes)) = PACKED.iter().find(|(n, _)| *n == name) else { return Table::default() };
+    let mut text = String::new();
+    if std::io::Read::read_to_string(&mut flate2::read::DeflateDecoder::new(*bytes), &mut text).is_err() {
+        return Table::default();
+    }
+    let text: &'static str = Box::leak(text.into_boxed_str());
+    let mut parts = text.split('\0');
+    let mut out = Table::default();
+    while let (Some(ctx), Some(en), Some(t)) = (parts.next(), parts.next(), parts.next()) {
+        out.insert((ctx, en), t);
+    }
+    out
+}
+
+/// A translator's own copy, `TRAMO_LOCALES=<folder>`: read over the program's when it starts,
+/// so a translation is seen without building the program.
+fn on_disk(name: &str, into: &mut Table) {
+    let Some(dir) = std::env::var_os("TRAMO_LOCALES").filter(|d| !d.is_empty()) else { return };
+    let path = std::path::Path::new(&dir).join(format!("{name}.po"));
+    let Ok(text) = std::fs::read_to_string(&path) else { return };
+    match crate::po::parse(&text) {
+        Ok(entries) => {
+            for e in entries.into_iter().filter(|e| e.usable()) {
+                into.insert((e.context.leak(), e.english.leak()), e.text.leak());
             }
-            None => out.push('\\'),
         }
+        Err(e) => log::warn!("{}: {e}", path.display()),
     }
-    Box::leak(out.into_boxed_str())
 }
 
-/// The lines of a table: the English, a tab, the translation.
-fn parse(src: &'static str) -> Table {
-    src.lines().filter_map(|l| l.split_once('\t')).filter(|(_, t)| !t.is_empty()).map(|(en, t)| (unescape(en), unescape(t))).collect()
-}
-
-pub(crate) fn table(l: Lang) -> &'static Table {
+fn table(l: Lang) -> &'static Table {
     static TABLES: [OnceLock<Table>; 28] = [const { OnceLock::new() }; 28];
-    TABLES[l as usize].get_or_init(|| parse(SOURCES[l as usize]))
+    TABLES[l as usize].get_or_init(|| {
+        let mut t = packed(file(l));
+        on_disk(file(l), &mut t);
+        t
+    })
 }
 
 /// The text in the current language.
-pub fn tr(en: &'static str, ru: &'static str) -> &'static str {
-    match get() {
-        Lang::En => en,
-        Lang::Ru => ru,
-        _ if !DRAWABLE.load(Ordering::Relaxed) => en,
-        l => table(l).get(en).copied().unwrap_or(en),
+pub fn tr(en: &'static str) -> &'static str {
+    trc("", en)
+}
+
+/// The text in the current language, where the English alone does not say what is meant:
+/// the context tells the translators, and is never shown.
+pub fn trc(context: &'static str, en: &'static str) -> &'static str {
+    in_lang(get(), context, en)
+}
+
+/// The text in a named language, whichever is chosen (the command search knows every
+/// standard language's names).
+pub fn tr_in(l: Lang, en: &'static str) -> &'static str {
+    in_lang(l, "", en)
+}
+
+fn in_lang(l: Lang, context: &'static str, en: &'static str) -> &'static str {
+    if l == Lang::En || (l != Lang::Ru && !DRAWABLE.load(Ordering::Relaxed)) {
+        return en;
     }
+    let t = table(l);
+    t.get(&(context, en)).or_else(|| t.get(&("", en))).copied().unwrap_or(en)
 }
 
 #[cfg(test)]
@@ -290,12 +301,32 @@ mod tests {
 
     #[test]
     fn every_language_has_its_table() {
-        for l in LANGUAGES.iter().filter(|l| !matches!(l.lang, Lang::En | Lang::Ru)) {
+        for l in LANGUAGES.iter().filter(|l| l.lang != Lang::En) {
             let t = table(l.lang);
             assert!(t.len() > 2000, "{}: {} texts", l.code, t.len());
-            assert_eq!(t.get("Save").copied().filter(|s| !s.is_empty()), t.get("Save").copied(), "{}", l.code);
-            assert_ne!(t.get("Save").copied(), Some("Save"), "{} has no word for Save", l.code);
+            assert!(t.get(&("", "Save")).is_some_and(|s| *s != "Save"), "{} has no word for Save", l.code);
         }
+    }
+
+    #[test]
+    fn the_standard_languages_have_every_text() {
+        let all = crate::po::parse(include_str!("../locales/tramo.pot")).unwrap();
+        assert!(all.len() > 5000);
+        for l in STANDARD.into_iter().filter(|l| *l != Lang::En) {
+            let t = table(l);
+            for e in &all {
+                assert!(t.contains_key(&(e.context.as_str(), e.english.as_str())), "{l:?}: {:?} {:?}", e.context, e.english);
+            }
+        }
+        assert_eq!(listed().count(), LANGUAGES.len());
+        assert_eq!(listed().next().map(|l| l.code), Some("pt"));
+    }
+
+    #[test]
+    fn a_context_picks_the_meaning() {
+        let t = table(Lang::Pt);
+        assert_eq!(t[&("", "Copy")], "Copiar");
+        assert_eq!(t[&("noun", "Copy")], "Cópia");
     }
 
     /// The Hong Kong table speaks of the roads as Hong Kong does: traffic lights are
@@ -308,7 +339,7 @@ mod tests {
         let t = table(Lang::ZhTw);
         assert!(t.len() > 2000, "{} texts", t.len());
         let taiwan = ["車道", "拖曳", "相位", "時相", "樣條", "號誌燈", "公車", "既有", "封鎖", "挑", "人行道", "方向燈", "坡度", "寬度", "轉燈階段", "保持路口淨空"];
-        for (en, tr) in t.iter() {
+        for ((_, en), tr) in t.iter() {
             for w in taiwan {
                 // (行車道 is the roadway as a whole - a carriageway - and Hong Kong's own word;
                 // 車道 alone, a lane, is not)
@@ -316,26 +347,26 @@ mod tests {
                 assert!(!hay.contains(w), "{en:?} says {tr:?}: {w} is not Hong Kong's word");
             }
         }
-        assert_eq!(t.get("Fit").copied(), Some("置中縮放"));
-        assert_eq!(t.get("Traffic light").copied(), Some("紅綠燈"));
-        assert_eq!(t.get("Phase").copied(), Some("燈號階段"));
-        assert_eq!(t.get("Lanes").copied(), Some("行車線"));
-        assert_eq!(t.get("Blocks").copied(), Some("路徑互斥"));
-        assert_eq!(t.get("Turn signal").copied(), Some("指揮燈"));
-        assert_eq!(t.get("Width").copied(), Some("闊度"));
-        assert_eq!(t.get("Slope").copied(), Some("斜度"));
-        assert_eq!(t.get("Footway").copied(), Some("行人路"));
-        assert_eq!(t.get("Request loops").copied(), Some("車輛感應線圈"));
-        assert!(t.get("Pick a crossing object of the map").is_some_and(|s| s.contains("選取")), "{:?}", t.get("Pick a crossing object of the map"));
+        assert_eq!(t.get(&("", "Fit")).copied(), Some("置中縮放"));
+        assert_eq!(t.get(&("", "Traffic light")).copied(), Some("紅綠燈"));
+        assert_eq!(t.get(&("", "Phase")).copied(), Some("燈號階段"));
+        assert_eq!(t.get(&("", "Lanes")).copied(), Some("行車線"));
+        assert_eq!(t.get(&("", "Blocks")).copied(), Some("路徑互斥"));
+        assert_eq!(t.get(&("", "Turn signal")).copied(), Some("指揮燈"));
+        assert_eq!(t.get(&("", "Width")).copied(), Some("闊度"));
+        assert_eq!(t.get(&("", "Slope")).copied(), Some("斜度"));
+        assert_eq!(t.get(&("", "Footway")).copied(), Some("行人路"));
+        assert_eq!(t.get(&("", "Request loops")).copied(), Some("車輛感應線圈"));
+        assert!(t.get(&("", "Pick a crossing object of the map")).is_some_and(|s| s.contains("選取")), "{:?}", t.get(&("", "Pick a crossing object of the map")));
         // (the railway's signals keep their own word: they are not traffic lights)
-        assert!(t.get("Signal routes").is_some_and(|s| s.contains("號誌")), "{:?}", t.get("Signal routes"));
+        assert!(t.get(&("", "Signal routes")).is_some_and(|s| s.contains("號誌")), "{:?}", t.get(&("", "Signal routes")));
     }
 
     #[test]
     fn a_text_without_a_translation_is_shown_in_english() {
         set(Lang::De);
         let translate = tr;
-        assert_eq!(translate("A text no table has", "x"), "A text no table has");
+        assert_eq!(translate("A text no table has"), "A text no table has");
         set(Lang::En);
     }
 }

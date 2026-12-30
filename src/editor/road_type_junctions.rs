@@ -52,7 +52,7 @@ impl Editor {
     pub fn remake_junctions_of_type(&mut self, rel: &str) -> usize {
         let ids = self.junctions_of_type(rel);
         if !ids.is_empty() {
-            self.history.begin(tr("Make the junctions of a road type again", "Перестроить перекрёстки типа дороги"));
+            self.history.begin(tr("Make the junctions of a road type again"));
             self.pending_rebuild.extend(ids.iter().copied());
         }
         ids.len()

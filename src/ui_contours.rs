@@ -13,23 +13,23 @@ use crate::theme::pal;
 
 /// The View menu's entry: on or off, the spacing and the colour band.
 pub fn view_menu(ui: &mut egui::Ui, c: &mut Contours) {
-    ui.menu_button(icons::labelled(Icon::Terrain, tr("Contour lines", "Горизонтали")), |ui| {
-        crate::ui::check(ui, &mut c.on, tr("Show contour lines", "Показывать горизонтали"));
+    ui.menu_button(icons::labelled(Icon::Terrain, tr("Contour lines")), |ui| {
+        crate::ui::check(ui, &mut c.on, tr("Show contour lines"));
         settings(ui, c);
     });
 }
 
 /// The spacing and the colour band.
 fn settings(ui: &mut egui::Ui, c: &mut Contours) {
-    ui.radio_value(&mut c.auto, true, tr("Spacing by the zoom", "Шаг по масштабу"));
+    ui.radio_value(&mut c.auto, true, tr("Spacing by the zoom"));
     ui.horizontal(|ui| {
-        ui.radio_value(&mut c.auto, false, tr("Every", "Каждые"));
+        ui.radio_value(&mut c.auto, false, tr("Every"));
         let r = ui.add_enabled(!c.auto, egui::DragValue::new(&mut c.spacing).range(contours::FINEST..=contours::COARSEST).speed(0.05).max_decimals(2).suffix(" m"));
         if r.changed() {
             c.spacing = contours::clamp_spacing(c.spacing);
         }
     });
-    crate::ui::check(ui, &mut c.band, tr("Colour by height", "Цвет по высоте"));
+    crate::ui::check(ui, &mut c.band, tr("Colour by height"));
 }
 
 /// The status bar's switch, and with the lines on the ground's height under the pointer.
@@ -38,10 +38,10 @@ pub fn status(ui: &mut egui::Ui, ed: &mut Editor, cursor: Option<DVec3>) {
     let ground = cursor.and_then(|c| doc.height_at(c.truncate()));
     let on = ed.contours.on;
     if let (true, Some(h)) = (on, ground) {
-        ui.label(RichText::new(format!("{} {h:.2} m", tr("ground", "земля"))).small().monospace().color(pal().text_dim));
+        ui.label(RichText::new(format!("{} {h:.2} m", tr("ground"))).small().monospace().color(pal().text_dim));
     }
     let color = if on { pal().accent } else { pal().text_dim };
-    let r = ui.add(egui::Button::new(Icon::Terrain.text(14.0).color(color)).frame(false)).on_hover_text(tr("Contour lines over the terrain (right-click: spacing)", "Горизонтали поверх рельефа (правый клик: шаг)"));
+    let r = ui.add(egui::Button::new(Icon::Terrain.text(14.0).color(color)).frame(false)).on_hover_text(tr("Contour lines over the terrain (right-click: spacing)"));
     if r.clicked() {
         ed.contours.on = !on;
     }
@@ -101,7 +101,7 @@ pub fn paint(ctx: &egui::Context, ed: &Editor, cam: &crate::camera::Camera, view
     }
     // the legend: the spacing, the thick lines and the heights the map spans
     let fg = ctx.layer_painter(egui::LayerId::new(egui::Order::Background, egui::Id::new("contour legend"))).with_clip_rect(view);
-    let text = format!("{} {} · {} {} · {:.1} – {:.1} m", tr("every", "каждые"), contours::label(spacing, spacing / contours::MAJOR as f64), tr("thick every", "толстые каждые"), contours::label(major, spacing), lo, hi);
+    let text = format!("{} {} · {} {} · {:.1} – {:.1} m", tr("every"), contours::label(spacing, spacing / contours::MAJOR as f64), tr("thick every"), contours::label(major, spacing), lo, hi);
     let galley = fg.layout_no_wrap(text, egui::FontId::proportional(12.0), pal().text);
     let band_h = if c.band { 10.0 } else { 0.0 };
     let size = galley.size() + Vec2::new(16.0, 10.0 + band_h + if c.band { 4.0 } else { 0.0 });

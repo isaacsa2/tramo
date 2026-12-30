@@ -32,7 +32,7 @@ pub struct Manifest {
 
 /// Write what version `tip` changed against `base` into `out`. How many files it holds.
 pub fn export(repo: &Repo, tip: &str, base: &str, out: &Path) -> anyhow::Result<usize> {
-    let (Some(t), Some(b)) = (repo.commit(tip), repo.commit(base)) else { anyhow::bail!(tr("No such version", "Нет такой версии")) };
+    let (Some(t), Some(b)) = (repo.commit(tip), repo.commit(base)) else { anyhow::bail!(tr("No such version")) };
     let mut files = BTreeMap::new();
     let mut base_files = BTreeMap::new();
     for rel in t.files.keys().chain(b.files.keys()) {
@@ -88,7 +88,7 @@ pub fn import(repo: &Repo, path: &Path) -> anyhow::Result<Imported> {
         let mut b = Vec::new();
         z.by_name(&format!("objects/{h}"))?.read_to_end(&mut b)?;
         if super::hash(&b) != *h {
-            anyhow::bail!("{}: {h}", tr("a file of the proposal is damaged", "файл предложения повреждён"));
+            anyhow::bail!("{}: {h}", tr("a file of the proposal is damaged"));
         }
         repo.put(&b)?;
     }
@@ -112,17 +112,17 @@ pub fn import(repo: &Repo, path: &Path) -> anyhow::Result<Imported> {
     let (base, base_known) = match repo.commit(&manifest.base) {
         Some(b) => (b, true),
         None => {
-            let Some(head) = repo.head() else { anyhow::bail!(tr("The map has no history yet", "У карты ещё нет истории")) };
+            let Some(head) = repo.head() else { anyhow::bail!(tr("The map has no history yet")) };
             // (with no parent: the merge meets the proposal here, not at the map's last version)
             let files = patch(head.files.clone(), &manifest.base_files);
-            let b = repo.record(files, head.case.clone(), Vec::new(), &branch, tr("The version the proposal is against (as it had it)", "Версия, от которой сделано предложение (как в нём)"), &manifest.author)?;
+            let b = repo.record(files, head.case.clone(), Vec::new(), &branch, tr("The version the proposal is against (as it had it)"), &manifest.author)?;
             (b, false)
         }
     };
     let mut case = base.case.clone();
     case.extend(manifest.case.clone());
     let files = patch(base.files.clone(), &manifest.files);
-    let message = if manifest.message.is_empty() { tr("Proposal", "Предложение").to_string() } else { manifest.message.clone() };
+    let message = if manifest.message.is_empty() { tr("Proposal").to_string() } else { manifest.message.clone() };
     let commit = repo.record(files, case, vec![base.id.clone()], &branch, &message, &manifest.author)?;
     Ok(Imported { branch, commit, manifest, base_known })
 }

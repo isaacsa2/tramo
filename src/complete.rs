@@ -19,10 +19,7 @@ use crate::roads::{self, Seg};
 
 /// What Complete to does, for its button.
 pub fn help() -> &'static str {
-    tr(
-        "A new piece of the first selected spline's type between two free ends of the selected splines, meeting both in place, direction and height; the two are not changed. Again: the two ends left are joined, closing the ring.",
-        "Новый кусок типа первого выбранного сплайна между двумя свободными концами выбранных сплайнов, совпадающий с обоими по месту, направлению и высоте; сами они не меняются. Ещё раз: соединяются два оставшихся конца, кольцо замыкается."
-    )
+    tr("A new piece of the first selected spline's type between two free ends of the selected splines, meeting both in place, direction and height; the two are not changed. Again: the two ends left are joined, closing the ring.")
 }
 
 /// A free end of a spline, as a spline going out of it would continue it.
@@ -132,13 +129,13 @@ pub fn heights(pieces: &[Seg], a: &End, b: &End) -> Vec<(f64, f64)> {
 /// linked to each other and to the two ends. Their keys, in order.
 pub fn lay(doc: &mut Document, a: &End, b: &End) -> Result<Vec<(TileKey, i64)>, &'static str> {
     if (b.pos.truncate() - a.pos.truncate()).length() < 0.5 {
-        return Err(tr("The two ends already meet", "Эти два конца уже сходятся"));
+        return Err(tr("The two ends already meet"));
     }
-    let template = doc.spline(a.key, a.id).cloned().ok_or(tr("Select the splines whose free ends are to be joined", "Выберите сплайны, свободные концы которых нужно соединить"))?;
-    let segs = plan(a, b).ok_or(tr("No piece of spline can join these two ends", "Никакой кусок сплайна не соединит эти два конца"))?;
+    let template = doc.spline(a.key, a.id).cloned().ok_or(tr("Select the splines whose free ends are to be joined"))?;
+    let segs = plan(a, b).ok_or(tr("No piece of spline can join these two ends"))?;
     let pieces = roads::split(&segs, 50.0);
     if pieces.iter().any(|p| !doc.tiles.contains_key(&tile_of(p.start))) {
-        return Err(tr("The road leaves the map: add tiles there first", "Дорога выходит за карту: сначала добавьте тайлы"));
+        return Err(tr("The road leaves the map: add tiles there first"));
     }
     let profile = heights(&pieces, a, b);
     let total = roads::total_length(&pieces).max(1e-6);
@@ -251,10 +248,10 @@ impl Editor {
         let splines: Vec<(TileKey, i64)> = self.selection().into_iter().filter_map(|s| if let Sel::Spline(k, id) = s { Some((k, id)) } else { None }).collect();
         let Some(doc) = self.doc.as_mut() else { return };
         let Some((a, b)) = pick(doc, &splines) else {
-            self.toast(tr("Select the splines whose free ends are to be joined", "Выберите сплайны, свободные концы которых нужно соединить"));
+            self.toast(tr("Select the splines whose free ends are to be joined"));
             return;
         };
-        self.history.begin(tr("Complete to", "Достроить до"));
+        self.history.begin(tr("Complete to"));
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         for k in keys {
             self.history.touch_tile(doc, k);

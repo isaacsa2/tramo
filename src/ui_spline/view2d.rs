@@ -5,7 +5,7 @@ use egui::{Align2, Color32, FontId, Pos2, Rect, RichText, Sense, Stroke, Vec2};
 
 use super::view::{self, Plane, Which};
 use super::{Mode, SplineEditor, Tool};
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::sli::edit::{self, Item, Selection};
 use crate::theme::pal;
@@ -144,10 +144,7 @@ pub(crate) fn show(ed: &mut SplineEditor, ui: &mut egui::Ui, size: Vec2) {
         p.text(rect.left_bottom() + Vec2::new(8.0, -6.0), Align2::LEFT_BOTTOM, t, FontId::monospace(11.0), pal().text_dim);
     }
     if resp.hovered() {
-        resp.on_hover_text_at_pointer(tr(
-            "Click: pick (Shift: add, Ctrl: toggle). Drag what is picked: move it; drag elsewhere: a box. Right or middle drag: pan, wheel: zoom. Double-click: the whole strip. Right-click: more",
-            "Щелчок: выбрать (Shift: добавить, Ctrl: переключить). Тянуть выбранное: двигать; тянуть по пустому: рамка. Правая или средняя кнопка: сдвиг вида, колесо: масштаб. Двойной щелчок: вся полоса. Правый щелчок: ещё",
-        ));
+        resp.on_hover_text_at_pointer(tr("Click: pick (Shift: add, Ctrl: toggle). Drag what is picked: move it; drag elsewhere: a box. Right or middle drag: pan, wheel: zoom. Double-click: the whole strip. Right-click: more"));
     }
 }
 
@@ -349,26 +346,26 @@ fn overlay(ed: &mut SplineEditor, ui: &mut egui::Ui, rect: Rect) {
 pub(crate) fn tools(ed: &mut SplineEditor, ui: &mut egui::Ui, which: Which) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 2.0;
-        let r = ui.selectable_label(ed.mode == Mode::Verts, RichText::new(tr("Corners", "Вершины")).small());
-        if r.on_hover_text(tr("Pick corners of the cross-section (1). In 3D a corner is the edge it draws along the road", "Выбирать вершины сечения (1). В 3D вершина — это ребро вдоль дороги")).clicked() {
+        let r = ui.selectable_label(ed.mode == Mode::Verts, RichText::new(trc("vertices", "Corners")).small());
+        if r.on_hover_text(tr("Pick corners of the cross-section (1). In 3D a corner is the edge it draws along the road")).clicked() {
             ed.set_mode(Mode::Verts);
         }
-        let r = ui.selectable_label(ed.mode == Mode::Faces, RichText::new(tr("Faces", "Грани")).small());
-        if r.on_hover_text(tr("Pick faces: the strip between two corners along the road (2)", "Выбирать грани: полосу между двумя вершинами вдоль дороги (2)")).clicked() {
+        let r = ui.selectable_label(ed.mode == Mode::Faces, RichText::new(tr("Faces")).small());
+        if r.on_hover_text(tr("Pick faces: the strip between two corners along the road (2)")).clicked() {
             ed.set_mode(Mode::Faces);
         }
         ui.add_space(6.0);
         for (t, icon, hint) in [
-            (Tool::Move, Icon::Move, tr("Move handles (W): drag an arrow to move along it, the circle to move freely", "Ручки перемещения (W): стрелка двигает вдоль себя, круг — свободно")),
-            (Tool::Rotate, Icon::Rotate, tr("Turn handle (E): drag the ring to turn the selection about its middle (in 5° steps while snapping)", "Ручка поворота (E): тяните кольцо, чтобы повернуть выделение вокруг его середины (шагами по 5° при привязке)")),
-            (Tool::Scale, Icon::Scale, tr("Scale handles (R): drag a square to stretch along that axis, the circle for both", "Ручки масштаба (R): квадрат растягивает вдоль оси, круг — по обеим")),
+            (Tool::Move, Icon::Move, tr("Move handles (W): drag an arrow to move along it, the circle to move freely")),
+            (Tool::Rotate, Icon::Rotate, tr("Turn handle (E): drag the ring to turn the selection about its middle (in 5° steps while snapping)")),
+            (Tool::Scale, Icon::Scale, tr("Scale handles (R): drag a square to stretch along that axis, the circle for both")),
         ] {
             if ui.selectable_label(ed.tool == t, icon.text(15.0)).on_hover_text(hint).clicked() {
                 ed.tool = t;
             }
         }
         ui.add_space(6.0);
-        if icons::small(ui, Icon::Fit, tr("Show the whole cross-section (F)", "Показать всё сечение (F)")).clicked() {
+        if icons::small(ui, Icon::Fit, tr("Show the whole cross-section (F)")).clicked() {
             match which {
                 Which::Flat => ed.v2.fitted = false,
                 Which::Solid => ed.v3.fitted = false,

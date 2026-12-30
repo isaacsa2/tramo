@@ -12,7 +12,7 @@ use glam::DVec3;
 
 use crate::doc::Sel;
 use crate::editor::Editor;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::theme::pal;
 use crate::trolley::{self, Initial, Lay, Mode, Section};
@@ -89,10 +89,10 @@ pub struct TrolleyWindow {
 
 fn way_name(w: &str) -> &'static str {
     match w {
-        "branch" => tr("branch", "ответвление"),
-        "left" => tr("left", "налево"),
-        "right" => tr("right", "направо"),
-        _ => tr("straight", "прямо"),
+        "branch" => tr("branch"),
+        "left" => trc("driving direction", "left"),
+        "right" => trc("driving direction", "right"),
+        _ => trc("driving direction", "straight"),
     }
 }
 
@@ -102,7 +102,7 @@ impl TrolleyWindow {
     pub fn edit_kit(&mut self, id: &str) {
         self.open = true;
         if id == "new" {
-            self.edit = Some(SetEditor::fresh(tr("My wire", "Мой провод")));
+            self.edit = Some(SetEditor::fresh(tr("My wire")));
             return;
         }
         self.kit = Some(id.to_string());
@@ -202,7 +202,7 @@ impl TrolleyWindow {
             if ed.wire.on_click_roads {
                 match ed.road_at(c.truncate()) {
                     Some((k, id, _)) => lay_req = Some(Lay2::Roads(trolley::road_chain(doc, k, id))),
-                    None => ed.toast(tr("No road under the cursor", "Под курсором нет дороги")),
+                    None => ed.toast(tr("No road under the cursor")),
                 }
             } else {
                 let frog = trolley::joints(&wire).into_iter().filter(|j| j.ends.len() == 3 && j.pos.truncate().distance(c.truncate()) < 4.0).find_map(|j| trolley::switch_at(&wire, j.pos));
@@ -255,15 +255,15 @@ impl TrolleyWindow {
         let on_click_roads = &mut ed.wire.on_click_roads;
         let drawing = &mut ed.wire.drawing;
         let (span_sel, switch_sel) = (&mut ed.wire.span, &mut ed.wire.switch);
-        egui::Window::new(icons::labelled(Icon::Cable, tr("Trolleybus wire", "Контактная сеть троллейбуса"))).id(egui::Id::new("trolley wire")).open(&mut open).default_pos([330.0, 90.0]).default_size([480.0, 600.0]).resizable(true).show(ctx, |ui| {
+        egui::Window::new(icons::labelled(Icon::Cable, tr("Trolleybus wire"))).id(egui::Id::new("trolley wire")).open(&mut open).default_pos([330.0, 90.0]).default_size([480.0, 600.0]).resizable(true).show(ctx, |ui| {
             if !exists {
-                ui.label(RichText::new(tr("The overhead wire trolleybuses run under. Tramo lays its wire splines, masts and frogs on the map, which OMSI 2 shows, and writes trolley.txt beside the map, which openOMSI's trolleybuses run on.", "Контактная сеть, под которой ездят троллейбусы. Tramo кладёт на карту сплайны провода, опоры и стрелки, которые показывает OMSI 2, и пишет рядом с картой trolley.txt, по которому ездят троллейбусы openOMSI.")).color(pal().text_dim));
+                ui.label(RichText::new(tr("The overhead wire trolleybuses run under. Tramo lays its wire splines, masts and frogs on the map, which OMSI 2 shows, and writes trolley.txt beside the map, which openOMSI's trolleybuses run on.")).color(pal().text_dim));
                 ui.add_space(8.0);
-                if ui.button(icons::labelled(Icon::Add, tr("Start a wire for this map", "Начать контактную сеть карты"))).on_hover_text(tr("Make the map's wire with its first section; then lay it over roads", "Создать сеть карты с первой секцией; затем проложить её над дорогами")).clicked() {
+                if ui.button(icons::labelled(Icon::Add, tr("Start a wire for this map"))).on_hover_text(tr("Make the map's wire with its first section; then lay it over roads")).clicked() {
                     exists = true;
                     wire.sections.push(Section::new(1));
                 }
-                if ui.button(icons::labelled(Icon::Import, tr("Read the map's wire splines", "Взять провода из сплайнов карты"))).on_hover_text(tr("A map made for OMSI 2 already drawing its wire with splines (a pair of thin wires): a span along each, as openOMSI reads them", "Карта для OMSI 2, на которой провод уже нарисован сплайнами (пара тонких проводов): пролёт вдоль каждого, как их читает openOMSI")).clicked() {
+                if ui.button(icons::labelled(Icon::Import, tr("Read the map's wire splines"))).on_hover_text(tr("A map made for OMSI 2 already drawing its wire with splines (a pair of thin wires): a span along each, as openOMSI reads them")).clicked() {
                     exists = true;
                     wire.sections.push(Section::new(1));
                     lay_req = Some(Lay2::WireSplines);
@@ -272,18 +272,18 @@ impl TrolleyWindow {
             }
             ui.horizontal(|ui| {
                 for (t, icon, name, tip) in [
-                    (Tab::Lay, Icon::Cable, tr("Lay", "Укладка"), tr("The wire set and laying the wire", "Комплект и укладка провода")),
-                    (Tab::Sections, Icon::Bolt, tr("Sections", "Секции"), tr("Stretches fed by one substation, and the insulators between them", "Участки от одной подстанции и изоляторы между ними")),
-                    (Tab::Spans, Icon::Line, tr("Spans", "Пролёты"), tr("The pieces of wire laid: picked in the view or in the list", "Проложенные куски провода: выбираются в окне вида или в списке")),
-                    (Tab::Switches, Icon::Split, tr("Switches", "Стрелки"), tr("How each frog is set: by current, indicator, radio or fixed", "Как переводится каждая стрелка: током, указателем поворота, по радио или неподвижна")),
+                    (Tab::Lay, Icon::Cable, tr("Lay"), tr("The wire set and laying the wire")),
+                    (Tab::Sections, Icon::Bolt, tr("Sections"), tr("Stretches fed by one substation, and the insulators between them")),
+                    (Tab::Spans, Icon::Line, tr("Spans"), tr("The pieces of wire laid: picked in the view or in the list")),
+                    (Tab::Switches, Icon::Split, tr("Switches"), tr("How each frog is set: by current, indicator, radio or fixed")),
                 ] {
                     if ui.selectable_label(self.tab == t, icons::labelled(icon, name)).on_hover_text(tip).clicked() {
                         self.tab = t;
                     }
                 }
                 ui.separator();
-                let b = egui::Button::new(icons::labelled(Icon::Select, tr("Pick", "Выбор"))).selected(*picking && !*on_click_roads);
-                if ui.add(b).on_hover_text(tr("A click in the view picks a span or a switch (yellow dot)", "Клик в окне вида выбирает пролёт или стрелку (жёлтая точка)")).clicked() {
+                let b = egui::Button::new(icons::labelled(Icon::Select, tr("Pick"))).selected(*picking && !*on_click_roads);
+                if ui.add(b).on_hover_text(tr("A click in the view picks a span or a switch (yellow dot)")).clicked() {
                     *picking = !(*picking && !*on_click_roads);
                     *on_click_roads = false;
                     *drawing = None;
@@ -293,38 +293,38 @@ impl TrolleyWindow {
             egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| match self.tab {
                 Tab::Lay => {
                     // the wire set: its picture, what it is, the others, a new one
-                    ui.label(icons::heading(Icon::Cable, tr("Wire set", "Комплект")));
+                    ui.label(icons::heading(Icon::Cable, tr("Wire set")));
                     egui::Frame::group(ui.style()).inner_margin(6.0).show(ui, |ui| {
                         ui.set_width(ui.available_width());
                         ui.horizontal(|ui| {
-                            self.thumbs.picture(ui, &parts, Scene::Straight, Vec2::new(120.0, 76.0), false).on_hover_text(tr("The chosen set on a straight street, as it will be laid", "Выбранный комплект на прямой улице, как он будет проложен"));
+                            self.thumbs.picture(ui, &parts, Scene::Straight, Vec2::new(120.0, 76.0), false).on_hover_text(tr("The chosen set on a straight street, as it will be laid"));
                             ui.vertical(|ui| {
                                 let name = |id: &Option<String>| match id.as_ref().and_then(|i| kits.iter().find(|k| &k.0.id() == i)) {
-                                    Some((r, k)) => format!("{}{}", k.name, if r.scope == Scope::Shared { tr(" (every map)", " (все карты)") } else { "" }),
-                                    None => tr("None: the wire for openOMSI only", "Нет: провод только для openOMSI").to_string(),
+                                    Some((r, k)) => format!("{}{}", k.name, if r.scope == Scope::Shared { tr(" (every map)") } else { "" }),
+                                    None => tr("None: the wire for openOMSI only").to_string(),
                                 };
                                 egui::ComboBox::from_id_salt("trolley kit").selected_text(name(&self.kit)).width(230.0).show_ui(ui, |ui| {
-                                    ui.selectable_value(&mut self.kit, None, name(&None)).on_hover_text(tr("Nothing is laid on the map: trolley.txt alone, for openOMSI", "На карту ничего не кладётся: только trolley.txt для openOMSI"));
+                                    ui.selectable_value(&mut self.kit, None, name(&None)).on_hover_text(tr("Nothing is laid on the map: trolley.txt alone, for openOMSI"));
                                     for (r, _) in kits.iter() {
                                         ui.selectable_value(&mut self.kit, Some(r.id()), name(&Some(r.id())));
                                     }
                                 })
                                 .response
-                                .on_hover_text(tr("The wire set new wire is laid with", "Комплект, которым прокладывается новый провод"));
+                                .on_hover_text(tr("The wire set new wire is laid with"));
                                 match &kit_def {
                                     Some(k) => {
                                         ui.label(RichText::new(crate::ui_trolley_set::summary(k, parts.profile)).small());
                                     }
                                     None => {
-                                        ui.label(RichText::new(tr("Nothing shows the wire on the map. Make a wire set naming your own models of the wire, its masts and frogs.", "Провод на карте ничем не показан. Сделайте комплект из своих моделей провода, опор и стрелок.")).small().color(pal().text_dim));
+                                        ui.label(RichText::new(tr("Nothing shows the wire on the map. Make a wire set naming your own models of the wire, its masts and frogs.")).small().color(pal().text_dim));
                                     }
                                 }
                                 ui.horizontal(|ui| {
-                                    if ui.button(icons::labelled(Icon::AddBox, tr("New set", "Новый комплект"))).on_hover_text(tr("Make a wire set of your own models, seen as it will be laid", "Сделать комплект из своих моделей и увидеть его таким, каким он будет проложен")).clicked() {
+                                    if ui.button(icons::labelled(Icon::AddBox, tr("New set"))).on_hover_text(tr("Make a wire set of your own models, seen as it will be laid")).clicked() {
                                         new_set = true;
                                     }
                                     let chosen = self.kit.as_ref().and_then(|i| kits.iter().find(|k| &k.0.id() == i)).cloned();
-                                    if ui.add_enabled(chosen.is_some(), egui::Button::new(icons::labelled(Icon::Tune, tr("Change", "Изменить")))).on_hover_text(tr("Change this set: its height, supports, pieces; then lay the map's wire again with it", "Изменить этот комплект: высоту, опоры, узлы; затем переложить им провод карты")).on_disabled_hover_text(tr("Choose a set first", "Сначала выберите комплект")).clicked() {
+                                    if ui.add_enabled(chosen.is_some(), egui::Button::new(icons::labelled(Icon::Tune, tr("Change")))).on_hover_text(tr("Change this set: its height, supports, pieces; then lay the map's wire again with it")).on_disabled_hover_text(tr("Choose a set first")).clicked() {
                                         edit_set = chosen;
                                     }
                                 });
@@ -333,11 +333,11 @@ impl TrolleyWindow {
                         if let Some(k) = &kit_def {
                             ui.horizontal(|ui| {
                                 let mut wires = !self.no_wires;
-                                ui.add_enabled_ui(!k.wire.trim().is_empty(), |ui| check(ui, &mut wires, tr("its wire splines", "его сплайны провода")).on_hover_text(tr("Lay the set's wire spline along the new wire (OMSI 2 draws it)", "Класть сплайн провода комплекта вдоль нового провода (его рисует OMSI 2)")));
+                                ui.add_enabled_ui(!k.wire.trim().is_empty(), |ui| check(ui, &mut wires, tr("its wire splines")).on_hover_text(tr("Lay the set's wire spline along the new wire (OMSI 2 draws it)")));
                                 self.no_wires = !wires;
                                 let holds = parts.style.suspension != Suspension::Wires;
                                 let mut masts = !self.no_masts && holds;
-                                ui.add_enabled_ui(holds, |ui| check(ui, &mut masts, tr("its supports", "его опоры")).on_hover_text(tr("Put the set's masts or span wires along roads", "Ставить опоры или поперечины комплекта вдоль дорог"))).response.on_disabled_hover_text(tr("The set has no supports", "В комплекте нет опор"));
+                                ui.add_enabled_ui(holds, |ui| check(ui, &mut masts, tr("its supports")).on_hover_text(tr("Put the set's masts or span wires along roads"))).response.on_disabled_hover_text(tr("The set has no supports"));
                                 if holds {
                                     self.no_masts = !masts;
                                 }
@@ -349,12 +349,12 @@ impl TrolleyWindow {
                     });
                     ui.add_space(8.0);
                     // what to lay, and how
-                    ui.label(icons::heading(Icon::Road, tr("Lay", "Проложить")));
+                    ui.label(icons::heading(Icon::Road, trc("verb", "Lay")));
                     ui.horizontal(|ui| {
                         for (h, scene, name, tip) in [
-                            (How::Roads, Scene::Curve, tr("Along roads", "Вдоль дорог"), tr("Over the kerb lane of roads, following their bends: click roads in the view, or lay over the roads selected", "Над крайней полосой дорог, по их изгибам: кликайте дороги в окне вида или проложите над выделенными")),
-                            (How::Lanes, Scene::Junction, tr("Junction", "Перекрёсток"), tr("Over the lanes of a junction you tick: turns that leave or join the line get frogs", "Над отмеченными полосами перекрёстка: повороты с линии и на неё получают стрелки")),
-                            (How::Hand, Scene::Frog, tr("By hand", "Вручную"), tr("Draw a span point by point; started or ended on a span's middle it branches off with a frog", "Нарисуйте пролёт по точкам; начатый или законченный на середине пролёта ответвляется со стрелкой")),
+                            (How::Roads, Scene::Curve, tr("Along roads"), tr("Over the kerb lane of roads, following their bends: click roads in the view, or lay over the roads selected")),
+                            (How::Lanes, Scene::Junction, tr("Junction"), tr("Over the lanes of a junction you tick: turns that leave or join the line get frogs")),
+                            (How::Hand, Scene::Frog, tr("By hand"), tr("Draw a span point by point; started or ended on a span's middle it branches off with a frog")),
                         ] {
                             ui.vertical(|ui| {
                                 ui.set_width(104.0);
@@ -369,56 +369,56 @@ impl TrolleyWindow {
                             });
                         }
                     });
-                    ui.label(RichText::new(tr("Frogs, section insulators and crossing pieces are put by themselves where the wire has them.", "Стрелки, секционные изоляторы и крестовины ставятся сами там, где они есть на проводе.")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("Frogs, section insulators and crossing pieces are put by themselves where the wire has them.")).small().color(pal().text_dim));
                     ui.add_space(4.0);
                     egui::Grid::new("trolley lay").num_columns(2).spacing(Vec2::new(8.0, 6.0)).show(ui, |ui| {
-                        prop_row(ui, tr("Height", "Высота"), |ui| match fixed_height {
+                        prop_row(ui, tr("Height"), |ui| match fixed_height {
                             Some(h) => {
-                                ui.label(format!("{h:.2} m")).on_hover_text(tr("The wire set's height: change it in the set", "Высота комплекта: меняется в комплекте"));
+                                ui.label(format!("{h:.2} m")).on_hover_text(tr("The wire set's height: change it in the set"));
                             }
                             None => {
-                                ui.add(egui::DragValue::new(&mut lay.height).range(3.5..=9.0).clamp_existing_to_range(false).speed(0.05).suffix(" m")).on_hover_text(tr("The wires over the road surface", "Провода над покрытием дороги"));
+                                ui.add(egui::DragValue::new(&mut lay.height).range(3.5..=9.0).clamp_existing_to_range(false).speed(0.05).suffix(" m")).on_hover_text(tr("The wires over the road surface"));
                             }
                         });
                         if self.how == How::Roads {
-                            prop_row(ui, tr("Lanes", "Полосы"), |ui| {
-                                let names = [tr("the kerb lane each way", "крайняя полоса в обе стороны"), tr("the way the road runs", "по направлению дороги"), tr("against the road's way", "против направления дороги")];
+                            prop_row(ui, tr("Lanes"), |ui| {
+                                let names = [tr("the kerb lane each way"), tr("the way the road runs"), tr("against the road's way")];
                                 egui::ComboBox::from_id_salt("trolley ways").selected_text(names[lay.ways as usize]).show_ui(ui, |ui| {
                                     for (i, n) in names.iter().enumerate() {
                                         ui.selectable_value(&mut lay.ways, i as u8, *n);
                                     }
                                 })
                                 .response
-                                .on_hover_text(tr("Which lanes of a road get the wire: both ways, or one", "Над какими полосами дороги провод: в обе стороны или в одну"));
+                                .on_hover_text(tr("Which lanes of a road get the wire: both ways, or one"));
                             });
                         }
-                        prop_row(ui, tr("Section", "Секция"), |ui| section_combo(ui, "lay section", &wire.sections, &mut lay.section));
+                        prop_row(ui, tr("Section"), |ui| section_combo(ui, "lay section", &wire.sections, &mut lay.section));
                     });
                     ui.add_space(6.0);
                     match self.how {
                         How::Roads => {
                             let on = *picking && *on_click_roads;
-                            let b = egui::Button::new(icons::labelled(Icon::Select, tr("Click roads in the view", "Кликайте дороги в окне вида"))).selected(on);
-                            if ui.add(b).on_hover_text(tr("While on, the road under the cursor shows the wire it would get (light blue); a click lays it over the whole road, up to its junctions", "Пока включено, дорога под курсором показывает провод, который получит (голубым); клик прокладывает его над всей дорогой до перекрёстков")).clicked() {
+                            let b = egui::Button::new(icons::labelled(Icon::Select, tr("Click roads in the view"))).selected(on);
+                            if ui.add(b).on_hover_text(tr("While on, the road under the cursor shows the wire it would get (light blue); a click lays it over the whole road, up to its junctions")).clicked() {
                                 *on_click_roads = !on;
                                 *picking = !on;
                                 *drawing = None;
                             }
                             let n = roads.len();
-                            if ui.add_enabled(n > 0, egui::Button::new(icons::labelled(Icon::Road, &format!("{} ({n})", tr("Over the selected roads", "Над выбранными дорогами"))))).on_hover_text(tr("Lay the wire over the roads selected now (shown light blue in the view)", "Проложить провод над выделенными сейчас дорогами (голубым в окне вида)")).on_disabled_hover_text(tr("Select roads in the view first (double-click: a whole road)", "Сначала выберите дороги в окне вида (двойной клик: вся дорога)")).clicked() {
+                            if ui.add_enabled(n > 0, egui::Button::new(icons::labelled(Icon::Road, &format!("{} ({n})", tr("Over the selected roads"))))).on_hover_text(tr("Lay the wire over the roads selected now (shown light blue in the view)")).on_disabled_hover_text(tr("Select roads in the view first (double-click: a whole road)")).clicked() {
                                 lay_req = Some(Lay2::Roads(roads.clone()));
                             }
                         }
                         How::Lanes => match &self.lanes {
                             Some((_, Some(lanes))) => {
-                                ui.label(RichText::new(tr("Tick the lanes of the selected junction the wire goes over. Three spans meeting make a frog.", "Отметьте полосы выбранного перекрёстка, над которыми пройдёт провод. Три сходящихся пролёта: стрелка.")).small().color(pal().text_dim));
+                                ui.label(RichText::new(tr("Tick the lanes of the selected junction the wire goes over. Three spans meeting make a frog.")).small().color(pal().text_dim));
                                 if lanes.is_empty() {
-                                    ui.label(RichText::new(tr("It has no street lanes.", "У него нет полос для машин.")).color(pal().text_dim));
+                                    ui.label(RichText::new(tr("It has no street lanes.")).color(pal().text_dim));
                                 }
                                 ui.horizontal_wrapped(|ui| {
                                     for (idx, pts) in lanes {
                                         let mut on = self.chosen.contains(idx);
-                                        let r = check(ui, &mut on, format!("{} {idx}", tr("lane", "полоса"))).on_hover_text(tr("Shown white in the view", "Показана белым в окне вида"));
+                                        let r = check(ui, &mut on, format!("{} {idx}", tr("lane"))).on_hover_text(tr("Shown white in the view"));
                                         if r.changed() {
                                             if on { self.chosen.push(*idx) } else { self.chosen.retain(|x| x != idx) }
                                         }
@@ -427,17 +427,17 @@ impl TrolleyWindow {
                                         }
                                     }
                                 });
-                                if ui.add_enabled(!self.chosen.is_empty(), egui::Button::new(icons::labelled(Icon::Junction, tr("Over the ticked lanes", "Над отмеченными полосами")))).on_hover_text(tr("Lay the wire over the lanes ticked", "Проложить провод над отмеченными полосами")).on_disabled_hover_text(tr("Tick lanes first", "Сначала отметьте полосы")).clicked() {
+                                if ui.add_enabled(!self.chosen.is_empty(), egui::Button::new(icons::labelled(Icon::Junction, tr("Over the ticked lanes")))).on_hover_text(tr("Lay the wire over the lanes ticked")).on_disabled_hover_text(tr("Tick lanes first")).clicked() {
                                     lay_req = Some(Lay2::Lanes(self.chosen.clone()));
                                 }
                             }
                             _ => {
-                                ui.label(RichText::new(tr("Select one junction in the view to lay the wire over its lanes.", "Выберите один перекрёсток в окне вида, чтобы проложить провод над его полосами.")).small().color(pal().text_dim));
+                                ui.label(RichText::new(tr("Select one junction in the view to lay the wire over its lanes.")).small().color(pal().text_dim));
                             }
                         },
                         How::Hand => match drawing.as_ref().map(|d| d.len()) {
                             None => {
-                                if ui.button(icons::labelled(Icon::Line, tr("Draw a span", "Нарисовать пролёт"))).on_hover_text(tr("Click its points in the view; started or ended on a span's end it joins it, on a span's middle it branches off there (a frog)", "Кликайте его точки в окне вида; начатый или законченный на конце пролёта присоединяется к нему, на середине: ответвляется (стрелка)")).clicked() {
+                                if ui.button(icons::labelled(Icon::Line, tr("Draw a span"))).on_hover_text(tr("Click its points in the view; started or ended on a span's end it joins it, on a span's middle it branches off there (a frog)")).clicked() {
                                     *drawing = Some(Vec::new());
                                     *picking = false;
                                     *on_click_roads = false;
@@ -445,11 +445,11 @@ impl TrolleyWindow {
                             }
                             Some(n) => {
                                 ui.horizontal(|ui| {
-                                    ui.label(RichText::new(format!("{n} {}", tr("points: click the next in the view", "точек: кликните следующую в окне вида"))).color(pal().accent));
-                                    if ui.add_enabled(n >= 2, egui::Button::new(icons::labelled(Icon::Check, tr("Finish", "Готово")))).on_hover_text(tr("Lay the span drawn", "Проложить нарисованный пролёт")).on_disabled_hover_text(tr("A span needs two points", "Пролёту нужны две точки")).clicked() {
+                                    ui.label(RichText::new(format!("{n} {}", tr("points: click the next in the view"))).color(pal().accent));
+                                    if ui.add_enabled(n >= 2, egui::Button::new(icons::labelled(Icon::Check, tr("Finish")))).on_hover_text(tr("Lay the span drawn")).on_disabled_hover_text(tr("A span needs two points")).clicked() {
                                         lay_req = drawing.take().map(Lay2::Drawn);
                                     }
-                                    if ui.button(icons::labelled(Icon::Close, tr("Cancel", "Отмена"))).on_hover_text(tr("Leave the span undrawn", "Отменить рисование пролёта")).clicked() {
+                                    if ui.button(icons::labelled(Icon::Close, tr("Cancel"))).on_hover_text(tr("Leave the span undrawn")).clicked() {
                                         *drawing = None;
                                     }
                                 });
@@ -457,39 +457,39 @@ impl TrolleyWindow {
                         },
                     }
                     ui.add_space(10.0);
-                    egui::CollapsingHeader::new(icons::labelled(Icon::Bolt, tr("Network", "Сеть"))).id_salt("trolley network").show(ui, |ui| {
+                    egui::CollapsingHeader::new(icons::labelled(Icon::Bolt, tr("Network"))).id_salt("trolley network").show(ui, |ui| {
                         egui::Grid::new("trolley net").num_columns(2).spacing(Vec2::new(8.0, 6.0)).show(ui, |ui| {
-                            prop_row(ui, tr("Voltage", "Напряжение"), |ui| {
-                                ui.add(egui::DragValue::new(&mut wire.voltage).range(100.0..=3000.0).clamp_existing_to_range(false).speed(5.0).suffix(" V")).on_hover_text(tr("The line's nominal voltage (600 V in most cities)", "Номинальное напряжение сети (в большинстве городов 600 В)"));
+                            prop_row(ui, tr("Voltage"), |ui| {
+                                ui.add(egui::DragValue::new(&mut wire.voltage).range(100.0..=3000.0).clamp_existing_to_range(false).speed(5.0).suffix(" V")).on_hover_text(tr("The line's nominal voltage (600 V in most cities)"));
                             });
-                            prop_row(ui, tr("Wire spacing", "Между проводами"), |ui| {
-                                ui.add(egui::DragValue::new(&mut wire.spacing).range(0.2..=2.0).clamp_existing_to_range(false).speed(0.01).suffix(" m")).on_hover_text(tr("The distance between the two wires the game's poles run on", "Расстояние между двумя проводами, по которым идут штанги в игре"));
+                            prop_row(ui, tr("Wire spacing"), |ui| {
+                                ui.add(egui::DragValue::new(&mut wire.spacing).range(0.2..=2.0).clamp_existing_to_range(false).speed(0.01).suffix(" m")).on_hover_text(tr("The distance between the two wires the game's poles run on"));
                             });
-                            prop_row(ui, tr("Roughness", "Неровность"), |ui| {
-                                ui.add(egui::DragValue::new(&mut wire.roughness).range(0.0..=0.05).clamp_existing_to_range(false).speed(0.0001).max_decimals(4).suffix(" m")).on_hover_text(tr("How uneven the contact wire is: worn or icy wire 0.003 and more", "Неровность провода: изношенный или обледенелый: 0.003 и больше"));
+                            prop_row(ui, trc("bumps of the wire", "Roughness"), |ui| {
+                                ui.add(egui::DragValue::new(&mut wire.roughness).range(0.0..=0.05).clamp_existing_to_range(false).speed(0.0001).max_decimals(4).suffix(" m")).on_hover_text(tr("How uneven the contact wire is: worn or icy wire 0.003 and more"));
                             });
                         });
-                        if ui.button(icons::labelled(Icon::Import, tr("Read the map's wire splines", "Взять провода из сплайнов карты"))).on_hover_text(tr("Splines drawn as a pair of wires (trolleybus maps made for OMSI 2): a span along each, as the game reads them", "Сплайны в виде пары проводов (троллейбусные карты для OMSI 2): пролёт вдоль каждого, как их читает игра")).clicked() {
+                        if ui.button(icons::labelled(Icon::Import, tr("Read the map's wire splines"))).on_hover_text(tr("Splines drawn as a pair of wires (trolleybus maps made for OMSI 2): a span along each, as the game reads them")).clicked() {
                             lay_req = Some(Lay2::WireSplines);
                         }
-                        if ui.button(icons::labelled(Icon::Delete, tr("Delete the whole wire", "Удалить всю контактную сеть"))).on_hover_text(tr("Everything laid goes; trolley.txt goes with the next save, and the game reads the map's wire splines again (undo brings it back)", "Всё проложенное удаляется; trolley.txt будет удалён при сохранении, и игра снова возьмёт провода из сплайнов (отмена всё вернёт)")).clicked() {
+                        if ui.button(icons::labelled(Icon::Delete, tr("Delete the whole wire"))).on_hover_text(tr("Everything laid goes; trolley.txt goes with the next save, and the game reads the map's wire splines again (undo brings it back)")).clicked() {
                             remove_all = true;
                         }
                     });
                 }
                 Tab::Sections => {
-                    ui.label(RichText::new(tr("Stretches fed by one substation. Where two meet there is a dead stretch (an insulator).", "Участки от одной подстанции. Где они встречаются: мёртвый участок (изолятор).")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("Stretches fed by one substation. Where two meet there is a dead stretch (an insulator).")).small().color(pal().text_dim));
                     let mut drop = None;
                     for (i, c) in wire.sections.iter_mut().enumerate() {
                         let used = wire.spans.iter().filter(|s| s.section == c.id).count();
                         ui.horizontal(|ui| {
                             ui.label(RichText::new(format!("{}", c.id)).strong());
-                            ui.add(egui::TextEdit::singleline(&mut c.name).hint_text(tr("name", "название")).desired_width(110.0)).on_hover_text(tr("The section's name (its substation, say)", "Название секции (например, её подстанции)"));
-                            check(ui, &mut c.live, tr("live", "под током")).on_hover_text(tr("A substation feeds it; off: a dead section", "Её питает подстанция; выключено: секция без тока"));
-                            ui.add(egui::DragValue::new(&mut c.feeder_ohm).range(0.0..=5.0).clamp_existing_to_range(false).speed(0.005).max_decimals(3).suffix(" Ω")).on_hover_text(tr("The feeder's resistance: the voltage drops with the current", "Сопротивление фидера: напряжение падает с током"));
-                            ui.add(egui::DragValue::new(&mut c.regen_kw).range(0.0..=2000.0).clamp_existing_to_range(false).speed(1.0).suffix(" kW")).on_hover_text(tr("Power the feeder takes back from a braking bus", "Мощность, которую фидер принимает от тормозящего троллейбуса"));
-                            ui.label(RichText::new(format!("{used} {}", tr("spans", "пролётов"))).small().color(pal().text_dim));
-                            if used == 0 && icons::small(ui, Icon::Delete, tr("Delete the section (no span is in it)", "Удалить секцию (в ней нет пролётов)")).clicked() {
+                            ui.add(egui::TextEdit::singleline(&mut c.name).hint_text(tr("name")).desired_width(110.0)).on_hover_text(tr("The section's name (its substation, say)"));
+                            check(ui, &mut c.live, tr("live")).on_hover_text(tr("A substation feeds it; off: a dead section"));
+                            ui.add(egui::DragValue::new(&mut c.feeder_ohm).range(0.0..=5.0).clamp_existing_to_range(false).speed(0.005).max_decimals(3).suffix(" Ω")).on_hover_text(tr("The feeder's resistance: the voltage drops with the current"));
+                            ui.add(egui::DragValue::new(&mut c.regen_kw).range(0.0..=2000.0).clamp_existing_to_range(false).speed(1.0).suffix(" kW")).on_hover_text(tr("Power the feeder takes back from a braking bus"));
+                            ui.label(RichText::new(format!("{used} {}", tr("spans"))).small().color(pal().text_dim));
+                            if used == 0 && icons::small(ui, Icon::Delete, tr("Delete the section (no span is in it)")).clicked() {
                                 drop = Some(i);
                             }
                         });
@@ -497,7 +497,7 @@ impl TrolleyWindow {
                     if let Some(i) = drop {
                         wire.sections.remove(i);
                     }
-                    if ui.button(icons::labelled(Icon::Add, tr("Add a section", "Добавить секцию"))).on_hover_text(tr("A new section; choose it under Lay for the wire laid next", "Новая секция; выберите её в «Укладке» для следующего провода")).clicked() {
+                    if ui.button(icons::labelled(Icon::Add, tr("Add a section"))).on_hover_text(tr("A new section; choose it under Lay for the wire laid next")).clicked() {
                         let id = wire.sections.iter().map(|c| c.id).max().unwrap_or(0) + 1;
                         wire.sections.push(Section::new(id));
                     }
@@ -505,18 +505,18 @@ impl TrolleyWindow {
                     let breaks = trolley::section_breaks(&wire, &js);
                     if !breaks.is_empty() {
                         ui.add_space(8.0);
-                        ui.label(RichText::new(tr("Insulators (where sections meet)", "Изоляторы (стыки секций)")).strong());
+                        ui.label(RichText::new(tr("Insulators (where sections meet)")).strong());
                         for (p, len, stored) in breaks {
                             ui.horizontal(|ui| {
                                 let mut l = len;
                                 ui.label(format!("{:.0}, {:.0}", p.x, p.y));
-                                if ui.add(egui::DragValue::new(&mut l).range(0.0..=20.0).clamp_existing_to_range(false).speed(0.05).suffix(tr(" m dead", " м без тока"))).on_hover_text(tr("How long the dead stretch is", "Длина участка без тока")).changed() {
+                                if ui.add(egui::DragValue::new(&mut l).range(0.0..=20.0).clamp_existing_to_range(false).speed(0.05).suffix(tr(" m dead"))).on_hover_text(tr("How long the dead stretch is")).changed() {
                                     match stored {
                                         Some(i) => wire.insulators[i].length = l,
                                         None => wire.insulators.push(trolley::Insulator { pos: p, length: l }),
                                     }
                                 }
-                                if icons::small(ui, Icon::Search, tr("Go there", "Перейти")).clicked() {
+                                if icons::small(ui, Icon::Search, tr("Go there")).clicked() {
                                     actions.push(Action::LookAt(p.truncate()));
                                 }
                             });
@@ -525,35 +525,35 @@ impl TrolleyWindow {
                 }
                 Tab::Spans => {
                     let total: f64 = wire.spans.iter().map(|s| s.length()).sum();
-                    ui.label(RichText::new(format!("{} {} · {:.2} km", wire.spans.len(), tr("spans", "пролётов"), total / 1000.0)).color(pal().text_dim));
+                    ui.label(RichText::new(format!("{} {} · {:.2} km", wire.spans.len(), tr("spans"), total / 1000.0)).color(pal().text_dim));
                     if let Some(i) = *span_sel {
                         let mut drop = false;
                         let set = wire.kit.as_ref().and_then(|id| kits.iter().find(|k| &k.0.id() == id)).cloned();
                         let sp = &mut wire.spans[i];
                         ui.add_space(4.0);
-                        ui.label(RichText::new(format!("{} {i} · {:.1} m · {} {}", tr("Span", "Пролёт"), sp.length(), sp.points.len(), tr("points", "точек"))).strong().color(pal().accent));
+                        ui.label(RichText::new(format!("{} {i} · {:.1} m · {} {}", tr("Span"), sp.length(), sp.points.len(), tr("points"))).strong().color(pal().accent));
                         if !sp.laid.is_empty() {
                             ui.horizontal(|ui| {
-                                ui.label(RichText::new(format!("{} {} {}", sp.laid.len(), tr("pieces laid with", "частей проложено комплектом"), set.as_ref().map(|s| s.1.name.as_str()).unwrap_or("?"))).small().color(pal().text_dim));
-                                if let Some((r, k)) = &set && icons::small(ui, Icon::Tune, tr("Change the wire set it is laid with", "Изменить комплект, которым он проложен")).clicked() {
+                                ui.label(RichText::new(format!("{} {} {}", sp.laid.len(), tr("pieces laid with"), set.as_ref().map(|s| s.1.name.as_str()).unwrap_or("?"))).small().color(pal().text_dim));
+                                if let Some((r, k)) = &set && icons::small(ui, Icon::Tune, tr("Change the wire set it is laid with")).clicked() {
                                     edit_set = Some((r.clone(), k.clone()));
                                 }
                             });
                         }
                         egui::Grid::new("trolley span").num_columns(2).spacing(Vec2::new(8.0, 6.0)).show(ui, |ui| {
-                            prop_row(ui, tr("Section", "Секция"), |ui| section_combo(ui, "span section", &wire.sections, &mut sp.section));
-                            prop_row(ui, tr("Spacing", "Между проводами"), |ui| {
+                            prop_row(ui, tr("Section"), |ui| section_combo(ui, "span section", &wire.sections, &mut sp.section));
+                            prop_row(ui, tr("Spacing"), |ui| {
                                 let mut own = sp.spacing.is_some();
-                                if check(ui, &mut own, tr("its own", "своё")).on_hover_text(tr("This span's own distance between the wires, not the network's", "Своё расстояние между проводами у этого пролёта, а не сети")).changed() {
+                                if check(ui, &mut own, tr("its own")).on_hover_text(tr("This span's own distance between the wires, not the network's")).changed() {
                                     sp.spacing = own.then_some(wire.spacing);
                                 }
                                 if let Some(v) = sp.spacing.as_mut() {
                                     ui.add(egui::DragValue::new(v).range(0.2..=2.0).clamp_existing_to_range(false).speed(0.01).suffix(" m"));
                                 }
                             });
-                            prop_row(ui, tr("Height", "Высота"), |ui| {
+                            prop_row(ui, tr("Height"), |ui| {
                                 let mut dz = 0.0;
-                                if ui.add(egui::DragValue::new(&mut dz).speed(0.02).prefix("± ").suffix(" m")).on_hover_text(tr("Drag: the whole span up or down", "Тяните: весь пролёт вверх или вниз")).changed() {
+                                if ui.add(egui::DragValue::new(&mut dz).speed(0.02).prefix("± ").suffix(" m")).on_hover_text(tr("Drag: the whole span up or down")).changed() {
                                     for p in sp.points.iter_mut() {
                                         p.z += dz;
                                     }
@@ -561,15 +561,15 @@ impl TrolleyWindow {
                             });
                         });
                         ui.horizontal(|ui| {
-                            if ui.button(icons::labelled(Icon::Reverse, tr("Reverse", "Развернуть"))).on_hover_text(tr("The span the other way: the positive wire is on the right of its way", "Пролёт в другую сторону: плюсовой провод справа по его ходу")).clicked() {
+                            if ui.button(icons::labelled(Icon::Reverse, tr("Reverse"))).on_hover_text(tr("The span the other way: the positive wire is on the right of its way")).clicked() {
                                 sp.points.reverse();
                             }
-                            if ui.button(icons::labelled(Icon::Search, tr("Go there", "Перейти"))).on_hover_text(tr("The view goes to the span", "Вид переходит к пролёту")).clicked() {
+                            if ui.button(icons::labelled(Icon::Search, tr("Go there"))).on_hover_text(tr("The view goes to the span")).clicked() {
                                 if let Some(p) = sp.points.get(sp.points.len() / 2) {
                                     actions.push(Action::LookAt(p.truncate()));
                                 }
                             }
-                            if ui.button(icons::labelled(Icon::Delete, tr("Delete", "Удалить"))).on_hover_text(tr("The span goes, with the wire splines and supports laid for it", "Пролёт удаляется вместе с проложенными для него сплайнами провода и опорами")).clicked() {
+                            if ui.button(icons::labelled(Icon::Delete, tr("Delete"))).on_hover_text(tr("The span goes, with the wire splines and supports laid for it")).clicked() {
                                 drop = true;
                             }
                         });
@@ -578,12 +578,12 @@ impl TrolleyWindow {
                             *span_sel = None;
                         }
                     } else {
-                        ui.label(RichText::new(tr("Pick a span in the view (Pick), select a mast or wire laid for it, or choose it in the list.", "Выберите пролёт в окне вида («Выбор»), выделите проложенную для него опору или провод или выберите его в списке.")).small().color(pal().text_dim));
+                        ui.label(RichText::new(tr("Pick a span in the view (Pick), select a mast or wire laid for it, or choose it in the list.")).small().color(pal().text_dim));
                     }
                     ui.separator();
                     egui::ScrollArea::vertical().id_salt("trolley spans").max_height(220.0).show(ui, |ui| {
                         for (i, sp) in wire.spans.iter().enumerate() {
-                            if ui.selectable_label(*span_sel == Some(i), format!("{i}: {} {} · {:.0} m", tr("section", "секция"), sp.section, sp.length())).on_hover_text(tr("Pick it and go there", "Выбрать и перейти к нему")).clicked() {
+                            if ui.selectable_label(*span_sel == Some(i), format!("{i}: {} {} · {:.0} m", tr("section"), sp.section, sp.length())).on_hover_text(tr("Pick it and go there")).clicked() {
                                 *span_sel = Some(i);
                                 if let Some(p) = sp.points.get(sp.points.len() / 2) {
                                     actions.push(Action::LookAt(p.truncate()));
@@ -593,14 +593,14 @@ impl TrolleyWindow {
                     });
                 }
                 Tab::Switches => {
-                    ui.label(RichText::new(tr("A switch where three spans meet (yellow in the view). Every frog gets one.", "Стрелка там, где сходятся три пролёта (жёлтая точка в окне вида). Она есть у каждой развилки.")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("A switch where three spans meet (yellow in the view). Every frog gets one.")).small().color(pal().text_dim));
                     egui::ScrollArea::vertical().id_salt("trolley switches").max_height(160.0).show(ui, |ui| {
                         if wire.switches.is_empty() {
-                            ui.label(RichText::new(tr("No frogs yet: lay three spans meeting in one point (a branch).", "Развилок пока нет: проложите три пролёта, сходящихся в одной точке (ответвление).")).color(pal().text_dim));
+                            ui.label(RichText::new(tr("No frogs yet: lay three spans meeting in one point (a branch).")).color(pal().text_dim));
                         }
                         for (i, s) in wire.switches.iter().enumerate() {
-                            let name = if s.name.trim().is_empty() { format!("{} {i}", tr("Switch", "Стрелка")) } else { s.name.clone() };
-                            if ui.selectable_label(*switch_sel == Some(i), format!("{name} · {} · {}", s.mode.name(), s.initial.name())).on_hover_text(tr("Pick it and go there", "Выбрать и перейти к ней")).clicked() {
+                            let name = if s.name.trim().is_empty() { format!("{} {i}", tr("Switch")) } else { s.name.clone() };
+                            if ui.selectable_label(*switch_sel == Some(i), format!("{name} · {} · {}", s.mode.name(), s.initial.name())).on_hover_text(tr("Pick it and go there")).clicked() {
                                 *switch_sel = Some(i);
                                 actions.push(Action::LookAt(s.pos.truncate()));
                             }
@@ -609,7 +609,7 @@ impl TrolleyWindow {
                     if let Some(i) = *switch_sel {
                         ui.separator();
                         switch_editor(ui, &mut wire.switches[i]);
-                        if ui.button(icons::labelled(Icon::Search, tr("Go there", "Перейти"))).on_hover_text(tr("The view goes to the switch", "Вид переходит к стрелке")).clicked() {
+                        if ui.button(icons::labelled(Icon::Search, tr("Go there"))).on_hover_text(tr("The view goes to the switch")).clicked() {
                             actions.push(Action::LookAt(wire.switches[i].pos.truncate()));
                         }
                     }
@@ -621,7 +621,7 @@ impl TrolleyWindow {
                 for (p, text) in problems.iter().take(6) {
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(text).small().color(pal().warn));
-                        if icons::small(ui, Icon::Search, tr("Show on the map", "Показать на карте")).clicked() {
+                        if icons::small(ui, Icon::Search, tr("Show on the map")).clicked() {
                             actions.push(Action::LookAt(p.truncate()));
                         }
                     });
@@ -635,7 +635,7 @@ impl TrolleyWindow {
             ed.wire.drawing = None;
         }
         if new_set {
-            self.edit = Some(SetEditor::fresh(tr("My wire", "Мой провод")));
+            self.edit = Some(SetEditor::fresh(tr("My wire")));
         }
         if let Some((r, k)) = edit_set {
             self.edit = Some(SetEditor::new(Some(r.clone()), r.scope, k));
@@ -679,7 +679,7 @@ impl TrolleyWindow {
                     wire.kit = self.kit.clone();
                 }
                 added = trolley::add_spans(&mut wire, new);
-                ed.toast(format!("{} {}", tr("Spans laid:", "Пролётов проложено:"), added.len()));
+                ed.toast(format!("{} {}", tr("Spans laid:"), added.len()));
                 // (laid: the ghost is made again for what is under the cursor now)
                 self.ghost_for.clear();
             }
@@ -754,7 +754,7 @@ impl TrolleyWindow {
                     None => {
                         let r = KitRef { scope: e.scope, stem: crate::trolley_kit::stem_of(&e.def.name) };
                         if r.path(roots, &map_dir).exists() {
-                            message = Some(tr("a kit of that name is there already", "комплект с таким именем уже есть").into());
+                            message = Some(tr("a kit of that name is there already").into());
                             None
                         } else {
                             Some(r)
@@ -773,9 +773,9 @@ impl TrolleyWindow {
                             }
                             if done == Some(Done::Renew) {
                                 let n = crate::trolley_kit::renew(ed, roots, &e.saved, &saved);
-                                ed.toast(format!("{} {n}", tr("Spans laid again:", "Пролётов переложено:")));
+                                ed.toast(format!("{} {n}", tr("Spans laid again:")));
                             }
-                            ed.toast(format!("{} {}", tr("Wire set saved:", "Комплект сохранён:"), saved.name));
+                            ed.toast(format!("{} {}", tr("Wire set saved:"), saved.name));
                             e.def = saved.clone();
                             e.saved = saved;
                             e.r = Some(r.clone());
@@ -815,67 +815,67 @@ fn section_combo(ui: &mut egui::Ui, id: &str, sections: &[Section], value: &mut 
         }
     })
     .response
-    .on_hover_text(tr("The section (substation) the wire is in", "Секция (подстанция), к которой относится провод"));
+    .on_hover_text(tr("The section (substation) the wire is in"));
 }
 
 fn switch_editor(ui: &mut egui::Ui, s: &mut trolley::Switch) {
     egui::Grid::new("trolley switch").num_columns(2).spacing(Vec2::new(8.0, 6.0)).show(ui, |ui| {
-        prop_row(ui, tr("Name", "Название"), |ui| {
-            ui.add(egui::TextEdit::singleline(&mut s.name).hint_text(tr("a display shows the switch of its name", "табло показывает стрелку с этим названием")).desired_width(200.0)).on_hover_text(tr("A switch display on the map shows the switch of its name", "Табло стрелки на карте показывает стрелку с этим названием"));
+        prop_row(ui, tr("Name"), |ui| {
+            ui.add(egui::TextEdit::singleline(&mut s.name).hint_text(tr("a display shows the switch of its name")).desired_width(200.0)).on_hover_text(tr("A switch display on the map shows the switch of its name"));
         });
-        prop_row(ui, tr("Set by", "Управление"), |ui| {
+        prop_row(ui, tr("Set by"), |ui| {
             egui::ComboBox::from_id_salt("switch mode").selected_text(s.mode.name()).show_ui(ui, |ui| {
                 for m in Mode::ALL {
                     ui.selectable_value(&mut s.mode, m, m.name());
                 }
             })
             .response
-            .on_hover_text(tr("What sets the switch as a bus comes", "Что переводит стрелку, когда подходит троллейбус"));
+            .on_hover_text(tr("What sets the switch as a bus comes"));
         });
-        prop_row(ui, tr("At the start", "В начале"), |ui| {
+        prop_row(ui, tr("At the start"), |ui| {
             egui::ComboBox::from_id_salt("switch initial").selected_text(s.initial.name()).show_ui(ui, |ui| {
                 for m in Initial::ALL {
                     ui.selectable_value(&mut s.initial, m, m.name());
                 }
             })
             .response
-            .on_hover_text(tr("Where it stands when the game reads the wire (at random: drawn once a run; straight in an online game)", "Положение, когда игра читает сеть (случайно: выбирается раз за запуск; в сетевой игре: прямо)"));
+            .on_hover_text(tr("Where it stands when the game reads the wire (at random: drawn once a run; straight in an online game)"));
         });
         match s.mode {
             Mode::Power | Mode::Indicator => {
-                prop_row(ui, tr("Contact plate", "Контакт"), |ui| {
-                    ui.add(egui::DragValue::new(&mut s.trigger).range(0.5..=60.0).clamp_existing_to_range(false).speed(0.1).suffix(tr(" m before the frog", " м до развилки"))).on_hover_text(tr("Where the contact plate that reads the bus is", "Где стоит контакт, который считывает троллейбус"));
+                prop_row(ui, tr("Contact plate"), |ui| {
+                    ui.add(egui::DragValue::new(&mut s.trigger).range(0.5..=60.0).clamp_existing_to_range(false).speed(0.1).suffix(tr(" m before the frog"))).on_hover_text(tr("Where the contact plate that reads the bus is"));
                 });
                 if s.mode == Mode::Power {
-                    prop_row(ui, tr("Power on from", "Ток от"), |ui| {
-                        ui.add(egui::DragValue::new(&mut s.sense).range(0.0..=500.0).clamp_existing_to_range(false).speed(0.5).suffix(" A")).on_hover_text(tr("The current that counts as power on: the bus takes the branch", "Ток, который считается «под током»: троллейбус уходит на ответвление"));
+                    prop_row(ui, tr("Power on from"), |ui| {
+                        ui.add(egui::DragValue::new(&mut s.sense).range(0.0..=500.0).clamp_existing_to_range(false).speed(0.5).suffix(" A")).on_hover_text(tr("The current that counts as power on: the bus takes the branch"));
                     });
                 }
-                prop_row(ui, tr("Invert", "Наоборот"), |ui| {
-                    check(ui, &mut s.invert, tr("the other way round", "наоборот")).on_hover_text(tr("Power on (or the indicator) goes straight, coasting takes the branch", "С током (или с указателем) прямо, без тока на ответвление"));
+                prop_row(ui, tr("Invert"), |ui| {
+                    check(ui, &mut s.invert, tr("the other way round")).on_hover_text(tr("Power on (or the indicator) goes straight, coasting takes the branch"));
                 });
             }
             Mode::Radio => {
-                prop_row(ui, tr("Channel", "Канал"), |ui| {
+                prop_row(ui, tr("Channel"), |ui| {
                     let mut own = s.channel.is_some();
-                    if check(ui, &mut own, "").on_hover_text(tr("Only buses sending on this channel set it", "Её переводят только троллейбусы, передающие на этом канале")).changed() {
+                    if check(ui, &mut own, "").on_hover_text(tr("Only buses sending on this channel set it")).changed() {
                         s.channel = own.then_some(1);
                     }
                     if let Some(c) = s.channel.as_mut() {
                         ui.add(egui::DragValue::new(c).range(0..=999).clamp_existing_to_range(false));
                     } else {
-                        ui.label(RichText::new(tr("any", "любой")).color(pal().text_dim));
+                        ui.label(RichText::new(trc("any signal", "any")).color(pal().text_dim));
                     }
                 });
-                prop_row(ui, tr("Range", "Дальность"), |ui| {
-                    ui.add(egui::DragValue::new(&mut s.range).range(1.0..=1000.0).clamp_existing_to_range(false).speed(1.0).suffix(" m")).on_hover_text(tr("How far from the frog a bus's request is heard", "На каком расстоянии от стрелки слышен запрос троллейбуса"));
+                prop_row(ui, tr("Range"), |ui| {
+                    ui.add(egui::DragValue::new(&mut s.range).range(1.0..=1000.0).clamp_existing_to_range(false).speed(1.0).suffix(" m")).on_hover_text(tr("How far from the frog a bus's request is heard"));
                 });
-                prop_row(ui, tr("Route codes", "Коды маршрутов"), |ui| {
+                prop_row(ui, tr("Route codes"), |ui| {
                     ui.vertical(|ui| {
                         let mut drop = None;
                         for (i, (code, way)) in s.routes.iter_mut().enumerate() {
                             ui.horizontal(|ui| {
-                                ui.add(egui::DragValue::new(code).range(0..=99999).clamp_existing_to_range(false)).on_hover_text(tr("A route code a bus sends", "Код маршрута, который передаёт троллейбус"));
+                                ui.add(egui::DragValue::new(code).range(0..=99999).clamp_existing_to_range(false)).on_hover_text(tr("A route code a bus sends"));
                                 egui::ComboBox::from_id_salt(("route way", i)).selected_text(way_name(way)).width(90.0).show_ui(ui, |ui| {
                                     for w in trolley::WAYS {
                                         if ui.selectable_label(way == w, way_name(w)).clicked() {
@@ -884,8 +884,8 @@ fn switch_editor(ui: &mut egui::Ui, s: &mut trolley::Switch) {
                                     }
                                 })
                                 .response
-                                .on_hover_text(tr("The way that route takes", "Куда идёт этот маршрут"));
-                                if icons::small(ui, Icon::Delete, tr("Take out", "Убрать")).clicked() {
+                                .on_hover_text(tr("The way that route takes"));
+                                if icons::small(ui, Icon::Delete, tr("Take out")).clicked() {
                                     drop = Some(i);
                                 }
                             });
@@ -893,7 +893,7 @@ fn switch_editor(ui: &mut egui::Ui, s: &mut trolley::Switch) {
                         if let Some(i) = drop {
                             s.routes.remove(i);
                         }
-                        if ui.small_button(icons::labelled(Icon::Add, tr("A route code", "Код маршрута"))).on_hover_text(tr("Add a route code and the way it takes", "Добавить код маршрута и его направление")).clicked() {
+                        if ui.small_button(icons::labelled(Icon::Add, tr("A route code"))).on_hover_text(tr("Add a route code and the way it takes")).clicked() {
                             s.routes.push((0, "branch".into()));
                         }
                     });

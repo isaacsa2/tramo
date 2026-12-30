@@ -18,7 +18,7 @@ fn mat4(m: &ufbx::Matrix) -> Mat4 {
 
 pub fn load(path: &Path, progress: &Progress) -> anyhow::Result<Scene> {
     let report = |p: &ufbx::Progress| {
-        progress.set(tr("Reading the model", "Чтение модели"), 0.7 * p.bytes_read as f32 / (p.bytes_total.max(1)) as f32);
+        progress.set(tr("Reading the model"), 0.7 * p.bytes_read as f32 / (p.bytes_total.max(1)) as f32);
         ufbx::ProgressResult::Continue
     };
     let opts = ufbx::LoadOpts {
@@ -51,7 +51,7 @@ pub fn load(path: &Path, progress: &Progress) -> anyhow::Result<Scene> {
         let file = if content.is_empty() { file } else { None };
         let x = crate::models::picture(Some(content), file.as_deref()).map(|img| Texture::new(file, &stem, img));
         if x.is_none() {
-            warnings.push(format!("{} {stem}", tr("Texture not found:", "Текстура не найдена:")));
+            warnings.push(format!("{} {stem}", tr("Texture not found:")));
         }
         cache.push((id, x.clone()));
         x.map(|x| (x, t.uv_set.to_string()))
@@ -100,7 +100,7 @@ pub fn load(path: &Path, progress: &Progress) -> anyhow::Result<Scene> {
     let mut tri = vec![0u32; 64];
     let nodes = root.nodes.len().max(1);
     for (ni, node) in root.nodes.iter().enumerate() {
-        progress.set(tr("Reading the model", "Чтение модели"), 0.7 + 0.25 * ni as f32 / nodes as f32);
+        progress.set(tr("Reading the model"), 0.7 + 0.25 * ni as f32 / nodes as f32);
         let Some(mesh) = node.mesh.as_ref() else { continue };
         let mut p = Piece { name: node.element.name.to_string(), transform: mat4(&node.geometry_to_world), ..Default::default() };
         let sets: Vec<&ufbx::UvSet> = mesh.uv_sets.iter().collect();
@@ -147,7 +147,7 @@ pub fn load(path: &Path, progress: &Progress) -> anyhow::Result<Scene> {
     }
     scene.warnings.extend(warnings);
     if scene.pieces.is_empty() {
-        anyhow::bail!("{}", tr("The FBX file has no meshes", "В файле FBX нет мешей"));
+        anyhow::bail!("{}", tr("The FBX file has no meshes"));
     }
     Ok(scene)
 }

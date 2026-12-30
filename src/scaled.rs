@@ -85,7 +85,7 @@ pub fn variant(roots: &Roots, rel: &str, factor: DVec3) -> anyhow::Result<String
     if out_path.is_file() {
         return Ok(out_rel);
     }
-    let src = [omsi_cfg::resolve_path(&roots.content, &base), omsi_cfg::resolve_path(&roots.omsi, &base)].into_iter().find(|p| p.is_file()).ok_or_else(|| anyhow::anyhow!("{base}: {}", tr("file not found", "файл не найден")))?;
+    let src = [omsi_cfg::resolve_path(&roots.content, &base), omsi_cfg::resolve_path(&roots.omsi, &base)].into_iter().find(|p| p.is_file()).ok_or_else(|| anyhow::anyhow!("{base}: {}", tr("file not found")))?;
     let src_dir = src.parent().map(Path::to_path_buf).unwrap_or_default();
     let out_dir = out_path.parent().map(Path::to_path_buf).unwrap_or_default();
     let text = omsi_cfg::decode_text(&std::fs::read(&src)?);
@@ -103,7 +103,7 @@ pub fn variant(roots: &Roots, rel: &str, factor: DVec3) -> anyhow::Result<String
         let Some(kw) = kw else { continue };
         // the lines after the keyword: which are scaled and how
         let plan: &[Scale] = match kw.as_str() {
-            "model" => anyhow::bail!("{}", tr("this object takes its model from a model file: it cannot be scaled", "модель этого объекта лежит в отдельном файле модели: его нельзя масштабировать")),
+            "model" => anyhow::bail!("{}", tr("this object takes its model from a model file: it cannot be scaled")),
             "mesh" | "collision_mesh" | "crossing_heightdeformation" => &[Scale::Mesh],
             "friendlyname" => &[Scale::Name],
             "light_enh" => &[Scale::X, Scale::Y, Scale::Z, Scale::Keep, Scale::Keep, Scale::Keep, Scale::Avg],

@@ -144,7 +144,7 @@ pub fn drag_end(doc: &Document, k: TileKey, id: i64, at_end: bool, p: DVec2, gro
     let old = if at_end { e.b } else { e.a };
     let link = if at_end { s.next_id } else { s.prev_id };
     if link == 0 && locked(old.truncate()) {
-        return Err(crate::i18n::tr("This end belongs to a junction: select the junction and move it, the road follows", "Этот конец принадлежит перекрёстку: выберите перекрёсток и двигайте его, дорога последует"));
+        return Err(crate::i18n::tr("This end belongs to a junction: select the junction and move it, the road follows"));
     }
     end_to(doc, k, id, at_end, p, None, ground(p) + (old.z - ground(old.truncate())), locked)
 }
@@ -219,7 +219,7 @@ pub fn turn_this(doc: &Document, k: TileKey, id: i64, at_end: bool, heading: f64
         return Ok(Plan::default());
     }
     let (f, hf, gf) = if at_end { (e.a, e.ha, e.ga) } else { (e.b, roads::norm_deg(e.hb + 180.0), -e.gb) };
-    let too_sharp = crate::i18n::tr("That bend is too sharp", "Слишком крутой поворот");
+    let too_sharp = crate::i18n::tr("That bend is too sharp");
     let segs = fit(End { pos: f.truncate(), heading: Some(hf) }, End { pos: p, heading: Some(arrive) }).ok_or(too_sharp)?;
     let gp = (z - f.z) / roads::total_length(&segs).max(0.1) * 100.0;
     let mine = Piece { key: k, id, segs, z0: f.z, z1: z, g0: Some(gf), g1: Some(gp) };
@@ -289,7 +289,7 @@ fn end_to(doc: &Document, k: TileKey, id: i64, at_end: bool, p: DVec2, arrive: O
     // the stretch runs from the end that stays to the one dragged
     let (f, hf, gf, old) = if at_end { (e.a, e.ha, e.ga, e.b) } else { (e.b, roads::norm_deg(e.hb + 180.0), -e.gb, e.a) };
     let link = if at_end { s.next_id } else { s.prev_id };
-    let too_sharp = crate::i18n::tr("That bend is too sharp", "Слишком крутой поворот");
+    let too_sharp = crate::i18n::tr("That bend is too sharp");
     let segs = fit(End { pos: f.truncate(), heading: Some(hf) }, End { pos: p, heading: arrive }).ok_or(too_sharp)?;
     let hp = segs.last().unwrap().end_heading();
     let gp = (zp - f.z) / roads::total_length(&segs).max(0.1) * 100.0;
@@ -316,7 +316,7 @@ pub fn drag_mid(doc: &Document, k: TileKey, id: i64, m: DVec2, locked: &dyn Fn(D
     let keep_a = s.prev_id != 0 || locked(e.a.truncate());
     let keep_b = s.next_id != 0 || locked(e.b.truncate());
     let segs = bend(End { pos: e.a.truncate(), heading: keep_a.then_some(e.ha) }, m, End { pos: e.b.truncate(), heading: keep_b.then_some(e.hb) })
-        .ok_or(crate::i18n::tr("That bend is too sharp", "Слишком крутой поворот"))?;
+        .ok_or(crate::i18n::tr("That bend is too sharp"))?;
     Ok(Plan { pieces: vec![Piece { key: k, id, segs, z0: e.a.z, z1: e.b.z, g0: keep_a.then_some(e.ga), g1: keep_b.then_some(e.gb) }] })
 }
 

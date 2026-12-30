@@ -60,27 +60,27 @@ pub fn data_faults(f: &SwitchFile) -> Vec<String> {
     let mut out = Vec::new();
     let set: Vec<(usize, i32, [DVec3; 2])> = f.paths.iter().enumerate().filter_map(|(i, p)| p.1.map(|d| (i, d, p.2))).collect();
     if set.is_empty() {
-        out.push(tr("[switch] but no path sets the points ([switchdir])", "[switch], но ни один путь не задаёт положение ([switchdir])").to_string());
+        out.push(tr("[switch] but no path sets the points ([switchdir])").to_string());
         return out;
     }
     for (i, _, _) in set.iter().filter(|(i, _, _)| f.paths[*i].0 != 2) {
-        out.push(format!("{} {i} {}", tr("[switchdir] on path", "[switchdir] у пути"), tr("that is no track", "который не рельсовый")));
+        out.push(format!("{} {i} {}", tr("[switchdir] on path"), tr("that is no track")));
     }
     if set.len() < 2 {
-        out.push(tr("only one path sets the points: the train cannot be sent the other way", "положение задаёт только один путь: поезд нельзя направить по другому").to_string());
+        out.push(tr("only one path sets the points: the train cannot be sent the other way").to_string());
     } else if set.iter().all(|s| s.1 == set[0].1) {
-        out.push(format!("{} {}: {}", tr("every [switchdir] is", "все [switchdir] равны"), set[0].1, tr("the points never change", "стрелка никогда не переводится")));
+        out.push(format!("{} {}: {}", tr("every [switchdir] is"), set[0].1, tr("the points never change")));
     }
     if let Some(n) = f.positions.filter(|n| *n > 0) {
         for (i, d, _) in set.iter().filter(|s| s.1 < 0 || s.1 >= n) {
-            out.push(format!("{} {i}: [switchdir] {d}, [switch] {n}", tr("path", "путь")));
+            out.push(format!("{} {i}: [switchdir] {d}, [switch] {n}", tr("path")));
         }
     }
     // (the paths a train is sent along part at the toe: one end they all share)
     if set.len() >= 2 {
         let shared = set[0].2.iter().any(|p| set.iter().all(|s| s.2.iter().any(|q| (*q - *p).length() < TOE)));
         if !shared {
-            out.push(tr("the paths that set the points do not part at one point", "пути, задающие положение, не расходятся из одной точки").to_string());
+            out.push(tr("the paths that set the points do not part at one point").to_string());
         }
     }
     out
@@ -208,7 +208,7 @@ pub fn issues(d: &Document, roots: &[PathBuf], out: &mut Vec<Issue>) {
         let it = match f {
             Finding::OpenEnd { tile, id, at } => Issue { severity: Severity::Warning, kind: Kind::RailEnd, title: name(&(tile, id)), detail: format!("IDCode {id}"), at: Some(at), sel: Some(sel(tile, id)), fix: None },
             Finding::OpenBranch { tile, id, at } => Issue { severity: Severity::Warning, kind: Kind::SwitchBranch, title: name(&(tile, id)), detail: format!("IDCode {id}"), at: Some(at), sel: Some(Sel::Object(tile, id)), fix: None },
-            Finding::Branch { tile, id, at, ways } => Issue { severity: Severity::Warning, kind: Kind::BranchNoSwitch, title: name(&(tile, id)), detail: format!("{ways} {}", tr("tracks go on, no switch sets which", "пути расходятся, стрелки нет")), at: Some(at), sel: Some(sel(tile, id)), fix: None },
+            Finding::Branch { tile, id, at, ways } => Issue { severity: Severity::Warning, kind: Kind::BranchNoSwitch, title: name(&(tile, id)), detail: format!("{ways} {}", tr("tracks go on, no switch sets which")), at: Some(at), sel: Some(sel(tile, id)), fix: None },
         };
         push(out, it);
     }
@@ -230,19 +230,19 @@ pub fn issues(d: &Document, roots: &[PathBuf], out: &mut Vec<Issue>) {
 
 pub fn label(k: Kind) -> &'static str {
     match k {
-        Kind::RailEnd => tr("Tracks ending in the open", "Пути, обрывающиеся в никуда"),
-        Kind::SwitchBranch => tr("Switch branches leading nowhere", "Ветви стрелок, ведущие в никуда"),
-        Kind::SwitchData => tr("Switches whose data cannot work", "Стрелки с неработающими данными"),
-        _ => tr("Tracks parting without a switch", "Развилки путей без стрелки"),
+        Kind::RailEnd => tr("Tracks ending in the open"),
+        Kind::SwitchBranch => tr("Switch branches leading nowhere"),
+        Kind::SwitchData => tr("Switches whose data cannot work"),
+        _ => tr("Tracks parting without a switch"),
     }
 }
 
 pub fn help(k: Kind) -> &'static str {
     match k {
-        Kind::RailEnd => tr("A track ends here joined to no other (the ends must meet within 1.5 m, running on within 40°), away from the edge of the map and from any buffer stop: a tram or train runs off its end. Join it to the track it should run on into, or put a buffer stop there.", "Путь кончается, ни с чем не соединившись (концы должны сходиться не дальше 1,5 м и под углом до 40°), вдали от края карты и без упора: трамвай или поезд съедет с его конца. Соедините его с путём, на который он должен переходить, или поставьте там упор."),
-        Kind::SwitchBranch => tr("A branch of a switch object leads on to no track: a train sent that way runs off its end. Lay a track from the branch, or draw the track off another one so that Tramo lays the switch.", "Ветвь стрелки не переходит ни в какой путь: поезд, направленный туда, съедет с её конца. Проложите путь от ветви или отведите путь от другого, чтобы Tramo сам поставил стрелку."),
-        Kind::SwitchData => tr("A switch object's file is not right: its paths set the points ([switchdir] after a [path]) so that the game cannot send a train both ways. It needs at least two tracks parting at its toe, each with its own [switchdir] within the [switch]'s positions. Use another switch, or put the file right.", "Файл объекта стрелки неверен: его пути задают положение ([switchdir] после [path]) так, что игра не может направить поезд в обе стороны. Нужны как минимум два рельсовых пути, расходящихся от остряков, у каждого свой [switchdir] в пределах положений [switch]. Возьмите другую стрелку или исправьте файл."),
-        _ => tr("Two or more tracks go on from the end of one, and no switch object stands there to set which: trams and trains cannot be sent one way or the other. Draw the branch off the track with the Tracks tool (it lays a switch), or put a switch object there and join the tracks to it.", "От конца одного пути отходят два или больше, и стрелки, задающей направление, там нет: трамвай или поезд нельзя направить ни туда, ни сюда. Отведите ветвь инструментом «Рельсы» (он ставит стрелку) или поставьте там объект стрелки и соедините с ним пути."),
+        Kind::RailEnd => tr("A track ends here joined to no other (the ends must meet within 1.5 m, running on within 40°), away from the edge of the map and from any buffer stop: a tram or train runs off its end. Join it to the track it should run on into, or put a buffer stop there."),
+        Kind::SwitchBranch => tr("A branch of a switch object leads on to no track: a train sent that way runs off its end. Lay a track from the branch, or draw the track off another one so that Tramo lays the switch."),
+        Kind::SwitchData => tr("A switch object's file is not right: its paths set the points ([switchdir] after a [path]) so that the game cannot send a train both ways. It needs at least two tracks parting at its toe, each with its own [switchdir] within the [switch]'s positions. Use another switch, or put the file right."),
+        _ => tr("Two or more tracks go on from the end of one, and no switch object stands there to set which: trams and trains cannot be sent one way or the other. Draw the branch off the track with the Tracks tool (it lays a switch), or put a switch object there and join the tracks to it."),
     }
 }
 

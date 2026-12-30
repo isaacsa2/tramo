@@ -421,7 +421,7 @@ impl Editor {
             return rep;
         };
         let left_hand = doc.global.left_hand_traffic;
-        self.history.begin(tr("Map generator: roads", "Генератор карты: дороги"));
+        self.history.begin(tr("Map generator: roads"));
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         for k in keys {
             self.history.touch_tile(doc, k);

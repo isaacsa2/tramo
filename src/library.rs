@@ -48,15 +48,15 @@ impl Category {
 
     pub fn label(self) -> &'static str {
         match self {
-            Category::Objects => tr("Objects", "Объекты"),
-            Category::Trees => tr("Trees", "Деревья"),
-            Category::Stops => tr("Stops and start points", "Остановки и точки старта"),
-            Category::Junctions => tr("Junctions", "Перекрёстки"),
-            Category::Roads => tr("Roads", "Дороги"),
-            Category::Tracks => tr("Tracks", "Рельсы"),
-            Category::Paths => tr("Footpaths", "Тротуары"),
-            Category::Decoration => tr("Fences, walls, kerbs", "Заборы, стены, бордюры"),
-            Category::Technical => tr("Technical (AI, helpers)", "Технические (ИИ, хелперы)"),
+            Category::Objects => tr("Objects"),
+            Category::Trees => tr("Trees"),
+            Category::Stops => tr("Stops and start points"),
+            Category::Junctions => tr("Junctions"),
+            Category::Roads => tr("Roads"),
+            Category::Tracks => tr("Tracks"),
+            Category::Paths => tr("Footpaths"),
+            Category::Decoration => tr("Fences, walls, kerbs"),
+            Category::Technical => tr("Technical (AI, helpers)"),
         }
     }
 

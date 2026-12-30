@@ -109,14 +109,14 @@ impl Editor {
     /// A click of the grid tool: a corner, the end of the front, and with the third the streets.
     pub(super) fn grid_click(&mut self, assets: &mut Assets) {
         let Some(rel) = self.road_type.clone() else {
-            self.toast(tr("Pick a road type in the catalogue first", "Сначала выберите тип дороги в каталоге"));
+            self.toast(tr("Pick a road type in the catalogue first"));
             return;
         };
         let Some(at) = self.grid_corner(assets) else { return };
         if self.street_grid.corners.len() < 2 {
             let near = self.street_grid.corners.first().is_some_and(|a| (at - *a).truncate().length() < LEAST);
             if near {
-                self.toast(tr("Click farther away: a block needs at least 20 m", "Щёлкните дальше: кварталу нужно хотя бы 20 м"));
+                self.toast(tr("Click farther away: a block needs at least 20 m"));
             } else {
                 self.street_grid.corners.push(at);
             }
@@ -134,11 +134,11 @@ impl Editor {
         let mark = self.history.mark();
         let (built, junctions) = self.build_osm(assets, &list, &[(Class::Street, rel.to_string())], None);
         if built == 0 {
-            self.error(tr("No street fits there: the grid lies off the map, or on roads already there", "Улицы туда не помещаются: сетка вне карты или на уже построенных дорогах"));
+            self.error(tr("No street fits there: the grid lies off the map, or on roads already there"));
             return (0, 0);
         }
-        self.history.merge_since(mark, tr("Grid of streets", "Сетка улиц"));
-        self.toast(format!("{} {built} · {} {junctions}", tr("Roads built:", "Дорог построено:"), tr("junctions:", "перекрёстков:")));
+        self.history.merge_since(mark, tr("Grid of streets"));
+        self.toast(format!("{} {built} · {} {junctions}", tr("Roads built:"), tr("junctions:")));
         (built, junctions)
     }
 
@@ -164,7 +164,7 @@ impl Editor {
         let gone = self.doomed();
         if gone.is_empty() {
             if self.hover.is_some() {
-                self.toast(tr("A junction goes with its roads: take away one of them", "Перекрёсток исчезает вместе с дорогами: уберите одну из них"));
+                self.toast(tr("A junction goes with its roads: take away one of them"));
             }
             return;
         }

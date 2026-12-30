@@ -70,7 +70,7 @@ pub fn build(ed: &mut Editor, assets: &mut Assets, lib: &Library, roots: &Roots,
     let (a2, b2) = (other(a).ok_or("a one-way road")?, other(b).ok_or("a one-way road")?);
     // a stop beside a lane's middle, on the side the bus doors open to
     let left = doc.global.left_hand_traffic;
-    let names = [tr("Market", "Рынок"), tr("Station", "Вокзал")];
+    let names = [tr("Market"), tr("Station")];
     let stop = |doc: &mut Document, lane: usize, name: &str| -> i64 {
         let l = &net.lanes[lane];
         let s = l.length() * 0.5;
@@ -89,7 +89,7 @@ pub fn build(ed: &mut Editor, assets: &mut Assets, lib: &Library, roots: &Roots,
         let l = &net.lanes[a];
         let p = l.point_at(l.length() * 0.15);
         let d = (l.point_at(l.length() * 0.15 + 1.0) - p).truncate().normalize_or_zero();
-        add_start(doc, p.truncate(), crate::roads::heading_of(d), tr("Depot", "Депо"));
+        add_start(doc, p.truncate(), crate::roads::heading_of(d), tr("Depot"));
     }
 
     // the stops in the timetable's list

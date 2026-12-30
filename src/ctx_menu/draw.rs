@@ -48,12 +48,12 @@ pub fn show(ctx: &egui::Context, menu: &mut Option<ViewMenu>, r: &mut Run, recen
             if let Some((s, sl)) = &sel_list {
                 ui.separator();
                 let n = r.ed.selection().len();
-                let label = format!("{} ({n})", tr("The selection", "Выделенное"));
+                let label = format!("{} ({n})", tr("The selection"));
                 let resp = ui.menu_button(icons::labelled(Icon::SelectAll, &label), |ui| {
                     ui.set_min_width(WIDTH);
                     draw_items(ui, sl, r, *s)
                 });
-                resp.response.on_hover_text(tr("What can be done to what is selected", "Что можно сделать с выделенным"));
+                resp.response.on_hover_text(tr("What can be done to what is selected"));
                 if let Some(Some(d)) = resp.inner {
                     chosen = Some((d, *s));
                 }
@@ -90,20 +90,20 @@ fn title(ui: &mut egui::Ui, r: &Run, t: Target, ground: Option<DVec3>) {
                 Sel::Attached(k, id) => d.attachment(k, id).map(|a| a.file.clone()),
                 Sel::Spline(..) => None,
             });
-            let kind = r.lib.find(file.as_deref().unwrap_or("")).map(|a| a.category.label().to_string()).unwrap_or_else(|| tr("Object", "Объект").into());
+            let kind = r.lib.find(file.as_deref().unwrap_or("")).map(|a| a.category.label().to_string()).unwrap_or_else(|| tr("Object").into());
             (file.map(|f| name(&f)).unwrap_or_default(), kind)
         }
         Target::Spline(k, id) => {
             let s = doc.and_then(|d| d.spline(k, id));
-            (s.map(|s| name(&s.file)).unwrap_or_default(), s.map(|s| format!("{} · {:.1} m", tr("Spline", "Сплайн"), s.length)).unwrap_or_default())
+            (s.map(|s| name(&s.file)).unwrap_or_default(), s.map(|s| format!("{} · {:.1} m", tr("Spline"), s.length)).unwrap_or_default())
         }
         Target::Many(n) => match r.ed.selected_group() {
-            Some(g) => (format!("{} «{}»", tr("Group", "Группа"), r.ed.groups()[g].name), format!("{} {n}", tr("Selected:", "Выбрано:"))),
-            None => (format!("{} {n}", tr("Selected:", "Выбрано:")), String::new()),
+            Some(g) => (format!("{} «{}»", tr("Group"), r.ed.groups()[g].name), format!("{} {n}", tr("Selected:"))),
+            None => (format!("{} {n}", tr("Selected:")), String::new()),
         },
-        Target::Ground(g, k) => (tr("Ground", "Земля").into(), format!("{} {}, {} · {:.1} m", tr("tile", "тайл"), k.0, k.1, doc.map(|d| d.ground(g.truncate())).unwrap_or(g.z))),
-        Target::Beyond(_) => (tr("Beside the map", "Рядом с картой").into(), String::new()),
-        Target::Nothing => (tr("Nothing here", "Здесь ничего нет").into(), String::new()),
+        Target::Ground(g, k) => (tr("Ground").into(), format!("{} {}, {} · {:.1} m", tr("tile"), k.0, k.1, doc.map(|d| d.ground(g.truncate())).unwrap_or(g.z))),
+        Target::Beyond(_) => (tr("Beside the map").into(), String::new()),
+        Target::Nothing => (tr("Nothing here").into(), String::new()),
     };
     let _ = ground;
     ui.horizontal(|ui| {
@@ -191,8 +191,8 @@ fn panel(ui: &mut egui::Ui, p: &Panel, r: &mut Run, t: Target) -> Option<Do> {
             let mut h: u16 = ui.data(|d| d.get_temp(id)).unwrap_or(EYE_HEIGHTS[1]);
             let mut go = false;
             ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut h).range(1..=5000).suffix(" m")).on_hover_text(tr("How high above the point the camera's eye is", "Как высоко над точкой глаз камеры"));
-                go = ui.button(icons::labelled(Icon::Camera, tr("Go", "Перейти"))).on_hover_text(Do::EyeHeight(h).help()).clicked();
+                ui.add(egui::DragValue::new(&mut h).range(1..=5000).suffix(" m")).on_hover_text(tr("How high above the point the camera's eye is"));
+                go = ui.button(icons::labelled(Icon::Camera, tr("Go"))).on_hover_text(Do::EyeHeight(h).help()).clicked();
             });
             ui.data_mut(|d| d.insert_temp(id, h));
             go.then_some(Do::EyeHeight(h))
@@ -210,7 +210,7 @@ fn picker(ui: &mut egui::Ui, lib: &Library, key: &str, kind: Kind, cat: Category
     let id = Id::new(("view menu search", key));
     let mut q: String = ui.data(|d| d.get_temp(id)).unwrap_or_default();
     let mut chosen = None;
-    ui.add(egui::TextEdit::singleline(&mut q).hint_text(tr("Search", "Поиск")).desired_width(WIDTH - 16.0)).on_hover_text(tr("Words of its name or folder; empty: the same kind as this one", "Слова из названия или папки; пусто: того же вида, что этот"));
+    ui.add(egui::TextEdit::singleline(&mut q).hint_text(tr("Search")).desired_width(WIDTH - 16.0)).on_hover_text(tr("Words of its name or folder; empty: the same kind as this one"));
     ui.data_mut(|d| d.insert_temp(id, q.clone()));
     let words: Vec<String> = q.to_lowercase().split_whitespace().map(str::to_string).collect();
     let mut shown = 0;
@@ -219,7 +219,7 @@ fn picker(ui: &mut egui::Ui, lib: &Library, key: &str, kind: Kind, cat: Category
         let firsts = first.iter().filter_map(|f| lib.find(f));
         for a in firsts.chain(found.filter(|a| !first.iter().any(|f| f.eq_ignore_ascii_case(&a.rel)))) {
             if shown >= LISTED {
-                ui.label(RichText::new(tr("More: type more of its name", "Ещё: введите больше от названия")).small().color(pal().text_dim));
+                ui.label(RichText::new(tr("More: type more of its name")).small().color(pal().text_dim));
                 break;
             }
             shown += 1;
@@ -230,7 +230,7 @@ fn picker(ui: &mut egui::Ui, lib: &Library, key: &str, kind: Kind, cat: Category
             }
         }
         if shown == 0 {
-            ui.label(RichText::new(tr("Nothing found", "Ничего не найдено")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("Nothing found")).small().color(pal().text_dim));
         }
     });
     chosen
@@ -246,17 +246,17 @@ fn facts(ui: &mut egui::Ui, r: &mut Run, t: Target) {
             if let Some(o) = crate::selection::any_object(doc, k, id) {
                 let (base, f) = crate::scaled::base_of(&o.file);
                 file = Some(o.file.clone());
-                rows.push((tr("Tile", "Тайл"), format!("{}, {}", k.0, k.1)));
+                rows.push((tr("Tile"), format!("{}, {}", k.0, k.1)));
                 if let Some(p) = o.parent_id {
-                    rows.push((tr("Hangs on", "Висит на"), format!("{p} · {} {}", tr("point", "точка"), o.attach_index)));
+                    rows.push((tr("Hangs on"), format!("{p} · {} {}", tr("point"), o.attach_index)));
                 } else {
                     let w = crate::doc::tile_origin(k);
-                    rows.push((tr("Location", "Расположение"), format!("{:.2}, {:.2}", w.x + o.pos[0], w.y + o.pos[1])));
-                    rows.push((tr("Height", "Высота"), format!("{:.2} m", o.pos[2])));
+                    rows.push((tr("Location"), format!("{:.2}, {:.2}", w.x + o.pos[0], w.y + o.pos[1])));
+                    rows.push((tr("Height"), format!("{:.2} m", o.pos[2])));
                 }
-                rows.push((tr("Rotation", "Поворот"), format!("{:.1}°, {:.1}°, {:.1}°", o.rot[0], o.rot[1], o.rot[2])));
+                rows.push((tr("Rotation"), format!("{:.1}°, {:.1}°, {:.1}°", o.rot[0], o.rot[1], o.rot[2])));
                 if (f - DVec3::ONE).abs().max_element() > 1e-6 {
-                    rows.push((tr("Scale", "Масштаб"), format!("{:.2} × {:.2} × {:.2} ({})", f.x, f.y, f.z, base.rsplit('\\').next().unwrap_or(&base))));
+                    rows.push((tr("Scale"), format!("{:.2} × {:.2} × {:.2} ({})", f.x, f.y, f.z, base.rsplit('\\').next().unwrap_or(&base))));
                 }
                 rows.push(("IDCode", id.to_string()));
             }
@@ -264,11 +264,11 @@ fn facts(ui: &mut egui::Ui, r: &mut Run, t: Target) {
         Target::Object(Sel::Attached(k, id)) => {
             if let Some(a) = doc.attachment(k, id) {
                 file = Some(a.file.clone());
-                rows.push((tr("Tile", "Тайл"), format!("{}, {}", k.0, k.1)));
-                rows.push((tr("Along the road", "Вдоль дороги"), format!("{:.2} m", a.offset[2])));
-                rows.push((tr("Beside it (right +)", "Сбоку (вправо +)"), format!("{:.2} m", a.offset[0])));
+                rows.push((tr("Tile"), format!("{}, {}", k.0, k.1)));
+                rows.push((tr("Along the road"), format!("{:.2} m", a.offset[2])));
+                rows.push((tr("Beside it (right +)"), format!("{:.2} m", a.offset[0])));
                 if a.interval > 1e-6 {
-                    rows.push((tr("Every", "Шаг"), format!("{:.2} m", a.interval)));
+                    rows.push((tr("Every"), format!("{:.2} m", a.interval)));
                 }
                 rows.push(("IDCode", id.to_string()));
             }
@@ -277,10 +277,10 @@ fn facts(ui: &mut egui::Ui, r: &mut Run, t: Target) {
             if let Some(s) = doc.spline(k, id) {
                 let c = omsi_geometry::SplineCurve::from_map(s, crate::doc::tile_origin(k));
                 file = Some(s.file.clone());
-                rows.push((tr("Tile", "Тайл"), format!("{}, {}", k.0, k.1)));
-                rows.push((tr("Length", "Длина"), format!("{:.2} m", s.length)));
-                rows.push((tr("Radius", "Радиус"), if s.radius == 0.0 { tr("straight", "прямая").into() } else { format!("{:.1} m", s.radius.abs()) }));
-                rows.push((tr("Height", "Высота"), format!("{:.2} → {:.2} m", c.point_at(0.0).z, c.end_point().z)));
+                rows.push((tr("Tile"), format!("{}, {}", k.0, k.1)));
+                rows.push((tr("Length"), format!("{:.2} m", s.length)));
+                rows.push((tr("Radius"), if s.radius == 0.0 { tr("straight").into() } else { format!("{:.1} m", s.radius.abs()) }));
+                rows.push((tr("Height"), format!("{:.2} → {:.2} m", c.point_at(0.0).z, c.end_point().z)));
                 rows.push(("IDCode", id.to_string()));
             }
         }
@@ -295,7 +295,7 @@ fn facts(ui: &mut egui::Ui, r: &mut Run, t: Target) {
     });
     if let Some(f) = file {
         ui.label(RichText::new(&f).small().color(pal().text_dim));
-        if ui.button(icons::labelled(Icon::Copy, tr("Copy the file's path", "Копировать путь к файлу"))).on_hover_text(tr("Its path in the content folder, as the map's files name it", "Его путь в папке контента, как его называют файлы карты")).clicked() {
+        if ui.button(icons::labelled(Icon::Copy, tr("Copy the file's path"))).on_hover_text(tr("Its path in the content folder, as the map's files name it")).clicked() {
             r.clipboard = Some(f);
         }
     }

@@ -12,7 +12,7 @@ use super::scene::{Kind, Mat, Piece, Scene, Texture};
 use crate::i18n::tr;
 
 pub fn load(path: &Path) -> anyhow::Result<Scene> {
-    let img = crate::models::picture(None, Some(path)).ok_or_else(|| anyhow::anyhow!("{}", tr("The picture cannot be read", "Картинку не удалось прочитать")))?;
+    let img = crate::models::picture(None, Some(path)).ok_or_else(|| anyhow::anyhow!("{}", tr("The picture cannot be read")))?;
     let stem = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "picture".into());
     let tex = Texture::new(Some(path.to_path_buf()), &stem, img);
     Ok(Scene::new(Kind::Picture(tex)))

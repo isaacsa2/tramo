@@ -135,9 +135,9 @@ impl Drive {
                         let what = tail(&log, 8);
                         self.failure = Some(format!(
                             "{} ({status}).{}\n{}: {}",
-                            if early { tr("openOMSI ended right after the start", "openOMSI завершился сразу после запуска") } else { tr("openOMSI ended with an error", "openOMSI завершился с ошибкой") },
+                            if early { tr("openOMSI ended right after the start") } else { tr("openOMSI ended with an error") },
                             if what.is_empty() { String::new() } else { format!("\n{what}") },
-                            tr("Its output", "Его вывод"),
+                            tr("Its output"),
                             log.display()
                         ));
                     }
@@ -195,27 +195,27 @@ impl Drive {
         let mut go = None;
         let mut open = true;
         let stops = crate::stops::all(doc);
-        egui::Window::new(icons::labelled(Icon::Play, tr("Test drive", "Тест-драйв"))).open(&mut open).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).show(ctx, |ui| {
+        egui::Window::new(icons::labelled(Icon::Play, tr("Test drive"))).open(&mut open).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).show(ctx, |ui| {
             ui.set_width(380.0);
             let spawn = self.spawn.get_or_insert(Spawn::Camera);
             let name_of = |s: &Spawn| match s {
-                Spawn::Camera => tr("Where the camera looks", "Где смотрит камера").to_string(),
-                Spawn::Start(i) => doc.global.entry_points.get(*i).map(|e| format!("{} «{}»", tr("Start point", "Точка старта"), e.name)).unwrap_or_else(|| tr("Start point", "Точка старта").to_string()),
-                Spawn::Stop(id) => stops.iter().find(|f| f.id == *id).map(|f| format!("{} «{}»", tr("Bus stop", "Остановка"), f.name)).unwrap_or_else(|| tr("Bus stop", "Остановка").to_string()),
-                Spawn::View => tr("See this view in openOMSI", "Посмотреть этот вид в openOMSI").to_string(),
+                Spawn::Camera => tr("Where the camera looks").to_string(),
+                Spawn::Start(i) => doc.global.entry_points.get(*i).map(|e| format!("{} «{}»", tr("Start point"), e.name)).unwrap_or_else(|| tr("Start point").to_string()),
+                Spawn::Stop(id) => stops.iter().find(|f| f.id == *id).map(|f| format!("{} «{}»", tr("Bus stop"), f.name)).unwrap_or_else(|| tr("Bus stop").to_string()),
+                Spawn::View => tr("See this view in openOMSI").to_string(),
             };
             egui::Grid::new("drive grid").num_columns(2).spacing(egui::Vec2::new(10.0, 8.0)).show(ui, |ui| {
-                ui.label(RichText::new(tr("Start from", "Откуда ехать")).color(pal().text_dim));
+                ui.label(RichText::new(tr("Start from")).color(pal().text_dim));
                 egui::ComboBox::from_id_salt("drive spawn").width(260.0).selected_text(name_of(spawn)).show_ui(ui, |ui| {
                     ui.selectable_value(spawn, Spawn::Camera, name_of(&Spawn::Camera));
                     for (i, e) in doc.global.entry_points.iter().enumerate() {
                         let s = Spawn::Start(i);
-                        ui.selectable_value(spawn, s, format!("{} «{}»", tr("Start point", "Точка старта"), e.name));
+                        ui.selectable_value(spawn, s, format!("{} «{}»", tr("Start point"), e.name));
                     }
                     ui.selectable_value(spawn, Spawn::View, name_of(&Spawn::View));
                     if !stops.is_empty() {
                         ui.separator();
-                        ui.add(egui::TextEdit::singleline(&mut self.stop_filter).hint_text(tr("Search", "Поиск")).desired_width(240.0));
+                        ui.add(egui::TextEdit::singleline(&mut self.stop_filter).hint_text(tr("Search")).desired_width(240.0));
                         let q = self.stop_filter.trim().to_lowercase();
                         let mut shown = 0;
                         for f in stops.iter().filter(|f| q.is_empty() || f.name.to_lowercase().contains(&q)) {
@@ -223,22 +223,22 @@ impl Drive {
                                 break;
                             }
                             shown += 1;
-                            ui.selectable_value(spawn, Spawn::Stop(f.id), format!("{} «{}»", tr("Bus stop", "Остановка"), f.name));
+                            ui.selectable_value(spawn, Spawn::Stop(f.id), format!("{} «{}»", tr("Bus stop"), f.name));
                         }
                     }
                 });
                 ui.end_row();
 
                 let free_camera = *spawn == Spawn::View;
-                ui.add_enabled_ui(!free_camera, |ui| ui.label(RichText::new(tr("Vehicle", "Транспорт")).color(pal().text_dim)));
+                ui.add_enabled_ui(!free_camera, |ui| ui.label(RichText::new(tr("Vehicle")).color(pal().text_dim)));
                 ui.add_enabled_ui(!free_camera, |ui| {
                     let current = if settings.on_foot {
-                        tr("No vehicle (on foot)", "Без транспорта (пешком)").to_string()
+                        tr("No vehicle (on foot)").to_string()
                     } else {
-                        self.buses.iter().find(|b| b.rel.eq_ignore_ascii_case(&settings.bus)).or(self.buses.first()).map(|b| b.label.clone()).unwrap_or_else(|| tr("No vehicle (on foot)", "Без транспорта (пешком)").to_string())
+                        self.buses.iter().find(|b| b.rel.eq_ignore_ascii_case(&settings.bus)).or(self.buses.first()).map(|b| b.label.clone()).unwrap_or_else(|| tr("No vehicle (on foot)").to_string())
                     };
                     egui::ComboBox::from_id_salt("drive bus").width(260.0).selected_text(current).show_ui(ui, |ui| {
-                        if ui.selectable_label(settings.on_foot, icons::labelled(Icon::Walk, tr("No vehicle (on foot)", "Без транспорта (пешком)"))).clicked() {
+                        if ui.selectable_label(settings.on_foot, icons::labelled(Icon::Walk, tr("No vehicle (on foot)"))).clicked() {
                             settings.on_foot = true;
                         }
                         for b in &self.buses {
@@ -252,7 +252,7 @@ impl Drive {
                 });
                 ui.end_row();
 
-                ui.label(RichText::new(tr("Time of day", "Время суток")).color(pal().text_dim));
+                ui.label(RichText::new(tr("Time of day")).color(pal().text_dim));
                 ui.horizontal(|ui| {
                     let (mut h, mut m) = (settings.minutes / 60 % 24, settings.minutes % 60);
                     ui.add(egui::DragValue::new(&mut h).range(0..=23).custom_formatter(|v, _| format!("{:02}", v as u32)));
@@ -262,11 +262,11 @@ impl Drive {
                 });
                 ui.end_row();
 
-                ui.label(RichText::new(tr("Weather", "Погода")).color(pal().text_dim));
+                ui.label(RichText::new(tr("Weather")).color(pal().text_dim));
                 let weather_name = |w: &str| match w {
-                    "" => tr("The map's own", "Как в карте").to_string(),
-                    "natural" => tr("Natural weather", "Естественная погода").to_string(),
-                    "cycle" => tr("Weather cycle", "Смена погоды").to_string(),
+                    "" => tr("The map's own").to_string(),
+                    "natural" => tr("Natural weather").to_string(),
+                    "cycle" => tr("Weather cycle").to_string(),
                     f => Path::new(f).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| f.to_string()),
                 };
                 egui::ComboBox::from_id_salt("drive weather").width(260.0).selected_text(weather_name(&settings.weather)).show_ui(ui, |ui| {
@@ -279,17 +279,17 @@ impl Drive {
                 });
                 ui.end_row();
 
-                ui.label(RichText::new(tr("Traffic", "Движение")).color(pal().text_dim));
+                ui.label(RichText::new(tr("Traffic")).color(pal().text_dim));
                 ui.add(egui::Slider::new(&mut settings.traffic, 0..=100));
                 ui.end_row();
 
                 ui.label("");
-                crate::theme::tick(ui, &mut settings.passengers, tr("Passengers at the stops", "Пассажиры на остановках"));
+                crate::theme::tick(ui, &mut settings.passengers, tr("Passengers at the stops"));
                 ui.end_row();
             });
             ui.add_space(8.0);
             ui.horizontal(|ui| {
-                let start = ui.add(egui::Button::new(RichText::new(tr("Start", "Старт")).strong().color(Color32::WHITE)).fill(Color32::from_rgb(46, 134, 255)));
+                let start = ui.add(egui::Button::new(RichText::new(tr("Start")).strong().color(Color32::WHITE)).fill(Color32::from_rgb(46, 134, 255)));
                 if start.clicked() || ctx.input(|i| i.key_pressed(egui::Key::Enter)) && !ctx.egui_wants_keyboard_input() {
                     // (no vehicle chosen yet: the first one, as the list shows it)
                     if !settings.on_foot && settings.bus.is_empty() {
@@ -297,7 +297,7 @@ impl Drive {
                     }
                     go = Some(Request { spawn: *spawn, settings: settings.clone() });
                 }
-                if ui.button(tr("Cancel", "Отмена")).clicked() {
+                if ui.button(tr("Cancel")).clicked() {
                     self.open = false;
                 }
             });

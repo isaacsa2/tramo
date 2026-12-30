@@ -6,7 +6,7 @@ use glam::DVec3;
 use crate::controls::{key_text, Cmd};
 use crate::doc::{tile_of, Sel, TileKey};
 use crate::editor::Editor;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::Icon;
 use crate::library::{Category, Library};
 
@@ -239,78 +239,78 @@ impl Do {
     pub fn label(&self, lib: &Library) -> String {
         let name = |rel: &str| lib.find(rel).map(|a| a.name.clone()).unwrap_or_else(|| rel.rsplit('\\').next().unwrap_or(rel).to_string());
         match self {
-            Do::Copy => tr("Copy", "Копировать").into(),
-            Do::Cut => tr("Cut", "Вырезать").into(),
-            Do::Paste => tr("Paste here", "Вставить сюда").into(),
-            Do::Duplicate => tr("Duplicate", "Дублировать").into(),
-            Do::Delete => tr("Delete", "Удалить").into(),
-            Do::SelectAll => tr("Select all", "Выделить всё").into(),
-            Do::Deselect => tr("Deselect", "Снять выделение").into(),
-            Do::GoTo => tr("Go to", "Перейти").into(),
-            Do::Group => tr("Group", "Сгруппировать").into(),
-            Do::Ungroup => tr("Ungroup", "Разгруппировать").into(),
-            Do::Hide => tr("Hide", "Скрыть").into(),
-            Do::HideOthers => tr("Hide everything else", "Скрыть всё остальное").into(),
-            Do::PasteSpecial => tr("Paste special…", "Особая вставка…").into(),
-            Do::Randomize => tr("Randomize…", "Случайный разброс…").into(),
-            Do::CordonToSelection => tr("Cordon to the selection", "Кордон по выделенному").into(),
-            Do::CordonOff => tr("Cordon off: the whole map", "Убрать кордон: вся карта").into(),
-            Do::Lock => tr("Lock", "Заблокировать").into(),
-            Do::ShowHidden => tr("Show what is hidden", "Показать скрытое").into(),
-            Do::UnlockAll => tr("Unlock all", "Разблокировать всё").into(),
-            Do::AlikeTile => tr("Same type on this tile", "Такие же на этом тайле").into(),
-            Do::AlikeMap => tr("Same type on the map", "Такие же на всей карте").into(),
+            Do::Copy => tr("Copy").into(),
+            Do::Cut => tr("Cut").into(),
+            Do::Paste => tr("Paste here").into(),
+            Do::Duplicate => tr("Duplicate").into(),
+            Do::Delete => tr("Delete").into(),
+            Do::SelectAll => tr("Select all").into(),
+            Do::Deselect => tr("Deselect").into(),
+            Do::GoTo => tr("Go to").into(),
+            Do::Group => trc("verb", "Group").into(),
+            Do::Ungroup => tr("Ungroup").into(),
+            Do::Hide => tr("Hide").into(),
+            Do::HideOthers => tr("Hide everything else").into(),
+            Do::PasteSpecial => tr("Paste special…").into(),
+            Do::Randomize => tr("Randomize…").into(),
+            Do::CordonToSelection => tr("Cordon to the selection").into(),
+            Do::CordonOff => tr("Cordon off: the whole map").into(),
+            Do::Lock => tr("Lock").into(),
+            Do::ShowHidden => tr("Show what is hidden").into(),
+            Do::UnlockAll => tr("Unlock all").into(),
+            Do::AlikeTile => tr("Same type on this tile").into(),
+            Do::AlikeMap => tr("Same type on the map").into(),
             Do::Replace(rel) | Do::Retype(rel) | Do::PlaceHere(rel) => crate::ui::short(&name(rel), 40),
-            Do::LeanGround => tr("Lean with the ground", "Наклонить по земле").into(),
-            Do::LeanSurface => tr("Lean with the surface", "Наклон по поверхности").into(),
-            Do::Upright => tr("Stand upright", "Поставить ровно").into(),
-            Do::AlongRoad => tr("Along the nearest road", "Вдоль ближайшей дороги").into(),
-            Do::ResetRotation => tr("Reset rotation", "Сбросить поворот").into(),
-            Do::ResetScale => tr("Reset scale", "Сбросить масштаб").into(),
-            Do::OntoRoad => tr("Put on the nearest road", "Поставить на ближайшую дорогу").into(),
-            Do::OffRoad => tr("Detach from the spline", "Отделить от сплайна").into(),
-            Do::LevelUnder => tr("Level the ground under it", "Выровнять землю под ним").into(),
-            Do::ToGround => tr("Turn into ground…", "Превратить в землю…").into(),
-            Do::CrossingEditor => tr("Paths through this junction…", "Пути через этот перекрёсток…").into(),
-            Do::Reveal(_) => tr("Open its folder", "Открыть его папку").into(),
-            Do::Looks(_) => tr("Textures and looks…", "Текстуры и облики…").into(),
-            Do::ExportBuilding(_, false) => tr("Export the building (OBJ)…", "Экспорт здания (OBJ)…").into(),
-            Do::ExportBuilding(_, true) => tr("UV layout to paint…", "UV-развёртка для раскраски…").into(),
-            Do::WholeRoad => tr("The whole road", "Всю дорогу").into(),
-            Do::Reverse => tr("Reverse direction", "Развернуть направление").into(),
-            Do::SplitHere => tr("Cut the road here", "Разрезать дорогу здесь").into(),
-            Do::JoinNext => tr("Join with the next piece", "Соединить со следующим куском").into(),
-            Do::JoinPrev => tr("Join with the piece before", "Соединить с предыдущим куском").into(),
-            Do::Straighten => tr("Straighten", "Выпрямить").into(),
-            Do::EvenSlope => tr("Even slope end to end", "Ровный уклон от начала до конца").into(),
-            Do::LayOnGround => tr("Lay on the ground", "Положить на землю").into(),
-            Do::CompleteTo => tr("Complete to", "Достроить до").into(),
-            Do::PolygonFromSplines => tr("From the selected splines", "По выделенным сплайнам").into(),
-            Do::AiPathsObject => tr("AI paths object from the splines", "Объект путей ИИ из сплайнов").into(),
-            Do::JunctionHere => tr("Make a junction here", "Сделать перекрёсток здесь").into(),
-            Do::BayHere => tr("Bus bay here", "Автобусный карман здесь").into(),
-            Do::SplineEditor(_) => tr("Spline editor…", "Редактор сплайнов…").into(),
-            Do::CopyProfile(_) => tr("Copy its profile", "Копировать его профиль").into(),
-            Do::LineUp => tr("Line up", "В линию").into(),
-            Do::SpaceEvenly => tr("Space evenly", "Расставить поровну").into(),
-            Do::SameEast => tr("Same east", "Одинаковый восток").into(),
-            Do::SameNorth => tr("Same north", "Одинаковый север").into(),
-            Do::SameHeading => tr("All like this one", "Все как этот").into(),
-            Do::RandomHeadings => tr("Random headings", "Случайные повороты").into(),
-            Do::SavePreset => tr("Save as preset…", "Сохранить как пресет…").into(),
-            Do::ExportModel => tr("Export…", "Экспорт…").into(),
+            Do::LeanGround => tr("Lean with the ground").into(),
+            Do::LeanSurface => tr("Lean with the surface").into(),
+            Do::Upright => tr("Stand upright").into(),
+            Do::AlongRoad => tr("Along the nearest road").into(),
+            Do::ResetRotation => tr("Reset rotation").into(),
+            Do::ResetScale => tr("Reset scale").into(),
+            Do::OntoRoad => tr("Put on the nearest road").into(),
+            Do::OffRoad => tr("Detach from the spline").into(),
+            Do::LevelUnder => tr("Level the ground under it").into(),
+            Do::ToGround => tr("Turn into ground…").into(),
+            Do::CrossingEditor => tr("Paths through this junction…").into(),
+            Do::Reveal(_) => tr("Open its folder").into(),
+            Do::Looks(_) => tr("Textures and looks…").into(),
+            Do::ExportBuilding(_, false) => tr("Export the building (OBJ)…").into(),
+            Do::ExportBuilding(_, true) => tr("UV layout to paint…").into(),
+            Do::WholeRoad => tr("The whole road").into(),
+            Do::Reverse => tr("Reverse direction").into(),
+            Do::SplitHere => tr("Cut the road here").into(),
+            Do::JoinNext => tr("Join with the next piece").into(),
+            Do::JoinPrev => tr("Join with the piece before").into(),
+            Do::Straighten => tr("Straighten").into(),
+            Do::EvenSlope => tr("Even slope end to end").into(),
+            Do::LayOnGround => tr("Lay on the ground").into(),
+            Do::CompleteTo => tr("Complete to").into(),
+            Do::PolygonFromSplines => tr("From the selected splines").into(),
+            Do::AiPathsObject => tr("AI paths object from the splines").into(),
+            Do::JunctionHere => tr("Make a junction here").into(),
+            Do::BayHere => tr("Bus bay here").into(),
+            Do::SplineEditor(_) => tr("Spline editor…").into(),
+            Do::CopyProfile(_) => tr("Copy its profile").into(),
+            Do::LineUp => tr("Line up").into(),
+            Do::SpaceEvenly => tr("Space evenly").into(),
+            Do::SameEast => tr("Same east").into(),
+            Do::SameNorth => tr("Same north").into(),
+            Do::SameHeading => tr("All like this one").into(),
+            Do::RandomHeadings => tr("Random headings").into(),
+            Do::SavePreset => tr("Save as preset…").into(),
+            Do::ExportModel => tr("Export…").into(),
             Do::Level(r) => format!("{r} m"),
-            Do::Measure => tr("Measure from here", "Измерить отсюда").into(),
-            Do::Pivot => tr("Turn round this point", "Вращать вокруг этой точки").into(),
+            Do::Measure => tr("Measure from here").into(),
+            Do::Pivot => tr("Turn round this point").into(),
             Do::EyeHeight(h) => format!("{h} m"),
-            Do::CopyCoords(Coords::Map) => tr("East, north, height", "Восток, север, высота").into(),
-            Do::CopyCoords(Coords::Tile) => tr("Tile and place on it", "Тайл и место на нём").into(),
-            Do::DrawPolygon => tr("Draw a polygon", "Нарисовать многоугольник").into(),
-            Do::AddTile => tr("Add a tile here", "Добавить тайл здесь").into(),
-            Do::TilePick(_) => tr("Tile properties", "Свойства тайла").into(),
-            Do::TileExport(_) => tr("Export as OBJ or .x…", "Экспорт в OBJ или .x…").into(),
-            Do::TileRemove(_) => tr("Remove the tile", "Удалить тайл").into(),
-            Do::TileRevert(_) => tr("Back as last saved", "Вернуть как было сохранено").into(),
+            Do::CopyCoords(Coords::Map) => tr("East, north, height").into(),
+            Do::CopyCoords(Coords::Tile) => tr("Tile and place on it").into(),
+            Do::DrawPolygon => tr("Draw a polygon").into(),
+            Do::AddTile => tr("Add a tile here").into(),
+            Do::TilePick(_) => tr("Tile properties").into(),
+            Do::TileExport(_) => tr("Export as OBJ or .x…").into(),
+            Do::TileRemove(_) => tr("Remove the tile").into(),
+            Do::TileRevert(_) => tr("Back as last saved").into(),
         }
     }
 
@@ -335,7 +335,7 @@ impl Do {
             Do::DrawPolygon => Cmd::PolygonClick,
             Do::Measure => Cmd::Ruler,
             Do::Deselect => return "Esc".into(),
-            Do::WholeRoad => return tr("Double-click", "Двойной клик").into(),
+            Do::WholeRoad => return tr("Double-click").into(),
             _ => return String::new(),
         };
         key_text(cmd)
@@ -344,79 +344,79 @@ impl Do {
     /// What it does, in a line (its hover text).
     pub fn help(&self) -> &'static str {
         match self {
-            Do::Copy => tr("The selection to the clipboard", "Выделенное в буфер обмена"),
-            Do::Cut => tr("The selection to the clipboard, taken off the map", "Выделенное в буфер обмена, с карты убирается"),
-            Do::Paste => tr("What was copied, put where the click was", "Скопированное ставится туда, где был клик"),
-            Do::Duplicate => tr("A copy of the selection beside it", "Копия выделенного рядом с ним"),
-            Do::Delete => tr("The selection taken off the map (Undo brings it back)", "Выделенное убирается с карты (отмена вернёт)"),
-            Do::SelectAll => tr("Everything on the map", "Всё на карте"),
-            Do::Deselect => tr("Nothing selected", "Ничего не выделено"),
-            Do::GoTo => tr("The view moves to the selection", "Вид переходит к выделенному"),
-            Do::Group => tr("Keep these together: a click on one selects all of them", "Держать вместе: клик по одному выделяет все"),
-            Do::Ungroup => tr("They are single things again", "Снова отдельные вещи"),
-            Do::Hide => tr("Left out of the view and of clicks until shown again or the map is closed; the map files are not changed", "Не видно и не выбирается кликом, пока не будет показано снова или карта не закроется; файлы карты не меняются"),
-            Do::Lock => tr("Clicks and boxes in the view pass it by, so it cannot be moved by mistake; until unlocked or the map is closed", "Клики и рамки в виде его пропускают, так его не сдвинуть случайно; пока не разблокировано или карта не закрыта"),
-            Do::HideOthers => tr("Only the selection stays in sight, as Hammer's isolate; the map files are not changed", "Видно остаётся только выделенное; файлы карты не меняются"),
-            Do::ShowHidden => tr("Everything hidden is drawn again (and selected, when it is a handful)", "Всё скрытое снова видно (и выделено, если этого немного)"),
-            Do::PasteSpecial => tr("Copies of the selection with an offset, a turn and a size step, or along a road; one undo step", "Копии выделенного со сдвигом, поворотом и шагом размера или вдоль дороги; один шаг отмены"),
-            Do::Randomize => tr("Each selected object turned, tilted, grown and moved by its own random amount", "Каждый выбранный объект повёрнут, наклонён, увеличен и сдвинут на своё случайное значение"),
-            Do::CordonToSelection => tr("Outside a box round the selection nothing is drawn or picked; only the view, the map is saved whole", "Вне рамки вокруг выделенного ничего не рисуется и не выбирается; только вид, карта сохраняется целиком"),
-            Do::CordonOff => tr("The cordon box goes: everything is drawn again", "Рамка кордона убирается: снова видно всё"),
-            Do::UnlockAll => tr("Everything locked from this menu can be clicked again and is selected", "Всё заблокированное из этого меню снова выбирается кликом и выделено"),
-            Do::AlikeTile => tr("Every one of this type on the tile it stands on", "Все такие на тайле, где он стоит"),
-            Do::AlikeMap => tr("Select every one of this type on the map", "Выбрать все такие на карте"),
-            Do::Replace(_) => tr("This object takes this one's place, where it stands, turned so", "Этот объект встаёт на его место, так же повёрнутый"),
-            Do::Retype(_) => tr("The selected roads become this type", "Выделенные дороги становятся этим типом"),
+            Do::Copy => tr("The selection to the clipboard"),
+            Do::Cut => tr("The selection to the clipboard, taken off the map"),
+            Do::Paste => tr("What was copied, put where the click was"),
+            Do::Duplicate => tr("A copy of the selection beside it"),
+            Do::Delete => tr("The selection taken off the map (Undo brings it back)"),
+            Do::SelectAll => tr("Everything on the map"),
+            Do::Deselect => tr("Nothing selected"),
+            Do::GoTo => tr("The view moves to the selection"),
+            Do::Group => tr("Keep these together: a click on one selects all of them"),
+            Do::Ungroup => tr("They are single things again"),
+            Do::Hide => tr("Left out of the view and of clicks until shown again or the map is closed; the map files are not changed"),
+            Do::Lock => tr("Clicks and boxes in the view pass it by, so it cannot be moved by mistake; until unlocked or the map is closed"),
+            Do::HideOthers => tr("Only the selection stays in sight, as Hammer's isolate; the map files are not changed"),
+            Do::ShowHidden => tr("Everything hidden is drawn again (and selected, when it is a handful)"),
+            Do::PasteSpecial => tr("Copies of the selection with an offset, a turn and a size step, or along a road; one undo step"),
+            Do::Randomize => tr("Each selected object turned, tilted, grown and moved by its own random amount"),
+            Do::CordonToSelection => tr("Outside a box round the selection nothing is drawn or picked; only the view, the map is saved whole"),
+            Do::CordonOff => tr("The cordon box goes: everything is drawn again"),
+            Do::UnlockAll => tr("Everything locked from this menu can be clicked again and is selected"),
+            Do::AlikeTile => tr("Every one of this type on the tile it stands on"),
+            Do::AlikeMap => tr("Select every one of this type on the map"),
+            Do::Replace(_) => tr("This object takes this one's place, where it stands, turned so"),
+            Do::Retype(_) => tr("The selected roads become this type"),
             Do::LeanGround => crate::ui_edit::lean_help(),
             Do::LeanSurface => crate::ui_edit::lean_surface_help(),
-            Do::Upright => tr("Stand it upright again", "Поставить ровно"),
-            Do::AlongRoad => tr("Turn it the way the nearest road runs beside it", "Повернуть по ходу ближайшей дороги рядом"),
-            Do::ResetRotation => tr("Facing north and standing upright, as it was made", "Смотрит на север и стоит ровно, как был сделан"),
-            Do::ResetScale => tr("Back to the object it was a scaled copy of", "Обратно к объекту, масштабированной копией которого был"),
-            Do::OntoRoad => tr("It becomes part of the nearest road's objects and follows the road from then on", "Становится объектом ближайшей дороги и дальше следует за ней"),
-            Do::OffRoad => tr("It becomes a free object where it stands. A row of several copies becomes one object; an object at an absolute height keeps the height above the ground there.", "Он становится свободным объектом там, где стоит. Ряд из нескольких копий станет одним объектом; объект с абсолютной высотой сохранит высоту над землёй там."),
-            Do::LevelUnder => tr("The ground under it made level with its foot, blending in 3 m round it (a house on a slope)", "Земля под ним: ровно на уровне основания, с плавным переходом 3 м вокруг (дом на склоне)"),
-            Do::ToGround => tr("The Terrain tool's Objects to ground, on what is selected: the ground takes the shape of its top and is painted under it", "Режим «Объекты в землю» инструмента «Рельеф» для выделенного: земля принимает форму его верха и красится под ним"),
-            Do::CrossingEditor => tr("The paths of a crossing or junction object, its blocking and its traffic light program, edited on the map", "Пути объекта перекрёстка, блокировки и программа светофора правятся на карте"),
-            Do::Reveal(_) => tr("Its file shown in the file manager", "Его файл показывается в файловом менеджере"),
-            Do::Looks(_) => tr("Its looks (texture variants) side by side; one click puts one on, or change a picture of it", "Его облики (варианты текстур) рядом; один клик надевает, или поменяйте его картинку"),
-            Do::ExportBuilding(_, false) => tr("The made building as a Wavefront OBJ with its textures (PNG)", "Сгенерированное здание в Wavefront OBJ с текстурами (PNG)"),
-            Do::ExportBuilding(_, true) => tr("This building becomes a copy of its own with one texture; its UV layout (2048 px PNG) and that texture are written to paint on", "Это здание становится своей копией с одной текстурой; UV-развёртка (PNG 2048 px) и эта текстура пишутся для раскраски"),
-            Do::WholeRoad => tr("Every piece linked on from this one (or double-click the road)", "Все куски, связанные с этим (или двойной клик по дороге)"),
+            Do::Upright => tr("Stand it upright again"),
+            Do::AlongRoad => tr("Turn it the way the nearest road runs beside it"),
+            Do::ResetRotation => tr("Facing north and standing upright, as it was made"),
+            Do::ResetScale => tr("Back to the object it was a scaled copy of"),
+            Do::OntoRoad => tr("It becomes part of the nearest road's objects and follows the road from then on"),
+            Do::OffRoad => tr("It becomes a free object where it stands. A row of several copies becomes one object; an object at an absolute height keeps the height above the ground there."),
+            Do::LevelUnder => tr("The ground under it made level with its foot, blending in 3 m round it (a house on a slope)"),
+            Do::ToGround => tr("The Terrain tool's Objects to ground, on what is selected: the ground takes the shape of its top and is painted under it"),
+            Do::CrossingEditor => tr("The paths of a crossing or junction object, its blocking and its traffic light program, edited on the map"),
+            Do::Reveal(_) => tr("Its file shown in the file manager"),
+            Do::Looks(_) => tr("Its looks (texture variants) side by side; one click puts one on, or change a picture of it"),
+            Do::ExportBuilding(_, false) => tr("The made building as a Wavefront OBJ with its textures (PNG)"),
+            Do::ExportBuilding(_, true) => tr("This building becomes a copy of its own with one texture; its UV layout (2048 px PNG) and that texture are written to paint on"),
+            Do::WholeRoad => tr("Every piece linked on from this one (or double-click the road)"),
             Do::Reverse => crate::ui_edit::reverse_help(),
-            Do::SplitHere => tr("Two pieces where the click was, still joined", "Два куска там, где был клик, всё ещё соединённые"),
-            Do::JoinNext => tr("One piece again with the one after it, where the two make one curve", "Снова один кусок со следующим, если вместе они образуют одну кривую"),
-            Do::JoinPrev => tr("One piece again with the one before it, where the two make one curve", "Снова один кусок с предыдущим, если вместе они образуют одну кривую"),
-            Do::Straighten => tr("A straight line between its two ends; a road joined to it keeps its own shape", "Прямая между его концами; присоединённая дорога сохраняет свою форму"),
-            Do::EvenSlope => tr("Both gradients to the straight climb between the ends' heights", "Оба уклона: по прямой между высотами концов"),
+            Do::SplitHere => tr("Two pieces where the click was, still joined"),
+            Do::JoinNext => tr("One piece again with the one after it, where the two make one curve"),
+            Do::JoinPrev => tr("One piece again with the one before it, where the two make one curve"),
+            Do::Straighten => tr("A straight line between its two ends; a road joined to it keeps its own shape"),
+            Do::EvenSlope => tr("Both gradients to the straight climb between the ends' heights"),
             Do::LayOnGround => crate::ui_edit::lay_help(),
             Do::CompleteTo => crate::complete::help(),
-            Do::PolygonFromSplines => tr("A flat polygon object inside the selected splines (a square, a car park)", "Плоский многоугольник внутри выделенных сплайнов (площадь, парковка)"),
-            Do::AiPathsObject => tr("The lanes of the selected splines (invisible AI splines or whole roads) become the [path]s of one object of their own, an AI cube, saved as a standalone .sco and opened in the crossing editor", "Полосы выделенных сплайнов (невидимых сплайнов ИИ или целых дорог) становятся путями [path] отдельного объекта (куба ИИ), сохраняются как самостоятельный .sco и открываются в редакторе перекрёстков"),
-            Do::JunctionHere => tr("Where roads meet or cross within 25 m of the click, a junction is made, as Auto-Junction makes them", "Где дороги встречаются или пересекаются в 25 м от клика, делается перекрёсток, как это делает авто-перекрёсток"),
-            Do::BayHere => tr("A bus bay on the side of the road that was clicked, with the bay settings of the Roads tool", "Автобусный карман с той стороны дороги, где был клик, с настройками кармана инструмента «Дороги»"),
-            Do::SplineEditor(_) => tr("Edit this spline's .sli: its cross-section, textures and paths", "Править .sli этого сплайна: сечение, текстуры и пути"),
-            Do::CopyProfile(_) => tr("Remember its road type: Road type then offers it for other roads, and the Roads tool draws with it", "Запомнить тип дороги: «Тип дороги» предложит его для других дорог, и инструмент «Дороги» рисует им"),
-            Do::LineUp => tr("On the straight line between the two farthest apart, at equal steps (posts, lamps, a row of trees)", "На прямой между двумя самыми дальними, с равным шагом (столбы, фонари, ряд деревьев)"),
-            Do::SpaceEvenly => tr("Equal steps between the two farthest apart, each keeping its distance to the side", "Равный шаг между двумя самыми дальними, каждый сохраняет отступ вбок"),
-            Do::SameEast => tr("Each moved east or west to the east of the one in the properties (a column)", "Каждый сдвинут на восток или запад к восточной координате того, что в свойствах (столбец)"),
-            Do::SameNorth => tr("Each moved north or south to the north of the one in the properties (a row)", "Каждый сдвинут на север или юг к северной координате того, что в свойствах (ряд)"),
-            Do::SameHeading => tr("Every selected object takes the heading of the one in the properties", "Все выбранные объекты получают поворот того, что в свойствах"),
-            Do::RandomHeadings => tr("Every selected object turned its own random way (trees, bushes, rocks)", "Каждый выбранный объект повёрнут случайно (деревья, кусты, камни)"),
-            Do::SavePreset => tr("The selection kept to be placed again, here and in other maps", "Выделенное сохраняется, чтобы ставить снова, здесь и в других картах"),
-            Do::ExportModel => tr("The selection written as a 3D model (OBJ, glTF, FBX and more)", "Выделенное записывается как 3D-модель (OBJ, glTF, FBX и др.)"),
-            Do::PlaceHere(_) => tr("This object put where the click was", "Этот объект ставится туда, где был клик"),
-            Do::Level(_) => tr("The ground round the click made level at its height there, blending back 6 m further out", "Земля вокруг клика выравнивается на её высоте там, с переходом ещё 6 м"),
-            Do::Measure => tr("The ruler starts here: the next click ends it", "Линейка начинается здесь: следующий клик её заканчивает"),
-            Do::Pivot => tr("The camera turns round this point from now on, the eye staying where it is", "Камера дальше вращается вокруг этой точки, глаз остаётся на месте"),
-            Do::EyeHeight(_) => tr("The camera looks at this point from this height above it", "Камера смотрит на эту точку с этой высоты над ней"),
-            Do::CopyCoords(_) => tr("The coordinates of the point clicked, to the clipboard", "Координаты точки клика в буфер обмена"),
-            Do::DrawPolygon => tr("Click the corners of a flat polygon object on the map", "Кликайте углы плоского многоугольника на карте"),
-            Do::AddTile => tr("An empty tile where the click was, next to the map", "Пустой тайл там, где был клик, рядом с картой"),
-            Do::TilePick(_) => tr("The Tiles tool with this tile picked: its water, lamps and imagery on the right", "Инструмент «Тайлы» с этим тайлом: его вода, фонари и снимки справа"),
-            Do::TileExport(_) => tr("The tile's ground, roads and objects written as an OBJ or DirectX .x model", "Земля, дороги и объекты тайла записываются как модель OBJ или DirectX .x"),
-            Do::TileRemove(_) => tr("The tile and everything on it taken off the map (Undo brings it back)", "Тайл и всё на нём убирается с карты (отмена вернёт)"),
-            Do::TileRevert(_) => tr("This tile alone read again from the saved map: its changes since go, the other tiles keep theirs (Undo brings them back)", "Только этот тайл читается заново из сохранённой карты: его изменения с тех пор пропадают, другие тайлы свои сохраняют (отмена вернёт)"),
+            Do::PolygonFromSplines => tr("A flat polygon object inside the selected splines (a square, a car park)"),
+            Do::AiPathsObject => tr("The lanes of the selected splines (invisible AI splines or whole roads) become the [path]s of one object of their own, an AI cube, saved as a standalone .sco and opened in the crossing editor"),
+            Do::JunctionHere => tr("Where roads meet or cross within 25 m of the click, a junction is made, as Auto-Junction makes them"),
+            Do::BayHere => tr("A bus bay on the side of the road that was clicked, with the bay settings of the Roads tool"),
+            Do::SplineEditor(_) => tr("Edit this spline's .sli: its cross-section, textures and paths"),
+            Do::CopyProfile(_) => tr("Remember its road type: Road type then offers it for other roads, and the Roads tool draws with it"),
+            Do::LineUp => tr("On the straight line between the two farthest apart, at equal steps (posts, lamps, a row of trees)"),
+            Do::SpaceEvenly => tr("Equal steps between the two farthest apart, each keeping its distance to the side"),
+            Do::SameEast => tr("Each moved east or west to the east of the one in the properties (a column)"),
+            Do::SameNorth => tr("Each moved north or south to the north of the one in the properties (a row)"),
+            Do::SameHeading => tr("Every selected object takes the heading of the one in the properties"),
+            Do::RandomHeadings => tr("Every selected object turned its own random way (trees, bushes, rocks)"),
+            Do::SavePreset => tr("The selection kept to be placed again, here and in other maps"),
+            Do::ExportModel => tr("The selection written as a 3D model (OBJ, glTF, FBX and more)"),
+            Do::PlaceHere(_) => tr("This object put where the click was"),
+            Do::Level(_) => tr("The ground round the click made level at its height there, blending back 6 m further out"),
+            Do::Measure => tr("The ruler starts here: the next click ends it"),
+            Do::Pivot => tr("The camera turns round this point from now on, the eye staying where it is"),
+            Do::EyeHeight(_) => tr("The camera looks at this point from this height above it"),
+            Do::CopyCoords(_) => tr("The coordinates of the point clicked, to the clipboard"),
+            Do::DrawPolygon => tr("Click the corners of a flat polygon object on the map"),
+            Do::AddTile => tr("An empty tile where the click was, next to the map"),
+            Do::TilePick(_) => tr("The Tiles tool with this tile picked: its water, lamps and imagery on the right"),
+            Do::TileExport(_) => tr("The tile's ground, roads and objects written as an OBJ or DirectX .x model"),
+            Do::TileRemove(_) => tr("The tile and everything on it taken off the map (Undo brings it back)"),
+            Do::TileRevert(_) => tr("This tile alone read again from the saved map: its changes since go, the other tiles keep theirs (Undo brings them back)"),
         }
     }
 }
@@ -582,19 +582,19 @@ pub fn items(t: &Target, f: &Facts) -> Vec<Item> {
         Target::Object(sel) => {
             edit_block(&mut v, f);
             v.push(Item::Sep);
-            v.push(Item::Sub(tr("Select", "Выбрать"), Icon::SelectAll, tr("Select more things like this one", "Выбрать ещё такие же"), vec![ok(Do::AlikeTile), ok(Do::AlikeMap)]));
+            v.push(Item::Sub(trc("button", "Select"), Icon::SelectAll, tr("Select more things like this one"), vec![ok(Do::AlikeTile), ok(Do::AlikeMap)]));
             if matches!(sel, Sel::Object(..)) {
-                v.push(Item::Sub(tr("Replace with", "Заменить на"), Icon::Swap, tr("Another object in its place: search the catalogue", "Другой объект на его место: поиск по каталогу"), vec![Item::Panel(Panel::Replace(f.category.unwrap_or(Category::Objects)))]));
-                v.push(Item::Sub(tr("Align", "Выровнять"), Icon::LineUp, tr("Turn, lean and line up", "Повернуть, наклонить и выстроить"), align_one(f)));
+                v.push(Item::Sub(tr("Replace with"), Icon::Swap, tr("Another object in its place: search the catalogue"), vec![Item::Panel(Panel::Replace(f.category.unwrap_or(Category::Objects)))]));
+                v.push(Item::Sub(tr("Align"), Icon::LineUp, tr("Turn, lean and line up"), align_one(f)));
                 if f.hanging {
-                    v.push(on(Do::OntoRoad, Some(tr("It hangs on another object", "Он висит на другом объекте"))));
+                    v.push(on(Do::OntoRoad, Some(tr("It hangs on another object"))));
                 } else {
                     v.push(ok(Do::OntoRoad));
                 }
-                v.push(on(Do::LevelUnder, unless(!f.tree && !f.hanging, tr("Not under a tree or a hanging object", "Не под деревом и не под подвешенным объектом"))));
+                v.push(on(Do::LevelUnder, unless(!f.tree && !f.hanging, tr("Not under a tree or a hanging object"))));
                 v.push(ok(Do::ToGround));
             } else {
-                v.push(Item::Sub(tr("Replace with", "Заменить на"), Icon::Swap, tr("Another object in its place: search the catalogue", "Другой объект на его место: поиск по каталогу"), vec![Item::Panel(Panel::Replace(f.category.unwrap_or(Category::Objects)))]));
+                v.push(Item::Sub(tr("Replace with"), Icon::Swap, tr("Another object in its place: search the catalogue"), vec![Item::Panel(Panel::Replace(f.category.unwrap_or(Category::Objects)))]));
                 v.push(ok(Do::LeanSurface));
                 v.push(ok(Do::OffRoad));
             }
@@ -615,7 +615,7 @@ pub fn items(t: &Target, f: &Facts) -> Vec<Item> {
                 v.push(ok(Do::Reveal(file.clone())));
             }
             v.push(ok(Do::ExportModel));
-            v.push(Item::Sub(tr("Properties", "Свойства"), Icon::Info, tr("What it is: its type, file, place and size", "Что это: тип, файл, место и размер"), vec![Item::Panel(Panel::Facts)]));
+            v.push(Item::Sub(tr("Properties"), Icon::Info, tr("What it is: its type, file, place and size"), vec![Item::Panel(Panel::Facts)]));
             v.push(Item::Sep);
             v.push(ok(Do::GoTo));
             v.push(ok(Do::Delete));
@@ -623,23 +623,23 @@ pub fn items(t: &Target, f: &Facts) -> Vec<Item> {
         Target::Spline(k, id) => {
             edit_block(&mut v, f);
             v.push(Item::Sep);
-            v.push(Item::Sub(tr("Select", "Выбрать"), Icon::SelectAll, tr("Select more things like this one", "Выбрать ещё такие же"), vec![ok(Do::WholeRoad), ok(Do::AlikeTile), ok(Do::AlikeMap)]));
-            v.push(on(Do::Reverse, unless(!f.rows, tr("Remove the rows of objects along it first (they are measured from its start)", "Сначала уберите ряды объектов вдоль неё (они отмеряются от её начала)"))));
-            v.push(on(Do::SplitHere, unless(f.road_here, tr("Right-click on the road itself to cut it there", "Кликните правой кнопкой по самой дороге, чтобы разрезать её там"))));
-            v.push(on(Do::JoinNext, unless(f.next, tr("Nothing is joined at its end", "К его концу ничего не присоединено"))));
-            v.push(on(Do::JoinPrev, unless(f.prev, tr("Nothing runs on into its start", "В его начало ничего не входит"))));
-            v.push(Item::Sub(tr("Road type", "Тип дороги"), Icon::Swap, tr("Another road type for the selected roads: search the catalogue", "Другой тип для выделенных дорог: поиск по каталогу"), vec![Item::Panel(Panel::Retype)]));
+            v.push(Item::Sub(trc("button", "Select"), Icon::SelectAll, tr("Select more things like this one"), vec![ok(Do::WholeRoad), ok(Do::AlikeTile), ok(Do::AlikeMap)]));
+            v.push(on(Do::Reverse, unless(!f.rows, tr("Remove the rows of objects along it first (they are measured from its start)"))));
+            v.push(on(Do::SplitHere, unless(f.road_here, tr("Right-click on the road itself to cut it there"))));
+            v.push(on(Do::JoinNext, unless(f.next, tr("Nothing is joined at its end"))));
+            v.push(on(Do::JoinPrev, unless(f.prev, tr("Nothing runs on into its start"))));
+            v.push(Item::Sub(tr("Road type"), Icon::Swap, tr("Another road type for the selected roads: search the catalogue"), vec![Item::Panel(Panel::Retype)]));
             v.push(Item::Sub(
-                tr("Shape", "Форма"),
+                tr("Shape"),
                 Icon::Straighten,
-                tr("Straighten it, even its slope, lay it on the ground", "Выпрямить, выровнять уклон, положить на землю"),
-                vec![on(Do::Straighten, unless(!f.straight, tr("It is straight already", "Он уже прямой"))), ok(Do::EvenSlope), ok(Do::LayOnGround), ok(Do::CompleteTo), ok(Do::PolygonFromSplines), ok(Do::AiPathsObject)],
+                tr("Straighten it, even its slope, lay it on the ground"),
+                vec![on(Do::Straighten, unless(!f.straight, tr("It is straight already"))), ok(Do::EvenSlope), ok(Do::LayOnGround), ok(Do::CompleteTo), ok(Do::PolygonFromSplines), ok(Do::AiPathsObject)],
             ));
-            v.push(Item::Sub(tr("Height and grade", "Высота и уклон"), Icon::Slope, tr("Heights, gradients, cant and headings at its two ends", "Высоты, уклоны, вираж и направления на двух концах"), vec![Item::Panel(Panel::Ends(k, id))]));
-            v.push(Item::Sub(tr("Objects along it", "Объекты вдоль неё"), Icon::Fence, tr("Rows of lamps, posts or trees along the road", "Ряды фонарей, столбов или деревьев вдоль дороги"), vec![Item::Panel(Panel::Rows)]));
-            let needs = if !f.assets { Some(tr("The models are not loaded yet", "Модели ещё не загружены")) } else { None };
+            v.push(Item::Sub(tr("Height and grade"), Icon::Slope, tr("Heights, gradients, cant and headings at its two ends"), vec![Item::Panel(Panel::Ends(k, id))]));
+            v.push(Item::Sub(tr("Objects along it"), Icon::Fence, tr("Rows of lamps, posts or trees along the road"), vec![Item::Panel(Panel::Rows)]));
+            let needs = if !f.assets { Some(tr("The models are not loaded yet")) } else { None };
             v.push(on(Do::JunctionHere, needs));
-            v.push(on(Do::BayHere, needs.or(unless(f.road_here, tr("Right-click on the road where the bay is to be", "Кликните правой кнопкой по дороге там, где нужен карман")))));
+            v.push(on(Do::BayHere, needs.or(unless(f.road_here, tr("Right-click on the road where the bay is to be")))));
             if let Some(file) = &f.file {
                 v.push(ok(Do::SplineEditor(file.clone())));
                 v.push(ok(Do::CopyProfile(file.clone())));
@@ -651,7 +651,7 @@ pub fn items(t: &Target, f: &Facts) -> Vec<Item> {
                 v.push(ok(Do::Reveal(file.clone())));
             }
             v.push(ok(Do::ExportModel));
-            v.push(Item::Sub(tr("Properties", "Свойства"), Icon::Info, tr("What it is: its type, file, place and size", "Что это: тип, файл, место и размер"), vec![Item::Panel(Panel::Facts)]));
+            v.push(Item::Sub(tr("Properties"), Icon::Info, tr("What it is: its type, file, place and size"), vec![Item::Panel(Panel::Facts)]));
             v.push(Item::Sep);
             v.push(ok(Do::GoTo));
             v.push(ok(Do::Delete));
@@ -660,14 +660,14 @@ pub fn items(t: &Target, f: &Facts) -> Vec<Item> {
             edit_block(&mut v, f);
             v.push(Item::Sep);
             if f.objects > 0 {
-                v.push(Item::Sub(tr("Align", "Выровнять"), Icon::LineUp, tr("Turn, lean and line up", "Повернуть, наклонить и выстроить"), align_many(f)));
-                v.push(Item::Sub(tr("Replace with", "Заменить на"), Icon::Swap, tr("Another object in its place: search the catalogue", "Другой объект на его место: поиск по каталогу"), vec![Item::Panel(Panel::Replace(Category::Objects))]));
+                v.push(Item::Sub(tr("Align"), Icon::LineUp, tr("Turn, lean and line up"), align_many(f)));
+                v.push(Item::Sub(tr("Replace with"), Icon::Swap, tr("Another object in its place: search the catalogue"), vec![Item::Panel(Panel::Replace(Category::Objects))]));
                 v.push(ok(Do::ToGround));
             }
             if f.splines > 0 {
-                let mut roads = vec![ok(Do::Reverse), ok(Do::LayOnGround), on(Do::EvenSlope, unless(f.splines > 1, tr("Needs two or more roads in one chain", "Нужны две или больше дорог одной цепочкой"))), ok(Do::CompleteTo), ok(Do::PolygonFromSplines), ok(Do::AiPathsObject)];
-                roads.push(Item::Sub(tr("Road type", "Тип дороги"), Icon::Swap, tr("Another road type for the selected roads: search the catalogue", "Другой тип для выделенных дорог: поиск по каталогу"), vec![Item::Panel(Panel::Retype)]));
-                v.push(Item::Sub(tr("Roads", "Дороги"), Icon::Road, tr("What can be done to the selected roads", "Что можно сделать с выделенными дорогами"), roads));
+                let mut roads = vec![ok(Do::Reverse), ok(Do::LayOnGround), on(Do::EvenSlope, unless(f.splines > 1, tr("Needs two or more roads in one chain"))), ok(Do::CompleteTo), ok(Do::PolygonFromSplines), ok(Do::AiPathsObject)];
+                roads.push(Item::Sub(tr("Road type"), Icon::Swap, tr("Another road type for the selected roads: search the catalogue"), vec![Item::Panel(Panel::Retype)]));
+                v.push(Item::Sub(tr("Roads"), Icon::Road, tr("What can be done to the selected roads"), roads));
             }
             group_block(&mut v, f);
             view_marks_block(&mut v);
@@ -681,22 +681,22 @@ pub fn items(t: &Target, f: &Facts) -> Vec<Item> {
         }
         Target::Ground(g, k) => {
             let _ = g;
-            v.push(on(Do::Paste, unless(f.clip, tr("Nothing copied yet", "Ещё ничего не скопировано"))));
+            v.push(on(Do::Paste, unless(f.clip, tr("Nothing copied yet"))));
             place_block(&mut v, f);
-            v.push(Item::Sub(tr("Level the ground here", "Выровнять землю здесь"), Icon::Flatten, tr("The ground round the click made level, this far out", "Земля вокруг клика выравнивается, на таком расстоянии"), LEVEL_SIZES.iter().map(|r| ok(Do::Level(*r))).collect()));
+            v.push(Item::Sub(tr("Level the ground here"), Icon::Flatten, tr("The ground round the click made level, this far out"), LEVEL_SIZES.iter().map(|r| ok(Do::Level(*r))).collect()));
             v.push(ok(Do::Measure));
             v.push(ok(Do::DrawPolygon));
             v.push(Item::Sep);
             view_block(&mut v);
             v.push(Item::Sub(
-                tr("Tile", "Тайл"),
+                tr("Tile"),
                 Icon::Tiles,
-                tr("The tile the click was on", "Тайл, на котором был клик"),
+                tr("The tile the click was on"),
                 vec![
                     ok(Do::TilePick(k)),
                     ok(Do::TileExport(k)),
-                    on(Do::TileRevert(k), unless(f.tile_changed, tr("No changes since it was saved", "Нет изменений с момента сохранения"))),
-                    on(Do::TileRemove(k), unless(f.tiles > 1, tr("A map needs at least one tile", "На карте должен остаться хотя бы один тайл"))),
+                    on(Do::TileRevert(k), unless(f.tile_changed, tr("No changes since it was saved"))),
+                    on(Do::TileRemove(k), unless(f.tiles > 1, tr("A map needs at least one tile"))),
                 ],
             ));
             marks_block(&mut v, f);
@@ -710,7 +710,7 @@ pub fn items(t: &Target, f: &Facts) -> Vec<Item> {
             marks_block(&mut v, f);
         }
         Target::Nothing => {
-            v.push(on(Do::Paste, Some(tr("Right-click on the ground to paste there", "Кликните правой кнопкой по земле, чтобы вставить туда"))));
+            v.push(on(Do::Paste, Some(tr("Right-click on the ground to paste there"))));
             marks_block(&mut v, f);
             v.push(ok(Do::SelectAll));
         }
@@ -722,21 +722,21 @@ pub fn items(t: &Target, f: &Facts) -> Vec<Item> {
 fn edit_block(v: &mut Vec<Item>, f: &Facts) {
     v.push(ok(Do::Copy));
     v.push(ok(Do::Cut));
-    v.push(on(Do::Paste, unless(f.clip, tr("Nothing copied yet", "Ещё ничего не скопировано"))));
+    v.push(on(Do::Paste, unless(f.clip, tr("Nothing copied yet"))));
     v.push(ok(Do::Duplicate));
     v.push(ok(Do::PasteSpecial));
 }
 
 /// Hide, hide the rest, lock, cordon: the selection's ways of being looked at.
 fn view_marks_block(v: &mut Vec<Item>) {
-    v.push(Item::Sub(tr("Visibility", "Видимость"), Icon::Visible, tr("Hide it, hide everything else, lock it, cut the view down to it", "Скрыть, скрыть всё остальное, заблокировать, ограничить вид"), vec![ok(Do::Hide), ok(Do::HideOthers), ok(Do::Lock), Item::Sep, ok(Do::CordonToSelection)]));
+    v.push(Item::Sub(tr("Visibility"), Icon::Visible, tr("Hide it, hide everything else, lock it, cut the view down to it"), vec![ok(Do::Hide), ok(Do::HideOthers), ok(Do::Lock), Item::Sep, ok(Do::CordonToSelection)]));
 }
 
 fn group_block(v: &mut Vec<Item>, f: &Facts) {
     if f.grouped {
         v.push(ok(Do::Ungroup));
     } else {
-        v.push(on(Do::Group, unless(f.selected >= 2 && !f.in_group, tr("Select two or more things to group them", "Выделите две вещи или больше, чтобы сгруппировать"))));
+        v.push(on(Do::Group, unless(f.selected >= 2 && !f.in_group, tr("Select two or more things to group them"))));
     }
 }
 
@@ -744,25 +744,25 @@ fn align_one(f: &Facts) -> Vec<Item> {
     vec![
         ok(Do::LeanGround),
         ok(Do::LeanSurface),
-        on(Do::Upright, unless(f.tilted, tr("It stands upright already", "Он уже стоит ровно"))),
+        on(Do::Upright, unless(f.tilted, tr("It stands upright already"))),
         ok(Do::AlongRoad),
         ok(Do::Randomize),
         Item::Sep,
-        on(Do::ResetRotation, unless(f.turned, tr("It is not turned", "Он не повёрнут"))),
-        on(Do::ResetScale, unless(f.scaled, tr("It is not scaled", "Он не масштабирован"))),
+        on(Do::ResetRotation, unless(f.turned, tr("It is not turned"))),
+        on(Do::ResetScale, unless(f.scaled, tr("It is not scaled"))),
     ]
 }
 
 fn align_many(f: &Facts) -> Vec<Item> {
-    let three = unless(f.objects > 2, tr("Needs three or more objects", "Нужно три объекта или больше"));
-    let two = unless(f.selected > 1, tr("Needs two or more things", "Нужно две вещи или больше"));
+    let three = unless(f.objects > 2, tr("Needs three or more objects"));
+    let two = unless(f.selected > 1, tr("Needs two or more things"));
     vec![
         on(Do::LineUp, three),
         on(Do::SpaceEvenly, three),
         on(Do::SameEast, two),
         on(Do::SameNorth, two),
         Item::Sep,
-        on(Do::SameHeading, unless(f.objects > 1, tr("Needs two or more objects", "Нужно два объекта или больше"))),
+        on(Do::SameHeading, unless(f.objects > 1, tr("Needs two or more objects"))),
         ok(Do::AlongRoad),
         ok(Do::RandomHeadings),
         ok(Do::Randomize),
@@ -778,8 +778,8 @@ fn align_many(f: &Facts) -> Vec<Item> {
 /// "Place here": the object chosen in the catalogue and the ones used last.
 fn place_block(v: &mut Vec<Item>, f: &Facts) {
     match f.recent.len() {
-        0 => v.push(Item::Sub(tr("Place here", "Поставить здесь"), Icon::Objects, tr("The object chosen in the catalogue or one used lately, put where the click was", "Объект из каталога или недавно использованный ставится туда, где был клик"), vec![on(Do::PlaceHere(String::new()), Some(tr("Pick an object in the catalogue first", "Сначала выберите объект в каталоге")))])),
-        _ => v.push(Item::Sub(tr("Place here", "Поставить здесь"), Icon::Objects, tr("The object chosen in the catalogue or one used lately, put where the click was", "Объект из каталога или недавно использованный ставится туда, где был клик"), f.recent.iter().map(|r| ok(Do::PlaceHere(r.clone()))).collect())),
+        0 => v.push(Item::Sub(tr("Place here"), Icon::Objects, tr("The object chosen in the catalogue or one used lately, put where the click was"), vec![on(Do::PlaceHere(String::new()), Some(tr("Pick an object in the catalogue first")))])),
+        _ => v.push(Item::Sub(tr("Place here"), Icon::Objects, tr("The object chosen in the catalogue or one used lately, put where the click was"), f.recent.iter().map(|r| ok(Do::PlaceHere(r.clone()))).collect())),
     }
 }
 
@@ -788,8 +788,8 @@ fn view_block(v: &mut Vec<Item>) {
     let mut cam = vec![ok(Do::Pivot), Item::Sep];
     cam.extend(EYE_HEIGHTS.iter().map(|h| ok(Do::EyeHeight(*h))));
     cam.push(Item::Panel(Panel::EyeHeight));
-    v.push(Item::Sub(tr("Camera", "Камера"), Icon::Camera, tr("Look at this point from above, or turn round it", "Смотреть на эту точку сверху или вращаться вокруг неё"), cam));
-    v.push(Item::Sub(tr("Copy coordinates", "Копировать координаты"), Icon::Copy, tr("Where the click was, to the clipboard", "Место клика в буфер обмена"), vec![ok(Do::CopyCoords(Coords::Map)), ok(Do::CopyCoords(Coords::Tile))]));
+    v.push(Item::Sub(tr("Camera"), Icon::Camera, tr("Look at this point from above, or turn round it"), cam));
+    v.push(Item::Sub(tr("Copy coordinates"), Icon::Copy, tr("Where the click was, to the clipboard"), vec![ok(Do::CopyCoords(Coords::Map)), ok(Do::CopyCoords(Coords::Tile))]));
 }
 
 fn marks_block(v: &mut Vec<Item>, f: &Facts) {

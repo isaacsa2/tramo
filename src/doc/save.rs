@@ -205,7 +205,7 @@ fn save_with(doc: &mut Document, known: &HashSet<TileKey>) -> anyhow::Result<()>
             _ => None,
         })
         .collect();
-    let kept = super::safe::backup(&doc.dir, &ops, &[]).map_err(|e| anyhow::anyhow!("{}: {e}", crate::i18n::tr("could not keep a backup, nothing was saved", "не удалось сделать резервную копию, ничего не сохранено")))?;
+    let kept = super::safe::backup(&doc.dir, &ops, &[]).map_err(|e| anyhow::anyhow!("{}: {e}", crate::i18n::tr("could not keep a backup, nothing was saved")))?;
     super::safe::commit(&ops)?;
     if let Some(b) = kept {
         log::info!("the files this save replaced are kept in {}", b.display());

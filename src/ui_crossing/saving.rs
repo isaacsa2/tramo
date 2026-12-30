@@ -13,11 +13,11 @@ impl CrossingPaths {
         let on_ours = now.as_deref().is_some_and(|f| f.eq_ignore_ascii_case(&self.rel));
         let on_original = now.as_deref().is_some_and(|f| f.eq_ignore_ascii_case(&self.from_rel));
         if !on_ours && !on_original {
-            self.message = Some((tr("The map has changed since this was opened: open the object again", "Карта изменилась с момента открытия: откройте объект заново").into(), true));
+            self.message = Some((tr("The map has changed since this was opened: open the object again").into(), true));
             return;
         }
         if crossing.helpers.iter().any(|h| h.spline.trim().is_empty()) {
-            self.message = Some((tr("A spline helper has no road type: pick one or remove it", "У точки привязки нет типа дороги: выберите его или удалите точку").into(), true));
+            self.message = Some((tr("A spline helper has no road type: pick one or remove it").into(), true));
             return;
         }
         let text = sheet.text();
@@ -32,7 +32,7 @@ impl CrossingPaths {
                     self.seen = crossing;
                     // (nothing was written, but the view may still hold the old model)
                     actions.push(crate::ui::Action::CrossingSaved(self.rel.clone()));
-                    self.message = Some((tr("Saved", "Сохранено").into(), false));
+                    self.message = Some((tr("Saved").into(), false));
                     return;
                 }
                 Ok(true) => {
@@ -51,11 +51,11 @@ impl CrossingPaths {
                     assets.reread_object(&self.rel, None, 0);
                     // (the GPU model too, and only that one: the catalogue is not read again)
                     actions.push(crate::ui::Action::CrossingSaved(self.rel.clone()));
-                    self.message = Some((tr("Saved", "Сохранено").into(), false));
+                    self.message = Some((tr("Saved").into(), false));
                     return;
                 }
                 Err(e) => {
-                    self.message = Some((format!("{e} {}", tr("Save the crossing as a new file instead", "Сохраните перекрёсток как новый файл")), true));
+                    self.message = Some((format!("{e} {}", tr("Save the crossing as a new file instead")), true));
                     return;
                 }
             }
@@ -100,6 +100,6 @@ impl CrossingPaths {
         }
         // (this object's model only: the catalogue is untouched, whatever file it came from)
         actions.push(crate::ui::Action::CrossingSaved(self.rel.clone()));
-        self.message = Some((tr("Saved", "Сохранено").into(), false));
+        self.message = Some((tr("Saved").into(), false));
     }
 }

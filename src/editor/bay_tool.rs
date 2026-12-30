@@ -124,10 +124,10 @@ impl Editor {
             return r.clone();
         }
         let r = (|| {
-            let content = self.content_dir.clone().ok_or_else(|| tr("There is no content folder to write the bay's road types into", "Нет папки контента, куда записать типы дорог кармана").to_string())?;
-            let main = assets.spline_wait(main_rel, 3000).ok_or_else(|| tr("The road type could not be read", "Не удалось прочитать тип дороги").to_string())?;
+            let content = self.content_dir.clone().ok_or_else(|| tr("There is no content folder to write the bay's road types into").to_string())?;
+            let main = assets.spline_wait(main_rel, 3000).ok_or_else(|| tr("The road type could not be read").to_string())?;
             let text = omsi_cfg::vfs::read_text(&assets.resolve(main_rel)).map_err(|e| e.to_string())?;
-            let t = bay::bay_texts(&text, pside, depth).ok_or_else(|| tr("This side of the road has no kerb and footway to move out: a bay is cut in behind a kerb", "На этой стороне дороги нет бордюра с тротуаром, которые можно отодвинуть: карман делается за бордюром").to_string())?;
+            let t = bay::bay_texts(&text, pside, depth).ok_or_else(|| tr("This side of the road has no kerb and footway to move out: a bay is cut in behind a kerb").to_string())?;
             // (the textures the road type names, beside the new types: they are read from there.
             // A folder of their own for each folder road types come from: packs name different
             // pictures alike, and with one shared folder a bay's footway took another pack's
@@ -153,7 +153,7 @@ impl Editor {
                 None => None,
             };
             for rel in [&stretch, &footway].into_iter().chain(lane.iter()) {
-                assets.spline_wait(rel, 3000).ok_or_else(|| format!("{}: {rel}", tr("A road type of the bay could not be read", "Не удалось прочитать тип дороги кармана")))?;
+                assets.spline_wait(rel, 3000).ok_or_else(|| format!("{}: {rel}", tr("A road type of the bay could not be read")))?;
             }
             Ok(BayTypes { stretch, footway, lane, section: t.section })
         })();
@@ -182,7 +182,7 @@ impl Editor {
         let doc = self.doc.as_ref().ok_or_else(String::new)?;
         let s = doc.spline(k, id).cloned().ok_or_else(String::new)?;
         if s.file.to_lowercase().contains("_bay_") {
-            return Err(tr("There is a bay here already", "Здесь уже есть карман").into());
+            return Err(tr("There is a bay here already").into());
         }
         let chain = crate::pocket::chain_of(doc, k, id);
         let whole = RoadLine { pieces: chain.iter().filter_map(|(ck, cid, at)| doc.spline(*ck, *cid).map(|p| (*at, omsi_geometry::SplineCurve::from_map(p, tile_origin(*ck))))).collect() };
@@ -201,9 +201,9 @@ impl Editor {
         let doc = self.doc.as_ref().ok_or_else(String::new)?;
         let Some((from, to)) = bay::place(at, whole.total(), &sz, &joints, self.pocket_fit) else {
             return Err(if whole.total() < sz.total() + 2.0 {
-                tr("The road is too short here for a bay with a taper at both ends", "Дорога здесь слишком короткая для кармана с переходом с обеих сторон")
+                tr("The road is too short here for a bay with a taper at both ends")
             } else {
-                tr("Too near the end of the road for the taper at both ends of the bay", "Слишком близко к концу дороги для перехода с обеих сторон кармана")
+                tr("Too near the end of the road for the taper at both ends of the bay")
             }
             .into());
         };
@@ -213,13 +213,13 @@ impl Editor {
         for (ck, cid, a) in &chain {
             let Some(p) = doc.spline(*ck, *cid) else { continue };
             if a + p.length > from + 0.01 && *a < to - 0.01 && (!p.file.eq_ignore_ascii_case(&s.file) || p.mirror != s.mirror) {
-                return Err(tr("The road changes its type where the bay would be: put the bay where the road is all one type", "Там, где был бы карман, дорога меняет тип: поставьте карман там, где тип один").into());
+                return Err(tr("The road changes its type where the bay would be: put the bay where the road is all one type").into());
             }
         }
         let sec = &types.section;
         let edge = sec.edge as f64 * ms;
         let out = edge + side.sign() * sz.depth;
-        let kerb = bay::bay_line(&road, from, to, sz.taper_in, sz.taper_out, edge, out).filter(|g| bay::keeps_out(&road, g, edge, out)).ok_or_else(|| tr("The road bends too tightly here for a bay of that size", "Дорога здесь изгибается слишком круто для кармана такого размера").to_string())?;
+        let kerb = bay::bay_line(&road, from, to, sz.taper_in, sz.taper_out, edge, out).filter(|g| bay::keeps_out(&road, g, edge, out)).ok_or_else(|| tr("The road bends too tightly here for a bay of that size").to_string())?;
         let mut pieces: Vec<(Part, MapSpline)> = Vec::new();
         // the road over the stretch, as it will look (shown only)
         for (ck, cid, a) in &chain {
@@ -241,7 +241,7 @@ impl Editor {
         let mut flow = 0.0;
         if let (Some(l), Some(file)) = (sec.lane, &types.lane) {
             let mid = edge + side.sign() * sz.depth / 2.0;
-            let segs = bay::bay_line(&road, from, to, sz.taper_in, sz.taper_out, l.x as f64 * ms, mid).ok_or_else(|| tr("The road bends too tightly here for a bay of that size", "Дорога здесь изгибается слишком круто для кармана такого размера").to_string())?;
+            let segs = bay::bay_line(&road, from, to, sz.taper_in, sz.taper_out, l.x as f64 * ms, mid).ok_or_else(|| tr("The road bends too tightly here for a bay of that size").to_string())?;
             // (a mirrored road runs its lanes the other way)
             let against = matches!((l.direction, s.mirror), (1, false) | (0, true));
             let segs = if against { bay::reversed(&segs) } else { segs };
@@ -281,7 +281,7 @@ impl Editor {
         tiles.sort();
         tiles.dedup();
         if tiles.iter().any(|t| !doc.tiles.contains_key(t)) {
-            return Err(tr("The bay would reach off the map's tiles", "Карман вышел бы за плитки карты").into());
+            return Err(tr("The bay would reach off the map's tiles").into());
         }
         Ok(BayPlan { road: (k, id), from, to, side, stretch: types.stretch.clone(), gone_paths: sec.gone_paths.clone(), pieces, stop, lines, tiles, footway_w: sec.footway as f64 })
     }
@@ -299,7 +299,7 @@ impl Editor {
                 return;
             }
             None => {
-                self.toast(tr("Point at a road, on the side the bay is to be", "Наведите на дорогу, с той стороны, где нужен карман"));
+                self.toast(tr("Point at a road, on the side the bay is to be"));
                 return;
             }
         };
@@ -309,7 +309,7 @@ impl Editor {
         }
         let follow = self.auto_terrain && self.follow_ground;
         let curves: Vec<omsi_geometry::SplineCurve> = if follow { plan.pieces.iter().filter(|p| p.0 == Part::Footway).map(|(_, p)| omsi_geometry::SplineCurve::from_map(p, DVec2::ZERO)).collect() } else { Vec::new() };
-        self.history.begin(tr("Bus bay", "Автобусный карман"));
+        self.history.begin(tr("Bus bay"));
         // (the ground is changed as far as the footway's reach, in tiles beside the road's
         // own too: kept in the step, so that undo puts it back)
         let foot: Vec<DVec2> = curves.iter().flat_map(|c| {
@@ -329,7 +329,7 @@ impl Editor {
                 if let Some((pos, heading, length)) = plan.stop {
                     match &stop_file {
                         Some(file) => add_stop(doc, file, pos, heading, length, self.stop_kind),
-                        None => note = Some(tr("No bus stop in the catalogue: the bay is laid without one", "В каталоге нет остановки: карман сделан без неё")),
+                        None => note = Some(tr("No bus stop in the catalogue: the bay is laid without one")),
                     }
                 }
                 if follow {
@@ -343,8 +343,8 @@ impl Editor {
                 match note {
                     Some(n) => self.error(n),
                     None => self.toast(match plan.side {
-                        Side::Right => tr("Bus bay laid on the right of the road", "Автобусный карман сделан справа от дороги"),
-                        Side::Left => tr("Bus bay laid on the left of the road", "Автобусный карман сделан слева от дороги"),
+                        Side::Right => tr("Bus bay laid on the right of the road"),
+                        Side::Left => tr("Bus bay laid on the left of the road"),
                     }),
                 }
             }
@@ -409,7 +409,7 @@ fn lay(doc: &mut Document, plan: &BayPlan) -> Result<Vec<(TileKey, i64)>, String
     let (start, _) = crate::pocket::chain_position(doc, first.0, first.1).ok_or_else(String::new)?;
     let len: f64 = cut.inner.iter().filter_map(|(ck, cid)| doc.spline(*ck, *cid).map(|s| s.length)).sum();
     if (start - plan.from).abs() > 0.05 || (start + len - plan.to).abs() > 0.05 {
-        return Err(tr("The road could not be cut where the bay starts and ends", "Не удалось разрезать дорогу там, где начинается и кончается карман").into());
+        return Err(tr("The road could not be cut where the bay starts and ends").into());
     }
     for (ck, cid) in &cut.inner {
         if let Some(t) = doc.tiles.get_mut(ck) {
@@ -441,7 +441,7 @@ fn lay(doc: &mut Document, plan: &BayPlan) -> Result<Vec<(TileKey, i64)>, String
                 s.terrain_align = a;
                 s.terrain_align_flag = f;
             }
-            let t = doc.tiles.get_mut(&key).ok_or_else(|| tr("The bay would reach off the map's tiles", "Карман вышел бы за плитки карты").to_string())?;
+            let t = doc.tiles.get_mut(&key).ok_or_else(|| tr("The bay would reach off the map's tiles").to_string())?;
             t.tile.splines.push(s);
             t.touch_content();
             if let Some((pk, pid)) = prev
@@ -466,7 +466,7 @@ fn add_stop(doc: &mut Document, file: &str, pos: DVec3, heading: f64, length: f6
     let k = tile_of(pos.truncate());
     let org = tile_origin(k);
     let ground = doc.ground(pos.truncate());
-    let name = crate::stops::unique_name(&crate::stops::all(doc), None, tr("New stop", "Новая остановка"), pos.truncate());
+    let name = crate::stops::unique_name(&crate::stops::all(doc), None, tr("New stop"), pos.truncate());
     let mut settings = crate::stops::StopSettings::new(&name, kind);
     settings.length = length.clamp(5.0, 150.0);
     let mut extra = crate::stops::StopSettings::new_strings(&name, kind);

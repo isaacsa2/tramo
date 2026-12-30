@@ -11,7 +11,7 @@ use glam::DVec2;
 use crate::doc::{tile_of, tile_origin, tile_size};
 use crate::editor::Editor;
 use crate::geo::Georef;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::library::Library;
 use crate::osm::{self, Class};
@@ -162,9 +162,9 @@ impl OsmUi {
                     self.green = gr;
                     self.water = wa;
                     self.buildings = bu;
-                    let mut text = format!("{} {} · {} {} · {} {}", w.len(), tr("ways", "путей"), st.len(), tr("stops", "остановок"), li.len(), tr("bus routes downloaded", "маршрутов загружено"));
+                    let mut text = format!("{} {} · {} {} · {} {}", w.len(), trc("after a number, OpenStreetMap", "ways"), st.len(), tr("stops"), li.len(), tr("bus routes downloaded"));
                     if !missed.is_empty() {
-                        text += &format!(" ({} {})", tr("not had:", "не загружено:"), missed.join(", "));
+                        text += &format!(" ({} {})", tr("not had:"), missed.join(", "));
                     }
                     self.status = Some((text, !missed.is_empty()));
                     self.ways = Some(w);
@@ -199,17 +199,17 @@ impl OsmUi {
         }
         let derived = self.derived.as_ref().map(|d| d.1.clone()).unwrap_or_default();
         let mut open = self.open;
-        egui::Window::new(icons::labelled(Icon::Public, tr("From OpenStreetMap", "Из OpenStreetMap"))).id(egui::Id::new("osm roads")).open(&mut open).default_pos([360.0, 110.0]).default_size([390.0, 700.0]).resizable(true).vscroll(true).show(ctx, |ui| {
-            ui.label(RichText::new(tr("The streets of the map's place built as roads with junctions where they meet, its bus stops, lines, trees and woods. Best on tiles with no roads yet: roads lying on ones the map has are left out.", "Улицы места карты, построенные дорогами с перекрёстками, её остановки, линии, деревья и леса. Лучше на тайлах без дорог: дороги поверх уже имеющихся пропускаются.")).small().color(pal().text_dim));
+        egui::Window::new(icons::labelled(Icon::Public, tr("From OpenStreetMap"))).id(egui::Id::new("osm roads")).open(&mut open).default_pos([360.0, 110.0]).default_size([390.0, 700.0]).resizable(true).vscroll(true).show(ctx, |ui| {
+            ui.label(RichText::new(tr("The streets of the map's place built as roads with junctions where they meet, its bus stops, lines, trees and woods. Best on tiles with no roads yet: roads lying on ones the map has are left out.")).small().color(pal().text_dim));
             ui.add_space(4.0);
             let Some(g) = georef else {
-                ui.label(RichText::new(tr("The map does not lie on the Earth yet: place it in Real place (Map menu, I) first.", "Карта ещё не привязана к Земле: сначала разместите её в «Реальное место» (меню Карта, I).")).color(pal().warn));
+                ui.label(RichText::new(tr("The map does not lie on the Earth yet: place it in Real place (Map menu, I) first.")).color(pal().warn));
                 return;
             };
-            ui.label(RichText::new(tr("Load the terrain heights first (Real place): the roads follow the ground as it is when they are built.", "Сначала загрузите высоты рельефа («Реальное место»): дороги ложатся на землю такой, какая она при постройке.")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("Load the terrain heights first (Real place): the roads follow the ground as it is when they are built.")).small().color(pal().text_dim));
             let busy = self.rx.is_some();
             ui.horizontal(|ui| {
-                let r = ui.add_enabled(!busy && tiles > 0, egui::Button::new(icons::labelled(Icon::Import, tr("Download for the map's tiles", "Загрузить для тайлов карты"))));
+                let r = ui.add_enabled(!busy && tiles > 0, egui::Button::new(icons::labelled(Icon::Import, tr("Download for the map's tiles"))));
                 if r.clicked() {
                     if let Some(b) = bbox(ed, &g) {
                         let (tx, rx) = channel();
@@ -219,25 +219,25 @@ impl OsmUi {
                             // the roads still come)
                             let mut missed = Vec::new();
                             let lines = crate::geo::fetch::overpass(&ql).and_then(|body| crate::osm_lines::parse(&body)).unwrap_or_else(|_| {
-                                missed.push(tr("bus routes", "маршруты").to_string());
+                                missed.push(tr("bus routes").to_string());
                                 Vec::new()
                             });
                             let green = crate::geo::fetch::overpass(&qg).and_then(|body| crate::osm_green::parse(&body)).unwrap_or_else(|_| {
-                                missed.push(tr("trees", "деревья").to_string());
+                                missed.push(trc("what to import", "trees").to_string());
                                 Default::default()
                             });
                             let buildings = crate::geo::fetch::overpass(&qb).and_then(|body| crate::osm_buildings::parse(&body)).unwrap_or_else(|_| {
-                                missed.push(tr("buildings", "здания").to_string());
+                                missed.push(trc("what to import", "buildings").to_string());
                                 Vec::new()
                             });
                             let water = crate::geo::fetch::overpass(&qw).and_then(|body| crate::osm_water::parse(&body)).unwrap_or_else(|_| {
-                                missed.push(tr("water", "вода").to_string());
+                                missed.push(tr("water").to_string());
                                 Default::default()
                             });
                             let _ = tx.send(crate::geo::fetch::overpass(&q).and_then(|body| Ok((osm::parse(&body)?, osm::parse_stops(&body)?, lines, green, buildings, water, missed))));
                         });
                         self.rx = Some(rx);
-                        self.status = Some((tr("Downloading…", "Загрузка…").into(), false));
+                        self.status = Some((tr("Downloading…").into(), false));
                     }
                 }
                 if busy {
@@ -259,11 +259,11 @@ impl OsmUi {
                         ui.label(RichText::new(format!("{} · {:.1} km", of.len(), km.max(0.0))).small().color(pal().text_dim));
                     });
                     let now = self.types.get(&c).cloned();
-                    let name = now.as_ref().map(|t| lib.find(t).map(|a| a.name.clone()).unwrap_or_else(|| t.clone())).unwrap_or_else(|| tr("no type chosen", "тип не выбран").into());
+                    let name = now.as_ref().map(|t| lib.find(t).map(|a| a.name.clone()).unwrap_or_else(|| t.clone())).unwrap_or_else(|| tr("no type chosen").into());
                     ui.label(RichText::new(name).color(if now.is_some() { pal().text_strong } else { pal().text_dim }));
                     let pick = ed.road_type.clone();
-                    let r = ui.add_enabled(pick.is_some(), egui::Button::new(icons::labelled(Icon::Dropper, tr("Use the chosen", "Взять выбранный"))).small());
-                    let r = r.on_hover_text(tr("The road type chosen in the Roads tool's catalogue", "Тип дороги, выбранный в каталоге инструмента «Дороги»"));
+                    let r = ui.add_enabled(pick.is_some(), egui::Button::new(icons::labelled(Icon::Dropper, tr("Use the chosen"))).small());
+                    let r = r.on_hover_text(tr("The road type chosen in the Roads tool's catalogue"));
                     if r.clicked() {
                         if let Some(p) = pick {
                             self.types.insert(c, p);
@@ -274,17 +274,17 @@ impl OsmUi {
                 // one-way roads: the carriageways of a dual road, one-way streets
                 let n = roads.iter().filter(|r| r.oneway && self.include.get(&r.class).copied().unwrap_or(false)).count();
                 ui.vertical(|ui| {
-                    ui.label(tr("One-way roads", "Односторонние")).on_hover_text(tr("Each carriageway of a dual road and one-way streets: with a one-way road type they lie side by side as they should; with none chosen they get their kind's", "Каждая половина дороги с разделительной полосой и улицы с односторонним движением: с односторонним типом они лежат рядом, как надо; без выбора: тип своего вида"));
+                    ui.label(tr("One-way roads")).on_hover_text(tr("Each carriageway of a dual road and one-way streets: with a one-way road type they lie side by side as they should; with none chosen they get their kind's"));
                     ui.label(RichText::new(format!("{n}")).small().color(pal().text_dim));
                 });
-                let name = self.oneway_type.as_ref().map(|t| lib.find(t).map(|a| a.name.clone()).unwrap_or_else(|| t.clone())).unwrap_or_else(|| tr("as their kind", "как у их вида").into());
+                let name = self.oneway_type.as_ref().map(|t| lib.find(t).map(|a| a.name.clone()).unwrap_or_else(|| t.clone())).unwrap_or_else(|| tr("as their kind").into());
                 ui.label(RichText::new(name).color(if self.oneway_type.is_some() { pal().text_strong } else { pal().text_dim }));
                 ui.horizontal(|ui| {
                     let pick = ed.road_type.clone();
-                    if ui.add_enabled(pick.is_some(), egui::Button::new(icons::labelled(Icon::Dropper, tr("Use the chosen", "Взять выбранный"))).small()).clicked() {
+                    if ui.add_enabled(pick.is_some(), egui::Button::new(icons::labelled(Icon::Dropper, tr("Use the chosen"))).small()).clicked() {
                         self.oneway_type = pick;
                     }
-                    if self.oneway_type.is_some() && icons::small(ui, Icon::Close, tr("None", "Нет")).clicked() {
+                    if self.oneway_type.is_some() && icons::small(ui, Icon::Close, tr("None")).clicked() {
                         self.oneway_type = None;
                     }
                 });
@@ -293,20 +293,20 @@ impl OsmUi {
             // the stops, with the stop object chosen in the catalogue
             let stops_in = &derived.stops;
             ui.horizontal(|ui| {
-                crate::ui::check(ui, &mut self.with_stops, tr("Bus stops", "Остановки"));
+                crate::ui::check(ui, &mut self.with_stops, tr("Bus stops"));
                 ui.label(RichText::new(format!("{}", stops_in.len())).small().color(pal().text_dim));
-                let name = self.stop_type.as_ref().map(|t| lib.find(t).map(|a| a.name.clone()).unwrap_or_else(|| t.clone())).unwrap_or_else(|| tr("no stop object", "объект не выбран").into());
+                let name = self.stop_type.as_ref().map(|t| lib.find(t).map(|a| a.name.clone()).unwrap_or_else(|| t.clone())).unwrap_or_else(|| tr("no stop object").into());
                 ui.label(RichText::new(name).color(if self.stop_type.is_some() { pal().text_strong } else { pal().text_dim }));
                 let pick = ed.object_type.clone().filter(|t| lib.find(t).map(|a| a.is_bus_stop).unwrap_or(false));
-                let r = ui.add_enabled(pick.is_some(), egui::Button::new(icons::labelled(Icon::Dropper, tr("Use the chosen", "Взять выбранный"))).small());
-                if r.on_hover_text(tr("The stop chosen in Game logic > Bus stops", "Остановка, выбранная в «Игровая логика > Остановки»")).clicked() {
+                let r = ui.add_enabled(pick.is_some(), egui::Button::new(icons::labelled(Icon::Dropper, tr("Use the chosen"))).small());
+                if r.on_hover_text(tr("The stop chosen in Game logic > Bus stops")).clicked() {
                     self.stop_type = pick;
                 }
             });
             // the bus routes through the map's stops: lines and trips
             let lines_in = &derived.lines;
             ui.horizontal(|ui| {
-                crate::ui::check(ui, &mut self.with_lines, tr("Bus lines", "Автобусные линии")).on_hover_text(tr("Each bus route through two or more of the map's stops a trip of its line, the way found along the roads; a tour from 06:00 to 22:00 for each new line", "Каждый маршрут через две или больше остановок карты: рейс своей линии, путь по дорогам находится сам; для каждой новой линии выход с 06:00 до 22:00"));
+                crate::ui::check(ui, &mut self.with_lines, tr("Bus lines")).on_hover_text(tr("Each bus route through two or more of the map's stops a trip of its line, the way found along the roads; a tour from 06:00 to 22:00 for each new line"));
                 let mut numbers: Vec<&str> = lines_in.iter().map(|l| l.0.as_str()).collect();
                 numbers.sort();
                 numbers.dedup();
@@ -317,13 +317,13 @@ impl OsmUi {
             let (trees, rows, woods, ha) = (&derived.trees, &derived.rows, &derived.woods, derived.ha);
             let mix: Vec<String> = if !ed.plant_mix.is_empty() { ed.plant_mix.clone() } else { ed.object_type.iter().filter(|t| lib.find(t).map(|a| a.category == crate::library::Category::Trees).unwrap_or(false)).cloned().collect() };
             ui.horizontal(|ui| {
-                crate::ui::check(ui, &mut self.with_trees, tr("Trees and woods", "Деревья и леса")).on_hover_text(tr("Single trees, rows of them and woods, planted with the plant mix (Objects tool > Plant brush) or the tree chosen; none on a road", "Отдельные деревья, ряды и леса, засаженные смесью растений (инструмент «Объекты» > Кисть растений) или выбранным деревом; не на дорогах"));
+                crate::ui::check(ui, &mut self.with_trees, tr("Trees and woods")).on_hover_text(tr("Single trees, rows of them and woods, planted with the plant mix (Objects tool > Plant brush) or the tree chosen; none on a road"));
                 ui.label(RichText::new(format!("{} · {} · {:.1} ha", trees.len(), rows.len(), ha)).small().color(pal().text_dim));
             });
             if self.with_trees {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(if mix.is_empty() { tr("no plants chosen", "растения не выбраны").to_string() } else { format!("{} {}", mix.len(), tr("kinds of plants", "видов растений")) }).color(if mix.is_empty() { pal().text_dim } else { pal().text_strong }));
-                    ui.label(tr("apart in woods", "шаг в лесу"));
+                    ui.label(RichText::new(if mix.is_empty() { tr("no plants chosen").to_string() } else { format!("{} {}", mix.len(), tr("kinds of plants")) }).color(if mix.is_empty() { pal().text_dim } else { pal().text_strong }));
+                    ui.label(tr("apart in woods"));
                     ui.add(egui::DragValue::new(&mut self.tree_spacing).range(3.0..=40.0).speed(0.2).suffix(" m"));
                     // (a wood of a hectare is some 10000 / spacing² trees)
                     ui.label(RichText::new(format!("≈ {}", (ha * 10_000.0 / (self.tree_spacing * self.tree_spacing)) as usize + trees.len())).small().color(pal().text_dim));
@@ -333,54 +333,54 @@ impl OsmUi {
             let outlines = &derived.buildings;
             let pool = pool_of(lib, &self.building_dirs);
             ui.horizontal(|ui| {
-                crate::ui::check(ui, &mut self.with_buildings, tr("Buildings", "Здания")).on_hover_text(tr("Each outline filled with the model of the folder chosen whose ground plan comes nearest, its front to the nearest road; an outline no model fits is left out", "Каждый контур заполняется моделью выбранной папки с самым похожим планом, фасадом к ближайшей дороге; контуры, которым ничто не подходит, пропускаются"));
+                crate::ui::check(ui, &mut self.with_buildings, tr("Buildings")).on_hover_text(tr("Each outline filled with the model of the folder chosen whose ground plan comes nearest, its front to the nearest road; an outline no model fits is left out"));
                 ui.label(RichText::new(format!("{}", outlines.len())).small().color(pal().text_dim));
-                let name = if self.building_dirs.is_empty() { tr("no folder", "папка не выбрана").to_string() } else { format!("{} ({})", self.building_dirs.join(", "), pool.len()) };
+                let name = if self.building_dirs.is_empty() { tr("no folder").to_string() } else { format!("{} ({})", self.building_dirs.join(", "), pool.len()) };
                 ui.label(RichText::new(name).color(if self.building_dirs.is_empty() { pal().text_dim } else { pal().text_strong }));
                 let pick = ed.object_type.as_ref().and_then(|t| lib.find(t)).filter(|a| a.category == crate::library::Category::Objects).map(|a| a.dir.clone());
                 let can = pick.as_ref().map(|p| !self.building_dirs.contains(p)).unwrap_or(false);
-                let r = ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::Add, tr("its folder", "его папка"))).small());
-                if r.on_hover_text(tr("Add the folder of the object chosen in the catalogue (Buildings_MC, …)", "Добавить папку объекта, выбранного в каталоге (Buildings_MC, …)")).clicked() {
+                let r = ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::Add, tr("its folder"))).small());
+                if r.on_hover_text(tr("Add the folder of the object chosen in the catalogue (Buildings_MC, …)")).clicked() {
                     self.building_dirs.extend(pick);
                 }
-                if !self.building_dirs.is_empty() && icons::small(ui, Icon::Close, tr("None", "Нет")).clicked() {
+                if !self.building_dirs.is_empty() && icons::small(ui, Icon::Close, tr("None")).clicked() {
                     self.building_dirs.clear();
                 }
             });
             // lakes and rivers
             let areas_in = derived.water_in;
             ui.horizontal(|ui| {
-                crate::ui::check(ui, &mut self.with_water, tr("Water", "Вода")).on_hover_text(tr("Lakes and rivers: the ground inside them lowered below the banks, and the tiles they lie on given water a little under the banks' height (OMSI's water is one level for a tile: low ground elsewhere on it is flooded too)", "Озёра и реки: земля внутри опускается ниже берегов, тайлам ставится вода чуть ниже берегов (вода OMSI одна на тайл: низкие места на нём тоже затопит)"));
+                crate::ui::check(ui, &mut self.with_water, tr("Water")).on_hover_text(tr("Lakes and rivers: the ground inside them lowered below the banks, and the tiles they lie on given water a little under the banks' height (OMSI's water is one level for a tile: low ground elsewhere on it is flooded too)"));
                 ui.label(RichText::new(format!("{areas_in}")).small().color(pal().text_dim));
                 if self.with_water {
-                    ui.label(tr("deep", "глубина"));
+                    ui.label(tr("deep"));
                     ui.add(egui::DragValue::new(&mut self.water_depth).range(0.5..=10.0).speed(0.1).suffix(" m"));
                 }
             });
             ui.add_space(4.0);
             let wanted: Vec<(Class, String)> = Class::ALL.iter().filter(|c| self.include.get(c).copied().unwrap_or(false)).filter_map(|c| self.types.get(c).map(|t| (*c, t.clone()))).collect();
             // what is still to choose, each said by name
-            let mut wants: Vec<String> = Class::ALL.iter().filter(|c| self.include.get(c).copied().unwrap_or(false) && !self.types.contains_key(c)).map(|c| format!("{}: {}", c.label(), tr("a road type (Roads tool), then \"Use the chosen\"", "тип дороги (инструмент «Дороги»), затем «Взять выбранный»"))).collect();
+            let mut wants: Vec<String> = Class::ALL.iter().filter(|c| self.include.get(c).copied().unwrap_or(false) && !self.types.contains_key(c)).map(|c| format!("{}: {}", c.label(), tr("a road type (Roads tool), then \"Use the chosen\""))).collect();
             if self.with_stops && !stops_in.is_empty() && self.stop_type.is_none() {
-                wants.push(format!("{}: {}", tr("Bus stops", "Остановки"), tr("a stop (Game logic > Bus stops), then \"Use the chosen\"", "остановку («Игровая логика > Остановки»), затем «Взять выбранный»")));
+                wants.push(format!("{}: {}", tr("Bus stops"), tr("a stop (Game logic > Bus stops), then \"Use the chosen\"")));
             }
             if self.with_trees && mix.is_empty() {
-                wants.push(format!("{}: {}", tr("Trees and woods", "Деревья и леса"), tr("a tree in the Objects catalogue (or a plant mix)", "дерево в каталоге объектов (или смесь растений)")));
+                wants.push(format!("{}: {}", tr("Trees and woods"), tr("a tree in the Objects catalogue (or a plant mix)")));
             }
             if self.with_buildings && !outlines.is_empty() && pool.is_empty() {
-                wants.push(format!("{}: {}", tr("Buildings", "Здания"), tr("a building in the catalogue, then \"+ its folder\"", "здание в каталоге, затем «+ его папка»")));
+                wants.push(format!("{}: {}", tr("Buildings"), tr("a building in the catalogue, then \"+ its folder\"")));
             }
             let missing = !wants.is_empty();
             let count = roads.iter().filter(|r| wanted.iter().any(|w| w.0 == r.class)).count();
             if missing {
-                ui.label(RichText::new(tr("To build, choose (or untick):", "Чтобы построить, выберите (или снимите галочку):")).small().color(pal().warn));
+                ui.label(RichText::new(tr("To build, choose (or untick):")).small().color(pal().warn));
                 for w in &wants {
                     ui.label(RichText::new(format!("• {w}")).small().color(pal().warn));
                 }
             }
-            ui.label(RichText::new(tr("A one-way street is built the way it runs in OpenStreetMap: give it a one-way road type", "Улица с односторонним движением строится в направлении OpenStreetMap: дайте ей односторонний тип дороги")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("A one-way street is built the way it runs in OpenStreetMap: give it a one-way road type")).small().color(pal().text_dim));
             let stops_n = if self.with_stops { stops_in.len() } else { 0 };
-            let r = ui.add_enabled(!missing && (count + stops_n > 0 || self.with_trees || self.with_buildings || self.with_water), egui::Button::new(icons::labelled(Icon::Construction, &format!("{} ({count} · {stops_n})", tr("Build", "Построить")))));
+            let r = ui.add_enabled(!missing && (count + stops_n > 0 || self.with_trees || self.with_buildings || self.with_water), egui::Button::new(icons::labelled(Icon::Construction, &format!("{} ({count} · {stops_n})", trc("build it on the map", "Build")))));
             if r.clicked() {
                 let list: Vec<osm::Road> = roads.iter().filter(|r| wanted.iter().any(|w| w.0 == r.class)).cloned().collect();
                 let mut rng = crate::osm_green::shaker();

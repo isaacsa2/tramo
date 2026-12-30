@@ -13,14 +13,14 @@ pub(crate) fn prop_row(ui: &mut egui::Ui, name: &str, add: impl FnOnce(&mut egui
 pub(super) fn water_panel(ui: &mut egui::Ui, ed: &mut Editor) {
     let Some((k, water, lowest)) = ed.picked_tile.and_then(|k| ed.doc.as_ref()?.tiles.get(&k).map(|t| (k, t.water, t.terrain.heights.iter().copied().fold(f32::MAX, f32::min)))) else { return };
     ui.add_space(10.0);
-    ui.label(RichText::new(format!("{} {}, {}", tr("Tile", "Тайл"), k.0, k.1)).strong());
+    ui.label(RichText::new(format!("{} {}, {}", tr("Tile"), k.0, k.1)).strong());
     let mut on = water.is_some();
     let mut level = water.map(|w| (w[0] + w[1] + w[2] + w[3]) / 4.0).unwrap_or(lowest + 1.0);
     let mut change = false;
     ui.horizontal(|ui| {
-        change |= check(ui, &mut on, tr("Water", "Вода")).on_hover_text(tr("A water surface over the whole tile: it shows where the ground lies below it (lower the ground with the Terrain tool for a lake or a river)", "Водная гладь на весь тайл: видна там, где земля ниже неё (опустите землю инструментом «Рельеф» для озера или реки)")).changed();
+        change |= check(ui, &mut on, tr("Water")).on_hover_text(tr("A water surface over the whole tile: it shows where the ground lies below it (lower the ground with the Terrain tool for a lake or a river)")).changed();
         if on {
-            change |= ui.add(egui::DragValue::new(&mut level).speed(0.05).max_decimals(2).prefix(tr("at ", "на ")).suffix(" m")).changed();
+            change |= ui.add(egui::DragValue::new(&mut level).speed(0.05).max_decimals(2).prefix(tr("at ")).suffix(" m")).changed();
         }
     });
     if change {
@@ -29,11 +29,11 @@ pub(super) fn water_panel(ui: &mut egui::Ui, ed: &mut Editor) {
         ed.end_panel_step_if_idle(ui.ctx());
     }
     let mut lamps = ed.doc.as_ref().and_then(|d| d.tiles.get(&k)).map(|t| t.tile.variable_terrain_lightmap).unwrap_or(false);
-    if check(ui, &mut lamps, tr("Lamps light the ground at night", "Фонари освещают землю ночью")).on_hover_text(tr("The game works out the light pools of the street lamps on and round this tile when it loads it ([variable_terrainlightmap]); off, it shows the tile's light map file as it is", "Игра рассчитывает пятна света фонарей на этом тайле и вокруг при загрузке ([variable_terrainlightmap]); выключено: показывает файл карты освещения тайла как есть")).changed() {
+    if check(ui, &mut lamps, tr("Lamps light the ground at night")).on_hover_text(tr("The game works out the light pools of the street lamps on and round this tile when it loads it ([variable_terrainlightmap]); off, it shows the tile's light map file as it is")).changed() {
         ed.set_tile_lamplight(k, lamps);
     }
     let can = ed.doc.as_ref().map(|d| crate::tile_revert::can_revert(d, k)).unwrap_or(false);
-    if ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::History, tr("Back as last saved", "Вернуть как было сохранено")))).on_hover_text(tr("This tile alone read again from the saved map: its changes since go, the other tiles keep theirs (Undo brings them back)", "Только этот тайл читается заново из сохранённой карты: его изменения с тех пор пропадают, другие тайлы свои сохраняют (отмена вернёт)")).clicked() {
+    if ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::History, tr("Back as last saved")))).on_hover_text(tr("This tile alone read again from the saved map: its changes since go, the other tiles keep theirs (Undo brings them back)")).clicked() {
         ed.revert_tile(k);
     }
 }
@@ -45,11 +45,11 @@ pub(super) fn history_window(ctx: &egui::Context, st: &mut UiState, ed: &Editor,
     }
     let (undo, redo) = ed.history.steps();
     let mut open = st.history_open;
-    egui::Window::new(icons::labelled(Icon::History, tr("Edit history", "История правок"))).id(egui::Id::new("edit history")).open(&mut open).default_pos([340.0, 120.0]).default_size([300.0, 380.0]).resizable(true).show(ctx, |ui| {
-        ui.label(RichText::new(tr("Click a step to go back to just after it", "Клик по шагу: вернуться к состоянию сразу после него")).small().color(pal().text_dim));
+    egui::Window::new(icons::labelled(Icon::History, tr("Edit history"))).id(egui::Id::new("edit history")).open(&mut open).default_pos([340.0, 120.0]).default_size([300.0, 380.0]).resizable(true).show(ctx, |ui| {
+        ui.label(RichText::new(tr("Click a step to go back to just after it")).small().color(pal().text_dim));
         ui.separator();
         egui::ScrollArea::vertical().auto_shrink([false, false]).stick_to_bottom(true).show(ui, |ui| {
-            if ui.selectable_label(undo.is_empty(), RichText::new(tr("Opened", "Открыто")).italics()).clicked() {
+            if ui.selectable_label(undo.is_empty(), RichText::new(tr("Opened")).italics()).clicked() {
                 actions.extend((0..undo.len()).map(|_| Action::Undo));
             }
             for (i, l) in undo.iter().enumerate() {
@@ -87,8 +87,8 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                 ui.add_space(6.0);
             }
             if splines == 2 && objects == 0 {
-                if ui.add(egui::Button::new(icons::labelled(Icon::Link, tr("Connect these two paths", "Соединить эти два пути"))).min_size(egui::vec2(ui.available_width(), 28.0)))
-                    .on_hover_text(tr("A new spline is laid between a free path of each, so those paths meet. The splines themselves are not linked. This is not J", "Между свободным путём каждого кладётся новый сплайн, так что пути сходятся. Сами сплайны не связываются. Это не J"))
+                if ui.add(egui::Button::new(icons::labelled(Icon::Link, tr("Connect these two paths"))).min_size(egui::vec2(ui.available_width(), 28.0)))
+                    .on_hover_text(tr("A new spline is laid between a free path of each, so those paths meet. The splines themselves are not linked. This is not J"))
                     .clicked()
                 {
                     ed.connect_selected_splines();
@@ -103,7 +103,7 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
         Sel::Spline(k, id) => ed.edit_mates(k, id).len(),
         _ => 0,
     };
-    section(ui, Icon::Tune, tr("Properties", "Свойства"));
+    section(ui, Icon::Tune, tr("Properties"));
     if let Sel::Object(k, id) = sel {
         crate::ui_cjunction::object_section(ui, ed, k, id, actions);
     }
@@ -162,26 +162,26 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                 long_label(ui, &o.file, egui::TextStyle::Small, pal().text_dim);
                 ui.add_space(4.0);
                 egui::Grid::new("obj").num_columns(2).spacing(Vec2::new(8.0, 5.0)).show(ui, |ui| {
-                    prop_row(ui, tr("Type", "Тип"), |ui| {
+                    prop_row(ui, tr("Type"), |ui| {
                         ui.label(a.map(|a| a.category.label()).unwrap_or("-"));
                     });
                     prop_row(ui, "ID", |ui| {
                         ui.label(id.to_string());
                     });
-                    prop_row(ui, tr("Tile", "Тайл"), |ui| {
+                    prop_row(ui, tr("Tile"), |ui| {
                         ui.label(format!("{}, {}", k.0, k.1));
                     });
                     if let Some(p) = o.parent_id {
-                        prop_row(ui, tr("Hangs on", "Висит на"), |ui| {
-                            ui.label(format!("ID {p} · {} {}", tr("point", "точка"), o.attach_index));
+                        prop_row(ui, tr("Hangs on"), |ui| {
+                            ui.label(format!("ID {p} · {} {}", tr("point"), o.attach_index));
                         });
                     }
                     if let Some(att) = &att {
                         // (where it lies on its road: distance along from the chain's start,
                         // beside the centre line, and height above the road - OMSI's own way)
                         let mut v = [att.along, att.beside, att.height];
-                        prop_row(ui, tr("Location", "Положение"), |ui| {
-                            let ch = crate::ui_xform::xyz(ui, &mut v, 0.05, " m", 3, None, [tr("Along the road", "Вдоль дороги"), tr("Beside it (right +)", "Сбоку (вправо +)"), tr("Above the road", "Над дорогой")]);
+                        prop_row(ui, tr("Location"), |ui| {
+                            let ch = crate::ui_xform::xyz(ui, &mut v, 0.05, " m", 3, None, [tr("Along the road"), tr("Beside it (right +)"), tr("Above the road")]);
                             if ch[0] || ch[1] || ch[2] {
                                 new_att = Some((ch[0].then_some(v[0]), ch[1].then_some(v[1]), ch[2].then_some(v[2])));
                             }
@@ -193,8 +193,8 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                         let abs = a.map(|a| a.abs_height).unwrap_or(false);
                         let ground = doc.ground(glam::DVec2::new(o.pos[0] + org.x, o.pos[1] + org.y));
                         let mut v = [o.pos[0] + org.x, o.pos[1] + org.y, if abs { o.pos[2] } else { ground + o.pos[2] }];
-                        prop_row(ui, tr("Location", "Положение"), |ui| {
-                            let ch = crate::ui_xform::xyz(ui, &mut v, 0.05, " m", 3, None, [tr("East", "Восток"), tr("North", "Север"), tr("Height above sea level", "Высота над уровнем моря")]);
+                        prop_row(ui, tr("Location"), |ui| {
+                            let ch = crate::ui_xform::xyz(ui, &mut v, 0.05, " m", 3, None, [tr("East"), tr("North"), tr("Height above sea level")]);
                             if ch[0] || ch[1] {
                                 new_pos = Some((v[0] - org.x, v[1] - org.y));
                             }
@@ -204,11 +204,11 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                         });
                         if !abs {
                             prop_row(ui, "", |ui| {
-                                ui.label(RichText::new(format!("{} {:.2} m", tr("above the ground:", "над землёй:"), o.pos[2])).small().color(pal().text_dim)).on_hover_text(tr("OMSI keeps this object's height above the ground under it: moved elsewhere it stays as high above the ground there", "OMSI хранит высоту этого объекта над землёй под ним: перенесённый в другое место, он остаётся на той же высоте над землёй"));
+                                ui.label(RichText::new(format!("{} {:.2} m", tr("above the ground:"), o.pos[2])).small().color(pal().text_dim)).on_hover_text(tr("OMSI keeps this object's height above the ground under it: moved elsewhere it stays as high above the ground there"));
                             });
                         }
                     }
-                    prop_row(ui, tr("Rotation", "Поворот"), |ui| {
+                    prop_row(ui, tr("Rotation"), |ui| {
                         // (X: tilt forward, Y: bank to the side, Z: heading, as the gizmo's rings)
                         let r = o.rot;
                         let mut v = [r[1], r[2], r[0]];
@@ -217,12 +217,12 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                             // take any angle, and a map holds what it holds - a range here
                             // rewrote a placement's bank of 930° to 720° and its heading of
                             // 706° to 346° as soon as the panel showed them)
-                            let ch = crate::ui_xform::xyz(ui, &mut v, ed.rot_drag, "°", 2, None, [tr("Tilt forward (pitch)", "Наклон вперёд (тангаж)"), tr("Bank to the side (roll)", "Крен вбок"), tr("Heading", "Направление (курс)")]);
+                            let ch = crate::ui_xform::xyz(ui, &mut v, ed.rot_drag, "°", 2, None, [tr("Tilt forward (pitch)"), tr("Bank to the side (roll)"), tr("Heading")]);
                             if ch.iter().any(|c| *c) {
                                 new_rot = Some([v[2], v[0], v[1]]);
                             }
                             ui.horizontal(|ui| {
-                                if icons::small(ui, Icon::Road, tr("Turn it the way the nearest road runs beside it", "Повернуть по ходу ближайшей дороги рядом")).clicked() {
+                                if icons::small(ui, Icon::Road, tr("Turn it the way the nearest road runs beside it")).clicked() {
                                     align_road = true;
                                 }
                                 if icons::small(ui, Icon::Terrain, crate::ui_edit::lean_help()).clicked() {
@@ -231,14 +231,14 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                                 if icons::small(ui, Icon::Layers, crate::ui_edit::lean_surface_help()).clicked() {
                                     lean_surface = true;
                                 }
-                                if (r[1] != 0.0 || r[2] != 0.0) && icons::small(ui, Icon::Restart, tr("Stand it upright again", "Поставить ровно")).clicked() {
+                                if (r[1] != 0.0 || r[2] != 0.0) && icons::small(ui, Icon::Restart, tr("Stand it upright again")).clicked() {
                                     new_rot = Some([r[0], 0.0, 0.0]);
                                 }
                             });
                         });
                     });
                     if att.is_none() && o.parent_id.is_none() {
-                        prop_row(ui, tr("Scale", "Масштаб"), |ui| {
+                        prop_row(ui, tr("Scale"), |ui| {
                             let now = crate::scaled::base_of(&o.file).1;
                             if let Some((done, v)) = crate::ui_xform::scale(ui, egui::Id::new(("scale", id)), [now.x, now.y, now.z], &mut st.scale_uniform) {
                                 let f = glam::DVec3::new(v[0] / now.x.max(1e-6), v[1] / now.y.max(1e-6), v[2] / now.z.max(1e-6));
@@ -250,28 +250,28 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                 // (an attached object's row: how often it repeats round its road)
                 if let Some(att) = &att {
                     ui.add_space(6.0);
-                    ui.label(RichText::new(tr("Along the road", "Вдоль дороги")).strong());
+                    ui.label(RichText::new(tr("Along the road")).strong());
                     let copies = att.copies();
                     let mut every = att.interval;
                     let mut count = copies as i32;
                     let mut tilt = att.tilt;
                     let mut changed: Option<(Option<f64>, Option<f64>, Option<bool>)> = None;
                     egui::Grid::new("att row").num_columns(2).spacing(Vec2::new(8.0, 5.0)).show(ui, |ui| {
-                        prop_row(ui, tr("Every", "Шаг"), |ui| {
+                        prop_row(ui, tr("Every"), |ui| {
                             // (0: one object only)
-                            let r = ui.add(egui::DragValue::new(&mut every).speed(0.1).range(0.0..=500.0).max_decimals(2).suffix(" m")).on_hover_text(tr("Distance between two copies; 0: one object only", "Расстояние между копиями; 0: только один объект"));
+                            let r = ui.add(egui::DragValue::new(&mut every).speed(0.1).range(0.0..=500.0).max_decimals(2).suffix(" m")).on_hover_text(tr("Distance between two copies; 0: one object only"));
                             if r.changed() {
                                 changed = Some((Some(every.max(0.0)), None, None));
                             }
                         });
-                        prop_row(ui, tr("Count", "Количество"), |ui| {
-                            let r = ui.add_enabled(att.interval > 1e-6, egui::DragValue::new(&mut count).speed(0.2).range(1..=2000)).on_hover_text(tr("How many copies stand along the road", "Сколько копий стоит вдоль дороги"));
+                        prop_row(ui, tr("Count"), |ui| {
+                            let r = ui.add_enabled(att.interval > 1e-6, egui::DragValue::new(&mut count).speed(0.2).range(1..=2000)).on_hover_text(tr("How many copies stand along the road"));
                             if r.changed() {
                                 changed = Some((None, Some((count.max(1) - 1) as f64), None));
                             }
                         });
                         prop_row(ui, "", |ui| {
-                            if check(ui, &mut tilt, tr("Lean with the road", "Наклон вместе с дорогой")).changed() {
+                            if check(ui, &mut tilt, tr("Lean with the road")).changed() {
                                 changed = Some((None, None, Some(tilt)));
                             }
                         });
@@ -279,41 +279,41 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                     if let Some((i, c, t)) = changed {
                         new_row = Some((i, c.map(|c| c * every.max(1e-6)), t));
                     }
-                    if wide(ui, egui::Button::new(icons::labelled(Icon::Road, tr("Detach from the spline", "Отделить от сплайна")))).on_hover_text(tr("It becomes a free object where it stands. A row of several copies becomes one object; an object at an absolute height keeps the height above the ground there.", "Он становится свободным объектом там, где стоит. Ряд из нескольких копий станет одним объектом; объект с абсолютной высотой сохранит высоту над землёй там.")).clicked() {
+                    if wide(ui, egui::Button::new(icons::labelled(Icon::Road, tr("Detach from the spline")))).on_hover_text(tr("It becomes a free object where it stands. A row of several copies becomes one object; an object at an absolute height keeps the height above the ground there.")).clicked() {
                         detach_road = true;
                     }
                 }
                 if att.is_none() && o.parent_id.is_none() {
                     let armed = ed.sample == Some(Sample::Attach) && ed.attach_to == [(k, id)];
                     let tip = crate::editor::attach_hint(1);
-                    if wide(ui, egui::Button::new(icons::labelled(Icon::Road, tr("Attach to the spline", "Прикрепить к сплайну"))).selected(armed)).on_hover_text(tip).clicked() {
+                    if wide(ui, egui::Button::new(icons::labelled(Icon::Road, tr("Attach to the spline"))).selected(armed)).on_hover_text(tip).clicked() {
                         arm_attach = Some(!armed);
                     }
                 }
                 ui.vertical(|ui| {
                     // its textures' PBR maps: made here (Configure) or not yet (Create)
                     let made = st.pbr_made.as_ref().filter(|(rel, _)| rel.eq_ignore_ascii_case(&o.file)).map(|(_, m)| *m).unwrap_or(false);
-                    let label = if made { tr("Configure PBR", "Настроить PBR") } else { tr("Create PBR", "Создать PBR") };
+                    let label = if made { tr("Configure PBR") } else { tr("Create PBR") };
                     let r = wide(ui, egui::Button::new(icons::labelled(Icon::Texture, label)));
-                    help(st, &r, tr("Normal, roughness, metal and shadow maps made from the object's textures, tuned and written as openOMSI reads them", "Карты нормалей, шероховатости, металла и теней из текстур объекта: настроить и записать так, как их читает openOMSI"));
+                    help(st, &r, tr("Normal, roughness, metal and shadow maps made from the object's textures, tuned and written as openOMSI reads them"));
                     if r.clicked() {
                         actions.push(Action::PbrForObject(o.file.clone()));
                     }
                     // its looks: the same model with other pictures (texture variants)
-                    let r = wide(ui, egui::Button::new(icons::labelled(Icon::Image, tr("Textures and looks…", "Текстуры и образы…"))));
-                    help(st, &r, tr("Change the object's pictures or put on another look of it: one model, as many looks as you like, for one object or every one of its kind", "Поменять картинки объекта или надеть другой его образ: одна модель — сколько угодно образов, для одного объекта или для всех таких"));
+                    let r = wide(ui, egui::Button::new(icons::labelled(Icon::Image, tr("Textures and looks…"))));
+                    help(st, &r, tr("Change the object's pictures or put on another look of it: one model, as many looks as you like, for one object or every one of its kind"));
                     if r.clicked() {
                         actions.push(Action::Retexture(Some(o.file.clone())));
                     }
                     // a made building: out as OBJ, or its UV layout to paint a texture on
                     if crate::building_gen::is_generated(&o.file) {
-                        let r = wide(ui, egui::Button::new(icons::labelled(Icon::Share, tr("Export OBJ…", "Экспорт OBJ…"))));
-                        help(st, &r, tr("The building as a Wavefront OBJ with its textures (PNG)", "Здание в Wavefront OBJ с текстурами (PNG)"));
+                        let r = wide(ui, egui::Button::new(icons::labelled(Icon::Share, tr("Export OBJ…"))));
+                        help(st, &r, tr("The building as a Wavefront OBJ with its textures (PNG)"));
                         if r.clicked() {
                             actions.push(Action::ExportBuilding { rel: o.file.clone(), uv: false });
                         }
-                        let r = wide(ui, egui::Button::new(icons::labelled(Icon::Paint, tr("UV layout…", "UV-развёртка…"))));
-                        help(st, &r, tr("The selected building becomes a copy of its own with one texture (its look baked in; the others of its kind stay as they are), and its UV layout is written as a 2048 px PNG with that texture beside it: paint it, then put it on in Textures and looks", "Выделенное здание становится своей копией с одной текстурой (с его нынешним видом; остальные такие же не меняются), а UV-развёртка пишется в PNG 2048 px вместе с этой текстурой: раскрасьте её и наденьте в «Текстуры и облики»"));
+                        let r = wide(ui, egui::Button::new(icons::labelled(Icon::Paint, tr("UV layout…"))));
+                        help(st, &r, tr("The selected building becomes a copy of its own with one texture (its look baked in; the others of its kind stay as they are), and its UV layout is written as a 2048 px PNG with that texture beside it: paint it, then put it on in Textures and looks"));
                         if r.clicked() {
                             actions.push(Action::ExportBuilding { rel: o.file.clone(), uv: true });
                         }
@@ -321,8 +321,8 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                     // its paths, if it is a crossing: edited in a copy of the object
                     let paths = st.obj_info.as_ref().filter(|i| i.file.eq_ignore_ascii_case(&o.file)).is_some_and(|i| i.paths > 0 || !i.lights.is_empty());
                     if matches!(sel, Sel::Object(..)) && paths {
-                        let r = wide(ui, egui::Button::new(icons::labelled(Icon::Crossing, tr("Crossing editor", "Редактор перекрёстка"))));
-                        help(st, &r, tr("The paths of a crossing or junction object, its blocking and its traffic light program, edited as OMSI 2's crossing editor does: the object's own file, the old one kept as a .bak", "Пути перекрёстка или перекрёстка-объекта, их блокировки и программу светофора правят, как в редакторе перекрёстков OMSI 2: в собственном файле объекта, прежний остаётся как .bak"));
+                        let r = wide(ui, egui::Button::new(icons::labelled(Icon::Crossing, tr("Crossing editor"))));
+                        help(st, &r, tr("The paths of a crossing or junction object, its blocking and its traffic light program, edited as OMSI 2's crossing editor does: the object's own file, the old one kept as a .bak"));
                         if r.clicked() {
                             actions.push(Action::CrossingPaths);
                         }
@@ -335,7 +335,7 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                 let is_entry = a.map(|a| a.is_entry_point).unwrap_or(false);
                 if is_entry {
                     ui.add_space(6.0);
-                    ui.label(RichText::new(tr("Start point", "Точка старта")).strong());
+                    ui.label(RichText::new(tr("Start point")).strong());
                     if let Some(e) = doc.global.entry_points.iter().find(|e| e.object_id == id) {
                         let mut n = e.name.clone();
                         if ui.add(egui::TextEdit::singleline(&mut n).desired_width(f32::INFINITY)).changed() {
@@ -347,13 +347,13 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                 // (the model's names for its labels, once it is read)
                 // (a tree keeps its own picture, height and width in them)
                 let tree = lib.find(&o.file).map(|a| a.category == crate::library::Category::Trees).unwrap_or(false);
-                let tree_names = [tr("Picture", "Картинка").to_string(), tr("Height", "Высота").to_string(), tr("Ratio", "Пропорции").to_string()];
+                let tree_names = [tr("Picture").to_string(), tr("Height").to_string(), tr("Ratio").to_string()];
                 let names: &[String] = if tree { &tree_names } else { st.obj_info.as_ref().filter(|i| i.file.eq_ignore_ascii_case(&o.file)).map(|i| i.labels.as_slice()).unwrap_or(&[]) };
                 if is_stop || !labels.is_empty() || (!names.is_empty() && !tree) {
                     ui.add_space(6.0);
-                    ui.label(RichText::new(if is_stop { tr("Stop name", "Название остановки") } else if tree { tr("This tree", "Это дерево") } else { tr("Texts", "Тексты") }).strong());
+                    ui.label(RichText::new(if is_stop { tr("Stop name") } else if tree { tr("This tree") } else { tr("Texts") }).strong());
                     if !is_stop && !tree && !names.is_empty() {
-                        ui.label(RichText::new(tr("Shown on the object (@ starts a new line)", "Видны на объекте (@: новая строка)")).small().color(pal().text_dim));
+                        ui.label(RichText::new(tr("Shown on the object (@ starts a new line)")).small().color(pal().text_dim));
                     }
                     let n = if is_stop { 1 } else { labels.len().max(names.len()).max(1) };
                     while labels.len() < n {
@@ -362,7 +362,7 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                     let mut any = false;
                     egui::Grid::new("labels").num_columns(2).spacing(Vec2::new(8.0, 4.0)).show(ui, |ui| {
                         for (i, l) in labels.iter_mut().take(n).enumerate() {
-                            let name = names.get(i).filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| format!("{} {}", tr("Text", "Текст"), i + 1));
+                            let name = names.get(i).filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| format!("{} {}", tr("Text"), i + 1));
                             ui.label(RichText::new(name).color(pal().text_dim));
                             if ui.add(egui::TextEdit::singleline(l).desired_width(f32::INFINITY)).changed() {
                                 any = true;
@@ -400,12 +400,12 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                 // the model: its size, and its textures with their PBR maps
                 if let Some(info) = st.obj_info.as_ref().filter(|i| i.file.eq_ignore_ascii_case(&o.file)) {
                     ui.add_space(6.0);
-                    egui::CollapsingHeader::new(icons::heading(Icon::Cube, tr("Model", "Модель"))).icon(group_icon).default_open(true).show(ui, |ui| {
+                    egui::CollapsingHeader::new(icons::heading(Icon::Cube, tr("Model"))).icon(group_icon).default_open(true).show(ui, |ui| {
                         egui::Grid::new("model info").num_columns(2).spacing(Vec2::new(8.0, 4.0)).show(ui, |ui| {
-                            prop_row(ui, tr("Size", "Размер"), |ui| {
+                            prop_row(ui, tr("Size"), |ui| {
                                 ui.label(format!("{:.1} × {:.1} × {:.1} m", info.size[0], info.size[1], info.size[2]));
                             });
-                            prop_row(ui, tr("Triangles", "Треугольники"), |ui| {
+                            prop_row(ui, tr("Triangles"), |ui| {
                                 ui.label(info.triangles.to_string());
                             });
                         });
@@ -415,23 +415,23 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                         // written from there)
                         let imported = o.file.to_lowercase().contains("\\imported\\") && !o.file.to_lowercase().contains("\\openmapper\\");
                         if !info.pieces.is_empty() {
-                            ui.label(RichText::new(format!("{} ({})", tr("Parts", "Части"), info.pieces.len())).color(pal().text_dim));
+                            ui.label(RichText::new(format!("{} ({})", tr("Parts"), info.pieces.len())).color(pal().text_dim));
                         }
                         for (pi, piece) in info.pieces.iter().enumerate() {
-                            egui::CollapsingHeader::new(RichText::new(format!("{} {} · {} {}", tr("Part", "Часть"), pi + 1, piece.triangles, tr("triangles", "треугольников"))).small()).id_salt(("piece", pi)).show(ui, |ui| {
+                            egui::CollapsingHeader::new(RichText::new(format!("{} {} · {} {}", tr("Part"), pi + 1, piece.triangles, tr("triangles"))).small()).id_salt(("piece", pi)).show(ui, |ui| {
                                 for (mi, (tex, index, alpha)) in piece.materials.iter().enumerate() {
                                     // (a texture's long name stays in the panel: it was wider than the panel's range
                                     // for a model made of many, and the map view slid away under the click)
                                     ui.vertical(|ui| {
-                                        long_label(ui, if tex.is_empty() { tr("colour only", "только цвет") } else { tex }, egui::TextStyle::Small, ui.visuals().text_color());
-                                        let names = [tr("opaque", "непрозрачный"), tr("cut out", "вырезной"), tr("blended", "полупрозрачный")];
+                                        long_label(ui, if tex.is_empty() { tr("colour only") } else { tex }, egui::TextStyle::Small, ui.visuals().text_color());
+                                        let names = [tr("opaque"), tr("cut out"), tr("blended")];
                                         let mut v = (*alpha).min(2);
                                         ui.add_enabled_ui(imported && !tex.is_empty(), |ui| {
                                             egui::ComboBox::from_id_salt(("alpha", pi, mi)).selected_text(names[v as usize]).width(110.0).show_ui(ui, |ui| {
                                                 for (n, name) in names.iter().enumerate() {
                                                     ui.selectable_value(&mut v, n as u8, *name);
                                                 }
-                                            }).response.on_hover_text(tr("How the texture's transparency is used: cut out for leaves and fences, blended for glass", "Как используется прозрачность текстуры: вырезной: листья и заборы, полупрозрачный: стекло"));
+                                            }).response.on_hover_text(tr("How the texture's transparency is used: cut out for leaves and fences, blended for glass"));
                                         });
                                         if v != *alpha {
                                             actions.push(Action::SetAlpha(o.file.clone(), pi, tex.clone(), *index, v));
@@ -440,7 +440,7 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                                 }
                             });
                         }
-                        ui.label(RichText::new(tr("Textures", "Текстуры")).color(pal().text_dim));
+                        ui.label(RichText::new(tr("Textures")).color(pal().text_dim));
                         for (name, pbr) in &info.textures {
                             if *pbr {
                                 long_label(ui, &format!("{name} · PBR"), egui::TextStyle::Small, pal().accent);
@@ -457,21 +457,21 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                 ui.label(RichText::new(a.map(|a| a.name.clone()).unwrap_or_else(|| s.file.clone())).strong().color(pal().text_strong));
                 ui.label(RichText::new(&s.file).small().color(pal().text_dim));
                 if parallel_with > 0 {
-                    ui.label(RichText::new(format!("{} {parallel_with}", tr("Parallel splines move with this one:", "Параллельные сплайны двигаются вместе с этим:"))).small().color(pal().text_dim)).on_hover_text(tr("Selected splines with both ends side by side (about 0.3 to 45 m), within about 3 m of height, running with it or back along it. The next piece of the same road is not one of them. Length, radius, the ends and a dragged ball change them together", "Выбранные сплайны: оба конца рядом (около 0,3–45 м), высота в пределах около 3 м, по ходу или обратно. Следующий кусок той же дороги не считается. Длина, радиус, концы и перетаскиваемый шарик меняют их вместе"));
+                    ui.label(RichText::new(format!("{} {parallel_with}", tr("Parallel splines move with this one:"))).small().color(pal().text_dim)).on_hover_text(tr("Selected splines with both ends side by side (about 0.3 to 45 m), within about 3 m of height, running with it or back along it. The next piece of the same road is not one of them. Length, radius, the ends and a dragged ball change them together"));
                 }
                 ui.add_space(4.0);
                 egui::Grid::new("spl").num_columns(2).spacing(Vec2::new(8.0, 5.0)).show(ui, |ui| {
                     prop_row(ui, "ID", |ui| {
                         ui.label(id.to_string());
                     });
-                    prop_row(ui, tr("Length", "Длина"), |ui| {
+                    prop_row(ui, tr("Length"), |ui| {
                         let mut l = s.length;
                         // (the range takes in what is there: a value pulled into it would count as typed)
                         if ui.add(egui::DragValue::new(&mut l).speed(0.1).range(s.length.min(0.5)..=s.length.max(5000.0)).max_decimals(2).suffix(" m")).changed() && l != s.length {
                             ed.shape_request = Some((k, id, l, s.radius));
                         }
                     });
-                    prop_row(ui, tr("Radius", "Радиус"), |ui| {
+                    prop_row(ui, tr("Radius"), |ui| {
                         ui.horizontal(|ui| {
                             let mut r = s.radius.abs();
                             // (f64::signum gives 1 for 0: a straight is no side)
@@ -481,8 +481,8 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                                 // (any radius, to the decimal: a thin wall's pillar has one of 0.3 m)
                                 changed = ui.add(egui::DragValue::new(&mut r).speed((s.radius.abs() * 0.02).clamp(0.005, 0.5)).range(s.radius.abs().min(0.01)..=s.radius.abs().max(20000.0)).max_decimals(3).suffix(" m")).changed() && r != s.radius.abs();
                             }
-                            egui::ComboBox::from_id_salt("bend").selected_text(if side > 0.0 { tr("right", "вправо") } else if side < 0.0 { tr("left", "влево") } else { tr("straight", "прямая") }).width(80.0).show_ui(ui, |ui| {
-                                for (v, name) in [(0.0, tr("straight", "прямая")), (-1.0, tr("left", "влево")), (1.0, tr("right", "вправо"))] {
+                            egui::ComboBox::from_id_salt("bend").selected_text(if side > 0.0 { tr("right") } else if side < 0.0 { tr("left") } else { tr("straight") }).width(80.0).show_ui(ui, |ui| {
+                                for (v, name) in [(0.0, tr("straight")), (-1.0, tr("left")), (1.0, tr("right"))] {
                                     if ui.selectable_value(&mut side, v, name).changed() {
                                         changed = true;
                                     }
@@ -495,10 +495,10 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                             }
                         });
                     });
-                    prop_row(ui, tr("Linked", "Связи"), |ui| {
+                    prop_row(ui, trc("heading", "Linked"), |ui| {
                         step = crate::ui_edit::linked_steps(ui, s.prev_id != 0, s.next_id != 0);
                     });
-                    prop_row(ui, tr("Mirrored", "Зеркально"), |ui| {
+                    prop_row(ui, tr("Mirrored"), |ui| {
                         let mut m = s.mirror;
                         if check(ui, &mut m, "").changed() {
                             spline_change = Some((None, Some(m)));
@@ -506,27 +506,27 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                     });
                     let mut skew = (s.skew_start, s.skew_end);
                     let mut mode = s.terrain_align.map(|v| v as u8).unwrap_or(s.terrain_align_flag as u8);
-                    prop_row(ui, tr("Skew", "Скос"), |ui| {
+                    prop_row(ui, tr("Skew"), |ui| {
                         ui.horizontal(|ui| {
                             // (no range: Omsi.exe's own field takes any slant, and a map holds
                             // what it holds - a clamp here rewrote the values of a real map's
                             // white lines, which reach 70, as soon as the panel showed them)
-                            let a = ui.add(egui::DragValue::new(&mut skew.0).speed(0.01).max_decimals(3)).on_hover_text(tr("The start cut on a slant: 1 is 45° (two fences meeting at a corner: 1 and -1)", "Скошенный срез в начале: 1: это 45° (два забора в углу: 1 и -1)"));
-                            let b = ui.add(egui::DragValue::new(&mut skew.1).speed(0.01).max_decimals(3)).on_hover_text(tr("The end cut on a slant", "Скошенный срез в конце"));
+                            let a = ui.add(egui::DragValue::new(&mut skew.0).speed(0.01).max_decimals(3)).on_hover_text(tr("The start cut on a slant: 1 is 45° (two fences meeting at a corner: 1 and -1)"));
+                            let b = ui.add(egui::DragValue::new(&mut skew.1).speed(0.01).max_decimals(3)).on_hover_text(tr("The end cut on a slant"));
                             if a.changed() || b.changed() {
                                 spline_extra = Some((skew.0, skew.1, mode));
                             }
                         });
                     });
-                    prop_row(ui, tr("Texture offset", "Сдвиг текстуры"), |ui| {
+                    prop_row(ui, tr("Texture offset"), |ui| {
                         let mut t = s.tex_offset;
                         let r = ui.add(egui::DragValue::new(&mut t).speed(0.05).max_decimals(3).suffix(" m"));
-                        if r.on_hover_text(tr("Where along its textures the spline starts: the markings, sleepers or kerb stones slide along it (OMSI counts it on along a linked road)", "С какого места текстур начинается сплайн: разметка, шпалы или бордюрные камни сдвигаются вдоль него (OMSI ведёт его дальше по связанной дороге)")).changed() && t != s.tex_offset {
+                        if r.on_hover_text(tr("Where along its textures the spline starts: the markings, sleepers or kerb stones slide along it (OMSI counts it on along a linked road)")).changed() && t != s.tex_offset {
                             tex_offset = Some(t);
                         }
                     });
-                    prop_row(ui, tr("Ground", "Земля"), |ui| {
-                        let names = [tr("as it is", "как есть"), tr("cut away under it", "вырезать под ним"), tr("cut, held at the end", "вырезать, до конца"), tr("cut, held at the start", "вырезать, от начала"), tr("cut, held at both ends", "вырезать, оба конца")];
+                    prop_row(ui, tr("Ground"), |ui| {
+                        let names = [tr("as it is"), tr("cut away under it"), tr("cut, held at the end"), tr("cut, held at the start"), tr("cut, held at both ends")];
                         let before = mode;
                         egui::ComboBox::from_id_salt("terrain align").selected_text(names[(mode as usize).min(4)]).width(170.0).show_ui(ui, |ui| {
                             for (i, n) in names.iter().enumerate() {
@@ -534,40 +534,40 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                             }
                         })
                         .response
-                        .on_hover_text(tr("A hole in the ground under it, as for a tunnel, an underpass or a pit (OMSI's terrain align)", "Дыра в земле под ним, как для тоннеля, подземного перехода или ямы (terrain align в OMSI)"));
+                        .on_hover_text(tr("A hole in the ground under it, as for a tunnel, an underpass or a pit (OMSI's terrain align)"));
                         if mode != before {
                             spline_extra = Some((skew.0, skew.1, mode));
                         }
                     });
                 });
                 ui.add_space(2.0);
-                if wide(ui, egui::Button::new(icons::labelled(Icon::Snap, &format!("{}{}", tr("Snap vertex", "Привязать вершину"), crate::controls::key_hint(crate::controls::Cmd::SnapVertex)))).selected(v_armed))
-                    .on_hover_text(tr("Snap a vertex of this spline to another vertex", "Привязать вершину этого сплайна к другой вершине"))
+                if wide(ui, egui::Button::new(icons::labelled(Icon::Snap, &format!("{}{}", tr("Snap vertex"), crate::controls::key_hint(crate::controls::Cmd::SnapVertex)))).selected(v_armed))
+                    .on_hover_text(tr("Snap a vertex of this spline to another vertex"))
                     .clicked()
                 {
                     toggle_vertex_snap = true;
                 }
-                if wide(ui, egui::Button::new(icons::labelled(Icon::Line, &format!("{}{}", tr("Snap edge", "Привязать ребро"), crate::controls::key_hint(crate::controls::Cmd::SnapEdge)))).selected(e_armed))
-                    .on_hover_text(tr("Snap an edge of this spline to another edge or road", "Привязать ребро этого сплайна к другому ребру или дороге"))
+                if wide(ui, egui::Button::new(icons::labelled(Icon::Line, &format!("{}{}", tr("Snap edge"), crate::controls::key_hint(crate::controls::Cmd::SnapEdge)))).selected(e_armed))
+                    .on_hover_text(tr("Snap an edge of this spline to another edge or road"))
                     .clicked()
                 {
                     toggle_edge_snap = true;
                 }
                 ui.horizontal_wrapped(|ui| {
-                    if ui.small_button(icons::labelled(Icon::Ground, tr("Lay on the ground", "Положить на землю"))).on_hover_text(crate::ui_edit::lay_help()).clicked() {
+                    if ui.small_button(icons::labelled(Icon::Ground, tr("Lay on the ground"))).on_hover_text(crate::ui_edit::lay_help()).clicked() {
                         lay = true;
                     }
-                    if ui.small_button(icons::labelled(Icon::Reverse, tr("Reverse direction", "Развернуть направление"))).on_hover_text(crate::ui_edit::reverse_help()).clicked() {
+                    if ui.small_button(icons::labelled(Icon::Reverse, tr("Reverse direction"))).on_hover_text(crate::ui_edit::reverse_help()).clicked() {
                         reverse = true;
                     }
-                    if (s.prev_id != 0 || s.next_id != 0) && ui.small_button(icons::labelled(Icon::SelectAll, tr("Select the whole road", "Выбрать всю дорогу"))).on_hover_text(tr("Every piece linked on from this one (or double-click the road)", "Все куски, связанные с этим (или двойной клик по дороге)")).clicked() {
+                    if (s.prev_id != 0 || s.next_id != 0) && ui.small_button(icons::labelled(Icon::SelectAll, tr("Select the whole road"))).on_hover_text(tr("Every piece linked on from this one (or double-click the road)")).clicked() {
                         whole_road = true;
                     }
-                    let b = egui::Button::new(icons::labelled(Icon::Cut, tr("Cut", "Разрезать"))).small().selected(ed.cutting);
+                    let b = egui::Button::new(icons::labelled(Icon::Cut, trc("cut a road in two", "Cut"))).small().selected(ed.cutting);
                     if ui.add(b).on_hover_text(crate::ui_edit::knife_help()).clicked() {
                         knife = true;
                     }
-                    if s.next_id != 0 && ui.small_button(icons::labelled(Icon::Link, tr("Join with the next piece", "Соединить со следующим куском"))).on_hover_text(tr("One piece again with the one after it, where the two make one curve", "Снова один кусок со следующим, если вместе они образуют одну кривую")).clicked() {
+                    if s.next_id != 0 && ui.small_button(icons::labelled(Icon::Link, tr("Join with the next piece"))).on_hover_text(tr("One piece again with the one after it, where the two make one curve")).clicked() {
                         join_next = true;
                     }
                 });
@@ -575,15 +575,15 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                 ends = crate::ui_edit::spline_ends(ui, doc, k, id, shown);
                 ui.add_space(4.0);
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(RichText::new(tr("Road type", "Тип дороги")).color(pal().text_dim));
+                    ui.label(RichText::new(tr("Road type")).color(pal().text_dim));
                     let made = st.pbr_made.as_ref().filter(|(rel, _)| rel.eq_ignore_ascii_case(&s.file)).map(|(_, m)| *m).unwrap_or(false);
-                    let r = ui.small_button(icons::labelled(Icon::Texture, if made { tr("Configure PBR", "Настроить PBR") } else { tr("Create PBR", "Создать PBR") }));
-                    help(st, &r, tr("Normal, roughness, metal and shadow maps made from the road type's textures", "Карты нормалей, шероховатости, металла и теней из текстур типа дороги"));
+                    let r = ui.small_button(icons::labelled(Icon::Texture, if made { tr("Configure PBR") } else { tr("Create PBR") }));
+                    help(st, &r, tr("Normal, roughness, metal and shadow maps made from the road type's textures"));
                     if r.clicked() {
                         actions.push(Action::PbrForSpline(s.file.clone()));
                     }
-                    let r = ui.small_button(icons::labelled(Icon::Profile, tr("Spline editor", "Редактор сплайнов")));
-                    help(st, &r, tr("Edit this spline's .sli: its cross-section in 2D and 3D, faces, textures and their mapping, lanes and height profiles", "Править .sli этого сплайна: сечение в 2D и 3D, грани, текстуры и их развёртку, полосы и профили высот"));
+                    let r = ui.small_button(icons::labelled(Icon::Profile, tr("Spline editor")));
+                    help(st, &r, tr("Edit this spline's .sli: its cross-section in 2D and 3D, faces, textures and their mapping, lanes and height profiles"));
                     if r.clicked() {
                         actions.push(Action::SplineEditor(Some(s.file.clone())));
                     }
@@ -592,7 +592,7 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                     if !rt.eq_ignore_ascii_case(&s.file) {
                         let n = lib.find(rt).map(|a| a.name.clone()).unwrap_or_else(|| rt.clone());
                         ui.add_space(4.0);
-                        if ui.button(icons::labelled(Icon::Swap, &format!("{} «{}»", tr("Replace with", "Заменить на"), n))).clicked() {
+                        if ui.button(icons::labelled(Icon::Swap, &format!("{} «{}»", tr("Replace with"), n))).clicked() {
                             spline_change = Some((Some(rt.clone()), None));
                         }
                     }
@@ -610,7 +610,7 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
             if !ot.eq_ignore_ascii_case(&now) {
                 let n = lib.find(&ot).map(|a| a.name.clone()).unwrap_or_else(|| ot.clone());
                 ui.add_space(4.0);
-                if ui.button(icons::labelled(Icon::Swap, &format!("{} «{}»", tr("Replace with", "Заменить на"), n))).on_hover_text(tr("The object chosen in the Objects tool's catalogue takes this one's place", "Объект, выбранный в каталоге инструмента «Объекты», встаёт на место этого")).clicked() {
+                if ui.button(icons::labelled(Icon::Swap, &format!("{} «{}»", tr("Replace with"), n))).on_hover_text(tr("The object chosen in the Objects tool's catalogue takes this one's place")).clicked() {
                     replace_obj = Some(ot);
                 }
             }
@@ -618,20 +618,20 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
         ui.add_space(8.0);
         ui.separator();
         ui.horizontal_wrapped(|ui| {
-            if ui.button(icons::labelled(Icon::Focus, tr("Go to", "Перейти"))).clicked() {
+            if ui.button(icons::labelled(Icon::Focus, tr("Go to"))).clicked() {
                 actions.push(Action::FocusSelection);
             }
             let is_tree = match sel {
                 Sel::Object(k, id) => ed.doc.as_ref().and_then(|d| crate::selection::any_object(d, k, id)).and_then(|o| lib.find(&o.file)).map(|a| a.category == crate::library::Category::Trees).unwrap_or(false),
                 _ => false,
             };
-            if matches!(sel, Sel::Object(..)) && !is_tree && ui.button(icons::labelled(Icon::Flatten, tr("Level ground", "Выровнять землю"))).on_hover_text(tr("The ground under it made level with its foot, blending in 3 m round it (a house on a slope)", "Земля под ним: ровно на уровне основания, с плавным переходом 3 м вокруг (дом на склоне)")).clicked() {
+            if matches!(sel, Sel::Object(..)) && !is_tree && ui.button(icons::labelled(Icon::Flatten, tr("Level ground"))).on_hover_text(tr("The ground under it made level with its foot, blending in 3 m round it (a house on a slope)")).clicked() {
                 ed.level_request = true;
             }
-            if ui.button(icons::labelled(Icon::SelectAll, tr("All like it", "Все такие"))).on_hover_text(tr("Select every one of this type on the map", "Выбрать все такие на карте")).clicked() {
+            if ui.button(icons::labelled(Icon::SelectAll, tr("All like it"))).on_hover_text(tr("Select every one of this type on the map")).clicked() {
                 alike = true;
             }
-            if ui.button(icons::labelled(Icon::Delete, tr("Delete", "Удалить"))).clicked() {
+            if ui.button(icons::labelled(Icon::Delete, tr("Delete"))).clicked() {
                 delete = true;
             }
         });
@@ -681,7 +681,7 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
     let parent_lights = st.parent_lights.clone();
     if alike {
         let n = ed.select_alike(sel);
-        ed.toast(format!("{} {n}", tr("Selected:", "Выбрано:")));
+        ed.toast(format!("{} {n}", tr("Selected:")));
         return;
     }
     if delete {
@@ -716,7 +716,7 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                 return;
             }
             if align_road && ed.align_to_roads() == 0 {
-                ed.toast(tr("No road within 60 m", "В пределах 60 м нет дороги"));
+                ed.toast(tr("No road within 60 m"));
             }
             if let Some((x, y)) = new_pos {
                 let o = crate::doc::tile_origin(k);
@@ -728,13 +728,13 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                 Some((false, f)) => ed.scale_preview = vec![(Sel::Object(k, id), f)],
                 Some((true, f)) => {
                     ed.scale_preview.clear();
-                    ed.history.begin(tr("Scale", "Масштаб"));
+                    ed.history.begin(tr("Scale"));
                     ed.scale_requests.push((Sel::Object(k, id), f));
                 }
                 None => {}
             }
             if new_rot.is_some() || new_lift.is_some() || changed_labels.is_some() || new_name.is_some() {
-                ed.begin_panel_step(tr("Edit object", "Изменение объекта"));
+                ed.begin_panel_step(tr("Edit object"));
                 let Some(doc) = ed.doc.as_mut() else { return };
                 ed.history.touch_tile(doc, k);
                 ed.history.touch_global(doc);
@@ -918,7 +918,7 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
             crate::ui_profile::profile_section(ui, ed, actions);
             let Some(doc) = ed.doc.as_mut() else { return };
             if let Some((file, mirror)) = spline_change {
-                ed.history.begin(tr("Edit road", "Изменение дороги"));
+                ed.history.begin(tr("Edit road"));
                 ed.history.touch_tile(doc, k);
                 if let Some(s) = doc.tiles.get_mut(&k).and_then(|t| t.tile.splines.iter_mut().find(|s| s.id == id)) {
                     if let Some(f) = file {
@@ -958,21 +958,21 @@ pub(super) fn map_stats(doc: &crate::doc::Document, lib: &Library) -> [f64; 5] {
 }
 
 pub(super) fn map_properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, lib: &Library, actions: &mut Vec<Action>) {
-    section(ui, Icon::Map, tr("Map", "Карта"));
+    section(ui, Icon::Map, tr("Map"));
     let Some(doc) = ed.doc.as_mut() else { return };
     let before = (doc.global.friendly_name.clone(), doc.global.description.clone(), doc.global.left_hand_traffic);
     Frame::new().inner_margin(Margin::same(8)).show(ui, |ui| {
         egui::Grid::new("map").num_columns(2).spacing(Vec2::new(8.0, 6.0)).show(ui, |ui| {
-            prop_row(ui, tr("Name", "Название"), |ui| {
+            prop_row(ui, tr("Name"), |ui| {
                 ui.add(egui::TextEdit::singleline(&mut doc.global.friendly_name).desired_width(f32::INFINITY));
             });
-            prop_row(ui, tr("Folder", "Папка"), |ui| {
+            prop_row(ui, tr("Folder"), |ui| {
                 ui.label(doc.dir.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default());
             });
-            prop_row(ui, tr("Traffic", "Движение"), |ui| {
-                check(ui, &mut doc.global.left_hand_traffic, tr("left-hand", "левостороннее"));
+            prop_row(ui, tr("Traffic"), |ui| {
+                check(ui, &mut doc.global.left_hand_traffic, tr("left-hand"));
             });
-            prop_row(ui, tr("Start points", "Точки старта"), |ui| {
+            prop_row(ui, tr("Start points"), |ui| {
                 ui.label(doc.global.entry_points.len().to_string());
             });
             // what the map holds (worked out again only when a tile changed)
@@ -993,28 +993,28 @@ pub(super) fn map_properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Edito
                     v
                 }
             };
-            prop_row(ui, tr("Area", "Площадь"), |ui| {
-                ui.label(format!("{:.2} km² · {} {}", v[0], doc.tiles.len(), tr("tiles", "тайлов")));
+            prop_row(ui, tr("Area"), |ui| {
+                ui.label(format!("{:.2} km² · {} {}", v[0], doc.tiles.len(), tr("tiles")));
             });
-            prop_row(ui, tr("Roads", "Дороги"), |ui| {
+            prop_row(ui, tr("Roads"), |ui| {
                 ui.label(format!("{:.1} km", v[1]));
             });
             if v[2] > 0.0 {
-                prop_row(ui, tr("Tracks", "Пути"), |ui| {
+                prop_row(ui, trc("railway routes of the timetable", "Tracks"), |ui| {
                     ui.label(format!("{:.1} km", v[2]));
                 });
             }
-            prop_row(ui, tr("Objects", "Объекты"), |ui| {
-                ui.label(format!("{} · {} {}", v[3] as u64, v[4] as u64, tr("stops", "остановок")));
+            prop_row(ui, tr("Objects"), |ui| {
+                ui.label(format!("{} · {} {}", v[3] as u64, v[4] as u64, tr("stops")));
             });
         });
         // (the map's other settings, found here where its name and size are, not only in the Map menu)
         ui.add_space(2.0);
         ui.horizontal_wrapped(|ui| {
-            if ui.small_button(icons::labelled(Icon::Tune, tr("Map settings…", "Настройки карты…"))).clicked() {
+            if ui.small_button(icons::labelled(Icon::Tune, tr("Map settings…"))).clicked() {
                 actions.push(Action::MapSettings);
             }
-            if ui.small_button(icons::labelled(Icon::Calendar, tr("Calendar and place…", "Календарь и место…"))).clicked() {
+            if ui.small_button(icons::labelled(Icon::Calendar, tr("Calendar and place…"))).clicked() {
                 actions.push(Action::Calendar);
             }
         });
@@ -1022,10 +1022,10 @@ pub(super) fn map_properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Edito
         crate::descriptions::editor(ui, doc, &mut ed.history);
         if doc.global.entry_points.is_empty() {
             ui.add_space(6.0);
-            ui.label(RichText::new(tr("No start point yet: place one (Game logic > Start points) so the bus has somewhere to appear in openOMSI.", "Нет точки старта: поставьте её (Служебное > Точки старта), чтобы автобусу было где появиться в openOMSI.")).small().color(pal().warn));
+            ui.label(RichText::new(tr("No start point yet: place one (Game logic > Start points) so the bus has somewhere to appear in openOMSI.")).small().color(pal().warn));
         }
         ui.add_space(8.0);
-        ui.label(RichText::new(tr("Picture", "Картинка")).color(pal().text_dim));
+        ui.label(RichText::new(tr("Picture")).color(pal().text_dim));
         let looked = st.map_picture_looked.map(|t| t.elapsed().as_secs_f32() < 1.0).unwrap_or(false);
         if !looked || st.map_picture.is_none() {
             st.map_picture_looked = Some(std::time::Instant::now());
@@ -1047,21 +1047,21 @@ pub(super) fn map_properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Edito
                 ui.add(egui::Image::new((t.id(), Vec2::new(w, w * 280.0 / 370.0))));
             }
             None => {
-                ui.label(RichText::new(tr("None yet: openOMSI shows it where maps are chosen.", "Пока нет: openOMSI показывает её при выборе карты.")).small().color(pal().text_dim));
+                ui.label(RichText::new(tr("None yet: openOMSI shows it where maps are chosen.")).small().color(pal().text_dim));
             }
         }
-        let r = ui.button(icons::labelled(Icon::Import, tr("Import your thumbnail", "Импортировать свою картинку")));
-        help(st, &r, tr("Choose a picture: it is cut to 370 × 280 and becomes the map's picture (picture.jpg).", "Выберите картинку: она будет обрезана до 370 × 280 и станет картинкой карты (picture.jpg)."));
+        let r = ui.button(icons::labelled(Icon::Import, tr("Import your thumbnail")));
+        help(st, &r, tr("Choose a picture: it is cut to 370 × 280 and becomes the map's picture (picture.jpg)."));
         if r.clicked() {
             actions.push(Action::ImportMapPicture);
         }
-        let r = ui.button(icons::labelled(Icon::Bookmark, tr("Open the map with this view", "Открывать карту с этого вида")));
-        help(st, &r, tr("The camera as it is now is where the map opens (here and in OMSI 2's editor).", "Карта будет открываться с камерой, как сейчас (здесь и в редакторе OMSI 2)."));
+        let r = ui.button(icons::labelled(Icon::Bookmark, tr("Open the map with this view")));
+        help(st, &r, tr("The camera as it is now is where the map opens (here and in OMSI 2's editor)."));
         if r.clicked() {
             actions.push(Action::SetMapCamera);
         }
         ui.add_space(6.0);
-        ui.label(RichText::new(format!("{}:\n{}", tr("Saved to", "Сохраняется в"), doc.dir.display())).small().color(pal().text_dim));
+        ui.label(RichText::new(format!("{}:\n{}", tr("Saved to"), doc.dir.display())).small().color(pal().text_dim));
     });
     let after = (doc.global.friendly_name.clone(), doc.global.description.clone(), doc.global.left_hand_traffic);
     if before != after {
@@ -1070,7 +1070,7 @@ pub(super) fn map_properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Edito
         // this back too)
         let mut g = doc.global.clone();
         (g.friendly_name, g.description, g.left_hand_traffic) = before;
-        ed.history.push_snapshot(tr("Edit map", "Правка карты"), crate::history::Snapshot { global: Some((g, doc.order.clone())), ..Default::default() });
+        ed.history.push_snapshot(tr("Edit map"), crate::history::Snapshot { global: Some((g, doc.order.clone())), ..Default::default() });
     }
 }
 
@@ -1081,11 +1081,11 @@ fn wide(ui: &mut egui::Ui, b: egui::Button) -> egui::Response {
 
 /// The two snapping buttons of a selected object; which of them was clicked.
 fn snap_buttons(ui: &mut egui::Ui, vertex_on: bool, edge_on: bool) -> (bool, bool) {
-    let v = wide(ui, egui::Button::new(icons::labelled(Icon::Snap, &format!("{}{}", tr("Snap vertex", "Привязать вершину"), crate::controls::key_hint(crate::controls::Cmd::SnapVertex)))).selected(vertex_on))
-        .on_hover_text(tr("Snap a vertex of this object to another vertex", "Привязать вершину объекта к другой вершине"))
+    let v = wide(ui, egui::Button::new(icons::labelled(Icon::Snap, &format!("{}{}", tr("Snap vertex"), crate::controls::key_hint(crate::controls::Cmd::SnapVertex)))).selected(vertex_on))
+        .on_hover_text(tr("Snap a vertex of this object to another vertex"))
         .clicked();
-    let e = wide(ui, egui::Button::new(icons::labelled(Icon::Line, &format!("{}{}", tr("Snap edge", "Привязать ребро"), crate::controls::key_hint(crate::controls::Cmd::SnapEdge)))).selected(edge_on))
-        .on_hover_text(tr("Snap an edge of this object to another edge or road", "Привязать ребро объекта к другому ребру или дороге"))
+    let e = wide(ui, egui::Button::new(icons::labelled(Icon::Line, &format!("{}{}", tr("Snap edge"), crate::controls::key_hint(crate::controls::Cmd::SnapEdge)))).selected(edge_on))
+        .on_hover_text(tr("Snap an edge of this object to another edge or road"))
         .clicked();
     (v, e)
 }

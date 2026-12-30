@@ -1049,9 +1049,9 @@ pub(super) fn paint_crossing_path(out: &mut Vec<OverlayPoint>, cam: &crate::came
 /// An asset's default things to place when it is chosen.
 pub fn asset_hint(a: &Asset) -> &'static str {
     if a.is_entry_point {
-        tr("Start point: where the bus appears in openOMSI", "Точка старта: здесь автобус появляется в openOMSI")
+        tr("Start point: where the bus appears in openOMSI")
     } else if a.is_bus_stop {
-        tr("Bus stop: name it in the panel on the right", "Остановка: задайте имя в панели справа")
+        tr("Bus stop: name it in the panel on the right")
     } else {
         ""
     }

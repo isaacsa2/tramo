@@ -112,8 +112,8 @@ fn signals_of(doc: &Document, lib: &Library, routes: &[SignalRoute]) -> Vec<Sign
 
 /// The way a piece of a switch takes, for the list.
 fn branch(s: &SwitchPass) -> String {
-    let how = if s.turns_off { tr("turning off", "на ответвление") } else { tr("straight on", "прямо") };
-    format!("{} {} ({} {}, {how})", tr("switch", "стрелка"), s.key.id, tr("path", "путь"), s.key.path)
+    let how = if s.turns_off { tr("turning off") } else { tr("straight on") };
+    format!("{} {} ({} {}, {how})", tr("switch"), s.key.id, tr("path"), s.key.path)
 }
 
 impl Finder {
@@ -170,7 +170,7 @@ impl Finder {
             return;
         }
         let list: Vec<String> = self.route_switches.iter().map(branch).collect();
-        ui.label(RichText::new(format!("{}: {}", tr("Switches", "Стрелки"), list.join(", "))).small().color(ORANGE));
+        ui.label(RichText::new(format!("{}: {}", tr("Switches"), list.join(", "))).small().color(ORANGE));
     }
 
     /// The planning window; "Create route" adds the route to `routes` (the Signal routes
@@ -193,32 +193,32 @@ impl Finder {
         }
         let mut open = self.open;
         let mut create = false;
-        egui::Window::new(icons::labelled(Icon::Route, tr("New signal route", "Новый маршрут сигнала"))).id(egui::Id::new("new signal route")).open(&mut open).default_pos([360.0, 140.0]).default_size([420.0, 480.0]).resizable(true).show(ctx, |ui| {
+        egui::Window::new(icons::labelled(Icon::Route, tr("New signal route"))).id(egui::Id::new("new signal route")).open(&mut open).default_pos([360.0, 140.0]).default_size([420.0, 480.0]).resizable(true).show(ctx, |ui| {
             let name = |id: i64| crate::ui_signals::name_of(ed, lib, id);
             let picking = |ui: &mut egui::Ui, me: &mut Option<Pick>, what: Pick| {
                 let on = *me == Some(what);
-                let r = ui.add(egui::Button::new(Icon::Dropper.text(15.0)).selected(on)).on_hover_text(tr("Pick it in the view", "Выбрать в окне вида"));
+                let r = ui.add(egui::Button::new(Icon::Dropper.text(15.0)).selected(on)).on_hover_text(tr("Pick it in the view"));
                 if r.clicked() {
                     *me = if on { None } else { Some(what) };
                 }
             };
             egui::Grid::new("new route").num_columns(2).spacing(Vec2::new(8.0, 6.0)).show(ui, |ui| {
-                prop_row(ui, tr("Signal", "Сигнал"), |ui| {
-                    ui.label(self.signal.map(|s| name(s.id)).unwrap_or_else(|| tr("none", "нет").to_string()));
+                prop_row(ui, tr("Signal"), |ui| {
+                    ui.label(self.signal.map(|s| name(s.id)).unwrap_or_else(|| tr("none").to_string()));
                     picking(ui, &mut self.pick, Pick::Signal);
                 });
-                prop_row(ui, tr("Ends at", "Заканчивается"), |ui| {
+                prop_row(ui, tr("Ends at"), |ui| {
                     ui.vertical(|ui| {
                         let before = self.aim;
-                        ui.radio_value(&mut self.aim, Some(Aim::Next), tr("the next signal", "у следующего сигнала"));
+                        ui.radio_value(&mut self.aim, Some(Aim::Next), tr("the next signal"));
                         ui.horizontal(|ui| {
-                            ui.radio_value(&mut self.aim, Some(Aim::Signal), tr("the signal", "у сигнала"));
+                            ui.radio_value(&mut self.aim, Some(Aim::Signal), tr("the signal"));
                             ui.label(self.target_signal.map(|s| name(s.id)).unwrap_or_default());
                             picking(ui, &mut self.pick, Pick::TargetSignal);
                         });
                         ui.horizontal(|ui| {
-                            ui.radio_value(&mut self.aim, Some(Aim::Track), tr("the track piece", "на участке пути"));
-                            ui.label(self.target_track.map(|k| format!("{} · {} {}", k.id, tr("path", "путь"), k.path)).unwrap_or_default());
+                            ui.radio_value(&mut self.aim, Some(Aim::Track), tr("the track piece"));
+                            ui.label(self.target_track.map(|k| format!("{} · {} {}", k.id, tr("path"), k.path)).unwrap_or_default());
                             picking(ui, &mut self.pick, Pick::Track);
                         });
                         if self.aim != before {
@@ -226,8 +226,8 @@ impl Finder {
                         }
                     });
                 });
-                prop_row(ui, tr("Overlap", "Перекрытие"), |ui| {
-                    if ui.add(egui::DragValue::new(&mut self.overlap).range(0..=8).suffix(format!(" {}", tr("pieces", "участков")))).on_hover_text(tr("Track pieces past the target signal the route keeps clear too", "Участки за целевым сигналом, которые маршрут тоже держит свободными")).changed() {
+                prop_row(ui, tr("Overlap"), |ui| {
+                    if ui.add(egui::DragValue::new(&mut self.overlap).range(0..=8).suffix(format!(" {}", tr("pieces")))).on_hover_text(tr("Track pieces past the target signal the route keeps clear too")).changed() {
                         self.stale = true;
                     }
                 });
@@ -235,21 +235,21 @@ impl Finder {
             ui.separator();
             match &self.search {
                 Some(s) if !s.ways.is_empty() => {
-                    ui.label(RichText::new(tr("Ways over the rails (the one chosen in orange):", "Пути по рельсам (выбранный оранжевым):")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("Ways over the rails (the one chosen in orange):")).small().color(pal().text_dim));
                     let net = &self.net.as_ref().unwrap().1;
                     let mut pick_way = None;
                     egui::ScrollArea::vertical().id_salt("ways").max_height(160.0).auto_shrink([false, true]).show(ui, |ui| {
                         for (i, w) in s.ways.iter().enumerate() {
                             let sw: Vec<String> = finder::switches(net, &w.lanes).iter().map(branch).collect();
                             let end = w.end_signal.map(|id| format!(" → {}", name(id))).unwrap_or_default();
-                            let text = format!("{}. {:.0} m · {} {}{end}{}", i + 1, w.length, w.lanes.len() - w.overlap, tr("pieces", "участков"), if sw.is_empty() { String::new() } else { format!(" · {}", sw.join(", ")) });
+                            let text = format!("{}. {:.0} m · {} {}{end}{}", i + 1, w.length, w.lanes.len() - w.overlap, tr("pieces"), if sw.is_empty() { String::new() } else { format!(" · {}", sw.join(", ")) });
                             if ui.selectable_label(self.chosen == i, text).clicked() {
                                 pick_way = Some(i);
                             }
                         }
                     });
                     if s.more {
-                        ui.label(RichText::new(tr("There may be more ways: pick a track piece to end at for another one.", "Путей может быть больше: выберите участок пути, на котором закончить, для другого.")).small().color(pal().text_dim));
+                        ui.label(RichText::new(tr("There may be more ways: pick a track piece to end at for another one.")).small().color(pal().text_dim));
                     }
                     if let Some(i) = pick_way {
                         self.chosen = i;
@@ -258,31 +258,31 @@ impl Finder {
                 }
                 Some(s) => {
                     let why = match s.problem {
-                        Some(Problem::NoTrack) => tr("No rail runs beside the signal (within 6 m) in the way it faces.", "Рядом с сигналом (до 6 м) нет рельсов в ту сторону, куда он смотрит."),
-                        Some(Problem::TargetNoTrack) => tr("The target has no rail beside it.", "У цели нет рельсов рядом."),
-                        Some(Problem::TooFar) => tr("No way within 5 km.", "Нет пути в пределах 5 км."),
-                        _ => tr("No rail leads there from the signal in the way it faces.", "От сигнала в его сторону туда не ведут рельсы."),
+                        Some(Problem::NoTrack) => tr("No rail runs beside the signal (within 6 m) in the way it faces."),
+                        Some(Problem::TargetNoTrack) => tr("The target has no rail beside it."),
+                        Some(Problem::TooFar) => tr("No way within 5 km."),
+                        _ => tr("No rail leads there from the signal in the way it faces."),
                     };
                     ui.label(RichText::new(why).color(pal().warn));
                 }
                 None => {
-                    ui.label(RichText::new(tr("Pick the signal in the view.", "Выберите сигнал в окне вида.")).color(pal().text_dim));
+                    ui.label(RichText::new(tr("Pick the signal in the view.")).color(pal().text_dim));
                 }
             }
             ui.separator();
             egui::Grid::new("new route details").num_columns(2).spacing(Vec2::new(8.0, 6.0)).show(ui, |ui| {
-                for (label, what) in [(tr("Next signal", "Следующий сигнал"), Pick::Next), (tr("Distant signal", "Предсигнал"), Pick::Distant)] {
+                for (label, what) in [(tr("Next signal"), Pick::Next), (tr("Distant signal"), Pick::Distant)] {
                     prop_row(ui, label, |ui| {
                         let v = if what == Pick::Next { &mut self.next } else { &mut self.distant };
-                        ui.label(v.map(name).unwrap_or_else(|| tr("none", "нет").to_string()));
+                        ui.label(v.map(name).unwrap_or_else(|| tr("none").to_string()));
                         picking(ui, &mut self.pick, what);
                         let v = if what == Pick::Next { &mut self.next } else { &mut self.distant };
-                        if v.is_some() && icons::small(ui, Icon::Close, tr("None", "Нет")).clicked() {
+                        if v.is_some() && icons::small(ui, Icon::Close, tr("None")).clicked() {
                             *v = None;
                         }
                     });
                 }
-                prop_row(ui, tr("Speed limit", "Ограничение"), |ui| {
+                prop_row(ui, tr("Speed limit"), |ui| {
                     let mut on = self.speed.is_some();
                     if crate::theme::tick(ui, &mut on, "").changed() {
                         self.speed = on.then_some(40.0);
@@ -291,13 +291,13 @@ impl Finder {
                         ui.add(egui::DragValue::new(v).range(5.0..=300.0).suffix(" km/h"));
                     }
                 });
-                prop_row(ui, tr("Kind", "Вид"), |ui| {
-                    ui.add(egui::DragValue::new(&mut self.kind).range(0..=9)).on_hover_text(tr("OMSI's route kind (the stock maps have 0 and 1)", "Вид маршрута OMSI (на стоковых картах 0 и 1)"));
+                prop_row(ui, tr("Kind"), |ui| {
+                    ui.add(egui::DragValue::new(&mut self.kind).range(0..=9)).on_hover_text(tr("OMSI's route kind (the stock maps have 0 and 1)"));
                 });
             });
             ui.add_space(6.0);
             let can = self.signal.is_some() && self.search.as_ref().map(|s| self.chosen < s.ways.len()).unwrap_or(false);
-            if ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::Add, tr("Create route", "Создать маршрут")))).clicked() {
+            if ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::Add, tr("Create route")))).clicked() {
                 create = true;
             }
         });
@@ -376,7 +376,7 @@ impl Finder {
             ed.pick_mode = false;
             self.stale = true;
         } else {
-            ed.toast(if what == Pick::Track { tr("No track there: click on a rail", "Там нет пути: щёлкните по рельсам") } else { tr("Not a signal: click on one", "Это не сигнал: щёлкните по сигналу") });
+            ed.toast(if what == Pick::Track { tr("No track there: click on a rail") } else { tr("Not a signal: click on one") });
         }
     }
 
@@ -437,7 +437,7 @@ impl Finder {
             }
         }
         if let Some(sig) = self.signal {
-            self.marks.push((sig.at.extend(s.signal_track.map(|l| net.lanes[l].pts[0].z).unwrap_or(0.0)), tr("signal", "сигнал").to_string()));
+            self.marks.push((sig.at.extend(s.signal_track.map(|l| net.lanes[l].pts[0].z).unwrap_or(0.0)), tr("signal").to_string()));
         }
     }
 

@@ -81,73 +81,73 @@ pub fn dialog(ctx: &egui::Context, form: &mut Option<NewMapForm>, roots: Option<
         f.lists = Some(roots.map(|r| (crate::ui_mapsettings::content_files(r, "Money", "cfg"), crate::ui_mapsettings::content_files(r, "TicketPacks", "cfg"))).unwrap_or_default());
     }
     let mut close = false;
-    egui::Window::new(icons::labelled(Icon::NewFile, tr("New map", "Новая карта"))).collapsible(false).resizable(true).default_width(480.0).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
+    egui::Window::new(icons::labelled(Icon::NewFile, tr("New map"))).collapsible(false).resizable(true).default_width(480.0).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
         ui.set_min_width(380.0);
         let o = &mut f.options;
         egui::ScrollArea::vertical().max_height(ctx.content_rect().height() * 0.75).show(ui, |ui| {
             egui::Grid::new("new map").num_columns(2).spacing(Vec2::new(10.0, 8.0)).show(ui, |ui| {
-                ui.label(tr("Name:", "Название:"));
-                let r = ui.add(egui::TextEdit::singleline(&mut f.name).hint_text(tr("My town", "Мой город")).desired_width(300.0));
+                ui.label(tr("Name:"));
+                let r = ui.add(egui::TextEdit::singleline(&mut f.name).hint_text(tr("My town")).desired_width(300.0));
                 if !r.has_focus() && f.name.is_empty() {
                     r.request_focus();
                 }
                 ui.end_row();
-                ui.label(tr("Description:", "Описание:"));
-                ui.add(egui::TextEdit::multiline(&mut o.description).hint_text(tr("What the map is, for the game's map list", "Что это за карта (для списка карт в игре)")).desired_rows(2).desired_width(300.0));
+                ui.label(tr("Description:"));
+                ui.add(egui::TextEdit::multiline(&mut o.description).hint_text(tr("What the map is, for the game's map list")).desired_rows(2).desired_width(300.0));
                 ui.end_row();
-                ui.label(tr("Size:", "Размер:"));
-                egui::ComboBox::from_id_salt("size").selected_text(format!("{n} × {n} {}", tr("tiles", "тайлов"), n = f.size)).show_ui(ui, |ui| {
+                ui.label(tr("Size:"));
+                egui::ComboBox::from_id_salt("size").selected_text(format!("{n} × {n} {}", tr("tiles"), n = f.size)).show_ui(ui, |ui| {
                     for n in [1, 2, 3, 4, 5, 7, 9] {
                         ui.selectable_value(&mut f.size, n, format!("{n} × {n} ({} × {} m)", n * 300, n * 300));
                     }
                 });
                 ui.end_row();
-                ui.label(tr("Ground height:", "Высота земли:"));
-                ui.add(egui::DragValue::new(&mut o.height).range(-100.0..=3000.0).speed(1.0).suffix(tr(" m above sea level", " м над уровнем моря")));
+                ui.label(tr("Ground height:"));
+                ui.add(egui::DragValue::new(&mut o.height).range(-100.0..=3000.0).speed(1.0).suffix(tr(" m above sea level")));
                 ui.end_row();
-                ui.label(tr("Traffic:", "Движение:"));
+                ui.label(tr("Traffic:"));
                 ui.horizontal(|ui| {
-                    ui.selectable_value(&mut o.left_hand, false, tr("keeps right", "правостороннее"));
-                    ui.selectable_value(&mut o.left_hand, true, tr("keeps left", "левостороннее"));
+                    ui.selectable_value(&mut o.left_hand, false, tr("keeps right"));
+                    ui.selectable_value(&mut o.left_hand, true, tr("keeps left"));
                 });
                 ui.end_row();
-                ui.label(tr("Busy:", "Загруженность:"));
+                ui.label(tr("Busy:"));
                 ui.horizontal(|ui| {
-                    ui.add(egui::Slider::new(&mut o.traffic, 0.0..=2.0).text(tr("cars", "машины")));
+                    ui.add(egui::Slider::new(&mut o.traffic, 0.0..=2.0).text(tr("cars")));
                 });
                 ui.end_row();
                 ui.label("");
-                ui.add(egui::Slider::new(&mut o.passengers, 0.0..=2.0).text(tr("passengers", "пассажиры")));
+                ui.add(egui::Slider::new(&mut o.passengers, 0.0..=2.0).text(tr("passengers")));
                 ui.end_row();
-                ui.label(tr("Years:", "Годы:"));
+                ui.label(tr("Years:"));
                 ui.horizontal(|ui| {
                     ui.add(egui::DragValue::new(&mut o.years.0).range(1900..=2100));
                     ui.label("–");
                     ui.add(egui::DragValue::new(&mut o.years.1).range(1900..=2100));
-                    ui.label(RichText::new(tr("year offset", "сдвиг года")).color(pal().text_dim));
-                    ui.add(egui::DragValue::new(&mut o.year_offset).range(-200..=200)).on_hover_text(tr("Added to today's year when the game starts at the real date", "Прибавляется к текущему году, когда игра начинается в реальную дату"));
+                    ui.label(RichText::new(tr("year offset")).color(pal().text_dim));
+                    ui.add(egui::DragValue::new(&mut o.year_offset).range(-200..=200)).on_hover_text(tr("Added to today's year when the game starts at the real date"));
                 });
                 ui.end_row();
                 let (money, tickets) = f.lists.clone().unwrap_or_default();
-                ui.label(tr("Money:", "Валюта:"));
+                ui.label(tr("Money:"));
                 choose(ui, "money", &mut o.money, &money);
                 ui.end_row();
-                ui.label(tr("Tickets:", "Билеты:"));
+                ui.label(tr("Tickets:"));
                 choose(ui, "tickets", &mut o.tickets, &tickets);
                 ui.end_row();
-                ui.label(tr("Seasons:", "Времена года:"));
+                ui.label(tr("Seasons:"));
                 ui.horizontal(|ui| {
-                    ui.selectable_value(&mut o.seasons, Seasons::Four, tr("four, snowy winter", "четыре, зима со снегом"));
-                    ui.selectable_value(&mut o.seasons, Seasons::Mild, tr("mild winter", "мягкая зима"));
-                    ui.selectable_value(&mut o.seasons, Seasons::Summer, tr("summer only", "только лето"));
+                    ui.selectable_value(&mut o.seasons, Seasons::Four, tr("four, snowy winter"));
+                    ui.selectable_value(&mut o.seasons, Seasons::Mild, tr("mild winter"));
+                    ui.selectable_value(&mut o.seasons, Seasons::Summer, tr("summer only"));
                 });
                 ui.end_row();
-                ui.label(tr("Rail:", "Рельсы:"));
-                crate::theme::tick(ui, &mut o.real_rail, tr("trams and trains follow their tracks' switches", "трамваи и поезда идут по стрелкам"));
+                ui.label(tr("Rail:"));
+                crate::theme::tick(ui, &mut o.real_rail, tr("trams and trains follow their tracks' switches"));
                 ui.end_row();
             });
             ui.add_space(6.0);
-            ui.label(tr("Ground texture (all tiles):", "Текстура земли (все тайлы):"));
+            ui.label(tr("Ground texture (all tiles):"));
             let mut list: Vec<&String> = textures.iter().filter(|t| is_ground(t)).collect();
             if list.is_empty() {
                 list = textures.iter().collect();
@@ -175,7 +175,7 @@ pub fn dialog(ctx: &egui::Context, form: &mut Option<NewMapForm>, roots: Option<
                         if on || resp.hovered() {
                             ui.painter().rect_stroke(img, 2.0, Stroke::new(2.0, if on { pal().accent } else { pal().widget_stroke_hover }), egui::StrokeKind::Outside);
                         }
-                        let name = rel.map(|r| r.rsplit('\\').next().unwrap_or(r).to_string()).unwrap_or_else(|| tr("template", "шаблон").to_string());
+                        let name = rel.map(|r| r.rsplit('\\').next().unwrap_or(r).to_string()).unwrap_or_else(|| tr("template").to_string());
                         ui.painter().text(egui::pos2(rect.center().x, rect.max.y - 7.0), egui::Align2::CENTER_CENTER, name.chars().take(12).collect::<String>(), egui::FontId::proportional(10.0), pal().text);
                         if resp.clicked() {
                             o.ground = rel.cloned();
@@ -187,15 +187,15 @@ pub fn dialog(ctx: &egui::Context, form: &mut Option<NewMapForm>, roots: Option<
                     }
                 });
             });
-            ui.label(RichText::new(tr("More ground layers are painted later (Paint tool); the map's settings can all be changed in Map > Map settings.", "Другие слои земли рисуются позже (инструмент «Покраска»); все настройки карты меняются в «Карта > Настройки карты».")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("More ground layers are painted later (Paint tool); the map's settings can all be changed in Map > Map settings.")).small().color(pal().text_dim));
         });
         ui.separator();
         crate::ui::button_row(ui, |ui| {
-            if ui.button(tr("Cancel", "Отмена")).clicked() {
+            if ui.button(tr("Cancel")).clicked() {
                 close = true;
             }
             let ok = !f.name.trim().is_empty();
-            if ui.add_enabled(ok, egui::Button::new(icons::labelled(Icon::NewFile, tr("Create", "Создать")))).clicked() || (ok && ui.input(|i| i.key_pressed(egui::Key::Enter) && !i.modifiers.shift)) {
+            if ui.add_enabled(ok, egui::Button::new(icons::labelled(Icon::NewFile, tr("Create")))).clicked() || (ok && ui.input(|i| i.key_pressed(egui::Key::Enter) && !i.modifiers.shift)) {
                 let friendly = f.name.trim().to_string();
                 // (OMSI 2 opens no map whose folder has a letter outside ASCII)
                 let folder = friendly.split(' ').map(crate::omsi_name::ascii_stem).filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" ");
@@ -211,9 +211,9 @@ pub fn dialog(ctx: &egui::Context, form: &mut Option<NewMapForm>, roots: Option<
 }
 
 fn choose(ui: &mut egui::Ui, id: &str, value: &mut String, list: &[String]) {
-    let shown = if value.is_empty() { tr("as the template", "как в шаблоне").to_string() } else { value.rsplit('\\').nth(1).unwrap_or(value).to_string() };
+    let shown = if value.is_empty() { tr("as the template").to_string() } else { value.rsplit('\\').nth(1).unwrap_or(value).to_string() };
     egui::ComboBox::from_id_salt(id).selected_text(shown).width(240.0).show_ui(ui, |ui| {
-        ui.selectable_value(value, String::new(), tr("as the template", "как в шаблоне"));
+        ui.selectable_value(value, String::new(), tr("as the template"));
         for v in list {
             let name = v.rsplit('\\').nth(1).unwrap_or(v);
             ui.selectable_value(value, v.clone(), name);

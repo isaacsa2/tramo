@@ -50,22 +50,22 @@ impl Cat {
 
     pub(crate) fn label(self) -> &'static str {
         match self {
-            Cat::File => tr("File", "Файл"),
-            Cat::Edit => tr("Edit", "Правка"),
-            Cat::Tools => tr("Tools", "Инструменты"),
-            Cat::Map => tr("Map", "Карта"),
-            Cat::View => tr("View", "Вид"),
-            Cat::Help => tr("Help", "Справка"),
-            Cat::Language => tr("Language", "Язык"),
-            Cat::Panels => tr("In the panels", "В панелях"),
-            Cat::Keys => tr("Keyboard commands", "Команды клавиш"),
+            Cat::File => tr("File"),
+            Cat::Edit => tr("Edit"),
+            Cat::Tools => tr("Tools"),
+            Cat::Map => tr("Map"),
+            Cat::View => tr("View"),
+            Cat::Help => tr("Help"),
+            Cat::Language => tr("Language"),
+            Cat::Panels => tr("In the panels"),
+            Cat::Keys => tr("Keyboard commands"),
         }
     }
 }
 
 macro_rules! cmd {
-    ($icon:expr_2021, $en:literal, $ru:literal, $words:literal, $key:literal, $run:expr_2021) => {
-        Command { id: $en, icon: $icon, name: tr($en, $ru), words: concat!($en, " ", $ru, " ", $words), key: $key.to_string(), cat: Cat::File, run: $run, key_cmd: None }
+    ($icon:expr_2021, $en:literal, $words:literal, $key:literal, $run:expr_2021) => {
+        Command { id: $en, icon: $icon, name: tr($en), words: concat!($en, " ", $words), key: $key.to_string(), cat: Cat::File, run: $run, key_cmd: None }
     };
 }
 
@@ -162,163 +162,163 @@ fn listed() -> Vec<Command> {
 fn menus() -> Vec<Command> {
     vec![
         // File
-        cmd!(Icon::NewFile, "New map…", "Новая карта…", "create make start", "", |st, _, _| st.new_map = Some(Default::default())),
-        cmd!(Icon::Open, "Open map…", "Открыть карту…", "load", "", |_, _, a| a.push(Action::OpenDialog)),
-        cmd!(Icon::Save, "Save", "Сохранить", "write", "Ctrl+S", |_, _, a| a.push(Action::Save)),
-        cmd!(Icon::Share, "Export map for sharing…", "Экспорт карты для обмена…", "zip share publish upload экспорт поделиться", "", |_, _, a| a.push(Action::Export)),
-        cmd!(Icon::UploadFile, "Export a plan of the map…", "Экспорт плана карты…", "svg picture print network scheme картинка печать схема", "", |_, _, a| a.push(Action::ExportPlan)),
-        cmd!(Icon::Import, "Import assets…", "Импорт ассетов…", "model obj fbx gltf glb stl ply svg picture blender mod zip модель мод картинка", "", |_, _, a| a.push(Action::Import)),
-        cmd!(Icon::Backup, "Earlier versions…", "Прошлые версии…", "backup restore бэкап восстановить", "", |st, _, _| st.versions_open = true),
-        cmd!(Icon::History, "History and branches…", "История и ветки…", "version branch merge diff proposal git версия ветка слияние сравнить предложение", "", |st, _, _| st.vcs.open = true),
-        cmd!(Icon::People, "Multiplayer…", "Совместная правка…", "collaborate together network host join вместе сеть", "", |_, _, a| a.push(Action::Multiplayer)),
-        cmd!(Icon::Settings, "Settings…", "Настройки…", "preferences options параметры", "Ctrl+,", |st, _, _| st.help_open = true),
-        cmd!(Icon::Refresh, "Reload from disk", "Загрузить с диска", "revert reread открыть заново перечитать", "", |_, _, a| a.push(Action::ReloadFromDisk)),
-        cmd!(Icon::Close, "Close map", "Закрыть карту", "", "", |_, _, a| a.push(Action::Close)),
-        cmd!(Icon::Logout, "Quit", "Выход", "exit close выйти закрыть", "", |_, _, a| a.push(Action::Quit)),
+        cmd!(Icon::NewFile, "New map…", "create make start", "", |st, _, _| st.new_map = Some(Default::default())),
+        cmd!(Icon::Open, "Open map…", "load", "", |_, _, a| a.push(Action::OpenDialog)),
+        cmd!(Icon::Save, "Save", "write", "Ctrl+S", |_, _, a| a.push(Action::Save)),
+        cmd!(Icon::Share, "Export map for sharing…", "zip share publish upload экспорт поделиться", "", |_, _, a| a.push(Action::Export)),
+        cmd!(Icon::UploadFile, "Export a plan of the map…", "svg picture print network scheme картинка печать схема", "", |_, _, a| a.push(Action::ExportPlan)),
+        cmd!(Icon::Import, "Import assets…", "model obj fbx gltf glb stl ply svg picture blender mod zip модель мод картинка", "", |_, _, a| a.push(Action::Import)),
+        cmd!(Icon::Backup, "Earlier versions…", "backup restore бэкап восстановить", "", |st, _, _| st.versions_open = true),
+        cmd!(Icon::History, "History and branches…", "version branch merge diff proposal git версия ветка слияние сравнить предложение", "", |st, _, _| st.vcs.open = true),
+        cmd!(Icon::People, "Multiplayer…", "collaborate together network host join вместе сеть", "", |_, _, a| a.push(Action::Multiplayer)),
+        cmd!(Icon::Settings, "Settings…", "preferences options параметры", "Ctrl+,", |st, _, _| st.help_open = true),
+        cmd!(Icon::Refresh, "Reload from disk", "revert reread открыть заново перечитать", "", |_, _, a| a.push(Action::ReloadFromDisk)),
+        cmd!(Icon::Close, "Close map", "", "", |_, _, a| a.push(Action::Close)),
+        cmd!(Icon::Logout, "Quit", "exit close выйти закрыть", "", |_, _, a| a.push(Action::Quit)),
         // Edit
-        cmd!(Icon::Undo, "Undo", "Отменить", "back", "Ctrl+Z", |_, _, a| a.push(Action::Undo)),
-        cmd!(Icon::Redo, "Redo", "Повторить", "", "Ctrl+Shift+Z", |_, _, a| a.push(Action::Redo)),
-        cmd!(Icon::Copy, "Copy", "Копировать", "", "Ctrl+C", |_, _, a| a.push(Action::Copy)),
-        cmd!(Icon::Cut, "Cut", "Вырезать", "", "Ctrl+X", |_, _, a| a.push(Action::Cut)),
-        cmd!(Icon::Paste, "Paste", "Вставить", "", "Ctrl+V", |_, _, a| a.push(Action::Paste)),
-        cmd!(Icon::Duplicate, "Duplicate", "Дублировать", "clone", "Ctrl+D", |_, _, a| a.push(Action::Duplicate)),
-        cmd!(Icon::Duplicate, "Paste special…", "Особая вставка…", "array copies offset rotate scale along road hammer массив копии сдвиг поворот вдоль дороги", "Ctrl+Shift+V", |st, _, _| st.hammer.open(crate::ui_hammer::Window::Array)),
-        cmd!(Icon::Shuffle, "Randomize…", "Случайный разброс…", "random transform jitter scatter rotation scale tilt hammer случайно поворот масштаб наклон", "", |st, _, _| st.hammer.open(crate::ui_hammer::Window::Randomize)),
-        cmd!(Icon::Swap, "Replace the selection with the chosen asset", "Заменить выделенное выбранным ассетом", "swap model entity hammer заменить модель", "", |_, ed, _| crate::ui_hammer::replace_with_chosen(ed)),
-        cmd!(Icon::Bookmark, "Save the selection as a set", "Сохранить выделенное как набор", "selection set hammer набор выделения", "", |st, ed, _| {
+        cmd!(Icon::Undo, "Undo", "back", "Ctrl+Z", |_, _, a| a.push(Action::Undo)),
+        cmd!(Icon::Redo, "Redo", "", "Ctrl+Shift+Z", |_, _, a| a.push(Action::Redo)),
+        cmd!(Icon::Copy, "Copy", "", "Ctrl+C", |_, _, a| a.push(Action::Copy)),
+        cmd!(Icon::Cut, "Cut", "", "Ctrl+X", |_, _, a| a.push(Action::Cut)),
+        cmd!(Icon::Paste, "Paste", "", "Ctrl+V", |_, _, a| a.push(Action::Paste)),
+        cmd!(Icon::Duplicate, "Duplicate", "clone", "Ctrl+D", |_, _, a| a.push(Action::Duplicate)),
+        cmd!(Icon::Duplicate, "Paste special…", "array copies offset rotate scale along road hammer массив копии сдвиг поворот вдоль дороги", "Ctrl+Shift+V", |st, _, _| st.hammer.open(crate::ui_hammer::Window::Array)),
+        cmd!(Icon::Shuffle, "Randomize…", "random transform jitter scatter rotation scale tilt hammer случайно поворот масштаб наклон", "", |st, _, _| st.hammer.open(crate::ui_hammer::Window::Randomize)),
+        cmd!(Icon::Swap, "Replace the selection with the chosen asset", "swap model entity hammer заменить модель", "", |_, ed, _| crate::ui_hammer::replace_with_chosen(ed)),
+        cmd!(Icon::Bookmark, "Save the selection as a set", "selection set hammer набор выделения", "", |st, ed, _| {
             if ed.save_selection_set().is_some() {
                 ed.set_tool(Tool::Select);
                 st.outliner.open = true;
             }
         }),
-        cmd!(Icon::SelectAll, "Select all", "Выбрать всё", "", "Ctrl+A", |_, _, a| a.push(Action::SelectAll)),
-        cmd!(Icon::Delete, "Delete", "Удалить", "remove erase убрать стереть", "Del", |_, ed, _| ed.delete_selected()),
-        cmd!(Icon::History, "Edit history…", "История правок…", "undo steps шаги", "", |st, _, _| st.history_open = true),
-        cmd!(Icon::Deselect, "Deselect", "Снять выделение", "none clear ничего", "Esc", |_, ed, _| ed.select(None)),
-        cmd!(Icon::Inventory, "Toolbox…", "Инструментарий…", "presets prefab template group other maps building blocks пресеты шаблон группа другие карты", "", |st, _, _| st.groups.open = true),
-        cmd!(Icon::Inventory, "Save as preset…", "Сохранить как пресет…", "keep prefab template group other maps сохранить шаблон группа другие карты", "", |_, _, a| a.push(Action::SavedGroups)),
-        cmd!(Icon::Search, "Find in map…", "Поиск по карте…", "search replace stop tile go to найти заменить остановка тайл перейти", "Ctrl+F", |st, _, _| st.find.show()),
-        cmd!(Icon::Junction, "Make the junctions again", "Перестроить перекрёстки", "junction plate rebuild asphalt texture перекрёсток плита асфальт текстура", "", |_, ed, _| {
+        cmd!(Icon::SelectAll, "Select all", "", "Ctrl+A", |_, _, a| a.push(Action::SelectAll)),
+        cmd!(Icon::Delete, "Delete", "remove erase убрать стереть", "Del", |_, ed, _| ed.delete_selected()),
+        cmd!(Icon::History, "Edit history…", "undo steps шаги", "", |st, _, _| st.history_open = true),
+        cmd!(Icon::Deselect, "Deselect", "none clear ничего", "Esc", |_, ed, _| ed.select(None)),
+        cmd!(Icon::Inventory, "Toolbox…", "presets prefab template group other maps building blocks пресеты шаблон группа другие карты", "", |st, _, _| st.groups.open = true),
+        cmd!(Icon::Inventory, "Save as preset…", "keep prefab template group other maps сохранить шаблон группа другие карты", "", |_, _, a| a.push(Action::SavedGroups)),
+        cmd!(Icon::Search, "Find in map…", "search replace stop tile go to найти заменить остановка тайл перейти", "Ctrl+F", |st, _, _| st.find.show()),
+        cmd!(Icon::Junction, "Make the junctions again", "junction plate rebuild asphalt texture перекрёсток плита асфальт текстура", "", |_, ed, _| {
             let n = ed.remake_all_junctions();
-            ed.toast(format!("{} {n}", tr("Junctions made again:", "Перекрёстков перестроено:")));
+            ed.toast(format!("{} {n}", tr("Junctions made again:")));
         }),
-        cmd!(Icon::Layers, "Objects on the map by folder", "Объекты карты по папкам", "outliner hierarchy list tree folders иерархия список дерево папки", "", |st, ed, _| {
+        cmd!(Icon::Layers, "Objects on the map by folder", "outliner hierarchy list tree folders иерархия список дерево папки", "", |st, ed, _| {
             ed.set_tool(Tool::Select);
             st.outliner.open = true;
         }),
         // Tools
-        cmd!(Icon::Select, "Select", "Выбор", "tool move инструмент", "1", |_, ed, _| plain_select(ed)),
-        cmd!(Icon::Move, "Move handles", "Ручки перемещения", "gizmo arrows translate гизмо стрелки переместить", "V", |_, ed, _| toggle_xform(ed, crate::editor::Xform::Move)),
-        cmd!(Icon::Rotate, "Rotate handles", "Ручки поворота", "gizmo ring turn гизмо кольцо повернуть", "C", |_, ed, _| toggle_xform(ed, crate::editor::Xform::Rotate)),
-        cmd!(Icon::Scale, "Scale handles", "Ручки масштаба", "gizmo size resize гизмо размер", "X", |_, ed, _| toggle_xform(ed, crate::editor::Xform::Scale)),
-        cmd!(Icon::Road, "Roads", "Дороги", "tool draw street track rail spline инструмент рисовать улица рельсы сплайн", "2", |_, ed, _| ed.set_tool(Tool::Roads)),
-        cmd!(Icon::Objects, "Objects", "Объекты", "tool place building house инструмент поставить здание дом", "3", |_, ed, _| ed.set_tool(Tool::Objects)),
-        cmd!(Icon::Sensors, "Game logic", "Служебное", "tool инструмент игровая логика", "4", |_, ed, _| ed.set_tool(Tool::Logic)),
-        cmd!(Icon::Terrain, "Terrain", "Рельеф", "tool raise lower smooth flatten hill инструмент поднять опустить сгладить холм", "5", |_, ed, _| ed.set_tool(Tool::Terrain)),
-        cmd!(Icon::Paint, "Paint", "Покраска", "tool ground texture инструмент текстура земли", "6", |_, ed, _| ed.set_tool(Tool::Paint)),
-        cmd!(Icon::Tiles, "Tiles", "Тайлы", "tool add remove grow инструмент добавить удалить", "7", |_, ed, _| ed.set_tool(Tool::Tiles)),
-        cmd!(Icon::Road, "Road types and junctions…", "Типы дорог и перекрёстки…", "road types spline editor preview junctions сплайн редактор просмотр", "", |_, _, a| a.push(Action::RoadTypes)),
-        cmd!(Icon::Profile, "Spline editor…", "Редактор сплайнов…", "sli profile road type cross section профиль тип дороги поперечное сечение", "", |_, _, a| a.push(Action::SplineEditor(None))),
-        cmd!(Icon::Crossing, "Crossing editor…", "Редактор перекрёстков…", "crossing paths lights blocks object перекрёсток пути светофор блокировки объект", "", |_, _, a| a.push(Action::CrossingPaths)),
-        cmd!(Icon::Junction, "Complex junction editor…", "Редактор сложных перекрёстков…", "custom junction top view splines markings кастомный перекрёсток вид сверху разметка", "", |_, _, a| a.push(Action::ComplexJunctions)),
-        cmd!(Icon::Texture, "PBR maps for a picture…", "PBR-карты для картинки…", "normal roughness нормали", "", |_, _, a| a.push(Action::PbrMaker)),
-        cmd!(Icon::Cut, "Knife: cut roads", "Нож: разрезать дороги", "cut split knife road spline разрезать разделить дорогу сплайн", "K", |_, ed, _| ed.toggle_cutting()),
-        cmd!(Icon::LineUp, "Line up the selected objects", "Выстроить выбранные объекты в линию", "align straight row equal spacing distribute выровнять ряд прямая равный шаг", "", |_, ed, _| {
+        cmd!(Icon::Select, "Select", "tool move инструмент", "1", |_, ed, _| plain_select(ed)),
+        cmd!(Icon::Move, "Move handles", "gizmo arrows translate гизмо стрелки переместить", "V", |_, ed, _| toggle_xform(ed, crate::editor::Xform::Move)),
+        cmd!(Icon::Rotate, "Rotate handles", "gizmo ring turn гизмо кольцо повернуть", "C", |_, ed, _| toggle_xform(ed, crate::editor::Xform::Rotate)),
+        cmd!(Icon::Scale, "Scale handles", "gizmo size resize гизмо размер", "X", |_, ed, _| toggle_xform(ed, crate::editor::Xform::Scale)),
+        cmd!(Icon::Road, "Roads", "tool draw street track rail spline инструмент рисовать улица рельсы сплайн", "2", |_, ed, _| ed.set_tool(Tool::Roads)),
+        cmd!(Icon::Objects, "Objects", "tool place building house инструмент поставить здание дом", "3", |_, ed, _| ed.set_tool(Tool::Objects)),
+        cmd!(Icon::Sensors, "Game logic", "tool инструмент игровая логика", "4", |_, ed, _| ed.set_tool(Tool::Logic)),
+        cmd!(Icon::Terrain, "Terrain", "tool raise lower smooth flatten hill инструмент поднять опустить сгладить холм", "5", |_, ed, _| ed.set_tool(Tool::Terrain)),
+        cmd!(Icon::Paint, "Paint", "tool ground texture инструмент текстура земли", "6", |_, ed, _| ed.set_tool(Tool::Paint)),
+        cmd!(Icon::Tiles, "Tiles", "tool add remove grow инструмент добавить удалить", "7", |_, ed, _| ed.set_tool(Tool::Tiles)),
+        cmd!(Icon::Road, "Road types and junctions…", "road types spline editor preview junctions сплайн редактор просмотр", "", |_, _, a| a.push(Action::RoadTypes)),
+        cmd!(Icon::Profile, "Spline editor…", "sli profile road type cross section профиль тип дороги поперечное сечение", "", |_, _, a| a.push(Action::SplineEditor(None))),
+        cmd!(Icon::Crossing, "Crossing editor…", "crossing paths lights blocks object перекрёсток пути светофор блокировки объект", "", |_, _, a| a.push(Action::CrossingPaths)),
+        cmd!(Icon::Junction, "Complex junction editor…", "custom junction top view splines markings кастомный перекрёсток вид сверху разметка", "", |_, _, a| a.push(Action::ComplexJunctions)),
+        cmd!(Icon::Texture, "PBR maps for a picture…", "normal roughness нормали", "", |_, _, a| a.push(Action::PbrMaker)),
+        cmd!(Icon::Cut, "Knife: cut roads", "cut split knife road spline разрезать разделить дорогу сплайн", "K", |_, ed, _| ed.toggle_cutting()),
+        cmd!(Icon::LineUp, "Line up the selected objects", "align straight row equal spacing distribute выровнять ряд прямая равный шаг", "", |_, ed, _| {
             ed.line_up(true);
         }),
-        cmd!(Icon::Spread, "Space the selected objects evenly", "Расставить выбранные объекты поровну", "distribute equal spacing spread step распределить равный шаг интервал", "", |_, ed, _| {
+        cmd!(Icon::Spread, "Space the selected objects evenly", "distribute equal spacing spread step распределить равный шаг интервал", "", |_, ed, _| {
             ed.line_up(false);
         }),
-        cmd!(Icon::ChevronRight, "Next road piece", "Следующий кусок дороги", "next spline linked chain walk along следующий сплайн связанный цепочка", ".", |_, ed, _| {
+        cmd!(Icon::ChevronRight, "Next road piece", "next spline linked chain walk along следующий сплайн связанный цепочка", ".", |_, ed, _| {
             ed.select_linked(true, false);
         }),
-        cmd!(Icon::ChevronLeft, "Previous road piece", "Предыдущий кусок дороги", "previous spline linked chain walk back предыдущий сплайн связанный цепочка", ",", |_, ed, _| {
+        cmd!(Icon::ChevronLeft, "Previous road piece", "previous spline linked chain walk back предыдущий сплайн связанный цепочка", ",", |_, ed, _| {
             ed.select_linked(false, false);
         }),
-        cmd!(Icon::Snap, "Snap vertex to vertex", "Привязать вершину к вершине", "snap vertex align object привязка вершина", "Shift+V", |_, ed, _| {
+        cmd!(Icon::Snap, "Snap vertex to vertex", "snap vertex align object привязка вершина", "Shift+V", |_, ed, _| {
             if ed.vertex_snap.is_some() {
                 ed.cancel_vertex_snap();
             } else {
                 ed.start_vertex_snap();
             }
         }),
-        cmd!(Icon::Line, "Snap edge to edge", "Привязать ребро к ребру", "snap edge align line object привязка ребро линия", "Shift+L", |_, ed, _| {
+        cmd!(Icon::Line, "Snap edge to edge", "snap edge align line object привязка ребро линия", "Shift+L", |_, ed, _| {
             if ed.edge_snap.is_some() {
                 ed.cancel_edge_snap();
             } else {
                 ed.start_edge_snap();
             }
         }),
-        cmd!(Icon::Traffic, "Traffic rules", "Правила движения", "tool right of way priority give way sign speed limit overtaking ban lanes density инструмент право проезда приоритет главная уступите знак ограничение скорости обгон полосы плотность", "8", |_, ed, _| ed.set_tool(Tool::Traffic)),
-        cmd!(Icon::Straighten, "Ruler", "Линейка", "measure distance gradient area perimeter square metres hectares измерить расстояние уклон площадь периметр гектар", "U", |_, ed, _| ed.toggle_ruler()),
-        cmd!(Icon::Polygon, "Custom shape: draw on the map", "Произвольная форма: нарисовать на карте", "custom shape surface area square platform pavement fill outline vertices uv flip texture nEditor произвольная форма поверхность площадь площадка тротуар заливка контур вершины текстура", "", |_, _, a| a.push(Action::Shape(crate::ui_shape::ShapeAction::New))),
-        cmd!(Icon::Shapes, "Custom shape from the selected splines", "Произвольная форма по выделенным сплайнам", "custom shape edges kerbs between road fill произвольная форма края бордюры между дорога заливка", "", |_, _, a| a.push(Action::Shape(crate::ui_shape::ShapeAction::FromEdges))),
+        cmd!(Icon::Traffic, "Traffic rules", "tool right of way priority give way sign speed limit overtaking ban lanes density инструмент право проезда приоритет главная уступите знак ограничение скорости обгон полосы плотность", "8", |_, ed, _| ed.set_tool(Tool::Traffic)),
+        cmd!(Icon::Straighten, "Ruler", "measure distance gradient area perimeter square metres hectares измерить расстояние уклон площадь периметр гектар", "U", |_, ed, _| ed.toggle_ruler()),
+        cmd!(Icon::Polygon, "Custom shape: draw on the map", "custom shape surface area square platform pavement fill outline vertices uv flip texture nEditor произвольная форма поверхность площадь площадка тротуар заливка контур вершины текстура", "", |_, _, a| a.push(Action::Shape(crate::ui_shape::ShapeAction::New))),
+        cmd!(Icon::Shapes, "Custom shape from the selected splines", "custom shape edges kerbs between road fill произвольная форма края бордюры между дорога заливка", "", |_, _, a| a.push(Action::Shape(crate::ui_shape::ShapeAction::FromEdges))),
         // Map
-        cmd!(Icon::Bus, "For openOMSI…", "Для openOMSI…", "depot parking radio climate weather career events депо радио климат погода карьера", "", |_, _, a| a.push(Action::MapExtras)),
-        cmd!(Icon::Verified, "Check a map package…", "Проверить пакет карты…", "zip approve share moderation пакет одобрить", "", |_, _, a| a.push(Action::CheckPackage)),
-        cmd!(Icon::Tune, "Map settings…", "Настройки карты…", "money tickets depot years seasons деньги билеты депо годы", "", |_, _, a| a.push(Action::MapSettings)),
-        cmd!(Icon::Code, "Scripts…", "Скрипты…", "lua osc script code plugin скрипт код плагин программа", "", |_, _, a| a.push(Action::Scripts)),
-        cmd!(Icon::Calendar, "Calendar and place…", "Календарь и место…", "holidays time zone summer number plates праздники часовой пояс номера", "", |_, _, a| a.push(Action::Calendar)),
-        cmd!(Icon::Cable, "Trolleybus wire…", "Контактная сеть троллейбуса…", "trolley overhead catenary frog switch insulator section substation trolley.txt троллейбус провод контактная сеть стрелка изолятор секция подстанция", "", |_, _, a| a.push(Action::Trolley)),
-        cmd!(Icon::Traffic, "Signal routes…", "Маршруты сигналов…", "railway signal железная дорога светофор", "", |_, _, a| a.push(Action::SignalRoutes)),
-        cmd!(Icon::Chrono, "Chrono scenarios…", "Хроно-сценарии…", "years history годы", "", |_, _, a| a.push(Action::Chrono)),
-        cmd!(Icon::FactCheck, "Check map…", "Проверить карту…", "errors problems validate ошибки проблемы", "", |st, _, _| {
+        cmd!(Icon::Bus, "For openOMSI…", "depot parking radio climate weather career events депо радио климат погода карьера", "", |_, _, a| a.push(Action::MapExtras)),
+        cmd!(Icon::Verified, "Check a map package…", "zip approve share moderation пакет одобрить", "", |_, _, a| a.push(Action::CheckPackage)),
+        cmd!(Icon::Tune, "Map settings…", "money tickets depot years seasons деньги билеты депо годы", "", |_, _, a| a.push(Action::MapSettings)),
+        cmd!(Icon::Code, "Scripts…", "lua osc script code plugin скрипт код плагин программа", "", |_, _, a| a.push(Action::Scripts)),
+        cmd!(Icon::Calendar, "Calendar and place…", "holidays time zone summer number plates праздники часовой пояс номера", "", |_, _, a| a.push(Action::Calendar)),
+        cmd!(Icon::Cable, "Trolleybus wire…", "trolley overhead catenary frog switch insulator section substation trolley.txt троллейбус провод контактная сеть стрелка изолятор секция подстанция", "", |_, _, a| a.push(Action::Trolley)),
+        cmd!(Icon::Traffic, "Signal routes…", "railway signal железная дорога светофор", "", |_, _, a| a.push(Action::SignalRoutes)),
+        cmd!(Icon::Chrono, "Chrono scenarios…", "years history годы", "", |_, _, a| a.push(Action::Chrono)),
+        cmd!(Icon::FactCheck, "Check map…", "errors problems validate ошибки проблемы", "", |st, _, _| {
             st.check.open = true;
             st.check.issues = None;
         }),
-        cmd!(Icon::Bus, "Lines and timetable…", "Линии и расписание…", "route trips tours schedule bus line маршрут рейсы туры автобус", "L", |_, _, a| a.push(Action::Timetable)),
-        cmd!(Icon::Car, "Traffic and AI…", "Трафик и ИИ…", "cars density ailists depot машины плотность", "T", |_, _, a| a.push(Action::Traffic)),
-        cmd!(Icon::Signpost, "Depot files (destinations)…", "Файлы депо (конечные)…", "hof destinations ibis routes terminus signs конечные указатели маршруты", "", |_, _, a| a.push(Action::Depots)),
-        cmd!(Icon::Satellite, "Real place: satellite, terrain, OSM…", "Реальное место: спутник, рельеф, OSM…", "imagery aerial photo heights place world спутник снимок высоты место", "I", |_, _, a| a.push(Action::Geo)),
-        cmd!(Icon::Public, "Generate the map from OpenStreetMap…", "Сгенерировать карту по OpenStreetMap…", "osm generator real place streets buildings lidar генератор реальное место улицы здания", "", |_, _, a| a.push(Action::MapGen)),
-        cmd!(Icon::Bus, "Import GTFS…", "Импорт GTFS…", "gtfs transit feed timetable stops routes trips import zip расписание остановки маршруты рейсы импорт", "", |_, _, a| a.push(Action::Gtfs)),
-        cmd!(Icon::Gps, "GPS tracks to trace…", "GPS-треки для обводки…", "gpx kml geojson trace route recorded phone трек маршрут телефон", "", |_, _, a| a.push(Action::Trace)),
-        cmd!(Icon::Polygon, "Draw a polygon", "Нарисовать многоугольник", "fill area shape island sheet slab многоугольник площадь", "Shift+P", |_, _, a| a.push(Action::Mesh(crate::ui_mesh::MeshAction::PolygonDraw))),
-        cmd!(Icon::Line, "From the selected splines", "По выделенным сплайнам", "polygon fill outline kerb island многоугольник контур", "P", |_, _, a| a.push(Action::Mesh(crate::ui_mesh::MeshAction::PolygonFromSplines))),
-        cmd!(Icon::Route, "AI paths object from the splines", "Объект путей ИИ из сплайнов", "ai cube paths lanes object editor invisible куб ии пути полосы объект невидимый", "", |_, _, a| a.push(Action::AiPathsObject)),
-        cmd!(Icon::Merge, "Tiles from another map…", "Тайлы из другой карты…", "merge join import combine объединить соединить импорт", "", |_, _, a| a.push(Action::MergeTiles)),
-        cmd!(Icon::Verified, "Check in openOMSI…", "Проверка в openOMSI…", "game verify validate offscreen игра проверить", "", |_, _, a| a.push(Action::GameCheck)),
-        cmd!(Icon::Play, "Test drive in openOMSI", "Тест-драйв в openOMSI", "play run game drive играть запустить", "F5", |_, _, a| a.push(Action::Play)),
-        cmd!(Icon::Play, "Test drive in OMSI 2 (the original)", "Тест-драйв в оригинальном OMSI 2", "play omsi original game drive оригинал игра запустить", "", |_, _, a| a.push(Action::PlayOriginal)),
-        cmd!(Icon::Flag, "Test drive from the start point nearest the view", "Тест-драйв с ближайшей к виду точки старта", "play here entry start drive играть отсюда старт", "Shift+F5", |_, _, a| a.push(Action::PlayHere(false))),
-        cmd!(Icon::Visible, "See this view in openOMSI", "Посмотреть этот вид в openOMSI", "free camera look game свободная камера игра вид", "", |_, _, a| a.push(Action::PlayHere(true))),
+        cmd!(Icon::Bus, "Lines and timetable…", "route trips tours schedule bus line маршрут рейсы туры автобус", "L", |_, _, a| a.push(Action::Timetable)),
+        cmd!(Icon::Car, "Traffic and AI…", "cars density ailists depot машины плотность", "T", |_, _, a| a.push(Action::Traffic)),
+        cmd!(Icon::Signpost, "Depot files (destinations)…", "hof destinations ibis routes terminus signs конечные указатели маршруты", "", |_, _, a| a.push(Action::Depots)),
+        cmd!(Icon::Satellite, "Real place: satellite, terrain, OSM…", "imagery aerial photo heights place world спутник снимок высоты место", "I", |_, _, a| a.push(Action::Geo)),
+        cmd!(Icon::Public, "Generate the map from OpenStreetMap…", "osm generator real place streets buildings lidar генератор реальное место улицы здания", "", |_, _, a| a.push(Action::MapGen)),
+        cmd!(Icon::Bus, "Import GTFS…", "gtfs transit feed timetable stops routes trips import zip расписание остановки маршруты рейсы импорт", "", |_, _, a| a.push(Action::Gtfs)),
+        cmd!(Icon::Gps, "GPS tracks to trace…", "gpx kml geojson trace route recorded phone трек маршрут телефон", "", |_, _, a| a.push(Action::Trace)),
+        cmd!(Icon::Polygon, "Draw a polygon", "fill area shape island sheet slab многоугольник площадь", "Shift+P", |_, _, a| a.push(Action::Mesh(crate::ui_mesh::MeshAction::PolygonDraw))),
+        cmd!(Icon::Line, "From the selected splines", "polygon fill outline kerb island многоугольник контур", "P", |_, _, a| a.push(Action::Mesh(crate::ui_mesh::MeshAction::PolygonFromSplines))),
+        cmd!(Icon::Route, "AI paths object from the splines", "ai cube paths lanes object editor invisible куб ии пути полосы объект невидимый", "", |_, _, a| a.push(Action::AiPathsObject)),
+        cmd!(Icon::Merge, "Tiles from another map…", "merge join import combine объединить соединить импорт", "", |_, _, a| a.push(Action::MergeTiles)),
+        cmd!(Icon::Verified, "Check in openOMSI…", "game verify validate offscreen игра проверить", "", |_, _, a| a.push(Action::GameCheck)),
+        cmd!(Icon::Play, "Test drive in openOMSI", "play run game drive играть запустить", "F5", |_, _, a| a.push(Action::Play)),
+        cmd!(Icon::Play, "Test drive in OMSI 2 (the original)", "play omsi original game drive оригинал игра запустить", "", |_, _, a| a.push(Action::PlayOriginal)),
+        cmd!(Icon::Flag, "Test drive from the start point nearest the view", "play here entry start drive играть отсюда старт", "Shift+F5", |_, _, a| a.push(Action::PlayHere(false))),
+        cmd!(Icon::Visible, "See this view in openOMSI", "free camera look game свободная камера игра вид", "", |_, _, a| a.push(Action::PlayHere(true))),
         // View
-        cmd!(Icon::Bookmark, "Saved views…", "Сохранённые виды…", "bookmark camera закладка камера", "Ctrl+1…9", |st, _, _| st.views.open = true),
-        cmd!(Icon::Focus, "Go to selection", "К выделенному", "focus фокус", "F", |_, _, a| a.push(Action::FocusSelection)),
-        cmd!(Icon::Map, "Overview map", "Обзорная карта", "minimap миникарта", "M", |st, _, _| st.minimap.open = !st.minimap.open),
-        cmd!(Icon::Assets, "Assets", "Ассеты", "catalogue browser каталог", "B", |st, _, _| st.assets.open = !st.assets.open),
-        cmd!(Icon::Tiles, "Tile grid", "Сетка тайлов", "show показать", "G / Shift+G", |_, ed, _| ed.show_grid = !ed.show_grid),
-        cmd!(Icon::Visible, "What the game does not show", "То, чего не видно в игре", "technical helpers invisible технические помощники", "", |_, ed, _| ed.show_technical = !ed.show_technical),
-        cmd!(Icon::Route, "AI lanes", "Полосы ИИ", "paths arrows пути стрелки", "", |_, ed, _| ed.show_lanes = !ed.show_lanes),
-        cmd!(Icon::Label, "Names of stops and start points", "Названия остановок и точек старта", "labels show подписи показать", "", |_, ed, _| ed.show_names = !ed.show_names),
-        cmd!(Icon::Terrain, "Contour lines", "Горизонтали", "topology topography heights isolines relief топография высоты изолинии рельеф", "", |_, ed, _| ed.contours.on = !ed.contours.on),
-        cmd!(Icon::Satellite, "Satellite overlay", "Спутниковая подложка", "imagery aerial show hide снимок показать скрыть", "", |st, _, _| {
+        cmd!(Icon::Bookmark, "Saved views…", "bookmark camera закладка камера", "Ctrl+1…9", |st, _, _| st.views.open = true),
+        cmd!(Icon::Focus, "Go to selection", "focus фокус", "F", |_, _, a| a.push(Action::FocusSelection)),
+        cmd!(Icon::Map, "Overview map", "minimap миникарта", "M", |st, _, _| st.minimap.open = !st.minimap.open),
+        cmd!(Icon::Assets, "Assets", "catalogue browser каталог", "B", |st, _, _| st.assets.open = !st.assets.open),
+        cmd!(Icon::Tiles, "Tile grid", "show показать", "G / Shift+G", |_, ed, _| ed.show_grid = !ed.show_grid),
+        cmd!(Icon::Visible, "What the game does not show", "technical helpers invisible технические помощники", "", |_, ed, _| ed.show_technical = !ed.show_technical),
+        cmd!(Icon::Route, "AI lanes", "paths arrows пути стрелки", "", |_, ed, _| ed.show_lanes = !ed.show_lanes),
+        cmd!(Icon::Label, "Names of stops and start points", "labels show подписи показать", "", |_, ed, _| ed.show_names = !ed.show_names),
+        cmd!(Icon::Terrain, "Contour lines", "topology topography heights isolines relief топография высоты изолинии рельеф", "", |_, ed, _| ed.contours.on = !ed.contours.on),
+        cmd!(Icon::Satellite, "Satellite overlay", "imagery aerial show hide снимок показать скрыть", "", |st, _, _| {
             let on = !st.geo.overlay;
             st.geo.requests.push(crate::ui_geo::Request::Overlay(on));
         }),
-        cmd!(Icon::Flatten, "Flatten the terrain (roads follow)", "Убрать рельеф (дороги подстроятся)", "level flat ровно плоский", "", |_, _, a| a.push(Action::FlattenTerrain)),
-        cmd!(Icon::Texture, "Ground textures…", "Текстуры земли…", "paint layers покраска слои", "", |_, ed, _| ed.set_tool(Tool::Paint)),
-        cmd!(Icon::Tree, "Hide trees", "Скрыть деревья", "trees foliage bushes show hide деревья кусты скрыть показать", "", |_, ed, _| ed.hide[0] = !ed.hide[0]),
-        cmd!(Icon::Fit, "Draw a cordon box", "Нарисовать рамку кордона", "cordon clip region box hammer кордон рамка область", "", |_, ed, _| ed.draw_cordon()),
-        cmd!(Icon::Fit, "Cordon to the selection", "Кордон по выделенному", "cordon clip region isolate hammer кордон область", "", |_, ed, _| {
+        cmd!(Icon::Flatten, "Flatten the terrain (roads follow)", "level flat ровно плоский", "", |_, _, a| a.push(Action::FlattenTerrain)),
+        cmd!(Icon::Texture, "Ground textures…", "paint layers покраска слои", "", |_, ed, _| ed.set_tool(Tool::Paint)),
+        cmd!(Icon::Tree, "Hide trees", "trees foliage bushes show hide деревья кусты скрыть показать", "", |_, ed, _| ed.hide[0] = !ed.hide[0]),
+        cmd!(Icon::Fit, "Draw a cordon box", "cordon clip region box hammer кордон рамка область", "", |_, ed, _| ed.draw_cordon()),
+        cmd!(Icon::Fit, "Cordon to the selection", "cordon clip region isolate hammer кордон область", "", |_, ed, _| {
             ed.cordon_to_selection();
         }),
-        cmd!(Icon::Fit, "Cordon on / off", "Кордон вкл / выкл", "cordon clip region hammer кордон", "", |_, ed, _| {
+        cmd!(Icon::Fit, "Cordon on / off", "cordon clip region hammer кордон", "", |_, ed, _| {
             let c = &mut ed.hammer.cordon;
             c.on = !c.on && c.has_box();
         }),
-        cmd!(Icon::Building, "Hide objects", "Скрыть объекты", "buildings houses show hide здания дома скрыть показать", "", |_, ed, _| ed.hide[1] = !ed.hide[1]),
-        cmd!(Icon::Road, "Hide roads and splines", "Скрыть дороги и сплайны", "streets tracks show hide улицы пути скрыть показать", "", |_, ed, _| ed.hide[2] = !ed.hide[2]),
-        cmd!(Icon::Camera, "Save a picture of the view", "Сохранить картинку вида", "screenshot скриншот", "F12", |_, _, a| a.push(Action::ViewPicture)),
-        cmd!(Icon::Import, "Import the map's thumbnail", "Импорт картинки карты", "picture.jpg thumbnail превью", "", |_, _, a| a.push(Action::ImportMapPicture)),
+        cmd!(Icon::Building, "Hide objects", "buildings houses show hide здания дома скрыть показать", "", |_, ed, _| ed.hide[1] = !ed.hide[1]),
+        cmd!(Icon::Road, "Hide roads and splines", "streets tracks show hide улицы пути скрыть показать", "", |_, ed, _| ed.hide[2] = !ed.hide[2]),
+        cmd!(Icon::Camera, "Save a picture of the view", "screenshot скриншот", "F12", |_, _, a| a.push(Action::ViewPicture)),
+        cmd!(Icon::Import, "Import the map's thumbnail", "picture.jpg thumbnail превью", "", |_, _, a| a.push(Action::ImportMapPicture)),
         // Help
-        cmd!(Icon::School, "Getting started", "С чего начать", "guide tutorial help учебник помощь", "", |_, _, a| a.push(Action::Guide)),
-        cmd!(Icon::Keyboard, "Controls", "Управление", "keys mouse shortcuts клавиши мышь", "", |st, _, _| {
+        cmd!(Icon::School, "Getting started", "guide tutorial help учебник помощь", "", |_, _, a| a.push(Action::Guide)),
+        cmd!(Icon::Keyboard, "Controls", "keys mouse shortcuts клавиши мышь", "", |st, _, _| {
             st.help_open = true;
             st.settings_tab = 3;
         }),
-        cmd!(Icon::Update, "Updates…", "Обновления…", "new version upgrade новая версия", "", |_, _, a| a.push(Action::Updates)),
-        cmd!(Icon::Info, "About Tramo", "О программе", "version licence версия лицензия", "", |st, _, _| st.about_open = true),
+        cmd!(Icon::Update, "Updates…", "new version upgrade новая версия", "", |_, _, a| a.push(Action::Updates)),
+        cmd!(Icon::Info, "About Tramo", "version licence версия лицензия", "", |st, _, _| st.about_open = true),
         // (a language is named in itself: the list does not change with the one chosen)
         lang_cmd!(En, "English", "english"),
         lang_cmd!(De, "Deutsch", "german"),
@@ -349,101 +349,102 @@ fn menus() -> Vec<Command> {
         lang_cmd!(Zh, "中文 (简体)", "chinese simplified"),
         lang_cmd!(Hi, "हिन्दी", "hindi"),
         // where features live
-        cmd!(Icon::Bus, "Place a bus stop", "Поставить остановку", "stop busstop остановка", "", |_, ed, _| {
+        cmd!(Icon::Bus, "Place a bus stop", "stop busstop остановка", "", |_, ed, _| {
             ed.set_tool(Tool::Logic);
             ed.set_logic(LogicMode::Stops);
         }),
-        cmd!(Icon::Flag, "Place a start point", "Поставить точку старта", "entrypoint spawn старт", "", |_, ed, _| {
+        cmd!(Icon::Flag, "Place a start point", "entrypoint spawn старт", "", |_, ed, _| {
             ed.set_tool(Tool::Logic);
             ed.set_logic(LogicMode::Start);
         }),
-        cmd!(Icon::Parking, "Car parks", "Парковки", "parking row ряд", "", |_, ed, _| {
+        cmd!(Icon::Parking, "Car parks", "parking row ряд", "", |_, ed, _| {
             ed.set_tool(Tool::Logic);
             ed.set_logic(LogicMode::Parking);
         }),
-        cmd!(Icon::Route, "AI paths", "Пути ИИ", "lanes cars pedestrians полосы машины пешеходы", "", |_, ed, _| {
+        cmd!(Icon::Route, "AI paths", "lanes cars pedestrians полосы машины пешеходы", "", |_, ed, _| {
             ed.set_tool(Tool::Logic);
             ed.set_logic(LogicMode::Paths);
         }),
-        cmd!(Icon::Tree, "Plant trees with a brush", "Сажать деревья кистью", "forest plants brush лес растения кисть", "", |_, ed, _| {
+        cmd!(Icon::Tree, "Plant trees with a brush", "forest plants brush лес растения кисть", "", |_, ed, _| {
             ed.set_tool(Tool::Objects);
             ed.plant_brush = true;
             ed.plant_area = false;
             ed.plant_line = false;
-            ed.toast(tr("Pick a tree in the catalogue, then paint", "Выберите дерево в каталоге и ведите кистью"));
+            ed.toast(tr("Pick a tree in the catalogue, then paint"));
         }),
-        cmd!(Icon::Tree, "Plant a wood or a park", "Засадить лес или парк", "forest area outline fill лес участок контур заполнить", "", |_, ed, _| {
+        cmd!(Icon::Tree, "Plant a wood or a park", "forest area outline fill лес участок контур заполнить", "", |_, ed, _| {
             ed.set_tool(Tool::Objects);
             ed.plant_brush = true;
             ed.plant_area = true;
             ed.plant_line = false;
-            ed.toast(tr("Pick a tree in the catalogue, then click round the area", "Выберите дерево в каталоге и обведите участок кликами"));
+            ed.toast(tr("Pick a tree in the catalogue, then click round the area"));
         }),
-        cmd!(Icon::Roundabout, "Roundabout", "Кольцо", "circle ring круговое движение", "", |_, ed, _| {
+        cmd!(Icon::Roundabout, "Roundabout", "circle ring круговое движение", "", |_, ed, _| {
             ed.set_tool(Tool::Roads);
             ed.roundabout = true;
-            ed.toast(tr("Pick a road type, click the centre, then the ring", "Выберите тип дороги, кликните центр, потом кольцо"));
+            ed.toast(tr("Pick a road type, click the centre, then the ring"));
         }),
-        cmd!(Icon::Profile, "Height profile of a road", "Профиль высот дороги", "gradient slope elevation chart уклон высота график", "", |_, ed, _| {
+        cmd!(Icon::Profile, "Height profile of a road", "gradient slope elevation chart уклон высота график", "", |_, ed, _| {
             ed.set_tool(Tool::Select);
-            ed.toast(tr("Select a road (double-click: all of it): its properties show its height profile", "Выберите дорогу (двойной клик: всю): в её свойствах профиль высот"));
+            ed.toast(tr("Select a road (double-click: all of it): its properties show its height profile"));
         }),
-        cmd!(Icon::Traffic, "Traffic lights and zebra crossings", "Светофоры и зебры", "junction crossing перекрёсток переход", "", |_, ed, _| {
+        cmd!(Icon::Traffic, "Traffic lights and zebra crossings", "junction crossing перекрёсток переход", "", |_, ed, _| {
             ed.set_tool(Tool::Select);
-            ed.toast(tr("Select one of Tramo's junctions: its properties have Traffic lights and crossings", "Выберите перекрёсток Tramo: в его свойствах светофоры и переходы"));
+            ed.toast(tr("Select one of Tramo's junctions: its properties have Traffic lights and crossings"));
         }),
-        cmd!(Icon::Link, "Link a signal head to its crossing", "Связать светофор с перекрёстком", "varparent link parent signal head display связь родитель табло головка", "", |_, ed, _| {
+        cmd!(Icon::Link, "Link a signal head to its crossing", "varparent link parent signal head display связь родитель табло головка", "", |_, ed, _| {
             ed.set_tool(Tool::Select);
-            ed.toast(tr("Select the signal head (or a display): Linked objects in its properties, then click its crossing", "Выберите головку светофора (или табло): «Связанные объекты» в свойствах, затем щёлкните перекрёсток"));
+            ed.toast(tr("Select the signal head (or a display): Linked objects in its properties, then click its crossing"));
         }),
-        cmd!(Icon::Fence, "Objects along a road", "Объекты вдоль дороги", "lamps fence posts row фонари забор столбы ряд", "", |_, ed, _| {
+        cmd!(Icon::Fence, "Objects along a road", "lamps fence posts row фонари забор столбы ряд", "", |_, ed, _| {
             ed.set_tool(Tool::Select);
-            ed.toast(tr("Select a road, pick an object in the Objects catalogue: Objects along the road in its properties", "Выберите дорогу и объект в каталоге: «Объекты вдоль дороги» в её свойствах"));
+            ed.toast(tr("Select a road, pick an object in the Objects catalogue: Objects along the road in its properties"));
         }),
-        cmd!(Icon::Cable, "Overhead wire along a track", "Контактный провод вдоль пути", "tram catenary fahrdraht oberleitung трамвай контактная сеть", "", |_, ed, _| {
+        cmd!(Icon::Cable, "Overhead wire along a track", "tram catenary fahrdraht oberleitung трамвай контактная сеть", "", |_, ed, _| {
             ed.set_tool(Tool::Select);
-            ed.toast(tr("Select a track (double-click: all of it): Overhead wire under Parallel copy in its properties", "Выберите путь (двойной клик: весь): «Контактный провод» под «Параллельной копией» в свойствах"));
+            ed.toast(tr("Select a track (double-click: all of it): Overhead wire under Parallel copy in its properties"));
         }),
-        cmd!(Icon::Complete, "Complete to", "Достроить до", "join connect close ring loop gap fill splines kerb соединить замкнуть кольцо разрыв сплайны бордюр", "J", |_, ed, _| ed.complete_to()),
-        cmd!(Icon::Link, "Connect these two paths", "Соединить эти два пути", "join two selected paths new spline not link omsi соединить два пути", "", |_, ed, _| ed.connect_selected_splines()),
-        cmd!(Icon::Duplicate, "Parallel copy of a road", "Параллельная копия дороги", "second track carriageway второй путь проезжая часть", "", |_, ed, _| {
+        cmd!(Icon::Complete, "Complete to", "join connect close ring loop gap fill splines kerb соединить замкнуть кольцо разрыв сплайны бордюр", "J", |_, ed, _| ed.complete_to()),
+        cmd!(Icon::Link, "Connect these two paths", "join two selected paths new spline not link omsi соединить два пути", "", |_, ed, _| ed.connect_selected_splines()),
+        cmd!(Icon::Duplicate, "Parallel copy of a road", "second track carriageway второй путь проезжая часть", "", |_, ed, _| {
             ed.set_tool(Tool::Select);
-            ed.toast(tr("Select a road or a chain: Parallel copy in its properties", "Выберите дорогу или цепочку: «Параллельная копия» в свойствах"));
+            ed.toast(tr("Select a road or a chain: Parallel copy in its properties"));
         }),
-        cmd!(Icon::Paint, "Paint the ground along a road", "Покрасить землю вдоль дороги", "verge gravel shoulder dirt обочина гравий грунт", "", |_, ed, _| {
+        cmd!(Icon::Paint, "Paint the ground along a road", "verge gravel shoulder dirt обочина гравий грунт", "", |_, ed, _| {
             ed.set_tool(Tool::Select);
-            ed.toast(tr("Select a road (double-click: all of it): Paint the ground along it in its properties", "Выберите дорогу (двойной клик: всю): «Покрасить землю вдоль» в её свойствах"));
+            ed.toast(tr("Select a road (double-click: all of it): Paint the ground along it in its properties"));
         }),
-        cmd!(Icon::Water, "Water, lake, river", "Вода, озеро, река", "sea pond море пруд", "", |_, ed, _| {
+        cmd!(Icon::Water, "Water, lake, river", "sea pond море пруд", "", |_, ed, _| {
             ed.set_tool(Tool::Tiles);
-            ed.toast(tr("Click a tile: its water is in the panel; lower the ground under it with the Terrain tool", "Кликните тайл: вода в панели; опустите землю инструментом «Рельеф»"));
+            ed.toast(tr("Click a tile: its water is in the panel; lower the ground under it with the Terrain tool"));
         }),
-        cmd!(Icon::Slope, "Ramp in the ground", "Пандус в земле", "embankment slope level bed насыпь склон уклон полотно", "", |_, ed, _| {
+        cmd!(Icon::Slope, "Ramp in the ground", "embankment slope level bed насыпь склон уклон полотно", "", |_, ed, _| {
             ed.set_tool(Tool::Terrain);
             ed.terrain_mode = crate::editor::TerrainMode::Ramp;
         }),
-        cmd!(Icon::Terrain, "Import LiDAR…", "Импорт LiDAR…", "lidar point cloud las laz xyz geotiff dem dtm elevation scan облако точек рельеф", "", |st, _, _| st.lidar.open = true),
-        cmd!(Icon::Road, "Suggest types for all roads from LiDAR", "Подобрать типы всех дорог по LiDAR", "lidar road type width kerb footway fit тип дороги ширина бордюр тротуар", "", |st, _, _| st.lidar.suggest_open = true),
-        cmd!(Icon::Terrain, "Height map import or export", "Импорт или экспорт карты высот", "heightmap png world machine gaea", "", |_, ed, _| {
+        cmd!(Icon::Terrain, "Import LiDAR…", "lidar point cloud las laz xyz geotiff dem dtm elevation scan облако точек рельеф", "", |st, _, _| st.lidar.open = true),
+        cmd!(Icon::Road, "Suggest types for all roads from LiDAR", "lidar road type width kerb footway fit тип дороги ширина бордюр тротуар", "", |st, _, _| st.lidar.suggest_open = true),
+        cmd!(Icon::Terrain, "Height map import or export", "heightmap png world machine gaea", "", |_, ed, _| {
             ed.set_tool(Tool::Terrain);
-            ed.toast(tr("Height map: at the end of the Terrain panel", "Карта высот: в конце панели «Рельеф»"));
+            ed.toast(tr("Height map: at the end of the Terrain panel"));
         }),
-        cmd!(Icon::Paint, "Paint by slope and height", "Покраска по уклону и высоте", "rock snow sand auto скалы снег песок авто", "", |_, ed, _| {
+        cmd!(Icon::Paint, "Paint by slope and height", "rock snow sand auto скалы снег песок авто", "", |_, ed, _| {
             ed.set_tool(Tool::Paint);
-            ed.toast(tr("By slope and height: at the end of the Paint panel", "По уклону и высоте: в конце панели «Покраска»"));
+            ed.toast(tr("By slope and height: at the end of the Paint panel"));
         }),
-        cmd!(Icon::Sun, "Time of day and season", "Время суток и года", "night winter snow autumn ночь зима снег осень", "", |_, ed, _| {
-            ed.toast(tr("View menu: Time of day, Season", "Меню «Вид»: время суток, время года"));
+        cmd!(Icon::Sun, "Time of day and season", "night winter snow autumn ночь зима снег осень", "", |_, ed, _| {
+            ed.toast(tr("View menu: Time of day, Season"));
         }),
     ]
 }
 
 /// How well `q` (lower case, split into words) finds this command: every word must be in
 /// it; a word its name starts with, or one of its name's words, counts most, then one
-/// starting any of its words (the other language's name too).
+/// starting any of its words (its names in the other standard languages too).
 fn score(c: &Command, q: &[String]) -> Option<i32> {
     let name = c.name.to_lowercase();
-    let all = format!("{name} {}", c.words.to_lowercase());
+    let others = crate::i18n::STANDARD.map(|l| crate::i18n::tr_in(l, c.id)).join(" ");
+    let all = format!("{name} {} {}", c.words.to_lowercase(), others.to_lowercase());
     let mut s = 0;
     for w in q {
         if !all.contains(w.as_str()) {
@@ -526,7 +527,7 @@ pub fn window(ctx: &egui::Context, st: &mut UiState, ed: &mut Editor, actions: &
     let area = egui::Area::new(egui::Id::new("command palette")).anchor(egui::Align2::CENTER_TOP, Vec2::new(0.0, 90.0)).order(egui::Order::Foreground).show(ctx, |ui| {
         egui::Frame::popup(ui.style()).show(ui, |ui| {
             ui.set_width(width);
-            let r = ui.add(egui::TextEdit::singleline(&mut p.query).hint_text(tr("What do you want to do?", "Что вы хотите сделать?")).desired_width(width));
+            let r = ui.add(egui::TextEdit::singleline(&mut p.query).hint_text(tr("What do you want to do?")).desired_width(width));
             if p.focus {
                 r.request_focus();
                 p.focus = false;
@@ -536,7 +537,7 @@ pub fn window(ctx: &egui::Context, st: &mut UiState, ed: &mut Editor, actions: &
             }
             ui.add_space(4.0);
             if list.is_empty() {
-                ui.label(RichText::new(tr("Nothing found", "Ничего не найдено")).italics().color(pal().text_dim));
+                ui.label(RichText::new(tr("Nothing found")).italics().color(pal().text_dim));
             }
             egui::ScrollArea::vertical().max_height(380.0).show(ui, |ui| {
                 for (i, c) in list.iter().enumerate() {
@@ -582,7 +583,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn commands_are_found_by_their_names_and_words_in_either_language() {
+    fn commands_are_found_by_their_names_and_words_in_every_standard_language() {
         let mut p = Palette::default();
         p.query = "time".into();
         assert_eq!(p.found()[0], "Time of day and season");
@@ -590,6 +591,8 @@ mod tests {
         assert_eq!(p.found()[0], "Lines and timetable…");
         p.query = "расписание".into();
         assert_eq!(p.found()[0], "Lines and timetable…");
+        p.query = "horário".into();
+        assert!(p.found().contains(&"Lines and timetable…"), "{:?}", p.found());
         p.query = "gradient".into();
         assert!(p.found().contains(&"Height profile of a road"));
         p.query = "wood".into();

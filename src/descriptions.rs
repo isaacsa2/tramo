@@ -146,9 +146,9 @@ pub fn editor(ui: &mut egui::Ui, doc: &mut crate::doc::Document, history: &mut c
     let before = doc.descriptions.clone();
     let id = ui.id().with("dsc language");
     let mut lang: String = ui.data(|d| d.get_temp::<String>(id)).unwrap_or_default();
-    let label = |code: &str| if code.is_empty() { tr("The map's own (global.cfg)", "Своё карты (global.cfg)").to_string() } else { LANGS.iter().find(|l| l.0 == code).map(|l| format!("{} ({code})", l.1)).unwrap_or_else(|| code.to_string()) };
+    let label = |code: &str| if code.is_empty() { tr("The map's own (global.cfg)").to_string() } else { LANGS.iter().find(|l| l.0 == code).map(|l| format!("{} ({code})", l.1)).unwrap_or_else(|| code.to_string()) };
     ui.horizontal(|ui| {
-        ui.label(RichText::new(tr("Description", "Описание")).color(pal().text_dim));
+        ui.label(RichText::new(tr("Description")).color(pal().text_dim));
         egui::ComboBox::from_id_salt("dsc lang").selected_text(label(&lang)).width((ui.available_width() - 8.0).min(220.0)).truncate().show_ui(ui, |ui| {
             ui.selectable_value(&mut lang, String::new(), label(""));
             for (code, _) in LANGS {
@@ -163,21 +163,21 @@ pub fn editor(ui: &mut egui::Ui, doc: &mut crate::doc::Document, history: &mut c
     } else {
         let (mut name, mut desc) = doc.descriptions.langs.get(&lang).cloned().unwrap_or_else(|| (doc.global.friendly_name.clone(), String::new()));
         let had = doc.descriptions.langs.contains_key(&lang);
-        let a = ui.add(egui::TextEdit::singleline(&mut name).hint_text(tr("Name in this language", "Название на этом языке")).desired_width(f32::INFINITY));
-        let b = ui.add(egui::TextEdit::multiline(&mut desc).hint_text(tr("Description in this language", "Описание на этом языке")).desired_rows(4).desired_width(f32::INFINITY));
+        let a = ui.add(egui::TextEdit::singleline(&mut name).hint_text(tr("Name in this language")).desired_width(f32::INFINITY));
+        let b = ui.add(egui::TextEdit::multiline(&mut desc).hint_text(tr("Description in this language")).desired_rows(4).desired_width(f32::INFINITY));
         if a.changed() || b.changed() {
             doc.descriptions.set(&lang, name, desc);
         }
-        if had && ui.small_button(icons::labelled(Icon::Delete, tr("Remove this language", "Убрать этот язык"))).clicked() {
+        if had && ui.small_button(icons::labelled(Icon::Delete, tr("Remove this language"))).clicked() {
             doc.descriptions.remove(&lang);
         }
         if !had {
-            ui.label(RichText::new(tr("Not written yet: it is saved as soon as you type.", "Пока нет: сохранится, как только вы начнёте писать.")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("Not written yet: it is saved as soon as you type.")).small().color(pal().text_dim));
         }
     }
     ui.data_mut(|d| d.insert_temp(id, lang));
     if doc.descriptions != before {
-        history.push_snapshot(tr("Edit description", "Правка описания"), crate::history::Snapshot { descriptions: Some(before), ..Default::default() });
+        history.push_snapshot(tr("Edit description"), crate::history::Snapshot { descriptions: Some(before), ..Default::default() });
     }
 }
 

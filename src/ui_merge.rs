@@ -8,7 +8,7 @@ use egui::{Color32, Pos2, Rect, RichText, Sense, Stroke, Vec2};
 
 use crate::doc::TileKey;
 use crate::editor::Editor;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::install::MapEntry;
 use crate::library::Library;
@@ -68,12 +68,12 @@ impl MergeWindow {
             return;
         }
         let mut open = self.open;
-        egui::Window::new(icons::labelled(Icon::Merge, tr("Tiles from another map", "Тайлы из другой карты"))).id(egui::Id::new("merge tiles")).open(&mut open).default_pos([340.0, 110.0]).resizable(true).show(ctx, |ui| {
+        egui::Window::new(icons::labelled(Icon::Merge, tr("Tiles from another map"))).id(egui::Id::new("merge tiles")).open(&mut open).default_pos([340.0, 110.0]).resizable(true).show(ctx, |ui| {
             ui.set_min_width(380.0);
-            ui.label(RichText::new(tr("Its ground, painting, water, objects and roads, put beside or into this map. Lines, timetable and AI lists stay with the other map.", "Её земля, покраска, вода, объекты и дороги: рядом с этой картой или в неё. Линии, расписание и списки ИИ остаются в той карте.")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("Its ground, painting, water, objects and roads, put beside or into this map. Lines, timetable and AI lists stay with the other map.")).small().color(pal().text_dim));
             ui.add_space(4.0);
             let here = ed.doc.as_ref().map(|d| d.dir.clone()).unwrap_or_default();
-            let name = self.source.as_ref().map(|s| s.name.clone()).unwrap_or_else(|| tr("Choose a map…", "Выберите карту…").to_string());
+            let name = self.source.as_ref().map(|s| s.name.clone()).unwrap_or_else(|| tr("Choose a map…").to_string());
             let mut pick: Option<PathBuf> = None;
             ui.horizontal(|ui| {
                 egui::ComboBox::from_id_salt("merge map").selected_text(name).width(240.0).show_ui(ui, |ui| {
@@ -83,8 +83,8 @@ impl MergeWindow {
                         }
                     }
                 });
-                if ui.button(icons::labelled(Icon::Open, tr("Other…", "Другая…"))).clicked() {
-                    pick = crate::dialogs::FileDialog::new().add_filter("OMSI map", &["cfg"]).set_title(tr("A map to take tiles from (its global.cfg)", "Карта, из которой взять тайлы (её global.cfg)")).pick_file();
+                if ui.button(icons::labelled(Icon::Open, tr("Other…"))).clicked() {
+                    pick = crate::dialogs::FileDialog::new().add_filter("OMSI map", &["cfg"]).set_title(tr("A map to take tiles from (its global.cfg)")).pick_file();
                 }
             });
             if let Some(p) = pick {
@@ -136,35 +136,35 @@ impl MergeWindow {
                 }
             }
             let fits: Vec<TileKey> = self.chosen.iter().copied().filter(|k| !doc.tiles.contains_key(&to(*k, self.offset))).collect();
-            ui.label(RichText::new(tr("Grey: this map · orange: the tiles to add (click to take one or leave it) · red: on a tile of this map, left out", "Серые: эта карта · оранжевые: тайлы для добавления (клик: взять или оставить) · красные: на тайле этой карты, не берутся")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("Grey: this map · orange: the tiles to add (click to take one or leave it) · red: on a tile of this map, left out")).small().color(pal().text_dim));
             ui.horizontal(|ui| {
-                if ui.small_button(tr("All", "Все")).clicked() {
+                if ui.small_button(tr("All")).clicked() {
                     self.chosen = src.keys.clone();
                 }
-                if ui.small_button(tr("None", "Ни одного")).clicked() {
+                if ui.small_button(trc("not one of the list", "None")).clicked() {
                     self.chosen.clear();
                 }
                 ui.add_space(12.0);
-                ui.label(tr("Move:", "Сдвиг:"));
-                for (text, d) in [(tr("west", "запад"), (-1, 0)), (tr("east", "восток"), (1, 0)), (tr("north", "север"), (0, 1)), (tr("south", "юг"), (0, -1))] {
+                ui.label(tr("Move:"));
+                for (text, d) in [(tr("west"), (-1, 0)), (tr("east"), (1, 0)), (tr("north"), (0, 1)), (tr("south"), (0, -1))] {
                     if ui.small_button(text).clicked() {
                         self.offset = (self.offset.0 + d.0, self.offset.1 + d.1);
                     }
                 }
             });
             egui::Grid::new("merge opts").num_columns(2).show(ui, |ui| {
-                ui.label(tr("Raise it by", "Поднять на"));
-                ui.add(egui::DragValue::new(&mut self.dz).speed(0.1).suffix(" m")).on_hover_text(tr("Its ground, water, roads and objects at a height of their own", "Её земля, вода, дороги и объекты на собственной высоте"));
+                ui.label(tr("Raise it by"));
+                ui.add(egui::DragValue::new(&mut self.dz).speed(0.1).suffix(" m")).on_hover_text(tr("Its ground, water, roads and objects at a height of their own"));
                 ui.end_row();
             });
-            crate::ui::check(ui, &mut self.blend, tr("Ease the ground where the maps meet", "Сгладить землю на стыке карт"));
+            crate::ui::check(ui, &mut self.blend, tr("Ease the ground where the maps meet"));
             ui.add_space(4.0);
-            let label = format!("{} {} {}", tr("Add", "Добавить"), fits.len(), tr("tiles", "тайлов"));
+            let label = format!("{} {} {}", tr("Add"), fits.len(), tr("tiles"));
             if ui.add_enabled(!fits.is_empty(), egui::Button::new(icons::labelled(Icon::Add, &label))).clicked() {
                 let Some(doc) = ed.doc.as_mut() else { return };
                 match crate::merge::add_tiles(doc, &mut ed.history, src, &fits, self.offset, self.dz, self.blend, |f| lib.find(f).map(|a| a.abs_height).unwrap_or(false)) {
                     Ok(n) => {
-                        ed.toast(format!("{} {n} {}", tr("Added", "Добавлено"), tr("tiles from the other map", "тайлов из другой карты")));
+                        ed.toast(format!("{} {n} {}", tr("Added"), tr("tiles from the other map")));
                         self.chosen.retain(|k| !fits.contains(k));
                     }
                     Err(e) => self.error = Some(e),

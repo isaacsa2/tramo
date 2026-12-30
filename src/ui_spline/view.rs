@@ -355,8 +355,8 @@ pub(crate) fn drag_text(ed: &SplineEditor) -> Option<String> {
             let (dx, dh) = (now.0 - a.0, now.1 - a.1);
             format!("Δx {dx:+.3} m   Δh {dh:+.3} m")
         }
-        DragKind::Rotate => tr("Turning (Ctrl: free)", "Поворот (Ctrl: свободно)").to_string(),
-        DragKind::Scale(_) => tr("Scaling (Ctrl: free)", "Масштаб (Ctrl: свободно)").to_string(),
+        DragKind::Rotate => tr("Turning (Ctrl: free)").to_string(),
+        DragKind::Scale(_) => tr("Scaling (Ctrl: free)").to_string(),
         DragKind::Box => return None,
     })
 }

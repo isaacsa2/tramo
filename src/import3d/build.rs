@@ -208,7 +208,7 @@ pub fn build(scene: &Scene, o: &Options, overrides: &[AlphaMode]) -> Built {
         }
         triangles += out.mesh.faces.len();
         if out.mesh.faces.len() > 100_000 {
-            warnings.push(format!("{} {}: {}", tr("A large mesh slows the game down", "Большой меш замедляет игру"), out.name, out.mesh.faces.len()));
+            warnings.push(format!("{} {}: {}", tr("A large mesh slows the game down"), out.name, out.mesh.faces.len()));
         }
         let name = model.free_name(&out.name);
         model.parts.push(Part::new(&name, out.mesh));

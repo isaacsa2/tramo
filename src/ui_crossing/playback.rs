@@ -54,12 +54,12 @@ impl CrossingPaths {
     /// Play, pause and stop, and the second the cursor is at.
     pub(super) fn play_controls(&mut self, ui: &mut egui::Ui) {
         let p = &mut self.play;
-        let (icon, hint) = if p.playing { (Icon::Pause, tr("Pause", "Пауза")) } else { (Icon::Play, tr("Play the program: the drawing and the signal heads on the map show each second of it", "Проиграть программу: рисунок и светофоры на карте показывают каждую её секунду")) };
+        let (icon, hint) = if p.playing { (Icon::Pause, tr("Pause")) } else { (Icon::Play, tr("Play the program: the drawing and the signal heads on the map show each second of it")) };
         if icons::small(ui, icon, hint).clicked() {
             p.playing = !p.playing;
             p.t.get_or_insert(0.0);
         }
-        if p.t.is_some() && icons::small(ui, Icon::Stop, tr("Stop: the map shows the lights as the game runs them again", "Стоп: карта снова показывает светофоры, как их ведёт игра")).clicked() {
+        if p.t.is_some() && icons::small(ui, Icon::Stop, tr("Stop: the map shows the lights as the game runs them again")).clicked() {
             *p = Playback::default();
         }
         if let Some(t) = p.t {

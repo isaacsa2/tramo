@@ -116,13 +116,13 @@ impl Editor {
         let doc = self.doc.as_ref().ok_or("")?;
         let s = doc.spline(k, id).ok_or("")?;
         if s.radius == 0.0 {
-            return Err(tr("It is straight already", "Он уже прямой"));
+            return Err(tr("It is straight already"));
         }
         let c = omsi_geometry::SplineCurve::from_map(s, tile_origin(k));
         let (a, b) = (c.point_at(0.0), c.end_point());
-        let seg = roads::straight(a.truncate(), b.truncate()).ok_or(tr("Its ends are too close together", "Его концы слишком близко"))?;
+        let seg = roads::straight(a.truncate(), b.truncate()).ok_or(tr("Its ends are too close together"))?;
         let plan = reshape::Plan { pieces: vec![reshape::Piece { key: k, id, segs: vec![seg], z0: a.z, z1: b.z, g0: None, g1: None }] };
-        self.history.begin(tr("Straighten", "Выпрямить"));
+        self.history.begin(tr("Straighten"));
         self.apply_plan(&plan);
         self.finish_step();
         Ok(())
@@ -133,7 +133,7 @@ impl Editor {
     pub fn level_round(&mut self, p: DVec2, r: f64) -> usize {
         let Some(doc) = self.doc.as_ref() else { return 0 };
         let z = doc.ground(p);
-        self.history.begin(tr("Level the ground here", "Выровнять землю здесь"));
+        self.history.begin(tr("Level the ground here"));
         self.touch_around(&[p], r + LEVEL_BLEND);
         let Some(doc) = self.doc.as_mut() else { return 0 };
         let cell = tile_size() / (TERRAIN_SAMPLES - 1) as f64;
@@ -168,11 +168,11 @@ impl Editor {
         let doc = self.doc.as_ref().ok_or("")?;
         let k = tile_of(p);
         if doc.tiles.contains_key(&k) {
-            return Err(tr("There is a tile here already", "Здесь уже есть тайл"));
+            return Err(tr("There is a tile here already"));
         }
         let near = doc.tiles.is_empty() || [(-1, 0), (1, 0), (0, -1), (0, 1)].iter().any(|(dx, dy)| doc.tiles.contains_key(&(k.0 + dx, k.1 + dy)));
         if !near {
-            return Err(tr("New tiles go next to the map", "Новые тайлы добавляются рядом с картой"));
+            return Err(tr("New tiles go next to the map"));
         }
         Ok(k)
     }
@@ -181,7 +181,7 @@ impl Editor {
     pub fn add_tile_at(&mut self, p: DVec2) -> Result<TileKey, &'static str> {
         let k = self.tile_addable(p)?;
         let doc = self.doc.as_mut().ok_or("")?;
-        self.history.begin(tr("Add tile", "Добавление тайла"));
+        self.history.begin(tr("Add tile"));
         self.history.touch_tile(doc, k);
         self.history.touch_global(doc);
         doc.add_tile(k);
@@ -244,7 +244,7 @@ impl Editor {
                 self.snap_angle = snap;
             }
         }
-        self.history.merge_since(mark, tr("Reset rotation", "Сбросить поворот"));
+        self.history.merge_since(mark, tr("Reset rotation"));
         let n = turned.len();
         let back: Vec<Sel> = sels.iter().filter(|s| self.thing_exists(**s)).copied().collect();
         self.set_selection(back);
@@ -256,7 +256,7 @@ impl Editor {
     pub fn reset_scale(&mut self) -> usize {
         let Some(doc) = self.doc.as_mut() else { return 0 };
         let mut n = 0;
-        self.history.begin(tr("Reset scale", "Сбросить масштаб"));
+        self.history.begin(tr("Reset scale"));
         for s in self.selected.into_iter().chain(self.also.iter().copied()) {
             let Sel::Object(k, id) = s else { continue };
             let Some(file) = selection::any_object(doc, k, id).map(|o| o.file.clone()) else { continue };
@@ -285,8 +285,8 @@ impl Editor {
         let Some(first) = sels.first().and_then(|s| selection::origin_of(doc, *s)) else { return 0 };
         let from: Vec<Origin> = sels.iter().skip(1).filter_map(|s| selection::origin_of(doc, *s)).collect();
         let label = match axis {
-            Axis::East => tr("Same east", "Одинаковый восток"),
-            Axis::North => tr("Same north", "Одинаковый север"),
+            Axis::East => tr("Same east"),
+            Axis::North => tr("Same north"),
         };
         self.history.begin(label);
         let mut now = vec![first.sel];
@@ -316,7 +316,7 @@ impl Editor {
     pub fn attach_selected_to_road(&mut self, lib: &Library) -> Result<usize, &'static str> {
         let free = self.free_selected();
         if free.is_empty() {
-            return Err(tr("Only a free object can go onto a road", "На дорогу можно поставить только свободный объект"));
+            return Err(tr("Only a free object can go onto a road"));
         }
         let n = free.len();
         self.attach_objects_onto(lib, &free, None)?;

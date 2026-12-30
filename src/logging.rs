@@ -75,7 +75,7 @@ pub fn init(filter: &str) {
                 crate::dialogs::MessageDialog::new()
                     .set_level(crate::dialogs::MessageLevel::Error)
                     .set_title("Tramo")
-                    .set_description(format!("{} {message}\n\n{} {}", crate::i18n::tr("Tramo has stopped:", "Tramo остановился:"), crate::i18n::tr("The log with the details:", "Журнал с подробностями:"), p.display()))
+                    .set_description(format!("{} {message}\n\n{} {}", crate::i18n::tr("Tramo has stopped:"), crate::i18n::tr("The log with the details:"), p.display()))
                     .show();
             }
         }

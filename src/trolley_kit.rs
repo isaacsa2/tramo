@@ -27,7 +27,7 @@ use omsi_map::{MapObject, MapSpline};
 use crate::doc::{tile_of, tile_origin, Document};
 use crate::editor::Editor;
 use crate::history::History;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::install::Roots;
 use crate::trolley::{RoadLane, Span, Wire};
 use crate::trolley_style::{Piece, Style, Suspension};
@@ -126,35 +126,35 @@ impl Role {
 
     pub fn name(self) -> &'static str {
         match self {
-            Role::Wire => tr("Wire spline", "Сплайн провода"),
-            Role::Mast => tr("Mast", "Опора"),
-            Role::Span => tr("Span wire", "Поперечина"),
-            Role::Frog => tr("Frog", "Стрелка"),
-            Role::Insulator => tr("Insulator", "Изолятор"),
-            Role::Crossing => tr("Crossing", "Крестовина"),
+            Role::Wire => tr("Wire spline"),
+            Role::Mast => tr("Mast"),
+            Role::Span => tr("Span wire"),
+            Role::Frog => tr("Frog"),
+            Role::Insulator => tr("Insulator"),
+            Role::Crossing => trc("overhead wire", "Crossing"),
         }
     }
 
     /// What its file has to be.
     pub fn help(self) -> &'static str {
         match self {
-            Role::Wire => tr("A .sli whose profile puts the wires at their height over the road; it is laid along every span", ".sli, профиль которого ставит провода на их высоту над дорогой; кладётся вдоль каждого пролёта"),
-            Role::Mast => tr("A .sco: its origin at its foot, its arm reaching along its -y to the wire", ".sco: начало координат у основания, кронштейн тянется вдоль -y к проводу"),
-            Role::Span => tr("A .sco across the road: its origin in the road's middle, y along the road; put instead of masts, one for all the wires over the road", ".sco поперёк дороги: начало координат посередине дороги, y вдоль неё; ставится вместо опор, одна на все провода над дорогой"),
-            Role::Frog => tr("A .sco hung where the wire branches: its origin on the wire, y along it", ".sco, висящий там, где провод ветвится: начало координат на проводе, y вдоль него"),
-            Role::Insulator => tr("A .sco hung where two sections meet: its origin on the wire, y along it", ".sco на стыке двух секций: начало координат на проводе, y вдоль него"),
-            Role::Crossing => tr("A .sco hung where two wires cross: its origin where they cross, y along one of them", ".sco там, где пересекаются два провода: начало координат в точке пересечения, y вдоль одного из них"),
+            Role::Wire => tr("A .sli whose profile puts the wires at their height over the road; it is laid along every span"),
+            Role::Mast => tr("A .sco: its origin at its foot, its arm reaching along its -y to the wire"),
+            Role::Span => tr("A .sco across the road: its origin in the road's middle, y along the road; put instead of masts, one for all the wires over the road"),
+            Role::Frog => tr("A .sco hung where the wire branches: its origin on the wire, y along it"),
+            Role::Insulator => tr("A .sco hung where two sections meet: its origin on the wire, y along it"),
+            Role::Crossing => tr("A .sco hung where two wires cross: its origin where they cross, y along one of them"),
         }
     }
 
     /// What is missing without it.
     pub fn without(self) -> &'static str {
         match self {
-            Role::Wire => tr("No wire spline: nothing of the wire is shown on the map (openOMSI still runs on trolley.txt)", "Нет сплайна провода: сам провод на карте не показан (openOMSI всё равно ездит по trolley.txt)"),
-            Role::Mast | Role::Span => tr("No mast and no span wire: nothing holds the wire", "Нет ни опоры, ни поперечины: провод ничем не держится"),
-            Role::Frog => tr("No frog: nothing is hung where the wire branches", "Нет стрелки: там, где провод ветвится, ничего не висит"),
-            Role::Insulator => tr("No insulator: nothing is hung where two sections meet", "Нет изолятора: на стыке секций ничего не висит"),
-            Role::Crossing => tr("No crossing piece: nothing is hung where two wires cross", "Нет крестовины: там, где пересекаются провода, ничего не висит"),
+            Role::Wire => tr("No wire spline: nothing of the wire is shown on the map (openOMSI still runs on trolley.txt)"),
+            Role::Mast | Role::Span => tr("No mast and no span wire: nothing holds the wire"),
+            Role::Frog => tr("No frog: nothing is hung where the wire branches"),
+            Role::Insulator => tr("No insulator: nothing is hung where two sections meet"),
+            Role::Crossing => tr("No crossing piece: nothing is hung where two wires cross"),
         }
     }
 }
@@ -246,11 +246,11 @@ impl KitDef {
         for r in Role::ALL {
             let v = self.file(r);
             if !v.is_empty() && !roots.resolve(v).is_file() {
-                out.push(format!("{}: {v} {}", r.name(), tr("is not there", "не найден")));
+                out.push(format!("{}: {v} {}", r.name(), tr("is not there")));
             }
         }
         if !self.wire.trim().is_empty() && roots.resolve(self.wire.trim()).is_file() && self.profile(roots).is_none() {
-            out.push(tr("the wire spline's profile is no pair of thin wires over 3 m: it is laid as it is, and openOMSI will not take it for the wire without trolley.txt", "профиль сплайна провода: не пара тонких проводов выше 3 м: он кладётся как есть, и openOMSI без trolley.txt не примет его за провод").into());
+            out.push(tr("the wire spline's profile is no pair of thin wires over 3 m: it is laid as it is, and openOMSI will not take it for the wire without trolley.txt").into());
         }
         out
     }
@@ -345,7 +345,7 @@ pub fn save(roots: &Roots, map_dir: &Path, r: &KitRef, k: &KitDef) -> anyhow::Re
 pub fn move_to(roots: &Roots, map_dir: &Path, r: &KitRef, to: Scope) -> anyhow::Result<KitRef> {
     let new = KitRef { scope: to, stem: r.stem.clone() };
     let (a, b) = (r.path(roots, map_dir), new.path(roots, map_dir));
-    anyhow::ensure!(!b.exists(), "{}", tr("a kit of that name is there already", "комплект с таким именем уже есть"));
+    anyhow::ensure!(!b.exists(), "{}", tr("a kit of that name is there already"));
     std::fs::create_dir_all(b.parent().unwrap_or(map_dir))?;
     std::fs::rename(&a, &b).or_else(|_| std::fs::copy(&a, &b).and_then(|_| std::fs::remove_file(&a)))?;
     Ok(new)
@@ -640,7 +640,7 @@ pub fn marks(w: &Wire, kit: &KitDef) -> Vec<(String, DVec3, f64)> {
 pub fn apply(ed: &mut Editor, roots: Option<&Roots>, mut after: Option<Wire>, new: Vec<(usize, Option<RoadLane>)>, u: Option<Use>) {
     let Some(doc) = ed.doc.as_mut() else { return };
     let hist = &mut ed.history;
-    hist.begin(tr("Trolleybus wire", "Контактная сеть"));
+    hist.begin(tr("Trolleybus wire"));
     hist.touch_traffic(doc);
     hist.touch_global(doc);
     let kept: std::collections::HashSet<i64> = after.iter().flat_map(|w| w.spans.iter().flat_map(|s| s.laid.iter().copied())).collect();
@@ -670,7 +670,7 @@ pub fn renew(ed: &mut Editor, roots: &Roots, old: &KitDef, new: &KitDef) -> usiz
     let Some(doc) = ed.doc.as_mut() else { return 0 };
     let Some(mut w) = doc.traffic.trolley.clone() else { return 0 };
     let hist = &mut ed.history;
-    hist.begin(tr("Lay the wire again with its wire set", "Переложить провод по комплекту"));
+    hist.begin(tr("Lay the wire again with its wire set"));
     hist.touch_traffic(doc);
     hist.touch_global(doc);
     // (another wire spline hangs its wires higher or lower: the game's wire with them)

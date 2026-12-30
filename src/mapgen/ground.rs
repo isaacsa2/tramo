@@ -64,12 +64,12 @@ impl Ground {
 
     pub fn label(self) -> &'static str {
         match self {
-            Ground::Field => tr("fields", "поля"),
-            Ground::Grass => tr("grass", "трава"),
-            Ground::Forest => tr("forest floor", "лесная подстилка"),
-            Ground::Sand => tr("sand", "песок"),
-            Ground::Paving => tr("Footpaths", "Тротуары"),
-            Ground::Gravel => tr("gravel", "щебень"),
+            Ground::Field => tr("fields"),
+            Ground::Grass => tr("grass"),
+            Ground::Forest => tr("forest floor"),
+            Ground::Sand => tr("sand"),
+            Ground::Paving => tr("Footpaths"),
+            Ground::Gravel => tr("gravel"),
         }
     }
 }

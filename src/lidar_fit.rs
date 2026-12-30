@@ -67,9 +67,9 @@ impl Measured {
     pub fn describe(&self) -> String {
         use crate::i18n::tr;
         let f = |v: Option<f64>| v.map(|v| format!("{v:.1}")).unwrap_or_else(|| "–".into());
-        let mut s = format!("{} {:.1} m, {} {}", tr("roadway", "проезжая часть"), self.roadway, self.lanes, if self.lanes == 1 { tr("lane", "полоса") } else { tr("lanes", "полосы") });
+        let mut s = format!("{} {:.1} m, {} {}", tr("roadway"), self.roadway, self.lanes, if self.lanes == 1 { tr("lane") } else { tr("lanes") });
         if self.foot_left.is_some() || self.foot_right.is_some() {
-            s += &format!(", {} {} / {} m", tr("footways", "тротуары"), f(self.foot_left), f(self.foot_right));
+            s += &format!(", {} {} / {} m", tr("footways"), f(self.foot_left), f(self.foot_right));
         }
         s
     }
@@ -461,7 +461,7 @@ pub fn retype(doc: &mut Document, hist: &mut crate::history::History, changes: &
     if changes.is_empty() {
         return;
     }
-    hist.begin(crate::i18n::tr("Road type from LiDAR", "Тип дороги по LiDAR"));
+    hist.begin(crate::i18n::tr("Road type from LiDAR"));
     for (k, id, file) in changes {
         hist.touch_tile(doc, *k);
         if let Some(t) = doc.tiles.get_mut(k) {

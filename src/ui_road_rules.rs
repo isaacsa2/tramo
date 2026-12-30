@@ -15,9 +15,9 @@ use crate::theme::pal;
 
 fn way_name(way: i32) -> &'static str {
     match way {
-        0 => tr("Along the road", "По направлению дороги"),
-        1 => tr("Against the road", "Против направления дороги"),
-        _ => tr("Both ways", "В обе стороны"),
+        0 => tr("Along the road"),
+        1 => tr("Against the road"),
+        _ => tr("Both ways"),
     }
 }
 
@@ -57,10 +57,10 @@ fn row(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, r: &mut La
 /// The section for road type `rel`; an error to show when its settings could not be saved.
 pub fn section(ui: &mut egui::Ui, ed: &mut Editor, lib: &Library, content: &std::path::Path, rel: &str) -> Option<String> {
     ui.add_space(8.0);
-    ui.label(RichText::new(tr("Traffic rules for it", "Правила движения для неё")).strong());
+    ui.label(RichText::new(tr("Traffic rules for it")).strong());
     let a = lib.find(rel)?;
     if !a.from_content {
-        ui.label(RichText::new(tr("Traffic rules are given to road types of the content folder (made here, or saved there by the spline editor). Roads of the installation's types keep the rules set on each road.", "Правила движения задаются типам дорог из папки контента (сделанным здесь или сохранённым туда редактором сплайнов). Дороги типов из установки сохраняют правила, заданные на каждой дороге.")).small().color(pal().text_dim));
+        ui.label(RichText::new(tr("Traffic rules are given to road types of the content folder (made here, or saved there by the spline editor). Roads of the installation's types keep the rules set on each road.")).small().color(pal().text_dim));
         return None;
     }
     let mut r = ed.road_styles.rules(rel).cloned().unwrap_or_default();
@@ -69,17 +69,17 @@ pub fn section(ui: &mut egui::Ui, ed: &mut Editor, lib: &Library, content: &std:
     let lanes: Vec<(i32, i32)> = a.spline_paths.iter().enumerate().filter(|(_, (kind, _))| *kind == 0).map(|(i, (_, way))| (i as i32, *way)).collect();
     egui::Grid::new("road type rules").num_columns(4).spacing([10.0, 4.0]).show(ui, |ui| {
         ui.label("");
-        for h in [tr("Speed limit, km/h", "Ограничение скорости, км/ч"), tr("Traffic density ×", "Плотность трафика ×"), tr("Vehicles", "Транспорт")] {
+        for h in [tr("Speed limit, km/h"), tr("Traffic density ×"), tr("Vehicles")] {
             ui.label(RichText::new(h).small().color(pal().text_dim));
         }
         ui.end_row();
-        ui.label(RichText::new(tr("Every lane", "Все полосы")).strong());
-        row(ui, "rules every lane", &mut r.all, tr("Not set", "Не задано"));
+        ui.label(RichText::new(tr("Every lane")).strong());
+        row(ui, "rules every lane", &mut r.all, tr("Not set"));
         ui.end_row();
         for (i, way) in &lanes {
             ui.label(format!("#{i} · {}", way_name(*way)));
             let mut l = r.lanes.get(i).copied().unwrap_or_default();
-            if row(ui, ("rules lane", *i), &mut l, tr("As every lane", "Как у всех полос")) {
+            if row(ui, ("rules lane", *i), &mut l, tr("As every lane")) {
                 if l.is_empty() {
                     r.lanes.remove(i);
                 } else {
@@ -89,7 +89,7 @@ pub fn section(ui: &mut egui::Ui, ed: &mut Editor, lib: &Library, content: &std:
             ui.end_row();
         }
     });
-    ui.label(RichText::new(tr("Put on the roads of this type built from now on (drawn, copied, cut, imported), on each lane by its path number: a mirrored road has them on the same lanes. Rules a road has already, set by hand or kept from the road it was cut from, stay.", "Ставятся на дороги этого типа, построенные с этого момента (нарисованные, скопированные, разрезанные, импортированные), на каждую полосу по номеру её пути: у зеркальной дороги — на те же полосы. Правила, которые у дороги уже есть, заданные вручную или от дороги, из которой её вырезали, остаются.")).small().color(pal().text_dim));
+    ui.label(RichText::new(tr("Put on the roads of this type built from now on (drawn, copied, cut, imported), on each lane by its path number: a mirrored road has them on the same lanes. Rules a road has already, set by hand or kept from the road it was cut from, stay.")).small().color(pal().text_dim));
     let mut error = None;
     if r != before {
         ed.road_styles.set_rules(rel, r);
@@ -99,10 +99,10 @@ pub fn section(ui: &mut egui::Ui, ed: &mut Editor, lib: &Library, content: &std:
         }
     }
     let can = ed.doc.is_some() && ed.road_styles.rules(rel).is_some();
-    let b = ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::Traffic, tr("Apply to all roads of this type", "Применить ко всем дорогам этого типа"))));
-    if b.on_hover_text(tr("Put these rules on every road of this type on the map, in one step: in place of their rules of the same kinds", "Поставить эти правила на все дороги этого типа на карте одним шагом: вместо их правил тех же видов")).clicked() {
+    let b = ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::Traffic, tr("Apply to all roads of this type"))));
+    if b.on_hover_text(tr("Put these rules on every road of this type on the map, in one step: in place of their rules of the same kinds")).clicked() {
         let n = ed.type_rules_to_all(rel, &a.spline_paths);
-        ed.toast(format!("{} {n}", tr("Traffic rules set on road pieces:", "Правила движения поставлены на куски дорог:")));
+        ed.toast(format!("{} {n}", tr("Traffic rules set on road pieces:")));
     }
     error
 }

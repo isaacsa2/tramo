@@ -213,7 +213,7 @@ impl Timetable {
     /// copies. The copy's name.
     pub fn duplicate_line(&mut self, name: &str) -> Option<String> {
         let src = self.lines.iter().find(|l| l.name == name)?.clone();
-        let new = self.add_line(&format!("{name} {}", crate::i18n::tr("copy", "копия")));
+        let new = self.add_line(&format!("{name} {}", crate::i18n::tr("copy")));
         let mut trips: BTreeSet<String> = src.tours.iter().flat_map(|t| t.trips.iter().map(|x| x.trip.clone())).collect();
         trips.extend(self.trips.iter().filter(|t| t.line.trim() == name).map(|t| t.name.clone()));
         let mut renamed: std::collections::HashMap<String, String> = Default::default();

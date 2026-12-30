@@ -112,7 +112,7 @@ impl App {
             Ok(false) => {}
             Err(e) => {
                 s.dirty = false;
-                self.ed.error(format!("{}: {e}", tr("Could not write the shape", "Не удалось записать форму")));
+                self.ed.error(format!("{}: {e}", tr("Could not write the shape")));
             }
         }
     }
@@ -127,7 +127,7 @@ impl App {
         match s.write_if_due(&roots, true) {
             Ok(true) => self.forget_object(&s.rel),
             Ok(false) => {}
-            Err(e) => self.ed.error(format!("{}: {e}", tr("Could not write the shape", "Не удалось записать форму"))),
+            Err(e) => self.ed.error(format!("{}: {e}", tr("Could not write the shape"))),
         }
     }
 
@@ -178,7 +178,7 @@ impl App {
             }
             KeyCode::Delete | KeyCode::Backspace => {
                 if !s.delete_selected() && !s.sel.is_empty() {
-                    self.ed.toast(tr("The outline keeps three vertices at least", "У контура остаётся не меньше трёх вершин"));
+                    self.ed.toast(tr("The outline keeps three vertices at least"));
                 }
             }
             KeyCode::KeyZ if ctrl && shift => s.redo(),
@@ -231,7 +231,7 @@ impl App {
                     self.mesh_known = None;
                     self.ed.mesh = None;
                     self.forget_object(&s.rel);
-                    self.ed.toast(tr("Now a plain mesh: Tab edits it", "Теперь обычный меш: Tab — редактирование"));
+                    self.ed.toast(tr("Now a plain mesh: Tab edits it"));
                 }
             }
             Ok(())
@@ -318,14 +318,14 @@ impl App {
     fn new_shape_at(&mut self, at: DVec3, mut shape: CustomShape) -> anyhow::Result<()> {
         shape.turn_along();
         let Some(roots) = self.roots.clone() else { return Ok(()) };
-        let src = Source { name: tr("Custom shape", "Произвольная форма").to_string(), model: shape.model(None), abs_height: true, shape: Some(shape), ..Default::default() };
+        let src = Source { name: tr("Custom shape").to_string(), model: shape.model(None), abs_height: true, shape: Some(shape), ..Default::default() };
         let rel = editable::new_rel(&roots, &self.map_folder(), "Shape");
         let tex = editable::folder_of(&roots, &rel).0.join("texture");
         if let Some(sh) = &src.shape {
             crate::shape_edit::write_look(&tex, sh)?;
         }
         let Some(sel) = self.add_map_object_abs_pending(&roots, &rel, &src, at)? else {
-            anyhow::bail!("{}", tr("The shape lies outside the map", "Форма вне карты"));
+            anyhow::bail!("{}", tr("The shape lies outside the map"));
         };
         self.lib.start_scan(&roots);
         self.ed.select(Some(sel));
@@ -335,7 +335,7 @@ impl App {
         self.ed.shape = Some(s);
         self.ed.set_tool(crate::editor::Tool::Select);
         self.ed.xform = crate::editor::Xform::Select;
-        self.ed.toast(tr("Custom shape made: drag its vertices, Ctrl+click adds one, Tab when done", "Произвольная форма создана: тащите вершины, Ctrl+клик добавляет вершину, Tab — готово"));
+        self.ed.toast(tr("Custom shape made: drag its vertices, Ctrl+click adds one, Tab when done"));
         Ok(())
     }
 
@@ -345,7 +345,7 @@ impl App {
         let Some(s) = self.ed.shape.as_ref() else { return Ok(()) };
         let stem = std::path::Path::new(&s.rel.replace('\\', "/")).file_stem().map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "Shape".into());
         let Some(path) = crate::dialogs::FileDialog::new()
-            .set_title(tr("Export UV layout", "Экспорт развёртки UV"))
+            .set_title(tr("Export UV layout"))
             .set_file_name(format!("{stem}_uv.png"))
             .add_filter("PNG", &["png"])
             .add_filter("SVG", &["svg"])
@@ -359,9 +359,9 @@ impl App {
         // (what lies outside the picture is not on it)
         let outside = tris.iter().flatten().any(|uv| uv.x < -1e-3 || uv.y < -1e-3 || uv.x > 1.001 || uv.y > 1.001);
         self.ed.toast(if outside {
-            tr("UV layout written; part of the shape lies outside the picture (Fit once lays it on it once)", "Развёртка записана; часть формы вне картинки («Уложить один раз» уложит её на картинку один раз)")
+            tr("UV layout written; part of the shape lies outside the picture (Fit once lays it on it once)")
         } else {
-            tr("UV layout written", "Развёртка UV записана")
+            tr("UV layout written")
         });
         Ok(())
     }
@@ -369,9 +369,9 @@ impl App {
     /// The UV test grid as a picture, where the user says.
     fn export_grid(&mut self) -> anyhow::Result<()> {
         let size = self.ed.shape.as_ref().map_or(1024, |s| crate::uv_grid::size_of(s.export_size));
-        let Some(path) = crate::dialogs::FileDialog::new().set_title(tr("Export UV grid", "Экспорт UV-сетки")).set_file_name(format!("uvgrid_{size}.png")).add_filter("PNG", &["png"]).save_file() else { return Ok(()) };
+        let Some(path) = crate::dialogs::FileDialog::new().set_title(tr("Export UV grid")).set_file_name(format!("uvgrid_{size}.png")).add_filter("PNG", &["png"]).save_file() else { return Ok(()) };
         crate::uv_grid::grid(size).save(path.with_extension("png"))?;
-        self.ed.toast(tr("UV grid written", "UV-сетка записана"));
+        self.ed.toast(tr("UV grid written"));
         Ok(())
     }
 
@@ -382,13 +382,13 @@ impl App {
         if self.ed.shape.is_none() {
             return Ok(());
         }
-        let Some(file) = pick_picture(tr("Choose a picture or a texture", "Выберите картинку или текстуру")) else { return Ok(()) };
+        let Some(file) = pick_picture(tr("Choose a picture or a texture")) else { return Ok(()) };
         self.bring_texture(&file, main)
     }
 
     fn bring_texture(&mut self, file: &std::path::Path, main: bool) -> anyhow::Result<()> {
         let Some(roots) = self.roots.clone() else { return Ok(()) };
-        let img = crate::models::picture(None, Some(file)).ok_or_else(|| anyhow::anyhow!("{}: {}", tr("cannot read the picture", "картинка не читается"), file.display()))?;
+        let img = crate::models::picture(None, Some(file)).ok_or_else(|| anyhow::anyhow!("{}: {}", tr("cannot read the picture"), file.display()))?;
         let Some(s) = self.ed.shape.as_mut() else { return Ok(()) };
         let (_, stem) = editable::folder_of(&roots, &s.rel);
         let own = crate::omsi_name::ascii_stem(&file.file_stem().map(|f| f.to_string_lossy().to_string()).unwrap_or_default());
@@ -412,16 +412,16 @@ impl App {
     fn season_texture(&mut self, folder: &'static str) -> anyhow::Result<()> {
         let Some(s) = self.ed.shape.as_ref() else { return Ok(()) };
         let Some(t) = s.tex_target().and_then(|i| s.shape().textures.get(i)) else {
-            anyhow::bail!("{}", tr("Choose the main texture first: a season's picture stands in for it", "Сначала выберите основную текстуру: картинка сезона заменяет её"));
+            anyhow::bail!("{}", tr("Choose the main texture first: a season's picture stands in for it"));
         };
         let to = s.tex_dir.join(folder).join(&t.file);
-        let Some(file) = pick_picture(tr("Choose the season's picture", "Выберите картинку сезона")) else { return Ok(()) };
-        let img = crate::models::picture(None, Some(&file)).ok_or_else(|| anyhow::anyhow!("{}: {}", tr("cannot read the picture", "картинка не читается"), file.display()))?;
+        let Some(file) = pick_picture(tr("Choose the season's picture")) else { return Ok(()) };
+        let img = crate::models::picture(None, Some(&file)).ok_or_else(|| anyhow::anyhow!("{}: {}", tr("cannot read the picture"), file.display()))?;
         std::fs::create_dir_all(to.parent().unwrap_or(std::path::Path::new(".")))?;
         super::mesh::save_picture(&img, &to)?;
         let rel = s.rel.clone();
         self.forget_object(&rel);
-        self.ed.toast(tr("Season's picture set", "Картинка сезона задана"));
+        self.ed.toast(tr("Season's picture set"));
         Ok(())
     }
 
@@ -450,8 +450,8 @@ impl App {
             }
         }
         let pts = match lines.len() {
-            0 => anyhow::bail!("{}", tr("Pick a road, two lines (kerbs, road edges) or the splines round an outline first", "Сначала выделите дорогу, две линии (бордюры, края дороги) или сплайны вокруг контура")),
-            1 => road.ok_or_else(|| anyhow::anyhow!("{}", tr("That spline has no width to make a shape of", "У этого сплайна нет ширины, чтобы сделать форму")))?,
+            0 => anyhow::bail!("{}", tr("Pick a road, two lines (kerbs, road edges) or the splines round an outline first")),
+            1 => road.ok_or_else(|| anyhow::anyhow!("{}", tr("That spline has no width to make a shape of")))?,
             _ => match crate::makers::outline(lines.clone(), 1.5) {
                 Some(p) => p,
                 None if lines.len() == 2 => {
@@ -467,7 +467,7 @@ impl App {
                     }
                     out
                 }
-                None => anyhow::bail!("{}", tr("The picked splines do not make one outline: they have to join end to end (or pick two lines)", "Выделенные сплайны не образуют один контур: они должны смыкаться концами (или выделите две линии)")),
+                None => anyhow::bail!("{}", tr("The picked splines do not make one outline: they have to join end to end (or pick two lines)")),
             },
         };
         self.new_shape(&pts)
@@ -477,7 +477,7 @@ impl App {
     fn export_o3d(&mut self) -> anyhow::Result<()> {
         let Some(s) = self.ed.shape.as_ref() else { return Ok(()) };
         let stem = std::path::Path::new(&s.rel.replace('\\', "/")).file_stem().map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "Shape".into());
-        let Some(path) = crate::dialogs::FileDialog::new().set_title(tr("Export to o3d", "Экспорт в o3d")).set_file_name(format!("{stem}.o3d")).add_filter("O3D", &["o3d"]).save_file() else { return Ok(()) };
+        let Some(path) = crate::dialogs::FileDialog::new().set_title(tr("Export to o3d")).set_file_name(format!("{stem}.o3d")).add_filter("O3D", &["o3d"]).save_file() else { return Ok(()) };
         let path = path.with_extension("o3d");
         let model = &s.src.model;
         let Some(part) = model.parts.first() else { return Ok(()) };
@@ -494,14 +494,14 @@ impl App {
                 }
             }
         }
-        self.ed.toast(tr("Exported to o3d", "Экспортировано в o3d"));
+        self.ed.toast(tr("Exported to o3d"));
         Ok(())
     }
 }
 
 /// A picture chosen from a file.
 fn pick_picture(title: &str) -> Option<std::path::PathBuf> {
-    crate::dialogs::FileDialog::new().set_title(title).add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file()
+    crate::dialogs::FileDialog::new().set_title(title).add_filter(tr("Pictures"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file()
 }
 
 /// Where the texture mapping presets are kept (for every map).

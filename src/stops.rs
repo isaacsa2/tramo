@@ -78,17 +78,17 @@ impl StopKind {
 
     pub fn label(self) -> &'static str {
         match self {
-            StopKind::Regular => tr("Compulsory stop", "Обязательная остановка"),
-            StopKind::OnRequest => tr("Request stop", "Остановка по требованию"),
-            StopKind::Terminus => tr("Terminus", "Конечная остановка"),
+            StopKind::Regular => tr("Compulsory stop"),
+            StopKind::OnRequest => tr("Request stop"),
+            StopKind::Terminus => tr("Terminus"),
         }
     }
 
     pub fn hint(self) -> &'static str {
         match self {
-            StopKind::Regular => tr("Every bus stops here and people are always waiting", "Автобус останавливается всегда, пассажиры ждут всегда"),
-            StopKind::OnRequest => tr("A bus stops only if somebody waits or presses the stop button", "Автобус останавливается, только если кто-то ждёт или нажал кнопку остановки"),
-            StopKind::Terminus => tr("Where a line begins or ends: everybody gets off, a bus waits for its departure", "Где линия начинается или кончается: все выходят, автобус ждёт отправления"),
+            StopKind::Regular => tr("Every bus stops here and people are always waiting"),
+            StopKind::OnRequest => tr("A bus stops only if somebody waits or presses the stop button"),
+            StopKind::Terminus => tr("Where a line begins or ends: everybody gets off, a bus waits for its departure"),
         }
     }
 
@@ -120,11 +120,11 @@ impl StopKind {
     /// What a station's `[profile_otherstopping]` value has the bus do, in OMSI 2's words.
     pub fn of_serve(v: i32) -> Option<&'static str> {
         match v {
-            0 => Some(tr("On demand", "По требованию")),
-            1 => Some(tr("Always", "Всегда")),
-            2 => Some(tr("Not served (checkpoint)", "Не обслуживается (контрольная точка)")),
-            3 => Some(tr("Wait for departure time", "Ждать времени отправления")),
-            4 => Some(tr("Always + wait for departure time", "Всегда + ждать времени отправления")),
+            0 => Some(tr("On demand")),
+            1 => Some(tr("Always")),
+            2 => Some(tr("Not served (checkpoint)")),
+            3 => Some(tr("Wait for departure time")),
+            4 => Some(tr("Always + wait for departure time")),
             _ => None,
         }
     }
@@ -135,11 +135,11 @@ impl StopKind {
     /// What the value does, said in full.
     pub fn serve_hint(v: i32) -> &'static str {
         match v {
-            0 => tr("The bus stops only when somebody waits or wants to get off (the game's default)", "Автобус останавливается, только если кто-то ждёт или хочет выйти (так по умолчанию в игре)"),
-            1 => tr("The bus always stops here", "Автобус всегда здесь останавливается"),
-            2 => tr("The bus drives past without stopping: the stop only marks the way (a checkpoint)", "Автобус проезжает, не останавливаясь: остановка лишь отмечает путь (контрольная точка)"),
-            3 => tr("The bus stops only when it is early, and waits there for its departure time", "Автобус останавливается, только если идёт раньше времени, и ждёт там времени отправления"),
-            4 => tr("The bus always stops here, and when it is early it waits for its departure time", "Автобус всегда здесь останавливается, а если раньше времени: ждёт времени отправления"),
+            0 => tr("The bus stops only when somebody waits or wants to get off (the game's default)"),
+            1 => tr("The bus always stops here"),
+            2 => tr("The bus drives past without stopping: the stop only marks the way (a checkpoint)"),
+            3 => tr("The bus stops only when it is early, and waits there for its departure time"),
+            4 => tr("The bus always stops here, and when it is early it waits for its departure time"),
             _ => "",
         }
     }
@@ -165,9 +165,9 @@ pub enum Side {
 impl Side {
     pub fn label(self) -> &'static str {
         match self {
-            Side::Right => tr("right of the road", "справа от дороги"),
-            Side::Left => tr("left of the road", "слева от дороги"),
-            Side::Both => tr("both sides", "с обеих сторон"),
+            Side::Right => tr("right of the road"),
+            Side::Left => tr("left of the road"),
+            Side::Both => tr("both sides"),
         }
     }
 }

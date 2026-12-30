@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 use egui::text::{CCursor, CCursorRange, LayoutJob, TextFormat};
 use egui::{Color32, FontId, Id, Key, Modifiers, Pos2, Rect, Sense, Stroke, Vec2};
 
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::script::api::{self, LUA_GLOBALS, LUA_KEYWORDS, LUA_LIBRARY};
 use crate::script::lex::{self, Lang, Tok};
 
@@ -197,7 +197,7 @@ fn completions(word: &str, text: &str, extra: &[String]) -> Vec<(String, String)
             if parts.len() > depth + 1 {
                 let table = parts[..=depth].join(".");
                 if seen.insert(table.clone()) {
-                    out.push((format!("omsi.{table}"), tr("a table of functions", "таблица функций").into()));
+                    out.push((format!("omsi.{table}"), tr("a table of functions").into()));
                 }
             } else if seen.insert(f.name.clone()) {
                 out.push((format!("omsi.{}", f.name), f.signature()));
@@ -228,7 +228,7 @@ fn completions(word: &str, text: &str, extra: &[String]) -> Vec<(String, String)
             out.push((w, String::new()));
         }
         for e in extra.iter().filter(|e| e.starts_with(word)) {
-            out.push((e.clone(), tr("a module", "модуль").into()));
+            out.push((e.clone(), tr("a module").into()));
         }
     }
     // (an event's name inside on("…")
@@ -421,34 +421,34 @@ pub fn code_editor(ui: &mut egui::Ui, id: Id, text: &mut String, st: &mut CodeSt
     if st.find_open || st.goto_open {
         ui.horizontal(|ui| {
             if st.find_open {
-                let r = ui.add(egui::TextEdit::singleline(&mut st.find).hint_text(tr("Find", "Найти")).desired_width(180.0));
+                let r = ui.add(egui::TextEdit::singleline(&mut st.find).hint_text(tr("Find")).desired_width(180.0));
                 let enter = r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
                 let back = ui.input(|i| i.modifiers.shift);
-                if ui.small_button(crate::icons::labelled(crate::icons::Icon::Down, "")).on_hover_text(tr("Next (Enter)", "Следующее (Enter)")).clicked() || (enter && !back) {
+                if ui.small_button(crate::icons::labelled(crate::icons::Icon::Down, "")).on_hover_text(tr("Next (Enter)")).clicked() || (enter && !back) {
                     if let Some(r) = find_in(text, &st.find, b1, false, st.case) {
                         set_cursor = Some((char_of_byte(text, r.start), char_of_byte(text, r.end)));
                         st.jump = Some(line_of(text, r.start));
                     }
                 }
-                if ui.small_button(crate::icons::labelled(crate::icons::Icon::Up, "")).on_hover_text(tr("Previous (Shift+Enter)", "Предыдущее (Shift+Enter)")).clicked() || (enter && back) {
+                if ui.small_button(crate::icons::labelled(crate::icons::Icon::Up, "")).on_hover_text(tr("Previous (Shift+Enter)")).clicked() || (enter && back) {
                     if let Some(r) = find_in(text, &st.find, b0, true, st.case) {
                         set_cursor = Some((char_of_byte(text, r.start), char_of_byte(text, r.end)));
                         st.jump = Some(line_of(text, r.start));
                     }
                 }
-                ui.toggle_value(&mut st.case, "Aa").on_hover_text(tr("Match case", "С учётом регистра"));
+                ui.toggle_value(&mut st.case, "Aa").on_hover_text(tr("Match case"));
                 let n = if st.find.is_empty() { 0 } else if st.case { text.matches(&st.find).count() } else { text.to_lowercase().matches(&st.find.to_lowercase()).count() };
                 ui.label(egui::RichText::new(format!("{n}")).small().weak());
                 if o.writable {
                     if st.replace_open {
-                        ui.add(egui::TextEdit::singleline(&mut st.replace).hint_text(tr("Replace with", "Заменить на")).desired_width(150.0));
-                        if ui.small_button(crate::icons::labelled(crate::icons::Icon::Swap, tr("Replace", "Заменить"))).clicked() && b0 != b1 && text[b0..b1].eq_ignore_ascii_case(&st.find) {
+                        ui.add(egui::TextEdit::singleline(&mut st.replace).hint_text(tr("Replace with")).desired_width(150.0));
+                        if ui.small_button(crate::icons::labelled(crate::icons::Icon::Swap, tr("Replace"))).clicked() && b0 != b1 && text[b0..b1].eq_ignore_ascii_case(&st.find) {
                             text.replace_range(b0..b1, &st.replace);
                             let at = char_of_byte(text, b0 + st.replace.len());
                             set_cursor = Some((at, at));
                             out.changed = true;
                         }
-                        if ui.small_button(crate::icons::labelled(crate::icons::Icon::DoneAll, tr("All", "Все"))).clicked() && !st.find.is_empty() {
+                        if ui.small_button(crate::icons::labelled(crate::icons::Icon::DoneAll, tr("All"))).clicked() && !st.find.is_empty() {
                             let mut from = 0;
                             while let Some(r) = find_in(&text[from..], &st.find, 0, false, st.case).map(|r| from + r.start..from + r.end) {
                                 if r.start < from {
@@ -459,17 +459,17 @@ pub fn code_editor(ui: &mut egui::Ui, id: Id, text: &mut String, st: &mut CodeSt
                             }
                             out.changed = true;
                         }
-                    } else if ui.small_button(crate::icons::labelled(crate::icons::Icon::Swap, tr("Replace…", "Заменить…"))).clicked() {
+                    } else if ui.small_button(crate::icons::labelled(crate::icons::Icon::Swap, tr("Replace…"))).clicked() {
                         st.replace_open = true;
                     }
                 }
-                if crate::icons::small(ui, crate::icons::Icon::Close, tr("Close", "Закрыть")).clicked() {
+                if crate::icons::small(ui, crate::icons::Icon::Close, tr("Close")).clicked() {
                     st.find_open = false;
                     st.replace_open = false;
                 }
             }
             if st.goto_open {
-                ui.label(tr("Line", "Строка"));
+                ui.label(trc("a line of text", "Line"));
                 let r = ui.add(egui::TextEdit::singleline(&mut st.goto).desired_width(50.0));
                 r.request_focus();
                 if r.lost_focus() {
@@ -553,7 +553,7 @@ pub fn code_editor(ui: &mut egui::Ui, id: Id, text: &mut String, st: &mut CodeSt
                     }
                 }
             }
-            hit.on_hover_text(tr("Click: a breakpoint (F9 on the cursor's line)", "Клик: точка останова (F9 на строке курсора)"));
+            hit.on_hover_text(tr("Click: a breakpoint (F9 on the cursor's line)"));
             // a line asked for, brought into view
             if let Some(l) = st.jump.take() {
                 if let Some(&(_, y, h)) = ys.iter().find(|x| x.0 == l) {
@@ -617,7 +617,7 @@ pub fn code_editor(ui: &mut egui::Ui, id: Id, text: &mut String, st: &mut CodeSt
             if o.lang == Lang::Lua {
                 let w = lex::word_at(text, cursor.min(text.len()));
                 if let Some(f) = w.strip_prefix("omsi.").and_then(|n| api::api().function(n)) {
-                    let perm = f.permission.as_ref().map(|p| format!("  ·  {} {p}", tr("permission", "разрешение"))).unwrap_or_default();
+                    let perm = f.permission.as_ref().map(|p| format!("  ·  {} {p}", tr("permission"))).unwrap_or_default();
                     out.help = Some(format!("{}  ->  {}{perm}\n{}", f.signature(), f.returns, f.doc));
                 }
             }

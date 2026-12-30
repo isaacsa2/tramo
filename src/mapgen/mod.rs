@@ -189,21 +189,21 @@ impl Plan {
         let made = self.buildings.iter().filter(|b| b.model.is_none()).count();
         let mut s = format!(
             "{streets} {} ({divided} {}), {} {} ({made} {}), {} {}, {} {}, {} {}",
-            tr("roads", "дорог"),
-            tr("divided", "с разделителем"),
+            tr("roads"),
+            tr("divided"),
             self.buildings.len(),
-            tr("buildings", "зданий"),
-            tr("made", "сгенерировано"),
+            tr("buildings"),
+            tr("made"),
             self.trees.len(),
-            tr("trees", "деревьев"),
+            tr("trees"),
             self.water.len(),
-            tr("water areas", "водоёмов"),
+            tr("water areas"),
             self.stops.len(),
-            tr("stops", "остановок"),
+            tr("stops"),
         );
         let crossings = self.roads.as_ref().map(|r| r.crossings()).unwrap_or(0);
         if crossings > 0 {
-            s += &format!(", {crossings} {}", tr("crossings", "переходов"));
+            s += &format!(", {crossings} {}", tr("crossings"));
         }
         for k in furniture::Prop::ALL {
             let n = self.props.iter().filter(|p| p.kind == k).count();
@@ -212,10 +212,10 @@ impl Plan {
             }
         }
         if !self.barriers.is_empty() {
-            s += &format!(", {} {}", self.barriers.len(), tr("fences and walls", "заборов и стен"));
+            s += &format!(", {} {}", self.barriers.len(), tr("fences and walls"));
         }
         if !self.ground.is_empty() {
-            s += &format!(", {} {}", self.ground.len(), tr("ground areas painted", "участков земли окрашено"));
+            s += &format!(", {} {}", self.ground.len(), tr("ground areas painted"));
         }
         s
     }
@@ -225,7 +225,7 @@ impl Plan {
 pub fn interpret(ev: &Evidence, opt: &Options, cat: &catalogue::Catalogue, progress: &Progress) -> Plan {
     let mut plan = Plan::default();
     if opt.roads {
-        progress.set(50, crate::i18n::tr("Roads", "Дороги"));
+        progress.set(50, crate::i18n::tr("Roads"));
         let r = roads::plan(ev, opt);
         plan.notes.extend(r.notes.iter().cloned());
         plan.roads = Some(r);
@@ -236,14 +236,14 @@ pub fn interpret(ev: &Evidence, opt: &Options, cat: &catalogue::Catalogue, progr
     // (what the roads take up: nothing else goes there)
     let corridors = plan.roads.as_ref().map(|r| r.corridors()).unwrap_or_default();
     if opt.buildings {
-        progress.set(350, crate::i18n::tr("Buildings", "Здания"));
+        progress.set(350, crate::i18n::tr("Buildings"));
         plan.buildings = buildings::plan(ev, opt, cat, &corridors);
     }
     if progress.cancelled() {
         return plan;
     }
     if opt.water {
-        progress.set(550, crate::i18n::tr("Water", "Вода"));
+        progress.set(550, crate::i18n::tr("Water"));
         plan.water = water(ev);
     }
     let footprints: Vec<Vec<DVec2>> = plan.buildings.iter().map(|b| b.outline.clone()).collect();
@@ -251,14 +251,14 @@ pub fn interpret(ev: &Evidence, opt: &Options, cat: &catalogue::Catalogue, progr
     let plates = plan.roads.as_ref().map(|r| r.plates()).unwrap_or_default();
     let keep = green::Keep { corridors: &corridors, buildings: &footprints, water: &water, paved: &plates };
     if opt.vegetation {
-        progress.set(650, crate::i18n::tr("Vegetation", "Растительность"));
+        progress.set(650, crate::i18n::tr("Vegetation"));
         plan.trees = green::plan(ev, opt, cat, &keep);
     }
     if progress.cancelled() {
         return plan;
     }
     if opt.lamps || opt.furniture || opt.street_trees {
-        progress.set(830, crate::i18n::tr("Street lamps, furniture and street trees", "Фонари, уличная мебель и деревья вдоль улиц"));
+        progress.set(830, crate::i18n::tr("Street lamps, furniture and street trees"));
         let (props, mut avenue) = furniture::plan(ev, opt, cat, plan.roads.as_ref(), &keep);
         plan.props = props;
         // (a street tree where a tree of the woods or OSM's own stands already is left out)
@@ -269,7 +269,7 @@ pub fn interpret(ev: &Evidence, opt: &Options, cat: &catalogue::Catalogue, progr
         plan.barriers = furniture::barriers(ev, plan.roads.as_ref());
     }
     if opt.ground {
-        progress.set(900, crate::i18n::tr("Ground", "Земля"));
+        progress.set(900, crate::i18n::tr("Ground"));
         plan.ground = ground::plan(ev);
     }
     if opt.stops {
@@ -280,7 +280,7 @@ pub fn interpret(ev: &Evidence, opt: &Options, cat: &catalogue::Catalogue, progr
             plan.stops.retain(|s| r.near_street(s.at, 25.0));
         }
     }
-    progress.set(1000, crate::i18n::tr("Plan ready", "План готов"));
+    progress.set(1000, crate::i18n::tr("Plan ready"));
     plan
 }
 
@@ -350,14 +350,14 @@ impl Report {
     /// One line of what was laid (the toast after Generate).
     pub fn text(&self) -> String {
         use crate::i18n::tr;
-        let mut t = format!("{} {} · {} {} · {} {} · {} {} · {} {}", tr("Roads:", "Дорог:"), self.roads, tr("junctions:", "перекрёстков:"), self.junctions, tr("buildings:", "зданий:"), self.buildings, tr("trees:", "деревьев:"), self.trees, tr("stops:", "остановок:"), self.stops);
-        for (n, label) in [(self.props, tr("lamps and furniture:", "фонарей и мебели:")), (self.barriers, tr("fences and walls:", "заборов и стен:")), (self.tracks, tr("tracks:", "путей:")), (self.made_models, tr("buildings made:", "зданий сгенерировано:"))] {
+        let mut t = format!("{} {} · {} {} · {} {} · {} {} · {} {}", tr("Roads:"), self.roads, tr("junctions:"), self.junctions, tr("buildings:"), self.buildings, tr("trees:"), self.trees, tr("stops:"), self.stops);
+        for (n, label) in [(self.props, tr("lamps and furniture:")), (self.barriers, tr("fences and walls:")), (self.tracks, tr("tracks:")), (self.made_models, tr("buildings made:"))] {
             if n > 0 {
                 t += &format!(" · {label} {n}");
             }
         }
         if self.painted > 0 {
-            t += &format!(" · {}", tr("ground painted by land use", "земля окрашена по землепользованию"));
+            t += &format!(" · {}", tr("ground painted by land use"));
         }
         if let Some(p) = self.problems.first() {
             t += &format!(" · {p}");

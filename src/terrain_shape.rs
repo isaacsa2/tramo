@@ -33,19 +33,19 @@ impl StampShape {
 
     pub fn label(self) -> &'static str {
         match self {
-            StampShape::Hill => tr("Hill", "Холм"),
-            StampShape::Plateau => tr("Plateau", "Плато"),
-            StampShape::Crater => tr("Crater", "Кратер"),
-            StampShape::Picture => tr("Picture", "Картинка"),
+            StampShape::Hill => tr("Hill"),
+            StampShape::Plateau => tr("Plateau"),
+            StampShape::Crater => tr("Crater"),
+            StampShape::Picture => tr("Picture"),
         }
     }
 
     pub fn help(self) -> &'static str {
         match self {
-            StampShape::Hill => tr("A round hill as wide as the brush, highest in the middle; a height below zero makes a hollow", "Круглый холм шириной с кисть, выше всего в середине; высота ниже нуля даёт впадину"),
-            StampShape::Plateau => tr("A level top over half the brush, its sides easing down to the ground: a terrace or a level yard on a slope. The top is the ground's height at the middle plus the stamp's height", "Ровная площадка на половину кисти, края плавно сходят к земле: терраса или ровный двор на склоне. Верх: высота земли в середине плюс высота штампа"),
-            StampShape::Crater => tr("A bowl dug as deep as the height, with a raised rim round it (a pond's hollow, a quarry)", "Чаша глубиной с высоту штампа и приподнятый край вокруг (котлован пруда, карьер)"),
-            StampShape::Picture => tr("A grey picture pressed into the ground, as wide as the brush: white is the full height, black none. Turn it with the angle", "Серая картинка, вдавленная в землю шириной с кисть: белое на полную высоту, чёрное без изменений. Поворачивается углом"),
+            StampShape::Hill => tr("A round hill as wide as the brush, highest in the middle; a height below zero makes a hollow"),
+            StampShape::Plateau => tr("A level top over half the brush, its sides easing down to the ground: a terrace or a level yard on a slope. The top is the ground's height at the middle plus the stamp's height"),
+            StampShape::Crater => tr("A bowl dug as deep as the height, with a raised rim round it (a pond's hollow, a quarry)"),
+            StampShape::Picture => tr("A grey picture pressed into the ground, as wide as the brush: white is the full height, black none. Turn it with the angle"),
         }
     }
 

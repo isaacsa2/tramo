@@ -64,33 +64,33 @@ pub fn run(d: &Do, t: Target, at: Option<DVec3>, r: &mut Run) {
         Do::Ungroup => ed.ungroup_selection(),
         Do::Hide => {
             let n = ed.hide_selected();
-            toast_n(ed, tr("Hidden:", "Скрыто:"), n);
+            toast_n(ed, tr("Hidden:"), n);
         }
         Do::HideOthers => crate::ui_hammer::isolate(ed),
         Do::PasteSpecial => r.actions.push(Action::Hammer(crate::ui_hammer::Window::Array)),
         Do::Randomize => r.actions.push(Action::Hammer(crate::ui_hammer::Window::Randomize)),
         Do::CordonToSelection => {
             if ed.cordon_to_selection() {
-                ed.toast(tr("The view is cut down to the cordon; the status bar turns it off", "Вид ограничен кордоном; выключается в строке состояния"));
+                ed.toast(tr("The view is cut down to the cordon; the status bar turns it off"));
             }
         }
         Do::CordonOff => ed.hammer.cordon = Default::default(),
         Do::Lock => {
             let n = ed.lock_selected();
-            toast_n(ed, tr("Locked:", "Заблокировано:"), n);
+            toast_n(ed, tr("Locked:"), n);
         }
         Do::ShowHidden => {
             let n = ed.show_hidden();
-            toast_n(ed, tr("Shown again:", "Снова видно:"), n);
+            toast_n(ed, tr("Shown again:"), n);
         }
         Do::UnlockAll => {
             let n = ed.unlock_all();
-            toast_n(ed, tr("Unlocked:", "Разблокировано:"), n);
+            toast_n(ed, tr("Unlocked:"), n);
         }
         Do::AlikeTile | Do::AlikeMap => {
             if let Some(s) = the_one(ed, t) {
                 let n = if *d == Do::AlikeTile { ed.select_alike_on_tile(s) } else { ed.select_alike(s) };
-                toast_n(ed, tr("Selected:", "Выбрано:"), n);
+                toast_n(ed, tr("Selected:"), n);
             }
         }
         Do::Replace(rel) => {
@@ -103,7 +103,7 @@ pub fn run(d: &Do, t: Target, at: Option<DVec3>, r: &mut Run) {
         Do::Upright => ed.lean_objects(false),
         Do::AlongRoad => {
             if ed.align_to_roads() == 0 {
-                ed.toast(tr("No road within 60 m", "В пределах 60 м нет дороги"));
+                ed.toast(tr("No road within 60 m"));
             }
         }
         Do::ResetRotation => {
@@ -111,7 +111,7 @@ pub fn run(d: &Do, t: Target, at: Option<DVec3>, r: &mut Run) {
         }
         Do::ResetScale => {
             if ed.reset_scale() == 0 {
-                ed.toast(tr("It is not scaled", "Он не масштабирован"));
+                ed.toast(tr("It is not scaled"));
             }
         }
         Do::OntoRoad => {
@@ -177,7 +177,7 @@ pub fn run(d: &Do, t: Target, at: Option<DVec3>, r: &mut Run) {
                     (c.end_point().z - c.point_at(0.0).z) / s.length.max(0.1) * 100.0
                 });
                 if let Some(g) = g {
-                    ed.history.begin(tr("Even slope end to end", "Ровный уклон от начала до конца"));
+                    ed.history.begin(tr("Even slope end to end"));
                     ed.set_spline_end(k, id, false, None, Some(g));
                     ed.set_spline_end(k, id, true, None, Some(g));
                     ed.history.commit();
@@ -200,9 +200,9 @@ pub fn run(d: &Do, t: Target, at: Option<DVec3>, r: &mut Run) {
             if let (Some(a), Some(g)) = (r.assets.as_deref_mut(), at) {
                 let (_, made) = ed.auto_junctions_on_map(a, Some((g.truncate(), 25.0)));
                 if made == 0 {
-                    ed.toast(tr("No roads meet or cross here", "Здесь дороги не встречаются и не пересекаются"));
+                    ed.toast(tr("No roads meet or cross here"));
                 } else {
-                    toast_n(ed, tr("Junctions made:", "Сделано перекрёстков:"), made);
+                    toast_n(ed, tr("Junctions made:"), made);
                 }
             }
         }
@@ -218,7 +218,7 @@ pub fn run(d: &Do, t: Target, at: Option<DVec3>, r: &mut Run) {
             }
             ed.road_type = Some(rel.clone());
             r.clipboard = Some(rel.clone());
-            ed.toast(tr("Profile copied: Road type offers it for other roads", "Профиль скопирован: «Тип дороги» предложит его для других дорог"));
+            ed.toast(tr("Profile copied: Road type offers it for other roads"));
         }
         Do::LineUp => {
             ed.line_up(true);
@@ -262,14 +262,14 @@ pub fn run(d: &Do, t: Target, at: Option<DVec3>, r: &mut Run) {
         Do::CopyCoords(how) => {
             if let Some(g) = at {
                 r.clipboard = Some(coords_text(*how, g));
-                ed.toast(tr("Coordinates copied", "Координаты скопированы"));
+                ed.toast(tr("Coordinates copied"));
             }
         }
         Do::DrawPolygon => r.actions.push(Action::Mesh(crate::ui_mesh::MeshAction::PolygonDraw)),
         Do::AddTile => {
             if let Some(g) = at {
                 match ed.add_tile_at(g.truncate()) {
-                    Ok(k) => ed.toast(format!("{} {}, {}", tr("Tile added:", "Тайл добавлен:"), k.0, k.1)),
+                    Ok(k) => ed.toast(format!("{} {}, {}", tr("Tile added:"), k.0, k.1)),
                     Err(e) => ed.error(e),
                 }
             }
@@ -301,7 +301,7 @@ pub fn coords_text(how: Coords, p: DVec3) -> String {
         Coords::Tile => {
             let k = tile_of(p.truncate());
             let o: DVec2 = p.truncate() - tile_origin(k);
-            format!("{} {}, {}: {:.2}, {:.2}, {:.2}", tr("tile", "тайл"), k.0, k.1, o.x, o.y, p.z)
+            format!("{} {}, {}: {:.2}, {:.2}, {:.2}", tr("tile"), k.0, k.1, o.x, o.y, p.z)
         }
     }
 }

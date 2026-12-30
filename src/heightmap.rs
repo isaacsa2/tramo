@@ -99,7 +99,7 @@ impl Picture {
         let g = img.to_luma16();
         let (w, h) = (g.width() as usize, g.height() as usize);
         if w < 2 || h < 2 {
-            anyhow::bail!("{}", tr("the picture is too small", "картинка слишком мала"));
+            anyhow::bail!("{}", tr("the picture is too small"));
         }
         Ok(Picture { w, h, v: g.into_raw().into_iter().map(|x| x as f32 / 65535.0).collect(), coarse })
     }
@@ -155,7 +155,7 @@ pub fn import(doc: &mut Document, hist: &mut History, pic: &Picture, how: Apply)
     let width = (hi.0 - lo.0 + 1) as f64 * tile_size();
     let height = (hi.1 - lo.1 + 1) as f64 * tile_size();
     let span = how.range.highest - how.range.lowest;
-    hist.begin(tr("Import height map", "Импорт карты высот"));
+    hist.begin(tr("Import height map"));
     let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
     for k in &keys {
         hist.touch_tile(doc, *k);
@@ -189,13 +189,13 @@ impl HeightMapUi {
     pub fn panel(&mut self, ui: &mut egui::Ui, ed: &mut crate::editor::Editor) {
         use crate::icons::{self, Icon};
         ui.add_space(8.0);
-        ui.label(egui::RichText::new(tr("Height map", "Карта высот")).strong());
-        ui.label(egui::RichText::new(tr("The ground as a grey picture, to shape in another program and bring back", "Рельеф как серая картинка: обработать в другой программе и вернуть")).small().color(pal().text_dim));
+        ui.label(egui::RichText::new(tr("Height map")).strong());
+        ui.label(egui::RichText::new(tr("The ground as a grey picture, to shape in another program and bring back")).small().color(pal().text_dim));
         ui.horizontal(|ui| {
-            if ui.add_enabled(ed.doc.is_some(), egui::Button::new(icons::labelled(Icon::UploadFile, tr("Export…", "Экспорт…")))).clicked() {
+            if ui.add_enabled(ed.doc.is_some(), egui::Button::new(icons::labelled(Icon::UploadFile, tr("Export…")))).clicked() {
                 self.export(ed);
             }
-            if ui.add_enabled(ed.doc.is_some(), egui::Button::new(icons::labelled(Icon::Import, tr("Import…", "Импорт…")))).clicked() {
+            if ui.add_enabled(ed.doc.is_some(), egui::Button::new(icons::labelled(Icon::Import, tr("Import…")))).clicked() {
                 self.choose(ed);
             }
         });
@@ -206,29 +206,29 @@ impl HeightMapUi {
             ui.set_width(ui.available_width());
             ui.label(egui::RichText::new(path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()).strong());
             let (w, h) = ed.doc.as_ref().and_then(extent).map(|(lo, hi)| ((hi.0 - lo.0 + 1) as f64 * tile_size(), (hi.1 - lo.1 + 1) as f64 * tile_size())).unwrap_or((0.0, 0.0));
-            ui.label(egui::RichText::new(format!("{} × {} px {} {:.0} × {:.0} m ({:.1} m {})", pic.w, pic.h, tr("over", "на"), w, h, w / (pic.w - 1) as f64, tr("a pixel", "на пиксель"))).small().color(pal().text_dim));
+            ui.label(egui::RichText::new(format!("{} × {} px {} {:.0} × {:.0} m ({:.1} m {})", pic.w, pic.h, tr("over"), w, h, w / (pic.w - 1) as f64, tr("a pixel"))).small().color(pal().text_dim));
             egui::Grid::new("heightmap import").num_columns(2).show(ui, |ui| {
-                ui.label(if how.add { tr("Black adds", "Чёрный добавляет") } else { tr("Black is", "Чёрный это") });
+                ui.label(if how.add { tr("Black adds") } else { tr("Black is") });
                 ui.add(egui::DragValue::new(&mut how.range.lowest).speed(0.5).suffix(" m"));
                 ui.end_row();
-                ui.label(if how.add { tr("White adds", "Белый добавляет") } else { tr("White is", "Белый это") });
+                ui.label(if how.add { tr("White adds") } else { tr("White is") });
                 ui.add(egui::DragValue::new(&mut how.range.highest).speed(0.5).suffix(" m"));
                 ui.end_row();
-                ui.label(tr("Smoothing", "Сглаживание"));
+                ui.label(tr("Smoothing"));
                 ui.add(egui::Slider::new(smooth, 0..=6));
                 ui.end_row();
             });
             ui.horizontal(|ui| {
-                ui.selectable_value(&mut how.add, false, tr("Replace the ground", "Заменить рельеф"));
-                ui.selectable_value(&mut how.add, true, tr("Add to it", "Добавить к нему"));
+                ui.selectable_value(&mut how.add, false, tr("Replace the ground"));
+                ui.selectable_value(&mut how.add, true, tr("Add to it"));
             });
-            ui.label(egui::RichText::new(tr("Roads and objects keep their heights: best done before building", "Дороги и объекты остаются на своей высоте: лучше делать до строительства")).small().color(pal().text_dim));
+            ui.label(egui::RichText::new(tr("Roads and objects keep their heights: best done before building")).small().color(pal().text_dim));
             if pic.coarse {
-                ui.label(egui::RichText::new(tr("An 8-bit picture has only 256 steps of height: smoothing hides them", "В 8-битной картинке лишь 256 ступеней высоты: сглаживание их скрывает")).small().color(pal().text_dim));
+                ui.label(egui::RichText::new(tr("An 8-bit picture has only 256 steps of height: smoothing hides them")).small().color(pal().text_dim));
             }
             ui.horizontal(|ui| {
-                go = ui.button(icons::labelled(Icon::Terrain, tr("Lay it on the map", "Наложить на карту"))).clicked();
-                cancel = ui.button(tr("Cancel", "Отмена")).clicked();
+                go = ui.button(icons::labelled(Icon::Terrain, tr("Lay it on the map"))).clicked();
+                cancel = ui.button(tr("Cancel")).clicked();
             });
         });
         if cancel {
@@ -244,22 +244,22 @@ impl HeightMapUi {
         pic.smooth(smooth);
         if let Some(doc) = ed.doc.as_mut() {
             let n = import(doc, &mut ed.history, &pic, how);
-            ed.toast(format!("{} {n} {}", tr("Height map laid over", "Карта высот наложена на"), tr("tiles", "тайлов")));
+            ed.toast(format!("{} {n} {}", tr("Height map laid over"), tr("tiles")));
         }
     }
 
     fn export(&mut self, ed: &mut crate::editor::Editor) {
         let Some(doc) = ed.doc.as_ref() else { return };
         let name = format!("{}_heights.png", doc.dir.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "map".into()));
-        let Some(path) = crate::dialogs::FileDialog::new().add_filter("PNG", &["png"]).set_file_name(name).set_title(tr("Export the height map", "Экспорт карты высот")).save_file() else { return };
+        let Some(path) = crate::dialogs::FileDialog::new().add_filter("PNG", &["png"]).set_file_name(name).set_title(tr("Export the height map")).save_file() else { return };
         match export(doc, &path) {
-            Ok((w, h, r)) => ed.toast(format!("{} ({w} × {h} px, {:.1}…{:.1} m)", tr("Height map written", "Карта высот записана"), r.lowest, r.highest)),
-            Err(e) => ed.error(format!("{}: {e}", tr("The height map could not be written", "Не удалось записать карту высот"))),
+            Ok((w, h, r)) => ed.toast(format!("{} ({w} × {h} px, {:.1}…{:.1} m)", tr("Height map written"), r.lowest, r.highest)),
+            Err(e) => ed.error(format!("{}: {e}", tr("The height map could not be written"))),
         }
     }
 
     fn choose(&mut self, ed: &mut crate::editor::Editor) {
-        let Some(path) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "tif", "tiff", "bmp", "jpg", "jpeg"]).set_title(tr("A height map for the whole map", "Карта высот для всей карты")).pick_file() else { return };
+        let Some(path) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures"), &["png", "tif", "tiff", "bmp", "jpg", "jpeg"]).set_title(tr("A height map for the whole map")).pick_file() else { return };
         self.open(ed, path);
     }
 
@@ -271,7 +271,7 @@ impl HeightMapUi {
                 let smooth = if pic.coarse { 2 } else { 0 };
                 self.pending = Some((path, pic, Apply { range, add: false }, smooth));
             }
-            Err(e) => ed.error(format!("{}: {e}", tr("The picture could not be read", "Не удалось прочитать картинку"))),
+            Err(e) => ed.error(format!("{}: {e}", tr("The picture could not be read"))),
         }
     }
 }

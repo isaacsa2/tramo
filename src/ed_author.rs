@@ -101,7 +101,7 @@ impl Editor {
     pub fn lay_chain(&mut self, file: &str, segs: &[Seg], from: Option<(TileKey, i64, bool)>, to: Option<(TileKey, i64, bool)>, lift: f64) -> Result<Vec<(TileKey, i64)>, String> {
         let Some(doc) = self.doc.as_ref() else { return Err("no map".into()) };
         check_room(doc, segs)?;
-        self.history.begin(tr("Splines laid", "Сплайны проложены"));
+        self.history.begin(tr("Splines laid"));
         let doc = self.doc.as_mut().unwrap();
         // (and the tiles of the ends it is linked to: their links change too)
         let keys: Vec<TileKey> = segs.iter().flat_map(|s| [tile_of(s.start), tile_of(s.end())]).chain(from.map(|e| e.0)).chain(to.map(|e| e.0)).collect();
@@ -122,7 +122,7 @@ fn check_room(doc: &Document, segs: &[Seg]) -> Result<(), String> {
     }
     for s in segs {
         if !doc.tiles.contains_key(&tile_of(s.start)) || !doc.tiles.contains_key(&tile_of(s.end())) {
-            return Err(tr("The spline reaches past the map: add tiles there first", "Сплайн выходит за карту: сначала добавьте тайлы").into());
+            return Err(tr("The spline reaches past the map: add tiles there first").into());
         }
     }
     Ok(())
@@ -255,7 +255,7 @@ impl Editor {
     /// Gives back the texels changed.
     pub fn paint_areas(&mut self, layer: usize, polys: &[Vec<DVec2>], feather: f64, erase: bool) -> Result<usize, String> {
         let Some(doc) = self.doc.as_mut() else { return Err("no map".into()) };
-        self.history.begin(tr("Ground painted over areas", "Земля закрашена по площадям"));
+        self.history.begin(tr("Ground painted over areas"));
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         for k in keys {
             self.history.touch_tile(doc, k);
@@ -411,7 +411,7 @@ impl Editor {
         if let Some((a, b)) = self.doc.as_ref().map(|d| d.extent()) {
             (lo, hi) = (lo.max(a), hi.min(b));
         }
-        self.history.begin(tr("Track beds", "Постель путей"));
+        self.history.begin(tr("Track beds"));
         let pts: Vec<DVec2> = tracks.iter().step_by(10).map(|t| t.0).collect();
         self.touch_around(&pts, reach + 6.0);
         let Some(doc) = self.doc.as_mut() else { return rep };
@@ -591,7 +591,7 @@ impl Editor {
                 }
             }
         }
-        self.history.begin(tr("Ground under surfaces", "Земля под покрытиями"));
+        self.history.begin(tr("Ground under surfaces"));
         let pts: Vec<DVec2> = cap.keys().step_by(20).map(|(x, y)| DVec2::new(*x as f64 * cell, *y as f64 * cell)).collect();
         self.touch_around(&pts, 400.0);
         let Some(doc) = self.doc.as_mut() else { return 0 };

@@ -77,7 +77,7 @@ impl App {
         if let Some(changed) = self.hot.as_ref().and_then(|h| h.poll()).filter(|_| !self.prefs.content_watch_off && !game_runs) {
             log::info!("content files changed on disk: reading {} of them again", changed.len());
             self.reload_changed(Some(&changed));
-            self.ed.toast(tr("Files changed on disk: the catalogue and models are updated", "Файлы на диске изменились: каталог и модели обновлены"));
+            self.ed.toast(tr("Files changed on disk: the catalogue and models are updated"));
         }
         // (the switches on offer, once the library is read)
         // (once per library: a library with no switch in it is not looked through every frame)
@@ -524,12 +524,12 @@ impl App {
             }
             let roads: Vec<crate::osm::Road> = runs.into_iter().filter(|r| r.len() >= 2).map(|r| crate::osm::Road { class: crate::osm::Class::Street, oneway: false, points: crate::osm::simplify(&r) }).collect();
             if roads.is_empty() {
-                self.ed.error(tr("The track does not run over the map's tiles", "Трек не проходит по тайлам карты"));
+                self.ed.error(tr("The track does not run over the map's tiles"));
             } else {
                 let mark = self.ed.history.mark();
                 let (n, j) = self.ed.build_osm(assets, &roads, &[(crate::osm::Class::Street, rt)], None);
-                self.ed.history.merge_since(mark, tr("Road along a GPS track", "Дорога по GPS-треку"));
-                self.ed.toast(format!("{} {n} · {} {j}", tr("Roads built:", "Дорог построено:"), tr("junctions:", "перекрёстков:")));
+                self.ed.history.merge_since(mark, tr("Road along a GPS track"));
+                self.ed.toast(format!("{} {n} · {} {j}", tr("Roads built:"), tr("junctions:")));
             }
         }
         self.gtfs.apply_pending(&mut self.ed, self.assets.as_mut(), self.roots.as_ref());
@@ -550,39 +550,39 @@ impl App {
                 crate::osm_water::apply(doc, &mut self.ed.history, areas, islands, *depth);
             }
             let stops = b.stop_type.map(|t| self.ed.place_osm_stops(assets, &b.stops, &t)).unwrap_or(0);
-            let mut text = format!("{} {roads} · {} {junctions} · {} {stops}", tr("Roads built:", "Дорог построено:"), tr("junctions:", "перекрёстков:"), tr("stops:", "остановок:"));
+            let mut text = format!("{} {roads} · {} {junctions} · {} {stops}", tr("Roads built:"), tr("junctions:"), tr("stops:"));
             if let (false, Some(doc), Some(roots)) = (b.lines.is_empty(), self.ed.doc.as_mut(), &self.roots) {
                 let before = crate::history::Snapshot { timetable: Some(doc.timetable.clone()), traffic: Some(doc.traffic.clone()), ..Default::default() };
                 let added = crate::osm_lines::add(doc, vec![roots.content.clone(), roots.omsi.clone()], &b.lines);
                 if added.trips > 0 {
-                    self.ed.history.push_snapshot(tr("Lines from OpenStreetMap", "Линии из OpenStreetMap"), before);
+                    self.ed.history.push_snapshot(tr("Lines from OpenStreetMap"), before);
                 }
-                text += &format!(" · {} {} · {} {}/{}", tr("lines:", "линий:"), added.lines, tr("trips found their way:", "рейсов с путём:"), added.routed, added.trips);
+                text += &format!(" · {} {} · {} {}/{}", tr("lines:"), added.lines, tr("trips found their way:"), added.routed, added.trips);
             }
             if !b.buildings.is_empty() {
                 let n = self.ed.place_osm_buildings(assets, &b.buildings, &b.pool);
-                text += &format!(" · {} {n}/{}", tr("buildings:", "зданий:"), b.buildings.len());
+                text += &format!(" · {} {n}/{}", tr("buildings:"), b.buildings.len());
             }
             if !b.trees.is_empty() {
                 let n = self.ed.plant_osm(&b.trees, &b.mix);
-                text += &format!(" · {} {n}", tr("trees:", "деревьев:"));
+                text += &format!(" · {} {n}", tr("trees:"));
             }
             // a start point where there is none, so the town can be driven at once
             if let (Some(doc), Some(roots)) = (self.ed.doc.as_mut(), &self.roots) {
                 if doc.global.entry_points.is_empty() && roads > 0 {
                     if let Some((at, heading)) = crate::sample::start_spot(doc, roots) {
                         let k = crate::doc::tile_of(at);
-                        self.ed.history.begin(tr("Start point", "Точка старта"));
+                        self.ed.history.begin(tr("Start point"));
                         self.ed.history.touch_tile(doc, k);
                         self.ed.history.touch_global(doc);
-                        crate::sample::add_start(doc, at, heading, tr("Start", "Старт"));
+                        crate::sample::add_start(doc, at, heading, tr("Start"));
                         self.ed.history.commit();
-                        text += &format!(" · {}", tr("a start point", "точка старта"));
+                        text += &format!(" · {}", tr("a start point"));
                     }
                 }
             }
             // (all of it one step: undone at once)
-            self.ed.history.merge_since(mark, tr("From OpenStreetMap", "Из OpenStreetMap"));
+            self.ed.history.merge_since(mark, tr("From OpenStreetMap"));
             log::info!("osm: {text}");
             self.ed.toast(text);
         }
@@ -857,8 +857,8 @@ impl App {
                     Ok(())
                 });
                 match done {
-                    Ok(()) => self.ed.toast(format!("{} {}", tr("Picture saved:", "Картинка сохранена:"), path.display())),
-                    Err(e) => self.ed.error(format!("{}: {e}", tr("Could not save the picture", "Не удалось сохранить картинку"))),
+                    Ok(()) => self.ed.toast(format!("{} {}", tr("Picture saved:"), path.display())),
+                    Err(e) => self.ed.error(format!("{}: {e}", tr("Could not save the picture"))),
                 }
             }
             // (the preset being saved takes its picture from the view)
@@ -949,7 +949,7 @@ impl App {
             match self.sync.answer(self.ed.doc.as_mut(), yes) {
                 crate::ui_sync::Answered::Reloaded(done) => self.read_in_again(&done),
                 crate::ui_sync::Answered::Took(n) => log::info!("{n} file(s) taken from the installation's map"),
-                crate::ui_sync::Answered::Failed(e) => self.ed.error(format!("{}: {e}", tr("Could not bring the changes over", "Не удалось перенести изменения"))),
+                crate::ui_sync::Answered::Failed(e) => self.ed.error(format!("{}: {e}", tr("Could not bring the changes over"))),
                 crate::ui_sync::Answered::Nothing => {}
             }
         }

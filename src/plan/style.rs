@@ -124,50 +124,50 @@ impl Layer {
 
     pub fn name(self) -> &'static str {
         match self {
-            Layer::Ground => tr("Painted paving", "Покраска покрытия"),
-            Layer::Water => tr("Water", "Вода"),
-            Layer::Green => tr("Verges and lawns", "Газоны и обочины"),
-            Layer::Areas => tr("Squares and car parks", "Площади и стоянки"),
-            Layer::Footways => tr("Pavements and footpaths", "Тротуары и дорожки"),
-            Layer::Roads => tr("Carriageways", "Проезжая часть"),
-            Layer::Rails => tr("Rail and tram tracks", "Ж/д и трамвайные пути"),
-            Layer::Buildings => tr("Buildings", "Здания"),
-            Layer::Trees => tr("Trees", "Деревья"),
-            Layer::Wires => tr("Tram and trolleybus wires", "Трамвайные и троллейбусные провода"),
-            Layer::Lines => tr("Bus lines' ways", "Маршруты линий"),
-            Layer::Grid => tr("Tile grid", "Сетка тайлов"),
-            Layer::Stops => tr("Stops", "Остановки"),
-            Layer::StopNames => tr("Stop names", "Названия остановок"),
-            Layer::StreetNames => tr("Street names", "Названия улиц"),
-            Layer::Legend => tr("Legend", "Легенда"),
-            Layer::Scale => tr("Scale bar", "Масштабная линейка"),
-            Layer::North => tr("North arrow", "Стрелка севера"),
-            Layer::Title => tr("Title", "Заголовок"),
+            Layer::Ground => tr("Painted paving"),
+            Layer::Water => tr("Water"),
+            Layer::Green => tr("Verges and lawns"),
+            Layer::Areas => tr("Squares and car parks"),
+            Layer::Footways => tr("Pavements and footpaths"),
+            Layer::Roads => tr("Carriageways"),
+            Layer::Rails => tr("Rail and tram tracks"),
+            Layer::Buildings => tr("Buildings"),
+            Layer::Trees => tr("Trees"),
+            Layer::Wires => tr("Tram and trolleybus wires"),
+            Layer::Lines => tr("Bus lines' ways"),
+            Layer::Grid => tr("Tile grid"),
+            Layer::Stops => tr("Stops"),
+            Layer::StopNames => tr("Stop names"),
+            Layer::StreetNames => tr("Street names"),
+            Layer::Legend => tr("Legend"),
+            Layer::Scale => tr("Scale bar"),
+            Layer::North => tr("North arrow"),
+            Layer::Title => tr("Title"),
         }
     }
 
     /// What the layer holds, for its tooltip.
     pub fn hint(self) -> &'static str {
         match self {
-            Layer::Ground => tr("Ground painted with asphalt, cobbles or gravel: the streets and yards some maps paint on the terrain instead of laying roads", "Земля, покрашенная асфальтом, брусчаткой или гравием: улицы и дворы, которые некоторые карты рисуют покраской вместо дорог"),
-            Layer::Water => tr("Lakes and rivers: where the ground lies under a tile's water, and splines laid with a water texture", "Озёра и реки: где земля ниже воды тайла, и сплайны с текстурой воды"),
-            Layer::Green => tr("The grass strips of roads and objects (verges, central reservations, lawns)", "Травяные полосы дорог и объектов (обочины, разделительные полосы, газоны)"),
-            Layer::Areas => tr("Paved ground with no traffic lanes: squares, car parks, yards", "Мощёные места без полос движения: площади, стоянки, дворы"),
-            Layer::Footways => tr("Pavements, kerbs and footpaths, as the roads' and objects' profiles lay them", "Тротуары, бордюры и дорожки, как их кладут профили дорог и объектов"),
-            Layer::Roads => tr("The carriageways at their real width, from the roads' profiles and the junction and street objects", "Проезжая часть в настоящую ширину: по профилям дорог и объектам перекрёстков и улиц"),
-            Layer::Rails => tr("Each track's centre line, where its rail path runs", "Ось каждого пути, где проходит его рельсовый путь"),
-            Layer::Buildings => tr("Footprints of the houses: the roofs of the map's objects seen from above", "Контуры домов: крыши объектов карты сверху"),
-            Layer::Trees => tr("Each tree as a crown of its size", "Каждое дерево кроной своего размера"),
-            Layer::Wires => tr("Overhead wires: wire splines and openOMSI's trolleybus spans", "Контактная сеть: сплайны проводов и пролёты троллейбусной сети openOMSI"),
-            Layer::Lines => tr("Each line's way along the roads, in its own colour", "Путь каждой линии по дорогам, своим цветом"),
-            Layer::Grid => tr("The edges of the map's tiles", "Границы тайлов карты"),
-            Layer::Stops => tr("A dot at every bus stop", "Точка на каждой остановке"),
-            Layer::StopNames => tr("Each stop's name, once for the stops on both sides of a road", "Название остановки, один раз на обе стороны дороги"),
-            Layer::StreetNames => tr("The names street signs carry, written along their streets", "Названия с табличек улиц, вдоль своих улиц"),
-            Layer::Legend => tr("The key of the lines' colours and the layers shown", "Ключ цветов линий и показанных слоёв"),
-            Layer::Scale => tr("A bar of a round length and the scale (1:N)", "Линейка круглой длины и масштаб (1:N)"),
-            Layer::North => tr("An arrow pointing north", "Стрелка на север"),
-            Layer::Title => tr("The map's name above the plan", "Название карты над планом"),
+            Layer::Ground => tr("Ground painted with asphalt, cobbles or gravel: the streets and yards some maps paint on the terrain instead of laying roads"),
+            Layer::Water => tr("Lakes and rivers: where the ground lies under a tile's water, and splines laid with a water texture"),
+            Layer::Green => tr("The grass strips of roads and objects (verges, central reservations, lawns)"),
+            Layer::Areas => tr("Paved ground with no traffic lanes: squares, car parks, yards"),
+            Layer::Footways => tr("Pavements, kerbs and footpaths, as the roads' and objects' profiles lay them"),
+            Layer::Roads => tr("The carriageways at their real width, from the roads' profiles and the junction and street objects"),
+            Layer::Rails => tr("Each track's centre line, where its rail path runs"),
+            Layer::Buildings => tr("Footprints of the houses: the roofs of the map's objects seen from above"),
+            Layer::Trees => tr("Each tree as a crown of its size"),
+            Layer::Wires => tr("Overhead wires: wire splines and openOMSI's trolleybus spans"),
+            Layer::Lines => tr("Each line's way along the roads, in its own colour"),
+            Layer::Grid => tr("The edges of the map's tiles"),
+            Layer::Stops => tr("A dot at every bus stop"),
+            Layer::StopNames => tr("Each stop's name, once for the stops on both sides of a road"),
+            Layer::StreetNames => tr("The names street signs carry, written along their streets"),
+            Layer::Legend => tr("The key of the lines' colours and the layers shown"),
+            Layer::Scale => tr("A bar of a round length and the scale (1:N)"),
+            Layer::North => tr("An arrow pointing north"),
+            Layer::Title => tr("The map's name above the plan"),
         }
     }
 
@@ -244,9 +244,9 @@ impl Background {
 
     pub fn name(self) -> &'static str {
         match self {
-            Background::None => tr("None (transparent)", "Нет (прозрачный)"),
-            Background::Solid => tr("Solid colour", "Сплошной цвет"),
-            Background::TileFill => tr("Tile fill", "Заливка тайлов"),
+            Background::None => tr("None (transparent)"),
+            Background::Solid => tr("Solid colour"),
+            Background::TileFill => tr("Tile fill"),
         }
     }
 }
@@ -290,7 +290,7 @@ impl Paper {
 
     pub fn name(self) -> &'static str {
         match self {
-            Paper::Fit => tr("Fit to the area", "По размеру области"),
+            Paper::Fit => tr("Fit to the area"),
             Paper::A4 => "A4",
             Paper::A3 => "A3",
             Paper::A2 => "A2",
@@ -314,9 +314,9 @@ impl Orientation {
 
     pub fn name(self) -> &'static str {
         match self {
-            Orientation::Auto => tr("Automatic", "Автоматически"),
-            Orientation::Portrait => tr("Portrait", "Книжная"),
-            Orientation::Landscape => tr("Landscape", "Альбомная"),
+            Orientation::Auto => tr("Automatic"),
+            Orientation::Portrait => tr("Portrait"),
+            Orientation::Landscape => tr("Landscape"),
         }
     }
 }
@@ -345,10 +345,10 @@ impl Font {
 
     pub fn name(self) -> &'static str {
         match self {
-            Font::Sans => tr("Sans serif", "Без засечек"),
-            Font::Serif => tr("Serif", "С засечками"),
-            Font::Condensed => tr("Condensed", "Узкий"),
-            Font::Mono => tr("Monospace", "Моноширинный"),
+            Font::Sans => tr("Sans serif"),
+            Font::Serif => tr("Serif"),
+            Font::Condensed => tr("Condensed"),
+            Font::Mono => tr("Monospace"),
         }
     }
 }
@@ -433,7 +433,7 @@ fn lines() -> Vec<Rgba> {
 /// The editor's default: everything a map has, close to how it looks.
 pub fn detailed() -> PlanStyle {
     PlanStyle {
-        name: tr("Detailed plan", "Подробный план").into(),
+        name: tr("Detailed plan").into(),
         background: Background::TileFill,
         paper: Rgba::rgb(0xf7f6f2),
         tile_fill: Rgba::rgb(0xe4ead6),
@@ -476,7 +476,7 @@ pub fn detailed() -> PlanStyle {
 /// The streets as plain grey shapes, no ground or houses: the network at a glance.
 pub fn schematic() -> PlanStyle {
     let mut s = detailed();
-    s.name = tr("Clean schematic", "Чистая схема").into();
+    s.name = tr("Clean schematic").into();
     s.background = Background::Solid;
     s.paper = Rgba::rgb(0xffffff);
     for (l, st) in s.layers.iter_mut() {
@@ -495,7 +495,7 @@ pub fn schematic() -> PlanStyle {
 /// The lines in strong colours over a pale town, the stops as white dots with their names.
 pub fn transit() -> PlanStyle {
     let mut s = detailed();
-    s.name = tr("Transit map", "Схема транспорта").into();
+    s.name = tr("Transit map").into();
     s.background = Background::Solid;
     s.paper = Rgba::rgb(0xfbfbf8);
     for (l, st) in s.layers.iter_mut() {
@@ -521,7 +521,7 @@ pub fn transit() -> PlanStyle {
 /// White lines on blue, as an engineer's drawing.
 pub fn blueprint() -> PlanStyle {
     let mut s = detailed();
-    s.name = tr("Blueprint", "Чертёж").into();
+    s.name = tr("Blueprint").into();
     s.background = Background::Solid;
     s.paper = Rgba::rgb(0x1d4e89);
     s.tile_edge = Rgba::rgb(0x4f7db5);
@@ -555,7 +555,7 @@ pub fn blueprint() -> PlanStyle {
 /// Black and greys on white with little ink: for a printer.
 pub fn print() -> PlanStyle {
     let mut s = detailed();
-    s.name = tr("Print-friendly", "Для печати").into();
+    s.name = tr("Print-friendly").into();
     s.background = Background::Solid;
     s.paper = Rgba::rgb(0xffffff);
     for (l, st) in s.layers.iter_mut() {

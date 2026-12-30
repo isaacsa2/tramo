@@ -60,7 +60,7 @@ pub fn paint_along(doc: &mut Document, hist: &mut History, splines: &[(TileKey, 
     // (how far out from the nearest road's edge: below 0 under a road)
     let band = if a.under { [f32::MIN, a.width] } else { [0.0, a.width] };
     let soft = a.soft;
-    crate::autopaint::paint_where(doc, hist, a.layer, tr("Paint along the roads", "Покраска вдоль дорог"), &keys, |k, _, p| {
+    crate::autopaint::paint_where(doc, hist, a.layer, tr("Paint along the roads"), &keys, |k, _, p| {
         let w = tile_origin(k) + p;
         let out = near[&k].iter().map(|s| crate::roads::dist_to_segment(w, s.0, s.1) - s.2).fold(f64::MAX, f64::min);
         if out > (a.width + soft) as f64 {

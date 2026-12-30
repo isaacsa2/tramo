@@ -357,7 +357,7 @@ impl Editor {
         if sels.is_empty() {
             return (0, 0);
         }
-        self.history.begin(tr("Rows of objects of a road type", "Ряды объектов типа дороги"));
+        self.history.begin(tr("Rows of objects of a road type"));
         let tiles: HashSet<TileKey> = sels.iter().filter_map(|s| if let Sel::Spline(k, _) = s { Some(*k) } else { None }).collect();
         for k in &tiles {
             self.history.touch_tile(doc, *k);
@@ -412,14 +412,14 @@ pub fn after_save(ed: &mut Editor, lib: &crate::library::Library, roots: &crate:
         if let Err(e) = ed.road_styles.save(&roots.content) {
             log::warn!("road styles: {e}");
         }
-        said.push(tr("its rows of objects changed: lay them on all roads of this type in the Road types window", "его ряды объектов изменились: уложите их на все дороги этого типа в окне «Типы дорог»").to_string());
+        said.push(tr("its rows of objects changed: lay them on all roads of this type in the Road types window").to_string());
     }
     if park.is_none() && !lanes.is_empty() {
-        said.push(tr("no car park object in the catalogue for its parking lanes", "в каталоге нет объекта парковки для его парковочных полос").to_string());
+        said.push(tr("no car park object in the catalogue for its parking lanes").to_string());
     }
     let n = ed.junctions_of_type(&rel).len();
     if n > 0 {
-        said.push(format!("{} {n}", tr("junctions on the map made from its old shape (Road types: Rebuild junctions of this type):", "перекрёстков на карте сделаны по его старой форме («Типы дорог»: «Перестроить перекрёстки этого типа»):")));
+        said.push(format!("{} {n}", tr("junctions on the map made from its old shape (Road types: Rebuild junctions of this type):")));
     }
     (!said.is_empty()).then(|| said.join("; "))
 }

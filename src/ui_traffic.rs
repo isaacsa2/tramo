@@ -6,7 +6,7 @@ use egui::{Color32, Pos2, Rect, RichText, Sense, Stroke, Vec2};
 
 use crate::doc::Document;
 use crate::editor::Editor;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::ui::{small_button, check_line as check};
 use crate::icons::{self, Icon};
 use crate::install::Roots;
@@ -57,7 +57,7 @@ fn hint(ui: &mut egui::Ui, text: &str) {
 fn pick<'a>(ui: &mut egui::Ui, id: &str, label: &str, items: &'a [Item], filter: &mut String) -> Option<&'a Item> {
     let mut out = None;
     egui::ComboBox::from_id_salt(id).selected_text(label).width(220.0).height(360.0).show_ui(ui, |ui| {
-        ui.add(egui::TextEdit::singleline(filter).hint_text(tr("Search", "Поиск")).desired_width(260.0));
+        ui.add(egui::TextEdit::singleline(filter).hint_text(tr("Search")).desired_width(260.0));
         let f = filter.to_lowercase();
         for it in items.iter().filter(|i| f.is_empty() || i.name.to_lowercase().contains(&f) || i.rel.to_lowercase().contains(&f)).take(400) {
             if ui.selectable_label(false, &it.name).on_hover_text(&it.rel).clicked() {
@@ -115,7 +115,7 @@ impl TrafficUi {
         let before = (doc.global.traffic_density_road.clone(), doc.global.traffic_density_passenger.clone(), doc.traffic.clone(), doc.timetable.clone());
         let global_before = (doc.global.clone(), doc.order.clone());
         let mut open = self.open;
-        egui::Window::new(icons::labelled(Icon::Car, tr("Traffic and AI", "Трафик и ИИ")))
+        egui::Window::new(icons::labelled(Icon::Car, tr("Traffic and AI")))
             .id(egui::Id::new("traffic window"))
             .open(&mut open)
             .default_pos([330.0, 90.0])
@@ -137,7 +137,7 @@ impl TrafficUi {
         let timetable = !before.3.same_content(&doc.timetable);
         if density || traffic || timetable {
             ed.history.push_snapshot(
-                tr("Edit traffic", "Правка трафика"),
+                tr("Edit traffic"),
                 crate::history::Snapshot { global: density.then_some(global_before), traffic: traffic.then_some(before.2), timetable: timetable.then_some(before.3), descriptions: None, groups: None },
             );
         }
@@ -145,7 +145,7 @@ impl TrafficUi {
 
     fn contents(&mut self, ui: &mut egui::Ui, doc: &mut Document) {
         ui.horizontal(|ui| {
-            for (t, icon, label) in [(Tab::Day, Icon::Schedule, tr("Over the day", "По времени суток")), (Tab::Groups, Icon::Traffic, tr("Vehicle groups", "Группы машин")), (Tab::Lists, Icon::Parking, tr("Parked cars and people", "Парковки и люди")), (Tab::Depots, Icon::Flag, tr("Depot files", "Файлы депо"))] {
+            for (t, icon, label) in [(Tab::Day, Icon::Schedule, tr("Over the day")), (Tab::Groups, Icon::Traffic, tr("Vehicle groups")), (Tab::Lists, Icon::Parking, tr("Parked cars and people")), (Tab::Depots, Icon::Flag, tr("Depot files"))] {
                 if ui.add(egui::Button::selectable(self.tab == t, icons::labelled(icon, label))).clicked() {
                     self.tab = t;
                 }
@@ -162,18 +162,18 @@ impl TrafficUi {
     }
 
     fn groups_panel(&mut self, ui: &mut egui::Ui, doc: &mut Document) {
-        hint(ui, tr("The AI's vehicles come in groups. A car group drives about on the roads; a depot sends out the buses of the timetable's tours.", "Машины ИИ собраны в группы. Группа машин ездит по дорогам сама; депо выпускает автобусы на выходы расписания."));
+        hint(ui, tr("The AI's vehicles come in groups. A car group drives about on the roads; a depot sends out the buses of the timetable's tours."));
         if doc.traffic.legacy {
-            hint(ui, tr("(This map's ailists.cfg is in OMSI 2's first format: it is written in the second one when changed.)", "(ailists.cfg этой карты в первом формате OMSI 2: при изменении он запишется во втором.)"));
+            hint(ui, tr("(This map's ailists.cfg is in OMSI 2's first format: it is written in the second one when changed.)"));
         }
         // groups the unscheduled traffic names that are not there (the new map template's
         // NormalCars, Trucks…): no traffic drives
         let missing: Vec<String> = doc.traffic.veh_groups.iter().filter(|(n, _)| !doc.traffic.groups.iter().any(|g| g.name.eq_ignore_ascii_case(n))).map(|(n, _)| n.clone()).collect();
         for name in missing {
             ui.horizontal_wrapped(|ui| {
-                ui.label(RichText::new(format!("«{name}» {}", tr("is to drive about, but there is no such group.", "должна ездить по дорогам, но такой группы нет."))).color(pal().warn));
+                ui.label(RichText::new(format!("«{name}» {}", tr("is to drive about, but there is no such group."))).color(pal().warn));
                 if let Some(g) = self.stock_group(&name) {
-                    if ui.button(icons::labelled(Icon::Add, tr("Make it with OMSI 2's vehicles", "Создать с машинами OMSI 2"))).on_hover_text(tr("The group of that name from OMSI 2's own maps", "Группа с этим именем из карт OMSI 2")).clicked() {
+                    if ui.button(icons::labelled(Icon::Add, tr("Make it with OMSI 2's vehicles"))).on_hover_text(tr("The group of that name from OMSI 2's own maps")).clicked() {
                         doc.traffic.groups.push(g);
                         doc.traffic.touch(File::AiLists);
                     }
@@ -193,16 +193,16 @@ impl TrafficUi {
                     }
                 }
                 ui.add_space(4.0);
-                if ui.button(icons::labelled(Icon::Add, tr("New car group", "Новая группа машин"))).clicked() {
-                    let name = doc.traffic.unique_name(tr("Cars", "Машины"));
+                if ui.button(icons::labelled(Icon::Add, tr("New car group"))).clicked() {
+                    let name = doc.traffic.unique_name(tr("Cars"));
                     doc.traffic.groups.push(traffic::car_group(&name));
                     doc.traffic.set_unscheduled(&name, true, 1, 1.0);
                     doc.traffic.touch(File::AiLists);
                     self.group = Some(doc.traffic.groups.len() - 1);
                     self.group_name = name;
                 }
-                if ui.button(icons::labelled(Icon::Add, tr("New depot", "Новое депо"))).clicked() {
-                    let name = doc.traffic.unique_name(tr("Depot", "Депо"));
+                if ui.button(icons::labelled(Icon::Add, tr("New depot"))).clicked() {
+                    let name = doc.traffic.unique_name(tr("Depot"));
                     doc.traffic.groups.push(traffic::stock_depot(&name));
                     doc.traffic.touch(File::AiLists);
                     self.group = Some(doc.traffic.groups.len() - 1);
@@ -219,7 +219,7 @@ impl TrafficUi {
             }
                 None => {
                     self.group = None;
-                    ui.label(RichText::new(tr("Pick a group on the left.", "Выберите группу слева.")).color(pal().text_dim));
+                    ui.label(RichText::new(tr("Pick a group on the left.")).color(pal().text_dim));
                 }
             });
         });
@@ -238,7 +238,7 @@ impl TrafficUi {
         let is_depot = doc.traffic.groups[i].is_depot;
         let used: usize = doc.timetable.lines.iter().flat_map(|l| l.tours.iter()).filter(|t| t.ai_group.trim().eq_ignore_ascii_case(old.trim())).count();
         ui.horizontal(|ui| {
-            ui.label(tr("Name", "Имя"));
+            ui.label(tr("Name"));
             let r = ui.add(egui::TextEdit::singleline(&mut self.group_name).desired_width(150.0));
             if r.lost_focus() && self.group_name.trim() != old {
                 let new = self.group_name.trim().to_string();
@@ -259,7 +259,7 @@ impl TrafficUi {
                     }
                 }
             }
-            let hint_text = if used > 0 { tr("Delete the group (tours still take their buses from it)", "Удалить группу (выходы ещё берут из неё автобусы)") } else { tr("Delete the group", "Удалить группу") };
+            let hint_text = if used > 0 { tr("Delete the group (tours still take their buses from it)") } else { tr("Delete the group") };
             if small_button(ui, Icon::Delete, hint_text) {
                 doc.traffic.groups.remove(i);
                 doc.traffic.set_unscheduled(&old, false, 1, 1.0);
@@ -272,7 +272,7 @@ impl TrafficUi {
         }
         if is_depot {
             if used > 0 {
-                hint(ui, &format!("{} {used}", tr("Tours that take their buses from here:", "Выходов, берущих автобусы отсюда:")));
+                hint(ui, &format!("{} {used}", tr("Tours that take their buses from here:")));
             }
             self.depot_detail(ui, doc, i);
         } else {
@@ -283,13 +283,13 @@ impl TrafficUi {
     fn cars_detail(&mut self, ui: &mut egui::Ui, doc: &mut Document, i: usize, name: &str) {
         let (on, class, factor) = doc.traffic.unscheduled(name);
         ui.horizontal(|ui| {
-            if check(ui, on, tr("Drives about on its own", "Ездит по дорогам сама")) {
+            if check(ui, on, tr("Drives about on its own")) {
                 doc.traffic.set_unscheduled(name, !on, class, factor);
             }
             if on {
                 let mut f = factor;
-                ui.label(tr("as many:", "сколько:"));
-                if ui.add(egui::DragValue::new(&mut f).range(0.0..=10.0).clamp_existing_to_range(false).speed(0.02).max_decimals(2).prefix("× ")).on_hover_text(tr("Times the traffic over the day", "Множитель трафика по времени суток")).changed() {
+                ui.label(tr("as many:"));
+                if ui.add(egui::DragValue::new(&mut f).range(0.0..=10.0).clamp_existing_to_range(false).speed(0.02).max_decimals(2).prefix("× ")).on_hover_text(tr("Times the traffic over the day")).changed() {
                     doc.traffic.set_unscheduled(name, true, class, f);
                 }
             }
@@ -298,7 +298,7 @@ impl TrafficUi {
             group_curves(ui, &mut doc.traffic, name);
         }
         ui.add_space(4.0);
-        hint(ui, tr("A vehicle with more weight comes along more often.", "Машина с большим весом встречается чаще."));
+        hint(ui, tr("A vehicle with more weight comes along more often."));
         let cat = self.catalogue.as_ref();
         let mut remove = None;
         let mut changed = false;
@@ -310,7 +310,7 @@ impl TrafficUi {
                     ui.add(egui::Label::new(n).truncate()).on_hover_text(&v.file);
                 });
                 changed |= ui.add(egui::DragValue::new(&mut v.weight).range(0.0..=1000.0).clamp_existing_to_range(false).speed(0.5).max_decimals(1)).changed();
-                if small_button(ui, Icon::Delete, tr("Take out", "Убрать")) {
+                if small_button(ui, Icon::Delete, tr("Take out")) {
                     remove = Some(k);
                 }
                 ui.end_row();
@@ -321,7 +321,7 @@ impl TrafficUi {
             changed = true;
         }
         if let Some(c) = &self.catalogue {
-            if let Some(it) = pick(ui, "add car", tr("Add a vehicle…", "Добавить машину…"), &c.vehicles, &mut self.filter) {
+            if let Some(it) = pick(ui, "add car", tr("Add a vehicle…"), &c.vehicles, &mut self.filter) {
                 doc.traffic.groups[i].vehicles.push(omsi_map::ailists::AiVehicleEntry { file: it.rel.clone(), weight: 10.0, ..Default::default() });
                 changed = true;
             }
@@ -349,7 +349,7 @@ impl TrafficUi {
         };
         let g = &mut doc.traffic.groups[i];
         ui.horizontal(|ui| {
-            ui.label(tr("Depot file (.hof)", "Файл депо (.hof)"));
+            ui.label(tr("Depot file (.hof)"));
             let cur = g.hof.clone().unwrap_or_default();
             egui::ComboBox::from_id_salt(("hof", i)).selected_text(if cur.is_empty() { "–".to_string() } else { cur.clone() }).show_ui(ui, |ui| {
                 for h in &hofs {
@@ -362,10 +362,10 @@ impl TrafficUi {
         });
         if let Some(h) = &g.hof {
             if !hofs.is_empty() && !hofs.iter().any(|x| x.eq_ignore_ascii_case(h)) {
-                ui.label(RichText::new(tr("None of its buses has this depot file beside it: they run without their destination signs and fleet data.", "Ни у одного автобуса нет рядом этого файла депо: они поедут без табличек и данных парка.")).small().color(pal().warn));
+                ui.label(RichText::new(tr("None of its buses has this depot file beside it: they run without their destination signs and fleet data.")).small().color(pal().warn));
             }
         }
-        hint(ui, tr("The buses it has: a type of bus and the fleet number and plate of each.", "Автобусы депо: тип автобуса, номер и госномер каждого."));
+        hint(ui, tr("The buses it has: a type of bus and the fleet number and plate of each."));
         let cat = self.catalogue.as_ref();
         let mut remove_type = None;
         for (k, tg) in g.typgroups.iter_mut().enumerate() {
@@ -376,7 +376,7 @@ impl TrafficUi {
                     let n = cat.map(|c| c.name_of(&tg.file).to_string()).unwrap_or_else(|| tg.file.clone());
                     ui.label(icons::labelled(Icon::Bus, &n)).on_hover_text(&tg.file);
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if small_button(ui, Icon::Delete, tr("Take this type out", "Убрать этот тип")) {
+                        if small_button(ui, Icon::Delete, tr("Take this type out")) {
                             remove_type = Some(k);
                         }
                     });
@@ -384,9 +384,9 @@ impl TrafficUi {
                 let mut remove = None;
                 egui::Grid::new(("fleet", i, k)).num_columns(3).spacing(Vec2::new(6.0, 3.0)).show(ui, |ui| {
                     for (j, e) in tg.entries.iter_mut().enumerate() {
-                        changed |= ui.add(egui::TextEdit::singleline(&mut e.number).desired_width(60.0).hint_text(tr("number", "номер"))).changed();
-                        changed |= ui.add(egui::TextEdit::singleline(&mut e.registration).desired_width(110.0).hint_text(tr("plate", "госномер"))).changed();
-                        if small_button(ui, Icon::Delete, tr("Take out", "Убрать")) {
+                        changed |= ui.add(egui::TextEdit::singleline(&mut e.number).desired_width(60.0).hint_text(tr("number"))).changed();
+                        changed |= ui.add(egui::TextEdit::singleline(&mut e.registration).desired_width(110.0).hint_text(tr("plate"))).changed();
+                        if small_button(ui, Icon::Delete, tr("Take out")) {
                             remove = Some(j);
                         }
                         ui.end_row();
@@ -396,7 +396,7 @@ impl TrafficUi {
                     tg.entries.remove(j);
                     changed = true;
                 }
-                if ui.button(icons::labelled(Icon::Add, tr("Another bus", "Ещё автобус"))).clicked() {
+                if ui.button(icons::labelled(Icon::Add, tr("Another bus"))).clicked() {
                     let next = tg.entries.iter().filter_map(|e| e.number.trim().parse::<i64>().ok()).max().map(|n| n + 1).unwrap_or(1);
                     tg.entries.push(omsi_map::DepotEntry { number: next.to_string(), ..Default::default() });
                     changed = true;
@@ -409,7 +409,7 @@ impl TrafficUi {
         }
         if let Some(c) = &self.catalogue {
             let buses: Vec<Item> = c.vehicles.iter().filter(|v| v.rel.to_lowercase().ends_with(".bus")).cloned().collect();
-            if let Some(it) = pick(ui, "add bus type", tr("Add a type of bus…", "Добавить тип автобуса…"), &buses, &mut self.filter) {
+            if let Some(it) = pick(ui, "add bus type", tr("Add a type of bus…"), &buses, &mut self.filter) {
                 g.typgroups.push(omsi_map::ailists::AiTypGroup { file: it.rel.clone(), entries: vec![omsi_map::DepotEntry { number: "1".into(), ..Default::default() }], hof: None });
                 if g.hof.as_deref().unwrap_or("").is_empty() {
                     g.hof = c.hofs_of(&it.rel).into_iter().next();
@@ -424,14 +424,14 @@ impl TrafficUi {
 
     fn lists_panel(&mut self, ui: &mut egui::Ui, doc: &mut Document) {
         let Some(c) = &self.catalogue else {
-            ui.label(RichText::new(tr("The lists can't be read without the OMSI 2 folder.", "Без папки OMSI 2 списки не прочитать.")).color(pal().warn));
+            ui.label(RichText::new(tr("The lists can't be read without the OMSI 2 folder.")).color(pal().warn));
             return;
         };
         let t = &mut doc.traffic;
         for (what, title, help, items, file) in [
-            (0, tr("Parked cars", "Припаркованные машины"), tr("What stands on the car parks (Game logic > Car parks). A car listed more often stands there more often.", "Что стоит на парковках (Служебное > Парковки). Машина, записанная чаще, встречается чаще."), &c.parked, File::Parked),
-            (1, tr("People", "Люди"), tr("Who walks about and waits at the stops.", "Кто гуляет и ждёт на остановках."), &c.humans, File::Humans),
-            (2, tr("Drivers", "Водители"), tr("Who drives the AI's buses.", "Кто водит автобусы ИИ."), &c.humans, File::Drivers),
+            (0, tr("Parked cars"), tr("What stands on the car parks (Game logic > Car parks). A car listed more often stands there more often."), &c.parked, File::Parked),
+            (1, tr("People"), tr("Who walks about and waits at the stops."), &c.humans, File::Humans),
+            (2, tr("Drivers"), tr("Who drives the AI's buses."), &c.humans, File::Drivers),
         ] {
             ui.add_space(6.0);
             ui.label(RichText::new(title).strong().color(pal().text_strong));
@@ -453,11 +453,11 @@ impl TrafficUi {
             egui::Grid::new(("list", what)).num_columns(2).spacing(Vec2::new(10.0, 2.0)).show(ui, |ui| {
                 for r in rows.iter_mut() {
                     ui.label(c.name_of(&r.0)).on_hover_text(&r.0);
-                    changed |= ui.add(egui::DragValue::new(&mut r.1).range(0..=50).clamp_existing_to_range(false).prefix("× ")).on_hover_text(tr("How often it is listed (0 takes it out)", "Сколько раз в списке (0: убрать)")).changed();
+                    changed |= ui.add(egui::DragValue::new(&mut r.1).range(0..=50).clamp_existing_to_range(false).prefix("× ")).on_hover_text(tr("How often it is listed (0 takes it out)")).changed();
                     ui.end_row();
                 }
             });
-            if let Some(it) = pick(ui, &format!("add list {what}"), tr("Add…", "Добавить…"), items, &mut self.filter) {
+            if let Some(it) = pick(ui, &format!("add list {what}"), tr("Add…"), items, &mut self.filter) {
                 match rows.iter_mut().find(|r| r.0.eq_ignore_ascii_case(&it.rel)) {
                     Some(r) => r.1 += 1,
                     None => rows.push((it.rel.clone(), 1)),
@@ -476,14 +476,14 @@ impl TrafficUi {
 
 /// The two curves over the day, drawn and edited.
 fn day_panel(ui: &mut egui::Ui, doc: &mut Document) {
-    hint(ui, tr("How busy the map is at each hour: the road traffic, and the passengers at the stops. 1 is normal; the game goes along the line between the points.", "Насколько оживлена карта в каждый час: машины на дорогах и пассажиры на остановках. 1: обычно; игра идёт по линии между точками."));
+    hint(ui, tr("How busy the map is at each hour: the road traffic, and the passengers at the stops. 1 is normal; the game goes along the line between the points."));
     let g = &mut doc.global;
     if plot(ui, &mut g.traffic_density_road, &mut g.traffic_density_passenger) {
         g.traffic_density_road.sort_by(|a, b| a.0.total_cmp(&b.0));
         g.traffic_density_passenger.sort_by(|a, b| a.0.total_cmp(&b.0));
     }
     ui.columns(2, |cols| {
-        for (k, title, color) in [(0, tr("Road traffic", "Машины на дорогах"), ROAD), (1, tr("Passengers", "Пассажиры"), PEOPLE)] {
+        for (k, title, color) in [(0, tr("Road traffic"), ROAD), (1, tr("Passengers"), PEOPLE)] {
             let ui = &mut cols[k];
             let curve = if k == 0 { &mut g.traffic_density_road } else { &mut g.traffic_density_passenger };
             curve_table(ui, k, title, color, curve);
@@ -496,14 +496,14 @@ fn group_curves(ui: &mut egui::Ui, t: &mut crate::traffic::Traffic, name: &str) 
     let Some(gi) = t.density.iter().position(|g| g.name.eq_ignore_ascii_case(name)) else { return };
     let before = t.density[gi].densities.clone();
     let g = &mut t.density[gi];
-    egui::CollapsingHeader::new(icons::labelled(Icon::Schedule, tr("Its own traffic over the day", "Свой трафик по времени суток"))).id_salt(("group curves", name.to_lowercase())).default_open(!g.densities.is_empty()).show(ui, |ui| {
-        hint(ui, tr("Without one the group follows the map's road traffic. A curve can be for some days of the week only.", "Без неё группа следует трафику карты. Кривая может быть только для некоторых дней недели."));
+    egui::CollapsingHeader::new(icons::labelled(Icon::Schedule, tr("Its own traffic over the day"))).id_salt(("group curves", name.to_lowercase())).default_open(!g.densities.is_empty()).show(ui, |ui| {
+        hint(ui, tr("Without one the group follows the map's road traffic. A curve can be for some days of the week only."));
         let mut remove = None;
         for (k, (mask, curve)) in g.densities.iter_mut().enumerate() {
             ui.horizontal(|ui| {
-                ui.label(tr("Days:", "Дни:"));
+                ui.label(tr("Days:"));
                 // 0: every day, else +1 weekdays, +2 Saturday, +4 Sunday
-                for (bit, label) in [(1, tr("Mo–Fr", "Пн–Пт")), (2, tr("Sa", "Сб")), (4, tr("Su", "Вс"))] {
+                for (bit, label) in [(1, tr("Mo–Fr")), (2, tr("Sa")), (4, tr("Su"))] {
                     let on = *mask == 0 || *mask & bit != 0;
                     if check(ui, on, label) {
                         let m = if *mask == 0 { 7 } else { *mask };
@@ -514,17 +514,17 @@ fn group_curves(ui: &mut egui::Ui, t: &mut crate::traffic::Traffic, name: &str) 
                         }
                     }
                 }
-                if small_button(ui, Icon::Delete, tr("Take this curve out", "Убрать эту кривую")) {
+                if small_button(ui, Icon::Delete, tr("Take this curve out")) {
                     remove = Some(k);
                 }
             });
-            curve_table(ui, 10 + k, tr("Traffic", "Трафик"), ROAD, curve);
+            curve_table(ui, 10 + k, trc("AI vehicles", "Traffic"), ROAD, curve);
             ui.separator();
         }
         if let Some(k) = remove {
             g.densities.remove(k);
         }
-        if ui.button(icons::labelled(Icon::Add, tr("A curve", "Кривая"))).clicked() {
+        if ui.button(icons::labelled(Icon::Add, tr("A curve"))).clicked() {
             let free = if g.densities.is_empty() { 0 } else { 2 };
             g.densities.push((free, TOWN.to_vec()));
         }
@@ -539,8 +539,8 @@ fn curve_table(ui: &mut egui::Ui, k: usize, title: &str, color: Color32, curve: 
     ui.add_space(6.0);
     ui.horizontal(|ui| {
         ui.label(RichText::new(title).strong().color(color));
-        ui.menu_button(icons::labelled(Icon::Schedule, tr("Typical day…", "Типичный день…")), |ui| {
-            for (name, c) in [(tr("Quiet village", "Тихая деревня"), QUIET), (tr("Town with rush hours", "Город с часами пик"), TOWN), (tr("The same all day", "Весь день одинаково"), FLAT)] {
+        ui.menu_button(icons::labelled(Icon::Schedule, tr("Typical day…")), |ui| {
+            for (name, c) in [(tr("Quiet village"), QUIET), (tr("Town with rush hours"), TOWN), (tr("The same all day"), FLAT)] {
                 if ui.button(name).clicked() {
                     *curve = c.to_vec();
                 }
@@ -548,7 +548,7 @@ fn curve_table(ui: &mut egui::Ui, k: usize, title: &str, color: Color32, curve: 
         });
     });
     if curve.is_empty() {
-        hint(ui, tr("No curve: 1 all day.", "Кривой нет: весь день 1."));
+        hint(ui, tr("No curve: 1 all day."));
     }
     let mut remove = None;
     let mut sort = false;
@@ -560,7 +560,7 @@ fn curve_table(ui: &mut egui::Ui, k: usize, title: &str, color: Color32, curve: 
             }));
             sort |= r.drag_stopped() || r.lost_focus();
             ui.add(egui::DragValue::new(d).range(0.0..=10.0).clamp_existing_to_range(false).speed(0.01).max_decimals(2).prefix("× "));
-            if small_button(ui, Icon::Delete, tr("Take the point out", "Убрать точку")) {
+            if small_button(ui, Icon::Delete, tr("Take the point out")) {
                 remove = Some(j);
             }
             ui.end_row();
@@ -569,7 +569,7 @@ fn curve_table(ui: &mut egui::Ui, k: usize, title: &str, color: Color32, curve: 
     if let Some(j) = remove {
         curve.remove(j);
     }
-    if ui.button(icons::labelled(Icon::Add, tr("Point", "Точка"))).clicked() {
+    if ui.button(icons::labelled(Icon::Add, tr("Point"))).clicked() {
         let h = curve.last().map(|p| (p.0 + 2.0).min(24.0)).unwrap_or(12.0);
         curve.push((h, 1.0));
         sort = true;

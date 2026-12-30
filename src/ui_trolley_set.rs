@@ -7,7 +7,7 @@
 
 use egui::{RichText, Vec2};
 
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::install::Roots;
 use crate::library::{Kind, Library};
@@ -78,7 +78,7 @@ impl SetEditor {
         let mut open = true;
         let mut done = None;
         let parts = self.models.get(&self.def, Some(roots), assets).clone();
-        let title = format!("{}: {}", tr("Wire set", "Комплект контактной сети"), self.def.name);
+        let title = format!("{}: {}", tr("Wire set"), self.def.name);
         let r = egui::Window::new(icons::labelled(Icon::Cable, &title)).id(egui::Id::new("trolley kit window")).open(&mut open).default_pos([40.0, 70.0]).default_size([980.0, 640.0]).min_width(780.0).resizable(true).show(ctx, |ui| {
             self.head(ui);
             ui.separator();
@@ -121,17 +121,17 @@ impl SetEditor {
     /// The name, where the set is kept, and the text switch.
     fn head(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            ui.label(RichText::new(tr("Name", "Название")).color(pal().text_dim));
+            ui.label(RichText::new(tr("Name")).color(pal().text_dim));
             ui.add_enabled(self.r.is_none(), egui::TextEdit::singleline(&mut self.def.name).desired_width(200.0))
-                .on_hover_text(tr("What the set is called in the lists", "Как комплект называется в списках"))
-                .on_disabled_hover_text(tr("The name is the set's file: make a copy to rename it", "Название: это файл комплекта: чтобы переименовать, сделайте копию"));
+                .on_hover_text(tr("What the set is called in the lists"))
+                .on_disabled_hover_text(tr("The name is the set's file: make a copy to rename it"));
             ui.separator();
-            ui.label(RichText::new(tr("For", "Для")).color(pal().text_dim));
-            ui.radio_value(&mut self.scope, Scope::Map, tr("this map", "этой карты")).on_hover_text(tr("Kept in the map's folder: only this map lists it", "Хранится в папке карты: виден только на этой карте"));
-            ui.radio_value(&mut self.scope, Scope::Shared, tr("every map", "всех карт")).on_hover_text(tr("Kept in the content folder: every map can use it", "Хранится в папке контента: доступен всем картам"));
+            ui.label(RichText::new(tr("For")).color(pal().text_dim));
+            ui.radio_value(&mut self.scope, Scope::Map, tr("this map")).on_hover_text(tr("Kept in the map's folder: only this map lists it"));
+            ui.radio_value(&mut self.scope, Scope::Shared, tr("every map")).on_hover_text(tr("Kept in the content folder: every map can use it"));
             ui.separator();
             let mut as_text = self.text.is_some();
-            if ui.toggle_value(&mut as_text, icons::labelled(Icon::Description, tr("As text", "Как текст"))).on_hover_text(tr("The set's .cfg file as text, to change it by hand", "Файл .cfg комплекта как текст, чтобы менять его вручную")).changed() {
+            if ui.toggle_value(&mut as_text, icons::labelled(Icon::Description, tr("As text"))).on_hover_text(tr("The set's .cfg file as text, to change it by hand")).changed() {
                 self.text = as_text.then(|| self.def.text());
             }
         });
@@ -139,9 +139,9 @@ impl SetEditor {
 
     /// The left side: the set's files, what is missing, how supports stand.
     fn form(&mut self, ui: &mut egui::Ui, roots: &Roots, lib: &Library, parts: &Parts, selected: &Option<(String, bool)>, message: &mut Option<String>) {
-        ui.label(RichText::new(tr("Your own models (made in Blender or anywhere, put into the content folder) show the wire on the map. Choose a file for each part; a part left empty is not put.", "Провод на карте показывают ваши модели (сделанные в Blender или где угодно и положенные в папку контента). Выберите файл для каждой части; пустая часть не ставится.")).small().color(pal().text_dim));
+        ui.label(RichText::new(tr("Your own models (made in Blender or anywhere, put into the content folder) show the wire on the map. Choose a file for each part; a part left empty is not put.")).small().color(pal().text_dim));
         ui.add_space(4.0);
-        ui.label(icons::heading(Icon::Cable, tr("The set's files", "Файлы комплекта")));
+        ui.label(icons::heading(Icon::Cable, tr("The set's files")));
         for role in Role::ALL {
             self.role_row(ui, roots, lib, role, selected, message);
         }
@@ -161,48 +161,48 @@ impl SetEditor {
             ui.add_space(4.0);
             egui::Frame::group(ui.style()).inner_margin(6.0).show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                ui.label(icons::heading(Icon::Info, tr("Not in the set yet", "Пока нет в комплекте"))).on_hover_text(tr("Parts left empty are simply not put on the map", "Пустые части просто не ставятся на карту"));
+                ui.label(icons::heading(Icon::Info, tr("Not in the set yet"))).on_hover_text(tr("Parts left empty are simply not put on the map"));
                 for m in missing {
                     ui.label(RichText::new(m).small().color(pal().text_dim));
                 }
             });
         }
         if let Some((mid, spacing, h)) = parts.profile {
-            ui.label(RichText::new(format!("{}: {:.2} m {}, {:.2} m {}, {:+.2} m {}", tr("The wire spline's wires", "Провода сплайна"), h, tr("high", "высота"), spacing, tr("apart", "между ними"), mid, tr("across its line", "от его оси"))).small());
+            ui.label(RichText::new(format!("{}: {:.2} m {}, {:.2} m {}, {:+.2} m {}", tr("The wire spline's wires"), h, tr("high"), spacing, tr("apart"), mid, tr("across its line"))).small());
         }
         ui.add_space(8.0);
-        ui.label(icons::heading(Icon::Construction, tr("Where supports stand", "Где стоят опоры")));
+        ui.label(icons::heading(Icon::Construction, tr("Where supports stand")));
         let span = !self.def.span.trim().is_empty();
         let d = &mut self.def;
         egui::Frame::group(ui.style()).inner_margin(6.0).show(ui, |ui| {
             ui.set_width(ui.available_width());
             egui::Grid::new("set supports").num_columns(2).spacing(Vec2::new(8.0, 5.0)).show(ui, |ui| {
-                row(ui, tr("Every", "Через"), tr("Metres between supports on a straight road", "Метров между опорами на прямой дороге"), |ui| {
+                row(ui, tr("Every"), tr("Metres between supports on a straight road"), |ui| {
                     ui.add(egui::DragValue::new(&mut d.step).range(5.0..=120.0).speed(0.5).suffix(" m"));
                 });
-                row(ui, tr("On bends", "На поворотах"), tr("On a bend the supports stand so close that a straight wire between two strays at most this far off the lane (closer on tighter bends)", "На повороте опоры стоят так часто, чтобы прямой провод между ними отходил от полосы не дальше этого (на крутых поворотах чаще)"), |ui| {
-                    ui.label(tr("within", "не дальше"));
+                row(ui, tr("On bends"), tr("On a bend the supports stand so close that a straight wire between two strays at most this far off the lane (closer on tighter bends)"), |ui| {
+                    ui.label(tr("within"));
                     ui.add(egui::DragValue::new(&mut d.stray).range(0.05..=2.0).speed(0.01).suffix(" m"));
                 });
-                let masts_tip = tr("How your mast stands: how far from the wire it holds, and which way its model's arm reaches", "Как стоит ваша опора: как далеко от своего провода и куда направлен кронштейн её модели");
-                let no_masts = tr("A span wire stands in the road's middle: masts are not put", "Поперечина стоит посередине дороги: опоры не ставятся");
-                ui.label(RichText::new(tr("Masts", "Опоры")).color(pal().text_dim)).on_hover_text(masts_tip);
+                let masts_tip = tr("How your mast stands: how far from the wire it holds, and which way its model's arm reaches");
+                let no_masts = tr("A span wire stands in the road's middle: masts are not put");
+                ui.label(RichText::new(tr("Masts")).color(pal().text_dim)).on_hover_text(masts_tip);
                 ui.add_enabled_ui(!span, |ui| {
                     ui.horizontal(|ui| {
-                        ui.add(egui::DragValue::new(&mut d.reach).range(0.2..=20.0).speed(0.05).suffix(" m")).on_hover_text(tr("From a mast's foot to its wire, across the road", "От основания опоры до её провода поперёк дороги"));
-                        ui.label(tr("from the wire", "от провода"));
+                        ui.add(egui::DragValue::new(&mut d.reach).range(0.2..=20.0).speed(0.05).suffix(" m")).on_hover_text(tr("From a mast's foot to its wire, across the road"));
+                        ui.label(tr("from the wire"));
                     });
                 })
                 .response
                 .on_disabled_hover_text(no_masts);
                 ui.end_row();
-                let turn_tip = tr("For a model whose arm does not reach along its -y: 90 when it reaches along -x, -90 along +x, 180 along +y", "Для модели, у которой кронштейн не вдоль -y: 90, если он вдоль -x, -90 вдоль +x, 180 вдоль +y");
-                ui.label(RichText::new(tr("Mast turned", "Поворот опоры")).color(pal().text_dim)).on_hover_text(turn_tip);
+                let turn_tip = tr("For a model whose arm does not reach along its -y: 90 when it reaches along -x, -90 along +x, 180 along +y");
+                ui.label(RichText::new(tr("Mast turned")).color(pal().text_dim)).on_hover_text(turn_tip);
                 ui.add_enabled_ui(!span, |ui| {
                     ui.horizontal_wrapped(|ui| {
                         ui.add(egui::DragValue::new(&mut d.turn).range(-180.0..=180.0).speed(1.0).suffix("°")).on_hover_text(turn_tip);
                         for (v, l) in [(0.0, "-y"), (90.0, "-x"), (-90.0, "+x"), (180.0, "+y")] {
-                            if ui.selectable_label(d.turn == v, format!("{} {l}", tr("arm", "кронштейн"))).on_hover_text(tr("Where your mast model's arm points", "Куда направлен кронштейн вашей модели опоры")).clicked() {
+                            if ui.selectable_label(d.turn == v, format!("{} {l}", trc("bracket on a mast", "arm"))).on_hover_text(tr("Where your mast model's arm points")).clicked() {
                                 d.turn = v;
                             }
                         }
@@ -221,15 +221,15 @@ impl SetEditor {
         let file = self.def.file(role).to_string();
         ui.horizontal(|ui| {
             let (icon, colour, state) = if file.is_empty() {
-                (Icon::CheckOff, pal().text_dim, tr("none: not put", "нет: не ставится"))
+                (Icon::CheckOff, pal().text_dim, tr("none: not put"))
             } else if roots.resolve(&file).is_file() {
-                (Icon::CheckCircle, pal().ok, tr("chosen", "выбрано"))
+                (Icon::CheckCircle, pal().ok, tr("chosen"))
             } else {
-                (Icon::Warning, pal().warn, tr("not there", "не найден"))
+                (Icon::Warning, pal().warn, tr("not there"))
             };
             ui.label(RichText::new(icon.ch().to_string()).font(Icon::font(15.0)).color(colour)).on_hover_text(state);
             ui.add_sized([86.0, 18.0], egui::Label::new(RichText::new(role.name()).color(pal().text_dim)).truncate()).on_hover_text(role.help());
-            let shown = if file.is_empty() { tr("choose…", "выбрать…").to_string() } else { file.rsplit(['\\', '/']).next().unwrap_or(&file).to_string() };
+            let shown = if file.is_empty() { tr("choose…").to_string() } else { file.rsplit(['\\', '/']).next().unwrap_or(&file).to_string() };
             let open = self.picking == Some(role);
             let b = ui.add_sized([150.0, 20.0], egui::Button::new(RichText::new(shown).small()).truncate().selected(open));
             if b.on_hover_text(if file.is_empty() { role.help().to_string() } else { format!("{file}\n{}", role.help()) }).clicked() {
@@ -237,19 +237,19 @@ impl SetEditor {
                 self.search.clear();
             }
             let take = selected.as_ref().filter(|s| s.1 == role.spline());
-            if ui.add_enabled(take.is_some(), egui::Button::new(Icon::Select.text(14.0)).small()).on_hover_text(tr("Take the one selected on the map", "Взять выделенный на карте")).on_disabled_hover_text(if role.spline() { tr("Select a spline of it on the map first", "Сначала выделите такой сплайн на карте") } else { tr("Select such an object on the map first", "Сначала выделите такой объект на карте") }).clicked() {
+            if ui.add_enabled(take.is_some(), egui::Button::new(Icon::Select.text(14.0)).small()).on_hover_text(tr("Take the one selected on the map")).on_disabled_hover_text(if role.spline() { tr("Select a spline of it on the map first") } else { tr("Select such an object on the map first") }).clicked() {
                 *self.def.file_mut(role) = take.unwrap().0.clone();
             }
-            if icons::small(ui, Icon::Folder, tr("Choose the file", "Выбрать файл")).clicked() {
+            if icons::small(ui, Icon::Folder, tr("Choose the file")).clicked() {
                 let ext = if role.spline() { "sli" } else { "sco" };
                 if let Some(p) = crate::dialogs::FileDialog::new().add_filter(ext, &[ext]).set_directory(&roots.content).pick_file() {
                     match roots.all().iter().find_map(|r| p.strip_prefix(r).ok()) {
                         Some(rel) => *self.def.file_mut(role) = rel.to_string_lossy().replace('/', "\\"),
-                        None => *message = Some(tr("The file must lie in the content folder or in OMSI 2's", "Файл должен лежать в папке контента или OMSI 2").into()),
+                        None => *message = Some(tr("The file must lie in the content folder or in OMSI 2's").into()),
                     }
                 }
             }
-            if !file.is_empty() && icons::small(ui, Icon::Close, tr("Leave this part out of the set", "Убрать эту часть из комплекта")).clicked() {
+            if !file.is_empty() && icons::small(ui, Icon::Close, tr("Leave this part out of the set")).clicked() {
                 self.def.file_mut(role).clear();
             }
         });
@@ -265,15 +265,15 @@ impl SetEditor {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
                 ui.label(Icon::Search.text(14.0));
-                let r = ui.add(egui::TextEdit::singleline(&mut self.search).hint_text(tr("search the catalogue", "поиск в каталоге")).desired_width(240.0));
-                r.on_hover_text(if role.spline() { tr("The content's spline types: type part of a name or a folder", "Типы сплайнов контента: введите часть имени или папки") } else { tr("The content's objects: type part of a name or a folder", "Объекты контента: введите часть имени или папки") });
-                if icons::small(ui, Icon::Close, tr("Close the catalogue", "Закрыть каталог")).clicked() {
+                let r = ui.add(egui::TextEdit::singleline(&mut self.search).hint_text(tr("search the catalogue")).desired_width(240.0));
+                r.on_hover_text(if role.spline() { tr("The content's spline types: type part of a name or a folder") } else { tr("The content's objects: type part of a name or a folder") });
+                if icons::small(ui, Icon::Close, tr("Close the catalogue")).clicked() {
                     self.picking = None;
                 }
             });
             let found = matches(lib, role, &self.search);
             if found.is_empty() {
-                ui.label(RichText::new(if lib.scanning { tr("The catalogue is still being read…", "Каталог ещё читается…") } else { tr("Nothing found", "Ничего не найдено") }).small().color(pal().text_dim));
+                ui.label(RichText::new(if lib.scanning { tr("The catalogue is still being read…") } else { tr("Nothing found") }).small().color(pal().text_dim));
             }
             egui::ScrollArea::vertical().id_salt(("set catalogue", role.name())).max_height(180.0).show(ui, |ui| {
                 for (i, liked) in found {
@@ -312,14 +312,14 @@ impl SetEditor {
         crate::trolley_preview::view(ui, Vec2::new(w, (h - 130.0).max(240.0)), look, &mut self.orbit).on_hover_text(self.scene.help());
         let c = look.counts;
         let mut what = vec![summary(&self.def, parts.profile)];
-        for (n, one, many) in [(c[1], tr("frog", "стрелка"), tr("frogs", "стрелок")), (c[2], tr("section insulator", "секционный изолятор"), tr("section insulators", "секционных изоляторов")), (c[3], tr("crossing piece", "крестовина"), tr("crossing pieces", "крестовин"))] {
+        for (n, one, many) in [(c[1], tr("frog"), tr("frogs")), (c[2], tr("section insulator"), tr("section insulators")), (c[3], tr("crossing piece"), tr("crossing pieces"))] {
             if n > 0 {
                 what.push(format!("{n} {}", if n == 1 { one } else { many }));
             }
         }
         ui.label(RichText::new(what.join(" · ")).small());
         if parts.waiting {
-            ui.label(RichText::new(tr("Reading the models… the grey posts stand where they will be", "Модели читаются… серые столбы стоят там, где они будут")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("Reading the models… the grey posts stand where they will be")).small().color(pal().text_dim));
         }
         for p in self.def.problems(roots) {
             ui.label(RichText::new(p).small().color(pal().warn));
@@ -330,14 +330,14 @@ impl SetEditor {
         let mut done = None;
         ui.horizontal(|ui| {
             let dirty = self.dirty();
-            if ui.add_enabled(dirty, egui::Button::new(icons::labelled(Icon::Save, tr("Save", "Сохранить")))).on_hover_text(tr("Write the set's file", "Записать файл комплекта")).on_disabled_hover_text(tr("Nothing changed", "Ничего не изменено")).clicked() {
+            if ui.add_enabled(dirty, egui::Button::new(icons::labelled(Icon::Save, tr("Save")))).on_hover_text(tr("Write the set's file")).on_disabled_hover_text(tr("Nothing changed")).clicked() {
                 done = Some(Done::Save);
             }
-            let renew = ui.add_enabled(uses, egui::Button::new(icons::labelled(Icon::Refresh, tr("Save and lay the map's wire again", "Сохранить и переложить провод карты"))));
-            if renew.on_hover_text(tr("Save, then lay everything this set laid on the map again with its files as they now are (its wire spline, supports and pieces), in one undo step", "Сохранить, затем переложить на карте всё, что проложено этим комплектом, с его нынешними файлами (сплайн провода, опоры, узлы), одним шагом отмены")).on_disabled_hover_text(tr("The map's wire is not laid with this set", "Провод карты проложен не этим комплектом")).clicked() {
+            let renew = ui.add_enabled(uses, egui::Button::new(icons::labelled(Icon::Refresh, tr("Save and lay the map's wire again"))));
+            if renew.on_hover_text(tr("Save, then lay everything this set laid on the map again with its files as they now are (its wire spline, supports and pieces), in one undo step")).on_disabled_hover_text(tr("The map's wire is not laid with this set")).clicked() {
                 done = Some(Done::Renew);
             }
-            if ui.add_enabled(dirty && self.r.is_some(), egui::Button::new(icons::labelled(Icon::Undo, tr("Revert", "Вернуть")))).on_hover_text(tr("Back to the set as it was saved", "Вернуть комплект, как он был сохранён")).clicked() {
+            if ui.add_enabled(dirty && self.r.is_some(), egui::Button::new(icons::labelled(Icon::Undo, tr("Revert")))).on_hover_text(tr("Back to the set as it was saved")).clicked() {
                 self.def = self.saved.clone();
                 self.scope = self.r.as_ref().map(|r| r.scope).unwrap_or(Scope::Map);
                 if self.text.is_some() {
@@ -345,11 +345,11 @@ impl SetEditor {
                 }
             }
             if self.r.is_some() {
-                if ui.button(icons::labelled(Icon::Duplicate, tr("Copy", "Копия"))).on_hover_text(tr("A new set from this one (to rename it, or change it apart)", "Новый комплект из этого (чтобы переименовать или менять отдельно)")).clicked() {
+                if ui.button(icons::labelled(Icon::Duplicate, trc("noun", "Copy"))).on_hover_text(tr("A new set from this one (to rename it, or change it apart)")).clicked() {
                     self.r = None;
-                    self.def.name = format!("{} {}", self.def.name, tr("copy", "копия"));
+                    self.def.name = format!("{} {}", self.def.name, tr("copy"));
                 }
-                if ui.button(icons::labelled(Icon::Folder, tr("Show the file", "Показать файл"))).on_hover_text(tr("The set's .cfg file in the file manager", "Файл .cfg комплекта в файловом менеджере")).clicked() {
+                if ui.button(icons::labelled(Icon::Folder, tr("Show the file"))).on_hover_text(tr("The set's .cfg file in the file manager")).clicked() {
                     done = Some(Done::Reveal);
                 }
             }
@@ -387,14 +387,14 @@ fn matches(lib: &Library, role: Role, search: &str) -> Vec<(usize, bool)> {
 pub fn summary(k: &KitDef, profile: Option<(f64, f64, f64)>) -> String {
     let st = k.style(profile);
     let wire = match profile {
-        Some((_, spacing, h)) => format!("{h:.2} m {}, {spacing:.2} m {}", tr("high", "высота"), tr("apart", "между проводами")),
-        None if k.wire.trim().is_empty() => tr("no wire spline", "нет сплайна провода").to_string(),
-        None => tr("the wire spline is no pair of wires", "сплайн провода: не пара проводов").to_string(),
+        Some((_, spacing, h)) => format!("{h:.2} m {}, {spacing:.2} m {}", tr("high"), trc("wires", "apart")),
+        None if k.wire.trim().is_empty() => tr("no wire spline").to_string(),
+        None => tr("the wire spline is no pair of wires").to_string(),
     };
     let held = match st.suspension {
-        Suspension::Bracket => format!("{} {} {:.0} m", tr("masts", "опоры"), tr("every", "через"), st.step),
-        Suspension::Span => format!("{} {} {:.0} m", tr("span wires", "поперечины"), tr("every", "через"), st.step),
-        Suspension::Wires => tr("nothing holds it", "ничем не держится").to_string(),
+        Suspension::Bracket => format!("{} {} {:.0} m", tr("masts"), trc("spacing", "every"), st.step),
+        Suspension::Span => format!("{} {} {:.0} m", tr("span wires"), trc("spacing", "every"), st.step),
+        Suspension::Wires => tr("nothing holds it").to_string(),
     };
     format!("{wire} · {held}")
 }

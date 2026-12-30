@@ -67,7 +67,7 @@ impl Editor {
     pub fn insert_crossing_click(&mut self, assets: &mut Assets) {
         let Some(c) = self.cursor else { return };
         let Some((k, id, at)) = self.road_at(c.truncate()) else {
-            self.error(tr("No road there to cut", "Здесь нет дороги, которую можно разрезать"));
+            self.error(tr("No road there to cut"));
             return;
         };
         self.insert_crossing_at(assets, k, id, at);
@@ -79,18 +79,18 @@ impl Editor {
         let Some(doc) = self.doc.as_ref() else { return None };
         let file = doc.spline(k, id)?.file.clone();
         let (Some(content), asphalt) = (self.content_dir.clone(), self.asphalt.clone()) else {
-            self.error(tr("The crossing's plate needs a content folder to be written into", "Для площадки перехода нужна папка контента"));
+            self.error(tr("The crossing's plate needs a content folder to be written into"));
             return None;
         };
         let Some(model) = assets.spline_wait(&file, 3000).filter(|m| m.joinable() && !m.is_track()) else {
-            self.error(tr("A crossing goes into a road, not a track or a path", "Переход ставится на дорогу, а не на путь или тропу"));
+            self.error(tr("A crossing goes into a road, not a track or a path"));
             return None;
         };
         let left_hand = doc.global.left_hand_traffic;
         let lights = self.insert_crossing.lights;
         let near = doc.spline(k, id).map(|s| omsi_geometry::SplineCurve::from_map(s, tile_origin(k)).point_at(at).truncate())?;
         let doc = self.doc.as_mut()?;
-        self.history.begin(tr("Insert crossing", "Вставить переход"));
+        self.history.begin(tr("Insert crossing"));
         // (every tile round it: the pieces of road, the plate and its signal poles)
         let (lo, hi) = (tile_of(near - DVec2::splat(GAP + 40.0)), tile_of(near + DVec2::splat(GAP + 40.0)));
         for x in lo.0..=hi.0 {
@@ -126,12 +126,12 @@ impl Editor {
                 self.history.commit();
                 let pk = doc.tiles.iter().find(|(_, t)| t.tile.objects.iter().any(|o| o.id == piece)).map(|(k, _)| *k).unwrap_or(k);
                 self.set_selection(vec![Sel::Object(pk, piece)]);
-                self.toast(tr("Crossing put in: cars give way to people on it", "Переход вставлен: машины уступают людям на нём"));
+                self.toast(tr("Crossing put in: cars give way to people on it"));
                 Some(piece)
             }
             None => {
                 self.history.rollback(doc);
-                self.error(tr("There is no room for a crossing here: too near the road's end or a junction", "Здесь нет места для перехода: слишком близко к концу дороги или перекрёстку"));
+                self.error(tr("There is no room for a crossing here: too near the road's end or a junction"));
                 None
             }
         }

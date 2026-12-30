@@ -117,10 +117,10 @@ fn a_map_is_copied_under_a_new_name_and_moved_to_the_bin() {
     crate::doc::save(&mut doc).unwrap();
     let cfg = doc.dir.join("global.cfg");
     let copy = copy_map(&roots, &cfg).unwrap();
-    assert!(copy.parent().unwrap().ends_with(format!("Roundtrip {}", tr("copy", "копия"))));
+    assert!(copy.parent().unwrap().ends_with(format!("Roundtrip {}", tr("copy"))));
     let back = Document::load(&roots, &copy, |_| {}).unwrap();
     assert_eq!(back.tiles.len(), doc.tiles.len());
-    assert!(back.global.friendly_name.ends_with(&format!("({})", tr("copy", "копия"))));
+    assert!(back.global.friendly_name.ends_with(&format!("({})", tr("copy"))));
     // a second copy takes the next free name
     let again = copy_map(&roots, &cfg).unwrap();
     assert_ne!(again, copy);

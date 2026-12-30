@@ -66,7 +66,7 @@ fn slope_at(t: &crate::doc::TileDoc, x: f64, y: f64) -> f32 {
 /// it covered.
 pub fn apply(doc: &mut Document, hist: &mut History, layer: usize, rule: &Rule) -> usize {
     let keys: Vec<_> = doc.tiles.keys().copied().collect();
-    paint_where(doc, hist, layer, tr("Paint by slope and height", "Покраска по уклону и высоте"), &keys, |_, t, p| rule.weight(t.height_at(p.x, p.y), slope_at(t, p.x, p.y)))
+    paint_where(doc, hist, layer, tr("Paint by slope and height"), &keys, |_, t, p| rule.weight(t.height_at(p.x, p.y), slope_at(t, p.x, p.y)))
 }
 
 /// `layer` painted on the tiles `keys` as much as `weight` (0..1) says at each texel (given
@@ -148,17 +148,17 @@ pub fn paint_where(doc: &mut Document, hist: &mut History, layer: usize, label: 
 pub fn panel(ui: &mut egui::Ui, rule: &mut Rule, ed: &mut crate::editor::Editor) {
     use crate::icons::{self, Icon};
     ui.add_space(8.0);
-    ui.label(egui::RichText::new(tr("By slope and height", "По уклону и высоте")).strong());
-    ui.label(egui::RichText::new(tr("The chosen layer painted over the whole map where the ground is so steep (and so high)", "Выбранный слой по всей карте там, где земля так крута (и так высока)")).small().color(pal().text_dim));
+    ui.label(egui::RichText::new(tr("By slope and height")).strong());
+    ui.label(egui::RichText::new(tr("The chosen layer painted over the whole map where the ground is so steep (and so high)")).small().color(pal().text_dim));
     egui::Grid::new("autopaint").num_columns(2).show(ui, |ui| {
-        ui.label(tr("Slope", "Уклон"));
+        ui.label(tr("Slope"));
         ui.horizontal(|ui| {
             ui.add(egui::DragValue::new(&mut rule.slope[0]).range(0.0..=90.0).speed(0.5).suffix("°"));
             ui.label("–");
             ui.add(egui::DragValue::new(&mut rule.slope[1]).range(0.0..=90.0).speed(0.5).suffix("°"));
         });
         ui.end_row();
-        crate::ui::check(ui, &mut rule.height_on, tr("Height", "Высота"));
+        crate::ui::check(ui, &mut rule.height_on, tr("Height"));
         ui.add_enabled_ui(rule.height_on, |ui| {
             ui.horizontal(|ui| {
                 ui.add(egui::DragValue::new(&mut rule.height[0]).speed(0.5).suffix(" m"));
@@ -167,10 +167,10 @@ pub fn panel(ui: &mut egui::Ui, rule: &mut Rule, ed: &mut crate::editor::Editor)
             });
         });
         ui.end_row();
-        ui.label(tr("Fade", "Переход"));
+        ui.label(tr("Fade"));
         ui.add(egui::Slider::new(&mut rule.soft, 0.0..=20.0).fixed_decimals(1));
         ui.end_row();
-        ui.label(tr("Cover", "Покрытие"));
+        ui.label(tr("Cover"));
         ui.add(egui::Slider::new(&mut rule.amount, 0.05..=1.0).fixed_decimals(2));
         ui.end_row();
     });
@@ -182,9 +182,9 @@ pub fn panel(ui: &mut egui::Ui, rule: &mut Rule, ed: &mut crate::editor::Editor)
     }
     let layer = ed.paint_layer;
     let can = ed.doc.as_ref().map(|d| layer > 0 && layer < d.global.ground_textures.len()).unwrap_or(false);
-    let r = ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::Brush, tr("Paint the map", "Покрасить карту"))));
+    let r = ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::Brush, tr("Paint the map"))));
     if !can {
-        r.on_disabled_hover_text(tr("Choose a layer above the base ground", "Выберите слой над основой"));
+        r.on_disabled_hover_text(tr("Choose a layer above the base ground"));
     } else if r.clicked() {
         if let Some(doc) = ed.doc.as_mut() {
             let n = apply(doc, &mut ed.history, layer, rule);
@@ -193,9 +193,9 @@ pub fn panel(ui: &mut egui::Ui, rule: &mut Rule, ed: &mut crate::editor::Editor)
                 s * s
             };
             if n == 0 {
-                ed.toast(tr("No ground on the map is like that", "Такой земли на карте нет"));
+                ed.toast(tr("No ground on the map is like that"));
             } else {
-                ed.toast(format!("{} {:.2} km²", tr("Painted", "Покрашено"), m2 / 1e6));
+                ed.toast(format!("{} {:.2} km²", tr("Painted"), m2 / 1e6));
             }
         }
     }

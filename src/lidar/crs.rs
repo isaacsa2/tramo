@@ -40,10 +40,10 @@ impl Crs {
 
     pub fn describe(&self) -> String {
         match *self {
-            Crs::Unknown => crate::i18n::tr("not given", "не указана").to_string(),
+            Crs::Unknown => crate::i18n::tr("not given").to_string(),
             Crs::Utm { zone, north, .. } => format!("UTM {zone}{}", if north { "N" } else { "S" }),
-            Crs::Geographic => crate::i18n::tr("latitude / longitude", "широта / долгота").to_string(),
-            Crs::Other(c) => format!("EPSG:{c} ({})", crate::i18n::tr("not supported: placed at the view", "не поддерживается: ставится в центр вида")),
+            Crs::Geographic => crate::i18n::tr("latitude / longitude").to_string(),
+            Crs::Other(c) => format!("EPSG:{c} ({})", crate::i18n::tr("not supported: placed at the view")),
         }
     }
 }

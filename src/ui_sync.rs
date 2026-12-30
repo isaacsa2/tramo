@@ -218,18 +218,18 @@ pub fn window(ctx: &egui::Context, sync: &MapSync) -> Option<bool> {
     let mut answer = None;
     let (title, text, note, yes, no) = match ask {
         Ask::Conflict(c) => (
-            tr("The map changed on disk", "Карта изменилась на диске"),
-            format!("{} {}.", tr("Another program changed the map's files where it has changes here not saved yet:", "Другая программа изменила файлы карты там, где здесь есть несохранённые изменения:"), c.describe()),
-            tr("The other changes made on disk were read in already.", "Остальные изменения с диска уже загружены."),
-            tr("Reload from disk", "Загрузить с диска"),
-            tr("Keep mine", "Оставить мои"),
+            tr("The map changed on disk"),
+            format!("{} {}.", tr("Another program changed the map's files where it has changes here not saved yet:"), c.describe()),
+            tr("The other changes made on disk were read in already."),
+            tr("Reload from disk"),
+            tr("Keep mine"),
         ),
         Ask::Twin { files, .. } => (
-            tr("The map changed in OMSI 2's folder", "Карта изменилась в папке OMSI 2"),
-            format!("{} ({} {}).", tr("The installation's own copy of this map was changed after Tramo's copy in the content folder was saved, by OMSI 2's editor say", "Копия этой карты в установке OMSI 2 изменена после сохранения копии Tramo в папке контента, например редактором OMSI 2"), files.len(), tr("files", "файлов")),
-            tr("Bringing the changes over replaces those files of Tramo's copy; the files replaced are kept in a backup (File > Earlier versions).", "Перенос заменит эти файлы в копии Tramo; заменённые файлы сохраняются в резервной копии (Файл > Прошлые версии)."),
-            tr("Bring the changes over", "Перенести изменения"),
-            tr("Keep Tramo's copy", "Оставить копию Tramo"),
+            tr("The map changed in OMSI 2's folder"),
+            format!("{} ({} {}).", tr("The installation's own copy of this map was changed after Tramo's copy in the content folder was saved, by OMSI 2's editor say"), files.len(), tr("files")),
+            tr("Bringing the changes over replaces those files of Tramo's copy; the files replaced are kept in a backup (File > Earlier versions)."),
+            tr("Bring the changes over"),
+            tr("Keep Tramo's copy"),
         ),
     };
     egui::Window::new(title).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).show(ctx, |ui| {

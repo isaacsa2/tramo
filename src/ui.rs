@@ -10,7 +10,7 @@ use egui::{Align, Color32, CornerRadius, Frame, Id, Layout, Margin, RichText, Se
 
 use crate::doc::Sel;
 use crate::editor::{Editor, LogicMode, Sample, TerrainMode, Tool, WaterShape};
-use crate::i18n::{self, tr, Lang};
+use crate::i18n::{self, tr, trc, Lang};
 use crate::icons::{self, Icon};
 use crate::install::{MapEntry, Prefs};
 use crate::library::{Category, Kind, Library};
@@ -681,16 +681,19 @@ fn menu_item(ui: &mut egui::Ui, icon: Icon, text: &str, shortcut: &str, enabled:
 }
 
 fn lang_menu(ui: &mut egui::Ui, actions: &mut Vec<Action>) {
-    ui.menu_button(icons::labelled(Icon::Translate, tr("Language", "Язык")), |ui| {
+    ui.menu_button(icons::labelled(Icon::Translate, tr("Language")), |ui| {
         egui::ScrollArea::vertical().max_height(460.0).show(ui, |ui| {
-            for lg in i18n::LANGUAGES {
+            for (i, lg) in i18n::listed().enumerate() {
+                if i == i18n::STANDARD.len() {
+                    ui.separator();
+                }
                 if radio(ui, i18n::get() == lg.lang, lg.name).clicked() {
                     actions.push(Action::SetLang(lg.lang));
                 }
             }
         });
     });
-    ui.menu_button(icons::labelled(Icon::TextSize, tr("Interface size", "Размер интерфейса")), |ui| {
+    ui.menu_button(icons::labelled(Icon::TextSize, tr("Interface size")), |ui| {
         let now = ui.ctx().zoom_factor();
         for z in [0.8f32, 0.9, 1.0, 1.1, 1.25, 1.5] {
             if radio(ui, (now - z).abs() < 0.01, format!("{:.0} %", z * 100.0)).clicked() {
@@ -698,7 +701,7 @@ fn lang_menu(ui: &mut egui::Ui, actions: &mut Vec<Action>) {
             }
         }
     });
-    ui.menu_button(icons::labelled(Icon::Contrast, tr("Theme", "Тема")), |ui| theme_choice(ui, actions));
+    ui.menu_button(icons::labelled(Icon::Contrast, tr("Theme")), |ui| theme_choice(ui, actions));
 }
 
 /// The three themes as radio buttons (View > Theme, the settings, the welcome card).

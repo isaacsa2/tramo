@@ -192,17 +192,17 @@ impl Editor {
     pub fn ai_paths_object(&mut self, assets: &mut Assets) -> Option<Sel> {
         let sel: Vec<(TileKey, i64)> = self.selection().into_iter().filter_map(|s| if let Sel::Spline(k, id) = s { Some((k, id)) } else { None }).collect();
         if sel.is_empty() {
-            self.toast(tr("Select the splines whose lanes are to become the object's AI paths", "Выделите сплайны, полосы которых станут путями ИИ объекта"));
+            self.toast(tr("Select the splines whose lanes are to become the object's AI paths"));
             return None;
         }
         let Some(content) = self.content_dir.clone() else {
-            self.error(tr("The object needs a content folder to be written into", "Для объекта нужна папка контента"));
+            self.error(tr("The object needs a content folder to be written into"));
             return None;
         };
         let doc = self.doc.as_ref()?;
         let (lanes, without) = lanes_of_splines(doc, assets, &sel);
         if lanes.is_empty() {
-            self.error(tr("The selected splines have no AI paths (their road types have no [path])", "У выделенных сплайнов нет путей ИИ (в их типах дорог нет [path])"));
+            self.error(tr("The selected splines have no AI paths (their road types have no [path])"));
             return None;
         }
         // (the object stands in the middle of its paths, on the lowest of them)
@@ -213,14 +213,14 @@ impl Editor {
         let rel = match write(&content, &folder, &lanes, origin) {
             Ok(r) => r,
             Err(e) => {
-                self.error(format!("{}: {e}", tr("The AI paths object could not be written", "Не удалось записать объект путей ИИ")));
+                self.error(format!("{}: {e}", tr("The AI paths object could not be written")));
                 return None;
             }
         };
         let doc = self.doc.as_mut()?;
         let k = tile_of(mid);
         let k = if doc.tiles.contains_key(&k) { k } else { sel[0].0 };
-        self.history.begin(tr("AI paths object", "Объект путей ИИ"));
+        self.history.begin(tr("AI paths object"));
         self.history.touch_tile(doc, k);
         let id = doc.new_id();
         let org = tile_origin(k);
@@ -230,11 +230,11 @@ impl Editor {
         self.history.commit();
         let made = Sel::Object(k, id);
         self.select(Some(made));
-        let mut msg = format!("{} {}", tr("AI paths object made, paths:", "Объект путей ИИ сделан, путей:"), lanes.len());
+        let mut msg = format!("{} {}", tr("AI paths object made, paths:"), lanes.len());
         if without > 0 {
-            let _ = write!(msg, "; {} {without}", tr("splines without lanes:", "сплайнов без полос:"));
+            let _ = write!(msg, "; {} {without}", tr("splines without lanes:"));
         }
-        msg.push_str(tr(". The splines are kept: delete them if the object takes their place", ". Сплайны остались: удалите их, если объект их заменяет"));
+        msg.push_str(tr(". The splines are kept: delete them if the object takes their place"));
         self.toast(msg);
         Some(made)
     }

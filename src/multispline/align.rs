@@ -76,7 +76,7 @@ pub fn targets(current: &[f64], halves: &[f64], ref_half: f64, p: &Params) -> Re
                         let inside: f64 = side[..side.len() - 1].iter().map(|&i| halves[i] * 2.0).sum();
                         let g = (reach - ref_half - halves[far] - inside) / n;
                         if g < 0.0 {
-                            return Err(tr("No room between the reference and the farthest spline for those between", "Между опорным и самым дальним сплайном нет места для тех, что между ними"));
+                            return Err(tr("No room between the reference and the farthest spline for those between"));
                         }
                         g
                     }
@@ -182,12 +182,12 @@ pub fn plan(doc: &Document, sels: &[Sel], reference: (TileKey, i64), half: &dyn 
     let chains = crate::rows::chains(doc, sels);
     let to_steps = |c: &Vec<crate::rows::Step>| -> Vec<(TileKey, i64, bool)> { c.iter().map(|s| (s.key, s.id, s.reversed)).collect() };
     let Some(r) = chains.iter().position(|c| c.iter().any(|s| s.id == reference.1)) else {
-        return Err(tr("The reference spline is not selected", "Опорный сплайн не выделен"));
+        return Err(tr("The reference spline is not selected"));
     };
     if chains.len() < 2 {
-        return Err(tr("Select the reference and at least one other road that is not linked to it", "Выделите опорную дорогу и хотя бы одну другую, не связанную с ней"));
+        return Err(tr("Select the reference and at least one other road that is not linked to it"));
     }
-    let Some(way) = Way::new(curves_of(doc, &to_steps(&chains[r]))) else { return Err(tr("The reference spline is not selected", "Опорный сплайн не выделен")) };
+    let Some(way) = Way::new(curves_of(doc, &to_steps(&chains[r]))) else { return Err(tr("The reference spline is not selected")) };
     let file_of = |k: TileKey, id: i64| doc.spline(k, id).map(|s| s.file.clone()).unwrap_or_default();
     let ref_half = half(&file_of(reference.0, reference.1));
     let mut others = Vec::new();
@@ -206,10 +206,10 @@ pub fn plan(doc: &Document, sels: &[Sel], reference: (TileKey, i64), half: &dyn 
         }
         let (a, b, side, dz) = seen(&way, &curves);
         if side.abs() < 0.05 {
-            return Err(tr("A selected spline lies on the reference: move it to one side first", "Выделенный сплайн лежит на опорном: сначала сдвиньте его в сторону"));
+            return Err(tr("A selected spline lies on the reference: move it to one side first"));
         }
         if (b - a).abs() < 0.5 {
-            return Err(tr("A selected spline runs across the reference, not along it", "Выделенный сплайн идёт поперёк опорного, а не вдоль"));
+            return Err(tr("A selected spline runs across the reference, not along it"));
         }
         others.push((steps, a, b, side, dz));
     }
@@ -224,7 +224,7 @@ pub fn plan(doc: &Document, sels: &[Sel], reference: (TileKey, i64), half: &dyn 
         let template = if steps[0].2 { crate::reshape::reversed(&template, DVec2::ZERO, template.tex_offset) } else { template };
         let last = if steps[steps.len() - 1].2 { crate::reshape::reversed(&last, DVec2::ZERO, 0.0) } else { last };
         let dz = if p.heights { 0.0 } else { dz };
-        let new = laid(&way, a, b, off, dz, &template, &last).ok_or(tr("A bend of the reference is too tight for a spline that far on its inner side", "Поворот опорного сплайна слишком крутой для сплайна так далеко с внутренней стороны"))?;
+        let new = laid(&way, a, b, off, dz, &template, &last).ok_or(tr("A bend of the reference is too tight for a spline that far on its inner side"))?;
         out.push(Moved { old: steps, new, offset: off });
     }
     Ok(out)
@@ -244,7 +244,7 @@ pub fn apply(doc: &mut Document, m: &Moved) -> Result<Vec<(TileKey, i64)>, &'sta
             k = tile_of(start + crate::roads::dir(s.heading) * (s.length * 0.5).min(0.5));
         }
         if !doc.tiles.contains_key(&k) {
-            return Err(tr("The spline would leave the map: add tiles there first", "Сплайн вышел бы за карту: сначала добавьте тайлы"));
+            return Err(tr("The spline would leave the map: add tiles there first"));
         }
         keys.push(k);
     }

@@ -253,16 +253,16 @@ impl Editor {
     /// first) meets the end, facing along it. `Err` says why not.
     pub fn junction_at_end(&mut self, assets: &mut Assets, lib: &Library, k: TileKey, id: i64, at_end: bool, piece: &str) -> Result<(), &'static str> {
         let Some(doc) = self.doc.as_ref() else { return Err("") };
-        let Some(s) = doc.tiles.get(&k).and_then(|t| t.tile.splines.iter().find(|s| s.id == id && !s.deleted)) else { return Err(tr("The road is gone", "Дороги уже нет")) };
+        let Some(s) = doc.tiles.get(&k).and_then(|t| t.tile.splines.iter().find(|s| s.id == id && !s.deleted)) else { return Err(tr("The road is gone")) };
         if (at_end && s.next_id != 0) || (!at_end && s.prev_id != 0) {
-            return Err(tr("This end is already joined to something", "Этот конец уже к чему-то присоединён"));
+            return Err(tr("This end is already joined to something"));
         }
         let c = omsi_geometry::SplineCurve::from_map(s, tile_origin(k));
         let (end, heading) = if at_end { (c.end_point(), roads::norm_deg(c.heading_at(s.length))) } else { (c.point_at(0.0), roads::norm_deg(s.heading + 180.0)) };
         let road_file = s.file.replace('/', "\\").to_lowercase();
-        let Some(model) = assets.object_wait(piece, 3000) else { return Err(tr("The junction piece could not be read", "Не удалось прочитать перекрёсток")) };
+        let Some(model) = assets.object_wait(piece, 3000) else { return Err(tr("The junction piece could not be read")) };
         if model.helpers.is_empty() {
-            return Err(tr("This object has no places for roads to join", "У этого объекта нет мест для присоединения дорог"));
+            return Err(tr("This object has no places for roads to join"));
         }
         let h = model.helpers.iter().find(|h| h.1.replace('/', "\\").to_lowercase() == road_file).unwrap_or(&model.helpers[0]).0;
         let abs = model.abs_height;
@@ -286,7 +286,7 @@ impl Editor {
     /// move mode for it, as that editor does.
     pub fn new_object(&mut self, lib: &Library) {
         if self.object_type.is_none() {
-            self.toast(tr("Pick an object in the catalogue first", "Сначала выберите объект в каталоге"));
+            self.toast(tr("Pick an object in the catalogue first"));
             return;
         }
         match self.cursor {
@@ -296,7 +296,7 @@ impl Editor {
                 self.ghost_pos = Some((c, heading));
             }
             None => {
-                self.toast(tr("Point at the ground where the object is to stand", "Укажите на землю, где должен стоять объект"));
+                self.toast(tr("Point at the ground where the object is to stand"));
                 return;
             }
         }
@@ -311,7 +311,7 @@ impl Editor {
         let _ = keep;
         let (Some((pos, heading)), Some(rel)) = (self.ghost_pos, self.object_type.clone()) else {
             if self.object_type.is_none() {
-                self.toast(tr("Pick an object in the catalogue first", "Сначала выберите объект в каталоге"));
+                self.toast(tr("Pick an object in the catalogue first"));
             }
             return None;
         };
@@ -319,10 +319,10 @@ impl Editor {
         let Some(doc) = self.doc.as_mut() else { return None };
         let k = tile_of(pos.truncate());
         if !doc.tiles.contains_key(&k) {
-            self.error(tr("There is no tile here: add one with the Tiles tool", "Здесь нет тайла: добавьте его инструментом «Тайлы»"));
+            self.error(tr("There is no tile here: add one with the Tiles tool"));
             return None;
         }
-        self.history.begin(tr("Place object", "Установка объекта"));
+        self.history.begin(tr("Place object"));
         self.history.touch_tile(doc, k);
         self.history.touch_global(doc);
         let id = doc.new_id();
@@ -349,7 +349,7 @@ impl Editor {
         if is_stop {
             // (a name no stop far from here has: stops put down one after another are not
             // all "New stop")
-            let name = crate::stops::unique_name(&crate::stops::all(doc), None, tr("New stop", "Новая остановка"), pos.truncate());
+            let name = crate::stops::unique_name(&crate::stops::all(doc), None, tr("New stop"), pos.truncate());
             o.extra = crate::stops::StopSettings::new_strings(&name, self.stop_kind);
             o.flag = 7;
         }
@@ -384,7 +384,7 @@ impl Editor {
             }
         }
         if is_entry {
-            let name = format!("{} {}", tr("Start", "Старт"), doc.global.entry_points.len() + 1);
+            let name = format!("{} {}", tr("Start"), doc.global.entry_points.len() + 1);
             doc.global.entry_points.push(EntryPoint { object_id: id, name, ..Default::default() });
             sync_entry_points(doc);
         }
@@ -395,7 +395,7 @@ impl Editor {
             self.history.commit();
         }
         if let Some(n) = linked_to {
-            self.toast(format!("{} «{n}»: {}", tr("Linked to", "Связан с"), tr("choose its light in its properties", "сигнал выберите в его свойствах")));
+            self.toast(format!("{} «{n}»: {}", tr("Linked to"), tr("choose its light in its properties")));
         }
         // (the tool goes on placing: the caller chooses whether to take what was put)
         Some(Sel::Object(k, id))
@@ -406,7 +406,7 @@ impl Editor {
     pub fn plant_osm(&mut self, spots: &[DVec2], mix: &[String]) -> usize {
         let opts = crate::scatter::Options { road_gap: 2.0, ..Default::default() };
         let spots: Vec<(DVec2, f64)> = spots.iter().map(|p| (*p, 0.0)).collect();
-        self.plant_spots(None, &spots, mix, &opts, tr("Trees from OpenStreetMap", "Деревья из OpenStreetMap"))
+        self.plant_spots(None, &spots, mix, &opts, tr("Trees from OpenStreetMap"))
     }
 
     /// Items of `mix` put at `spots` (each turned about its heading as `opts` say), none where
@@ -458,7 +458,7 @@ impl Editor {
         let opts = self.scatter.clone();
         let Some(doc) = self.doc.as_mut() else { return 0 };
         if self.plant_erase && !line {
-            self.history.begin(tr("Clear plants", "Убрать растения"));
+            self.history.begin(tr("Clear plants"));
             let n = crate::plants::clear_inside(doc, &mut self.history, assets, &poly, &mix, opts.erase);
             if n == 0 {
                 self.history.cancel();
@@ -480,11 +480,11 @@ impl Editor {
             let taken = crate::plants::plants_round(doc, assets, &spots.iter().map(|s| s.0).collect::<Vec<_>>(), self.plant_spacing, &mix);
             let half = self.plant_spacing * 0.5;
             let spots: Vec<(DVec2, f64)> = spots.into_iter().filter(|(p, _)| taken.iter().all(|q| (*q - *p).length() >= half)).collect();
-            return self.plant_spots(Some(assets), &spots, &mix, &opts, tr("Plant along a line", "Посадка вдоль линии"));
+            return self.plant_spots(Some(assets), &spots, &mix, &opts, tr("Plant along a line"));
         }
         let taken = crate::plants::plants_round(doc, assets, &poly, self.plant_spacing, &mix);
         let spots: Vec<(DVec2, f64)> = crate::plants::fill_spots(&poly, &taken, self.plant_spacing, &mut self.plant_rng).into_iter().map(|p| (p, self.place_heading)).collect();
-        self.plant_spots(Some(assets), &spots, &mix, &opts, tr("Plant an area", "Посадка на участке"))
+        self.plant_spots(Some(assets), &spots, &mix, &opts, tr("Plant an area"))
     }
 
     /// How near (m) a click must come to an outline's first corner to close it: some
@@ -501,7 +501,7 @@ impl Editor {
     /// The corners clicked so far become the polygon the app makes (three are needed).
     pub(super) fn finish_polygon(&mut self) {
         if self.poly_pts.len() < 3 {
-            self.toast(tr("A polygon needs three corners", "Для многоугольника нужны три угла"));
+            self.toast(tr("A polygon needs three corners"));
             return;
         }
         // (the mode stays on for the next one: Esc with no corners left ends it)
@@ -591,7 +591,7 @@ impl Editor {
             }
             best.map(|b| b.0)
         };
-        self.history.begin(tr("Buildings from OpenStreetMap", "Здания из OpenStreetMap"));
+        self.history.begin(tr("Buildings from OpenStreetMap"));
         let mut n = 0;
         for (poly, height, known) in outlines {
             if poly.len() < 4 {
@@ -646,7 +646,7 @@ impl Editor {
         let Some(doc) = self.doc.as_ref() else { return 0 };
         // where the map's stops stand (the ones put here count too)
         let mut stood: Vec<DVec2> = doc.tiles.iter().flat_map(|(k, t)| t.tile.objects.iter().filter(|o| o.extra.len() >= 4 && o.flag == 7).map(move |o| tile_origin(*k) + DVec2::new(o.pos[0], o.pos[1]))).collect();
-        self.history.begin(tr("Stops from OpenStreetMap", "Остановки из OpenStreetMap"));
+        self.history.begin(tr("Stops from OpenStreetMap"));
         let mut n = 0;
         for (p, name) in stops {
             let Some(doc) = self.doc.as_ref() else { break };
@@ -665,7 +665,7 @@ impl Editor {
             self.history.touch_tile(doc, k);
             let id = doc.new_id();
             let org = tile_origin(k);
-            let label = if name.trim().is_empty() { tr("Stop", "Остановка").to_string() } else { name.trim().to_string() };
+            let label = if name.trim().is_empty() { tr("Stop").to_string() } else { name.trim().to_string() };
             let o = MapObject { file: rel.to_string(), id, pos: [at.x - org.x, at.y - org.y, 0.0], rot: [flow, 0.0, 0.0], extra: crate::stops::StopSettings::new_strings(&label, Default::default()), flag: 7, ..Default::default() };
             let t = doc.tiles.get_mut(&k).unwrap();
             t.tile.objects.push(o);
@@ -692,7 +692,7 @@ impl Editor {
     pub(super) fn parking_click(&mut self, assets: &mut Assets, lib: &Library) {
         let Some(c) = self.cursor else { return };
         if self.object_type.is_none() {
-            self.toast(tr("Pick a car park in the list first", "Сначала выберите парковку в списке"));
+            self.toast(tr("Pick a car park in the list first"));
             return;
         }
         let Some(a) = self.parking_start.take() else {
@@ -712,7 +712,7 @@ impl Editor {
         let dir = d / len;
         let rel = self.object_type.clone().unwrap();
         let abs = assets.object(&rel).map(|m| m.abs_height).unwrap_or(false);
-        self.history.begin(tr("Place car parks", "Установка парковок"));
+        self.history.begin(tr("Place car parks"));
         let auto_terrain = self.auto_terrain;
         let mut placed = 0;
         for i in 0..n {
@@ -733,7 +733,7 @@ impl Editor {
         }
         self.history.commit();
         let _ = lib;
-        self.toast(format!("{} {placed}", tr("Car parks placed:", "Парковок поставлено:")));
+        self.toast(format!("{} {placed}", tr("Car parks placed:")));
     }
 }
 

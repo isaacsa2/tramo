@@ -138,7 +138,7 @@ impl Editor {
             if files.iter().all(|f| assets.object(f).is_some() || assets.object_failed(f)) {
                 self.level_request = false;
                 let n = self.level_under_objects(assets);
-                self.toast(format!("{} {n}", tr("Ground levelled under objects:", "Земля выровнена под объектами:")));
+                self.toast(format!("{} {n}", tr("Ground levelled under objects:")));
             }
         }
         // (an undo in between closed the step: the plates are as they were)
@@ -218,7 +218,7 @@ impl Editor {
                     if raw.length() < MOVE_THRESHOLD || self.move_from.is_empty() {
                         return;
                     }
-                    self.history.begin(tr("Move", "Перемещение"));
+                    self.history.begin(tr("Move"));
                     self.drag = Drag::Move { grab, started: true };
                     self.move_arms = self.arms_for(&self.selection());
                 }

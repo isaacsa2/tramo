@@ -31,19 +31,19 @@ impl Bool {
 
     pub fn label(self) -> &'static str {
         match self {
-            Bool::Union => tr("Union", "Объединение"),
-            Bool::Difference => tr("Difference (cut out)", "Вычитание (вырезать)"),
-            Bool::Intersection => tr("Intersection", "Пересечение"),
-            Bool::Slice => tr("Slice (keep both pieces)", "Разрезать (оставить обе части)"),
+            Bool::Union => tr("Union"),
+            Bool::Difference => tr("Difference (cut out)"),
+            Bool::Intersection => tr("Intersection"),
+            Bool::Slice => tr("Slice (keep both pieces)"),
         }
     }
 
     pub fn hint(self) -> &'static str {
         match self {
-            Bool::Union => tr("One object of all the selected, their insides gone", "Один объект из всех выделенных, без внутренних стенок"),
-            Bool::Difference => tr("The other selected objects cut out of the one shown in the properties", "Остальные выделенные объекты вырезаются из того, что показан в свойствах"),
-            Bool::Intersection => tr("Only what all the selected share", "Только общая часть всех выделенных"),
-            Bool::Slice => tr("The first object cut by the others into what is outside them and what is inside", "Первый объект разрезается остальными на то, что снаружи, и то, что внутри"),
+            Bool::Union => tr("One object of all the selected, their insides gone"),
+            Bool::Difference => tr("The other selected objects cut out of the one shown in the properties"),
+            Bool::Intersection => tr("Only what all the selected share"),
+            Bool::Slice => tr("The first object cut by the others into what is outside them and what is inside"),
         }
     }
 }
@@ -124,7 +124,7 @@ fn delete_object(ed: &mut Editor, k: TileKey, id: i64) {
 /// file it had: [`point_at`] is what hands it the copy, so a Tab pressed by mistake can be
 /// taken back with [`discard_copy`] and leave neither a copy nor a changed map.
 pub fn copy_for_edit(ed: &mut Editor, roots: &Roots, lib: &Library, sel: Sel) -> anyhow::Result<String> {
-    let p = placed(ed, lib, sel).ok_or_else(|| anyhow::anyhow!("{}", tr("select an object first", "сначала выделите объект")))?;
+    let p = placed(ed, lib, sel).ok_or_else(|| anyhow::anyhow!("{}", tr("select an object first")))?;
     if editable::is_editable(roots, &p.obj.file) {
         return Ok(p.obj.file);
     }
@@ -140,7 +140,7 @@ pub fn copy_for_edit(ed: &mut Editor, roots: &Roots, lib: &Library, sel: Sel) ->
 /// The map object pointed at `rel`, one of openMapper's own (one undo step).
 pub fn point_at(ed: &mut Editor, sel: Sel, rel: &str) {
     let Sel::Object(k, id) = sel else { return };
-    ed.history.begin(tr("Make editable", "Сделать редактируемым"));
+    ed.history.begin(tr("Make editable"));
     set_file(ed, k, id, rel);
     ed.history.commit();
 }
@@ -168,11 +168,11 @@ pub fn make_editable(ed: &mut Editor, roots: &Roots, lib: &Library, sel: Sel) ->
 /// Its own copy for this object, when other objects on the map share its type (an edit would
 /// change them all).
 pub fn make_single(ed: &mut Editor, roots: &Roots, lib: &Library, sel: Sel) -> anyhow::Result<String> {
-    let p = placed(ed, lib, sel).ok_or_else(|| anyhow::anyhow!("{}", tr("select an object first", "сначала выделите объект")))?;
+    let p = placed(ed, lib, sel).ok_or_else(|| anyhow::anyhow!("{}", tr("select an object first")))?;
     let (rel, dir) = new_for(roots, ed, &p.obj.file, "");
     let src = editable::source_of(roots, &p.obj.file, &dir)?;
     editable::save(roots, &rel, &src)?;
-    ed.history.begin(tr("Make single", "Отдельная копия"));
+    ed.history.begin(tr("Make single"));
     set_file(ed, p.k, p.obj.id, &rel);
     ed.history.commit();
     Ok(rel)
@@ -194,15 +194,15 @@ fn centre_part(part: &mut Part) -> Vec3 {
 /// Each part of the selected object an object of its own, standing where it stood (its
 /// origin at the middle of its base). The objects made.
 pub fn separate_parts(ed: &mut Editor, roots: &Roots, lib: &Library, sel: Sel) -> anyhow::Result<Vec<Sel>> {
-    let p = placed(ed, lib, sel).ok_or_else(|| anyhow::anyhow!("{}", tr("select an object first", "сначала выделите объект")))?;
+    let p = placed(ed, lib, sel).ok_or_else(|| anyhow::anyhow!("{}", tr("select an object first")))?;
     let (_, tmp) = new_for(roots, ed, &p.obj.file, "");
     let src = editable::source_of(roots, &p.obj.file, &tmp)?;
     if src.model.parts.len() < 2 {
-        anyhow::bail!("{}", tr("the object has only one part", "у объекта только одна часть"));
+        anyhow::bail!("{}", tr("the object has only one part"));
     }
     let place = editable::placement(p.world, p.obj.rot);
     let mut made = Vec::new();
-    ed.history.begin(tr("Separate parts", "Разделить на части"));
+    ed.history.begin(tr("Separate parts"));
     for (i, part) in src.model.parts.iter().enumerate() {
         let mut one = Source { name: part.name.clone(), abs_height: src.abs_height, collision: src.collision, ..Default::default() };
         let mut part = part.clone();
@@ -288,7 +288,7 @@ fn selected_objects(ed: &Editor, lib: &Library) -> Vec<Placed> {
 pub fn join(ed: &mut Editor, roots: &Roots, lib: &Library) -> anyhow::Result<Sel> {
     let objs = selected_objects(ed, lib);
     if objs.len() < 2 {
-        anyhow::bail!("{}", tr("select two or more objects to join", "выделите два или больше объектов, чтобы объединить"));
+        anyhow::bail!("{}", tr("select two or more objects to join"));
     }
     let a = &objs[0];
     let (rel, dir) = new_for(roots, ed, &a.obj.file, "");
@@ -299,7 +299,7 @@ pub fn join(ed: &mut Editor, roots: &Roots, lib: &Library) -> anyhow::Result<Sel
         editable::merge_into(&mut src, pa, &other, editable::placement(b.world, b.obj.rot));
     }
     editable::save(roots, &rel, &src)?;
-    ed.history.begin(tr("Join objects", "Объединить объекты"));
+    ed.history.begin(tr("Join objects"));
     set_file(ed, a.k, a.obj.id, &rel);
     for b in &objs[1..] {
         delete_object(ed, b.k, b.obj.id);
@@ -324,7 +324,7 @@ fn whole(src: &Source) -> Mesh {
 pub fn boolean(ed: &mut Editor, roots: &Roots, lib: &Library, op: Bool, keep: bool) -> anyhow::Result<Vec<Sel>> {
     let objs = selected_objects(ed, lib);
     if objs.len() < 2 {
-        anyhow::bail!("{}", tr("select two or more objects: the one shown in the properties and what acts on it", "выделите два или больше объектов: тот, что в свойствах, и те, что на него действуют"));
+        anyhow::bail!("{}", tr("select two or more objects: the one shown in the properties and what acts on it"));
     }
     let a = &objs[0];
     let (rel, dir) = new_for(roots, ed, &a.obj.file, "");
@@ -355,7 +355,7 @@ pub fn boolean(ed: &mut Editor, roots: &Roots, lib: &Library, op: Bool, keep: bo
         }
     };
     if result.is_empty() && inside.as_ref().map(|m| m.is_empty()).unwrap_or(true) {
-        anyhow::bail!("{}", tr("nothing is left: the objects do not overlap that way", "ничего не осталось: объекты так не пересекаются"));
+        anyhow::bail!("{}", tr("nothing is left: the objects do not overlap that way"));
     }
     let make = |mesh: Mesh, name: &str| {
         let mut s = Source { name: name.to_string(), abs_height: src_a.abs_height, collision: src_a.collision, lights: src_a.lights.clone(), ..Default::default() };

@@ -275,10 +275,10 @@ pub fn check(program: &Crossing, streams: &[Stream], conflicts: &[Conflict]) -> 
 pub fn describe(f: &Finding, streams: &[Stream]) -> String {
     let t = |i: usize| streams.get(i).map(|s| s.title.clone()).unwrap_or_default();
     match f {
-        Finding::Together { a, b, secs, shared: false, .. } => tr("{a} and {b} go at the same time, {s} s a cycle", "{a} и {b} едут одновременно, {s} с за цикл").replace("{a}", &t(*a)).replace("{b}", &t(*b)).replace("{s}", &format!("{secs:.0}")),
-        Finding::Together { a, b, shared: true, .. } => tr("{a} and {b} cross on one light", "{a} и {b} пересекаются на одном светофоре").replace("{a}", &t(*a)).replace("{b}", &t(*b)),
-        Finding::Intergreen { a, b, gap, need, .. } => tr("Only {s} s from {a} to {b} (at least {n} s)", "Только {s} с от {a} до {b} (нужно не меньше {n} с)").replace("{a}", &t(*a)).replace("{b}", &t(*b)).replace("{s}", &format!("{gap:.1}")).replace("{n}", &format!("{need:.1}")),
-        Finding::NeverGreen { a } => tr("{a} is never green", "{a} никогда не горит зелёным").replace("{a}", &t(*a)),
+        Finding::Together { a, b, secs, shared: false, .. } => tr("{a} and {b} go at the same time, {s} s a cycle").replace("{a}", &t(*a)).replace("{b}", &t(*b)).replace("{s}", &format!("{secs:.0}")),
+        Finding::Together { a, b, shared: true, .. } => tr("{a} and {b} cross on one light").replace("{a}", &t(*a)).replace("{b}", &t(*b)),
+        Finding::Intergreen { a, b, gap, need, .. } => tr("Only {s} s from {a} to {b} (at least {n} s)").replace("{a}", &t(*a)).replace("{b}", &t(*b)).replace("{s}", &format!("{gap:.1}")).replace("{n}", &format!("{need:.1}")),
+        Finding::NeverGreen { a } => tr("{a} is never green").replace("{a}", &t(*a)),
     }
 }
 
@@ -339,7 +339,7 @@ pub fn object_streams(c: &Crossing) -> Vec<Stream> {
     let mut out: Vec<Stream> = Vec::new();
     for (i, p) in c.paths.iter().enumerate() {
         let Some(l) = p.light.filter(|l| *l >= 0).map(|l| l as usize) else { continue };
-        let name = c.lights.get(l).map(|x| x.name.trim().to_string()).filter(|n| !n.is_empty()).unwrap_or_else(|| format!("{} {l}", tr("Light", "Светофор")));
+        let name = c.lights.get(l).map(|x| x.name.trim().to_string()).filter(|n| !n.is_empty()).unwrap_or_else(|| format!("{} {l}", tr("Light")));
         let mut found: Vec<Vec<DVec2>> = Vec::new();
         // (depth first along the paths, each way it branches, a path once on a way)
         let mut todo: Vec<(Vec<usize>, Vec<DVec2>)> = vec![(vec![i], lines[i].clone())];
@@ -365,7 +365,7 @@ pub fn object_streams(c: &Crossing) -> Vec<Stream> {
             }
         }
         for line in found {
-            out.push(Stream { line, approach: 0, walk: walk(i), light: Some(l), title: format!("{} {i} ({name})", tr("Path", "Путь")) });
+            out.push(Stream { line, approach: 0, walk: walk(i), light: Some(l), title: format!("{} {i} ({name})", tr("Path")) });
         }
     }
     // (streams starting side by side, the same way, come in by one approach)

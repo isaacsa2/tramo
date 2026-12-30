@@ -27,14 +27,14 @@ pub(crate) struct TexCfg {
 pub(crate) fn surfaces() -> [&'static str; 8] {
     use crate::i18n::tr;
     [
-        tr("Asphalt", "Асфальт"),
-        tr("Concrete", "Бетон"),
-        tr("Cobblestones", "Брусчатка"),
-        tr("Dirt", "Грунт"),
-        tr("Grass", "Трава"),
-        tr("Gravel", "Гравий"),
-        tr("Snow", "Снег"),
-        tr("Deep snow", "Глубокий снег"),
+        tr("Asphalt"),
+        tr("Concrete"),
+        tr("Cobblestones"),
+        tr("Dirt"),
+        tr("Grass"),
+        tr("Gravel"),
+        tr("Snow"),
+        tr("Deep snow"),
     ]
 }
 

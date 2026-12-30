@@ -48,7 +48,7 @@ impl Editor {
         let Some(c) = self.cursor else { return };
         let within = (self.brush_radius as f64).max(8.0);
         let Some((k, id)) = self.spline_under(c.truncate(), within) else {
-            self.toast(tr("No spline under the cursor", "Под курсором нет сплайна"));
+            self.toast(tr("No spline under the cursor"));
             return;
         };
         let which = self.doc.as_ref().map(|d| Self::spline_chain(d, k, id)).unwrap_or_default();
@@ -67,7 +67,7 @@ impl Editor {
         if curves.is_empty() || half <= 0.0 {
             return 0;
         }
-        self.history.begin(tr("Align ground to splines", "Земля по сплайнам"));
+        self.history.begin(tr("Align ground to splines"));
         let pts: Vec<DVec2> = curves.iter().flat_map(|c| {
             let n = (c.length / 4.0).ceil().max(1.0) as usize;
             (0..=n).map(move |i| c.point_at(c.length * i as f64 / n as f64).truncate())
@@ -87,7 +87,7 @@ impl Editor {
             conform_ground(doc, &curves, half);
         }
         self.history.commit();
-        self.toast(tr("The ground follows the spline", "Земля повторяет сплайн"));
+        self.toast(tr("The ground follows the spline"));
         curves.len()
     }
 
@@ -239,7 +239,7 @@ impl Editor {
         let reach = if lake { 0.0 } else { half } + bank + cell;
         let lo = poly.iter().fold(DVec2::splat(f64::MAX), |a, p| a.min(*p)) - DVec2::splat(reach);
         let hi = poly.iter().fold(DVec2::splat(f64::MIN), |a, p| a.max(*p)) + DVec2::splat(reach);
-        self.history.begin(if lake { tr("Lake", "Озеро") } else { tr("River", "Река") });
+        self.history.begin(if lake { tr("Lake") } else { tr("River") });
         let mut changes: Vec<(i64, i64, f32)> = Vec::new();
         let mut wet = std::collections::BTreeSet::new();
         for gy in (lo.y / cell).floor() as i64..=(hi.y / cell).ceil() as i64 {
@@ -278,7 +278,7 @@ impl Editor {
             }
         }
         self.history.commit();
-        self.toast(format!("{} {:.1} m", tr("Water level:", "Уровень воды:"), level));
+        self.toast(format!("{} {:.1} m", tr("Water level:"), level));
         true
     }
 
@@ -300,7 +300,7 @@ impl Editor {
         let cell = tile_size() / (TERRAIN_SAMPLES - 1) as f64;
         let n = (TERRAIN_SAMPLES - 1) as i64;
         let (lo, hi) = (a2.min(b2) - DVec2::splat(r), a2.max(b2) + DVec2::splat(r));
-        self.history.begin(tr("Ramp", "Пандус"));
+        self.history.begin(tr("Ramp"));
         let mut changes: Vec<(i64, i64, f32)> = Vec::new();
         for gy in (lo.y / cell).floor() as i64..=(hi.y / cell).ceil() as i64 {
             for gx in (lo.x / cell).floor() as i64..=(hi.x / cell).ceil() as i64 {
@@ -334,7 +334,7 @@ impl Editor {
 
     /// A stroke of the plant brush starts (the mouse is pressed): one undo step until it ends.
     pub(super) fn begin_plant_stroke(&mut self) {
-        self.history.begin(if self.plant_erase { tr("Clear plants", "Убрать растения") } else { tr("Plant", "Посадка") });
+        self.history.begin(if self.plant_erase { tr("Clear plants") } else { tr("Plant") });
         self.drag = Drag::Brush;
         self.plant_ground = Some(crate::scatter::ground::Ground::new(self.known_half.clone()));
         self.plant_scales.clear();
@@ -374,7 +374,7 @@ impl Editor {
             return;
         }
         if mix.is_empty() {
-            self.toast(tr("Pick a tree in the catalogue (or add some to the mix) first", "Сначала выберите дерево в каталоге (или добавьте в смесь)"));
+            self.toast(tr("Pick a tree in the catalogue (or add some to the mix) first"));
             return;
         }
         // (at full flow about as many tries a second as the circle holds plants: it fills in

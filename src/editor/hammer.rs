@@ -321,7 +321,7 @@ impl Editor {
             return 0;
         }
         if places.is_empty() {
-            self.toast(if spec.along_road.is_some() { tr("No road within 60 m to put the copies along", "В пределах 60 м нет дороги, вдоль которой ставить копии") } else { tr("No copies to make", "Копий не задано") });
+            self.toast(if spec.along_road.is_some() { tr("No road within 60 m to put the copies along") } else { tr("No copies to make") });
             return 0;
         }
         let Some(doc) = self.doc.as_mut() else { return 0 };
@@ -329,7 +329,7 @@ impl Editor {
         if clip.is_empty() {
             return 0;
         }
-        self.history.begin(tr("Paste special", "Особая вставка"));
+        self.history.begin(tr("Paste special"));
         self.history.touch_global(doc);
         let mut all = sels.clone();
         let mut made = 0;
@@ -380,7 +380,7 @@ impl Editor {
             self.scale_requests.extend(scales);
         }
         if lost > 0 {
-            self.toast(format!("{} {lost}", tr("Left out (off the map):", "Пропущено (за картой):")));
+            self.toast(format!("{} {lost}", tr("Left out (off the map):")));
         }
         self.set_selection(all);
         made
@@ -397,7 +397,7 @@ impl Editor {
         if objs.is_empty() {
             return 0;
         }
-        self.history.begin(tr("Randomize", "Случайный разброс"));
+        self.history.begin(tr("Randomize"));
         let mut now = Vec::new();
         let mut scales = Vec::new();
         for (k, id) in objs {
@@ -453,7 +453,7 @@ impl Editor {
         let Some(doc) = self.doc.as_mut() else { return 0 };
         let mut n = 0;
         let mut scales = Vec::new();
-        self.history.begin(tr("Replace objects", "Замена объектов"));
+        self.history.begin(tr("Replace objects"));
         for s in &sels {
             match *s {
                 Sel::Attached(k, id) => {
@@ -522,7 +522,7 @@ impl Editor {
     /// A new cordon box to be drawn: two clicks (or a drag) on the map.
     pub fn draw_cordon(&mut self) {
         self.hammer.cordon.drawing = Some(None);
-        self.toast(tr("Cordon: click one corner on the map, then the other (or drag); Esc calls it off", "Кордон: кликните один угол на карте, затем другой (или протяните); Esc отменяет"));
+        self.toast(tr("Cordon: click one corner on the map, then the other (or drag); Esc calls it off"));
     }
 
     /// The cordon box is being drawn: the clicks are its.
@@ -555,7 +555,7 @@ impl Editor {
         self.hammer.cordon.drawing = None;
         self.hammer.cordon.set(a, b);
         if !self.hammer.cordon.on {
-            self.toast(tr("The cordon box is too small", "Рамка кордона слишком мала"));
+            self.toast(tr("The cordon box is too small"));
         }
     }
 
@@ -647,7 +647,7 @@ impl Editor {
         }
         let mut i = self.hammer.sets.len() + 1;
         let name = loop {
-            let n = format!("{} {i}", tr("Set", "Набор"));
+            let n = format!("{} {i}", tr("Set"));
             if !self.hammer.sets.iter().any(|(m, _)| *m == n) {
                 break n;
             }

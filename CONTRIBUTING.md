@@ -33,20 +33,8 @@ Linux needs `libgtk-3-dev`, `libxkbcommon-dev` and `libwayland-dev`. The logo an
 
 ## Translations
 
-The interface speaks the twenty-eight languages of openOMSI (View > Language). English and Russian
-are written where a text is used: `tr("Save", "Сохранить")`. Every other language is a table found
-by the English text, `locales/<code>.tsv`: the English, a tab, the translation (`\n`, `\t` and `\\`
-stand for a newline, a tab and a backslash). A text without an entry is shown in English.
-
-**The rule: every change that brings an interface text brings its translation into every
-`locales/*.tsv` file, in the same pull request.** A new menu, a button, a hint, a toast, an error
-message, a dialog: all of it, in all languages, not only English and Russian. A reworded English
-text is a new text. `python3 tools/i18n/check.py` lists what is missing (CI runs it and fails on a
-text without a translation, or whose `{}` / `%` placeholders differ from the English one);
-`python3 tools/i18n/check.py --todo de` prints the texts `de` still lacks.
-
-* Keep the placeholders (`{}`, `{n}`, `%d`), keys, file names, units and product names as they are.
-* Follow the wording of openOMSI's own table (`crates/omsi-app/locales/app.yml` there) for the terms both
-  programs use: tile, spline, junction, timetable.
-* A language that is not in the list needs a row in `src/i18n.rs` (`LANGUAGES`, `Lang`), its table, and,
-  for a script the interface font lacks, a font of the system's in `src/sysfont.rs`.
+Write a text in English where it is used, `tr("Save")`, and run `python3 tools/i18n/i18n.py update`:
+it brings every file of `locales/` up to date. **Brazilian Portuguese, English and Russian are the
+standard languages: a change that brings a text brings its Portuguese and Russian too**, and CI
+(`python3 tools/i18n/i18n.py check`) fails without them. The other twenty-five languages may follow
+later. How to translate, with which programs, and what a context is: [docs/TRANSLATING.md](docs/TRANSLATING.md).

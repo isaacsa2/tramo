@@ -59,7 +59,7 @@ impl TimetableUi {
         let Some(net) = &self.net else { return };
         let ways = self.ways.get(&lower(&name)).copied().or_else(|| self.shown.as_ref().filter(|s| s.0 == name).and_then(|s| s.3.ways)).unwrap_or(Ways::Road);
         let Some(l) = way::lane_at(net, p, PATH_REACH, ways, doc.global.left_hand_traffic) else {
-            ed.toasts.push(crate::editor::Toast { text: tr("No path there: click a lane of a road (View > AI lanes shows them)", "Здесь нет пути: кликните по полосе дороги (Вид > Полосы ИИ показывает их)").into(), at: std::time::Instant::now(), error: true });
+            ed.toasts.push(crate::editor::Toast { text: tr("No path there: click a lane of a road (View > AI lanes shows them)").into(), at: std::time::Instant::now(), error: true });
             return;
         };
         let lanes = self.way_lanes(doc, &name);
@@ -74,30 +74,30 @@ impl TimetableUi {
         let lanes = self.way_lanes(doc, name);
         ui.add_space(4.0);
         ui.horizontal_wrapped(|ui| {
-            let label = if self.way_edit { tr("Done picking paths", "Готово") } else { tr("Pick the paths on the map", "Выбрать пути на карте") };
-            if ui.add(egui::Button::selectable(self.way_edit, icons::labelled(Icon::Route, label))).on_hover_text(tr("Choose the way yourself, path by path, as in OMSI 2's editor", "Выберите путь сами, путь за путём, как в редакторе OMSI 2")).clicked() {
+            let label = if self.way_edit { tr("Done picking paths") } else { tr("Pick the paths on the map") };
+            if ui.add(egui::Button::selectable(self.way_edit, icons::labelled(Icon::Route, label))).on_hover_text(tr("Choose the way yourself, path by path, as in OMSI 2's editor")).clicked() {
                 self.way_edit = !self.way_edit;
                 self.picking = false;
             }
-            if hand && ui.button(icons::labelled(Icon::Route, tr("Find the way automatically", "Найти путь автоматически"))).on_hover_text(tr("Forget the paths picked: the way is found along the roads again", "Забыть выбранные пути: путь снова найдётся по дорогам")).clicked() {
+            if hand && ui.button(icons::labelled(Icon::Route, tr("Find the way automatically"))).on_hover_text(tr("Forget the paths picked: the way is found along the roads again")).clicked() {
                 doc.timetable.set_by_hand(name, None);
                 self.way_edit = false;
                 self.shown = None;
             }
         });
         if hand {
-            ui.label(RichText::new(tr("The paths were picked by hand: they are kept when the stops change.", "Пути выбраны вручную: они сохраняются при изменении остановок.")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("The paths were picked by hand: they are kept when the stops change.")).small().color(pal().text_dim));
         }
         if self.way_edit {
-            ui.label(RichText::new(tr("Click paths in the view. One after the end or before the start is added, with the paths to it; one beside the way takes the place of the part it goes round (another branch at a junction); a path of the way is taken out. The way may run on before the first stop and after the last.", "Кликайте пути на карте. Путь после конца или перед началом добавляется вместе с путями до него; путь в стороне заменяет участок, который он объезжает (другая ветка на перекрёстке); путь из маршрута убирается. Путь может идти и до первой остановки, и после последней.")).small().color(pal().accent));
+            ui.label(RichText::new(tr("Click paths in the view. One after the end or before the start is added, with the paths to it; one beside the way takes the place of the part it goes round (another branch at a junction); a path of the way is taken out. The way may run on before the first stop and after the last.")).small().color(pal().accent));
         }
         // where the way breaks
         let gaps = way::gaps(net, &lanes);
         for &(k, m) in &gaps {
             ui.horizontal(|ui| {
-                let text = format!("{} {} ({:.1} m): {}", tr("The way breaks after path", "Путь прерывается после пути"), k + 1, m, tr("the paths do not join, the bus's GPS loses its way here in the game", "пути не соединены, GPS автобуса в игре здесь теряет маршрут"));
+                let text = format!("{} {} ({:.1} m): {}", tr("The way breaks after path"), k + 1, m, tr("the paths do not join, the bus's GPS loses its way here in the game"));
                 ui.label(coloured(icons::labelled(Icon::Warning, &text), pal().warn));
-                if small_button(ui, Icon::Focus, tr("Show on the map", "Показать на карте")) {
+                if small_button(ui, Icon::Focus, tr("Show on the map")) {
                     actions.push(Action::LookAt(net.lanes[lanes[k]].pts.last().unwrap().truncate()));
                 }
             });
@@ -107,15 +107,15 @@ impl TimetableUi {
         }
         let mut remove: Option<Vec<usize>> = None;
         let shown = self.shown.as_ref().filter(|s| s.0 == name).map(|s| s.3.clone());
-        egui::CollapsingHeader::new(icons::labelled(Icon::Route, &format!("{} ({})", tr("Paths of the way", "Пути маршрута"), lanes.len()))).id_salt(("tt way paths", lower(name), self.way_edit)).default_open(self.way_edit).show(ui, |ui| {
+        egui::CollapsingHeader::new(icons::labelled(Icon::Route, &format!("{} ({})", tr("Paths of the way"), lanes.len()))).id_salt(("tt way paths", lower(name), self.way_edit)).default_open(self.way_edit).show(ui, |ui| {
             // (where the stops are, to trim the way before the first and after the last)
             let stop_at: Vec<usize> = shown.as_ref().filter(|r| r.lanes == lanes).map(|r| r.stops.iter().map(|s| s.0).collect()).unwrap_or_default();
             ui.horizontal(|ui| {
                 if let (Some(&a), Some(&b)) = (stop_at.first(), stop_at.last()) {
-                    if ui.add_enabled(a > 0, egui::Button::new(icons::labelled(Icon::Cut, tr("Cut before the first stop", "Убрать до первой остановки")))).clicked() {
+                    if ui.add_enabled(a > 0, egui::Button::new(icons::labelled(Icon::Cut, tr("Cut before the first stop")))).clicked() {
                         remove = Some(lanes[a..].to_vec());
                     }
-                    if ui.add_enabled(b + 1 < lanes.len(), egui::Button::new(icons::labelled(Icon::Cut, tr("Cut after the last stop", "Убрать после последней остановки")))).clicked() {
+                    if ui.add_enabled(b + 1 < lanes.len(), egui::Button::new(icons::labelled(Icon::Cut, tr("Cut after the last stop")))).clicked() {
                         remove = Some(lanes[..=b].to_vec());
                     }
                 }
@@ -124,21 +124,21 @@ impl TimetableUi {
                 for (k, &l) in lanes.iter().enumerate() {
                     let lane = &net.lanes[l];
                     ui.horizontal(|ui| {
-                        let what = if lane.spline { tr("spline", "сплайн") } else { tr("object", "объект") };
+                        let what = if lane.spline { tr("spline") } else { tr("object") };
                         let stop = stop_at.contains(&k);
-                        let text = format!("{:>3}. {} {} · {} {} · {:.0} m", k + 1, what, lane.key.id, tr("path", "путь"), lane.key.path, lane.length());
+                        let text = format!("{:>3}. {} {} · {} {} · {:.0} m", k + 1, what, lane.key.id, tr("path"), lane.key.path, lane.length());
                         let broken = gaps.iter().any(|g| g.0 == k);
                         ui.label(RichText::new(text).monospace().color(if broken { pal().warn } else { pal().text }));
                         if stop {
-                            ui.label(Icon::Bus.text(14.0).color(pal().accent)).on_hover_text(tr("A stop on this path", "Остановка на этом пути"));
+                            ui.label(Icon::Bus.text(14.0).color(pal().accent)).on_hover_text(tr("A stop on this path"));
                         }
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if small_button(ui, Icon::Delete, tr("Take out", "Убрать")) {
+                            if small_button(ui, Icon::Delete, tr("Take out")) {
                                 let mut v = lanes.clone();
                                 v.remove(k);
                                 remove = Some(v);
                             }
-                            if small_button(ui, Icon::Focus, tr("Show on the map", "Показать на карте")) {
+                            if small_button(ui, Icon::Focus, tr("Show on the map")) {
                                 actions.push(Action::LookAt(lane.point_at(lane.length() * 0.5).truncate()));
                             }
                         });

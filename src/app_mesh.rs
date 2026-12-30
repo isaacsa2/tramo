@@ -146,7 +146,7 @@ impl App {
             if let Some(rel) = m.made.take() {
                 crate::meshops::point_at(&mut self.ed, m.inst, &rel);
                 self.mesh_known = Some((rel, true));
-                self.ed.toast(tr("A copy of its own was made: the original type is unchanged", "Создана собственная копия: исходный тип не изменён"));
+                self.ed.toast(tr("A copy of its own was made: the original type is unchanged"));
             }
         }
         let Some(roots) = self.roots.clone() else { return };
@@ -165,7 +165,7 @@ impl App {
             Ok(false) => {}
             Err(e) => {
                 m.dirty = false;
-                self.ed.error(format!("{}: {e}", tr("Could not write the object", "Не удалось записать объект")));
+                self.ed.error(format!("{}: {e}", tr("Could not write the object")));
             }
         }
     }
@@ -221,7 +221,7 @@ impl App {
             return;
         }
         let Some(sel @ Sel::Object(..)) = self.ed.selected else {
-            self.ed.toast(tr("Select an object to edit its mesh", "Выделите объект, чтобы редактировать его меш"));
+            self.ed.toast(tr("Select an object to edit its mesh"));
             return;
         };
         if self.ed.mesh.is_none() {
@@ -240,7 +240,7 @@ impl App {
                     self.ed.mesh = Some(m);
                 }
                 Err(e) => {
-                    self.ed.error(format!("{}: {e}", tr("Cannot edit this object", "Этот объект нельзя редактировать")));
+                    self.ed.error(format!("{}: {e}", tr("Cannot edit this object")));
                     return;
                 }
             }
@@ -350,7 +350,7 @@ impl App {
                 };
                 match (e, &view) {
                     (Some(e), Some(v)) => m.start(Sizing::LoopCut(e), v),
-                    _ => self.ed.toast(tr("Point at an edge to cut across its ring of faces", "Наведите на ребро, чтобы разрезать кольцо граней поперёк")),
+                    _ => self.ed.toast(tr("Point at an edge to cut across its ring of faces")),
                 }
             }
             KeyCode::KeyF if !ctrl => m.apply(|mesh, s, _| Some(edit::fill(mesh, s))),
@@ -408,7 +408,7 @@ impl App {
                             self.write_mesh(&mut m, true);
                         }
                         let made = crate::meshops::separate_parts(&mut self.ed, &roots, &self.lib, s)?;
-                        self.ed.toast(format!("{} {}", tr("Objects made:", "Создано объектов:"), made.len()));
+                        self.ed.toast(format!("{} {}", tr("Objects made:"), made.len()));
                     }
                 }
                 MeshAction::Join => {
@@ -442,7 +442,7 @@ impl App {
                     self.ed.set_tool(crate::editor::Tool::Objects);
                     self.ed.poly_pts.clear();
                     self.ed.poly_draw = true;
-                    self.ed.toast(tr("Click the corners of the polygon; the first corner or Enter closes it", "Кликайте по углам многоугольника; первый угол или Enter замыкает его"));
+                    self.ed.toast(tr("Click the corners of the polygon; the first corner or Enter closes it"));
                 }
                 MeshAction::PolygonFromSplines => {
                     let pts = self.spline_outline()?;
@@ -462,7 +462,7 @@ impl App {
         let map = self.map_folder();
         let Some(m) = self.ed.mesh.as_mut().filter(|m| m.editing) else { return Ok(()) };
         if m.sel.faces.is_empty() {
-            anyhow::bail!("{}", tr("select the faces to separate", "выделите грани, которые нужно отделить"));
+            anyhow::bail!("{}", tr("select the faces to separate"));
         }
         m.checkpoint();
         let sel = m.sel.clone();
@@ -482,7 +482,7 @@ impl App {
         let (_, rot, pos) = place.to_scale_rotation_translation();
         let r = crate::gizmo::object_rot(rot);
         self.add_map_object(&rel, pos, r);
-        self.ed.toast(tr("Separated into an object of its own", "Отделено в отдельный объект"));
+        self.ed.toast(tr("Separated into an object of its own"));
         Ok(())
     }
 
@@ -501,7 +501,7 @@ impl App {
         if !doc.tiles.contains_key(&k) {
             return None;
         }
-        self.ed.history.begin(tr("Add object", "Добавление объекта"));
+        self.ed.history.begin(tr("Add object"));
         self.ed.history.touch_tile(doc, k);
         self.ed.history.touch_global(doc);
         let id = doc.new_id();
@@ -523,7 +523,7 @@ impl App {
         use openmapper_mesh::export::{ExportObject, Format, Scene};
         let sels = self.ed.selection();
         if sels.is_empty() {
-            anyhow::bail!("{}", tr("select what to export (objects, roads)", "выделите, что экспортировать (объекты, дороги)"));
+            anyhow::bail!("{}", tr("select what to export (objects, roads)"));
         }
         let formats: Vec<Format> = if simple { vec![Format::O3d, Format::Obj, Format::Fbx, Format::Glb, Format::X] } else { Format::ALL.into_iter().filter(|f| *f != Format::XBinary).collect() };
         // (named after the model when there is one)
@@ -533,7 +533,7 @@ impl App {
             Sel::Attached(k, id) => d.attachment(k, id).map(|a| a.file.clone()),
         });
         let stem = first_name.and_then(|f| f.rsplit('\\').next().map(|n| n.rsplit_once('.').map(|(s, _)| s.to_string()).unwrap_or_else(|| n.to_string()))).filter(|n| !n.is_empty() && sels.len() == 1).unwrap_or_else(|| "export".into());
-        let mut dialog = crate::dialogs::FileDialog::new().set_title(tr("Export the selection", "Экспорт выделенного")).set_file_name(format!("{stem}.glb"));
+        let mut dialog = crate::dialogs::FileDialog::new().set_title(tr("Export the selection")).set_file_name(format!("{stem}.glb"));
         for f in &formats {
             dialog = dialog.add_filter(f.label(), &[f.extension()]);
         }
@@ -543,13 +543,13 @@ impl App {
             path.set_extension("glb");
         }
         let ext = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
-        let mut format = formats.iter().copied().find(|f| f.extension() == ext).ok_or_else(|| anyhow::anyhow!("{}: .{ext}", tr("unknown format", "неизвестный формат")))?;
+        let mut format = formats.iter().copied().find(|f| f.extension() == ext).ok_or_else(|| anyhow::anyhow!("{}: .{ext}", tr("unknown format")))?;
         if simple && format == Format::X {
             let binary = crate::dialogs::MessageDialog::new()
                 .set_level(crate::dialogs::MessageLevel::Info)
                 .set_title("Tramo")
                 .set_buttons(crate::dialogs::MessageButtons::YesNo)
-                .set_description(tr("Write the .x file in its binary form? No: as text, which OMSI 2 and openOMSI read.", "Записать файл .x в двоичном виде? Нет: текстом, как читают OMSI 2 и openOMSI."))
+                .set_description(tr("Write the .x file in its binary form? No: as text, which OMSI 2 and openOMSI read."))
                 .show();
             if binary == crate::dialogs::MessageDialogResult::Yes {
                 format = Format::XBinary;
@@ -616,10 +616,10 @@ impl App {
         let mut keys = self.ed.tile_marks.clone();
         keys.retain(|k| self.ed.doc.as_ref().map(|d| d.tiles.contains_key(k)).unwrap_or(false));
         if keys.is_empty() {
-            anyhow::bail!("{}", tr("Click a tile first (Shift+click adds more)", "Сначала кликните тайл (Shift+клик добавляет ещё)"));
+            anyhow::bail!("{}", tr("Click a tile first (Shift+click adds more)"));
         }
         let stem = if keys.len() == 1 { format!("tile_{}_{}", keys[0].0, keys[0].1) } else { "tiles".into() };
-        let Some(path) = crate::dialogs::FileDialog::new().set_title(tr("Export tiles", "Экспорт тайлов")).set_file_name(format!("{stem}.obj")).add_filter("OBJ", &["obj"]).add_filter("DirectX (.x)", &["x"]).save_file() else { return Ok(()) };
+        let Some(path) = crate::dialogs::FileDialog::new().set_title(tr("Export tiles")).set_file_name(format!("{stem}.obj")).add_filter("OBJ", &["obj"]).add_filter("DirectX (.x)", &["x"]).save_file() else { return Ok(()) };
         let path = if path.extension().is_none() {
             let mut p = path;
             p.set_extension("obj");
@@ -715,7 +715,7 @@ impl App {
     fn write_scene(&mut self, mut scene: openmapper_mesh::export::Scene, mut textures: std::collections::HashMap<String, PathBuf>, waiting: usize, format: openmapper_mesh::export::Format, path: PathBuf) -> anyhow::Result<()> {
         use openmapper_mesh::export::Format;
         if scene.objects.is_empty() {
-            anyhow::bail!("{}", if waiting > 0 { tr("the models are still loading: try again in a moment", "модели ещё загружаются: попробуйте через мгновение") } else { tr("nothing there has a model to export", "там нечего экспортировать") });
+            anyhow::bail!("{}", if waiting > 0 { tr("the models are still loading: try again in a moment") } else { tr("nothing there has a model to export") });
         }
         // (glTF, USD and 3MF take only PNG and JPEG: the others go in as PNG)
         let needs_png = matches!(format, Format::Gltf | Format::Glb | Format::Usda | Format::ThreeMf);
@@ -739,8 +739,8 @@ impl App {
         }
         let written = openmapper_mesh::export::export(&scene, format, &path, &|name| textures.get(name).cloned())?;
         let _ = std::fs::remove_dir_all(&tmp);
-        let note = if waiting > 0 { format!(" ({} {})", waiting, tr("still loading, left out", "ещё загружаются, пропущены")) } else { String::new() };
-        self.ed.toast(format!("{} {} ({} {}){note}", tr("Exported:", "Экспортировано:"), path.display(), written.len(), tr("files", "файлов")));
+        let note = if waiting > 0 { format!(" ({} {})", waiting, tr("still loading, left out")) } else { String::new() };
+        self.ed.toast(format!("{} {} ({} {}){note}", tr("Exported:"), path.display(), written.len(), tr("files")));
         Ok(())
     }
 
@@ -748,14 +748,14 @@ impl App {
         let Some(roots) = self.roots.clone() else { return Ok(()) };
         let Some(m) = self.ed.mesh.as_ref() else { return Ok(()) };
         let Some(tex) = m.src.model.materials.get(material).and_then(|m| m.texture.clone()) else {
-            anyhow::bail!("{}", tr("this material has no texture", "у этого материала нет текстуры"));
+            anyhow::bail!("{}", tr("this material has no texture"));
         };
         let (dir, _) = editable::folder_of(&roots, &m.rel);
         let src = dir.join("texture").join(&tex);
-        let img = crate::models::picture(None, Some(&src)).ok_or_else(|| anyhow::anyhow!("{}: {tex}", tr("cannot read", "не читается")))?;
+        let img = crate::models::picture(None, Some(&src)).ok_or_else(|| anyhow::anyhow!("{}: {tex}", tr("cannot read")))?;
         let stem = Path::new(&tex).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "texture".into());
         let Some(path) = crate::dialogs::FileDialog::new()
-            .set_title(tr("Export the texture", "Экспорт текстуры"))
+            .set_title(tr("Export the texture"))
             .set_file_name(format!("{stem}.png"))
             .add_filter("PNG", &["png"])
             .add_filter("JPEG", &["jpg", "jpeg"])
@@ -769,7 +769,7 @@ impl App {
             return Ok(());
         };
         save_picture(&img, &path)?;
-        self.ed.toast(format!("{} {}", tr("Texture saved:", "Текстура сохранена:"), path.display()));
+        self.ed.toast(format!("{} {}", tr("Texture saved:"), path.display()));
         Ok(())
     }
 
@@ -780,7 +780,7 @@ impl App {
     fn pick_texture(&mut self, material: usize, slot: TexSlot) -> anyhow::Result<()> {
         let Some(roots) = self.roots.clone() else { return Ok(()) };
         let Some(m) = self.ed.mesh.as_mut() else { return Ok(()) };
-        let Some(file) = crate::dialogs::FileDialog::new().set_title(tr("Choose a picture", "Выберите картинку")).add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file() else { return Ok(()) };
+        let Some(file) = crate::dialogs::FileDialog::new().set_title(tr("Choose a picture")).add_filter(tr("Pictures"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file() else { return Ok(()) };
         let (dir, stem) = editable::folder_of(&roots, &m.rel);
         let name = bring_picture(&file, &dir.join("texture"), &format!("{stem}_{material}{}", slot.suffix()))?;
         m.checkpoint();
@@ -795,13 +795,13 @@ impl App {
                     }
                 }
                 TexSlot::Normal => {
-                    let base = mat.texture.clone().ok_or_else(|| anyhow::anyhow!("{}", tr("give the material a texture first: its maps go beside it", "сначала задайте материалу текстуру: карты лежат рядом с ней")))?;
+                    let base = mat.texture.clone().ok_or_else(|| anyhow::anyhow!("{}", tr("give the material a texture first: its maps go beside it")))?;
                     let target = format!("{}_nn.png", Path::new(&base).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default());
                     std::fs::rename(dir.join("texture").join(&name), dir.join("texture").join(&target))?;
                     mat.normal_map = Some(target);
                 }
                 TexSlot::Orm => {
-                    let base = mat.texture.clone().ok_or_else(|| anyhow::anyhow!("{}", tr("give the material a texture first: its maps go beside it", "сначала задайте материалу текстуру: карты лежат рядом с ней")))?;
+                    let base = mat.texture.clone().ok_or_else(|| anyhow::anyhow!("{}", tr("give the material a texture first: its maps go beside it")))?;
                     let target = format!("{}_orm.png", Path::new(&base).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default());
                     std::fs::rename(dir.join("texture").join(&name), dir.join("texture").join(&target))?;
                     mat.orm_map = Some(target);
@@ -823,8 +823,8 @@ impl App {
         let Some(roots) = self.roots.clone() else { return Ok(()) };
         let Some(m) = self.ed.mesh.as_mut() else { return Ok(()) };
         let Some(files) = crate::dialogs::FileDialog::new()
-            .set_title(tr("Import materials (an .mtl, a model, or the pictures of one PBR material)", "Импорт материалов (.mtl, модель или картинки одного PBR-материала)"))
-            .add_filter(tr("Materials and pictures", "Материалы и картинки"), &["mtl", "gltf", "glb", "fbx", "obj", "png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"])
+            .set_title(tr("Import materials (an .mtl, a model, or the pictures of one PBR material)"))
+            .add_filter(tr("Materials and pictures"), &["mtl", "gltf", "glb", "fbx", "obj", "png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"])
             .pick_files()
         else {
             return Ok(());
@@ -834,7 +834,7 @@ impl App {
         std::fs::create_dir_all(&tex_dir)?;
         let new = crate::import::materials_from(&files, &tex_dir, &stem)?;
         if new.is_empty() {
-            anyhow::bail!("{}", tr("no materials found there", "материалов не найдено"));
+            anyhow::bail!("{}", tr("no materials found there"));
         }
         m.checkpoint();
         let n = new.len();
@@ -842,7 +842,7 @@ impl App {
         m.changed();
         let rel = m.rel.clone();
         self.forget_object(&rel);
-        self.ed.toast(format!("{} {n}", tr("Materials added:", "Добавлено материалов:")));
+        self.ed.toast(format!("{} {n}", tr("Materials added:")));
         Ok(())
     }
 
@@ -874,7 +874,7 @@ impl App {
             joined.append(&part.mesh, 0);
         }
         if joined.is_empty() {
-            anyhow::bail!("{}", tr("nothing to bake", "нечего запекать"));
+            anyhow::bail!("{}", tr("nothing to bake"));
         }
         let target = bake::lightmap_target(&joined, 2.0 / size as f32);
         let mut color = bake::bake(&joined, &target, &materials, &load, &BakeKind::Color, size, 4);
@@ -900,7 +900,7 @@ impl App {
                 .collect();
             let _ = place;
             if lights.is_empty() {
-                anyhow::bail!("{}", tr("the object has no lamps to bake the night light of", "у объекта нет ламп, свет которых можно запечь"));
+                anyhow::bail!("{}", tr("the object has no lamps to bake the night light of"));
             }
             let light = bake::bake(&joined, &target, &materials, &load, &BakeKind::Light { lights, ambient: 0.0 }, size, 4);
             let lm = format!("{stem}_baked_lm.png");
@@ -924,7 +924,7 @@ impl App {
         m.changed();
         let rel = m.rel.clone();
         self.forget_object(&rel);
-        self.ed.toast(format!("{} {atlas}", tr("Baked into", "Запечено в")));
+        self.ed.toast(format!("{} {atlas}", tr("Baked into")));
         Ok(())
     }
 
@@ -934,7 +934,7 @@ impl App {
         let Some(roots) = self.roots.clone() else { return Ok(()) };
         let sels: Vec<(crate::doc::TileKey, i64)> = self.ed.selection().iter().filter_map(|s| if let Sel::Spline(k, id) = s { Some((*k, *id)) } else { None }).collect();
         if sels.is_empty() {
-            anyhow::bail!("{}", tr("select a road or spline first", "сначала выделите дорогу или сплайн"));
+            anyhow::bail!("{}", tr("select a road or spline first"));
         }
         let (Some(doc), Some(assets)) = (self.ed.doc.as_ref(), self.assets.as_mut()) else { return Ok(()) };
         let (k0, id0) = sels[0];
@@ -946,7 +946,7 @@ impl App {
         for (k, id) in &sels {
             let Some(sp) = doc.spline(*k, *id) else { continue };
             let Some(model) = assets.spline(&sp.file) else {
-                anyhow::bail!("{}", tr("the road's type is still loading: try again in a moment", "тип дороги ещё загружается: попробуйте через мгновение"));
+                anyhow::bail!("{}", tr("the road's type is still loading: try again in a moment"));
             };
             let org = tile_origin(*k);
             let Some(md) = crate::render::build_spline(&model, sp, org) else { continue };
@@ -956,7 +956,7 @@ impl App {
             src.model.parts.push(openmapper_mesh::Part::new(&name, mesh));
         }
         if src.model.parts.is_empty() {
-            anyhow::bail!("{}", tr("these splines have no shape to see", "у этих сплайнов нет видимой формы"));
+            anyhow::bail!("{}", tr("these splines have no shape to see"));
         }
         let rel = editable::new_rel(&roots, &self.map_folder(), &editable::safe_name(&src.name));
         let (dir, _) = editable::folder_of(&roots, &rel);
@@ -969,7 +969,7 @@ impl App {
         let added = self.add_map_object_abs(&rel, origin);
         if replace {
             if let Some(doc) = self.ed.doc.as_mut() {
-                self.ed.history.begin(tr("Replace by an object", "Замена объектом"));
+                self.ed.history.begin(tr("Replace by an object"));
                 for (k, id) in &sels {
                     crate::selection::touch_spline(&mut self.ed.history, doc, *k, *id);
                     doc.delete_spline(*k, *id);
@@ -981,7 +981,7 @@ impl App {
             self.ed.select(Some(s));
         }
         self.lib.start_scan(&roots);
-        self.ed.toast(tr("Made into an object: Tab edits its mesh", "Превращено в объект (Tab: редактировать меш)"));
+        self.ed.toast(tr("Made into an object: Tab edits its mesh"));
         Ok(())
     }
 
@@ -997,9 +997,9 @@ impl App {
             lines.push((0..=n).map(|i| c.point_at(c.length * i as f64 / n as f64)).collect());
         }
         if lines.is_empty() {
-            anyhow::bail!("{}", tr("select the roads or splines that make the outline first", "сначала выделите дороги или сплайны, образующие контур"));
+            anyhow::bail!("{}", tr("select the roads or splines that make the outline first"));
         }
-        crate::makers::outline(lines, 1.5).ok_or_else(|| anyhow::anyhow!("{}", tr("the selected splines do not make one outline: they have to join end to end", "выделенные сплайны не образуют один контур: они должны смыкаться концами")))
+        crate::makers::outline(lines, 1.5).ok_or_else(|| anyhow::anyhow!("{}", tr("the selected splines do not make one outline: they have to join end to end")))
     }
 
     /// A polygon object over `pts` (world corners, with their heights), by the maker's
@@ -1008,7 +1008,7 @@ impl App {
         let Some(roots) = self.roots.clone() else { return Ok(()) };
         let s = self.ed.poly_settings.clone();
         if pts.len() < 3 {
-            anyhow::bail!("{}", tr("A polygon needs three corners", "Для многоугольника нужны три угла"));
+            anyhow::bail!("{}", tr("A polygon needs three corners"));
         }
         let (mut lo, mut hi) = (pts[0], pts[0]);
         for p in pts {
@@ -1021,20 +1021,20 @@ impl App {
         let (dir, stem) = editable::folder_of(&roots, &rel);
         let tex = match &s.poly_texture {
             Some(file) => {
-                let img = crate::models::picture(None, Some(file)).ok_or_else(|| anyhow::anyhow!("{}: {}", tr("cannot read the picture", "картинка не читается"), file.display()))?;
+                let img = crate::models::picture(None, Some(file)).ok_or_else(|| anyhow::anyhow!("{}: {}", tr("cannot read the picture"), file.display()))?;
                 Some((bring_picture(file, &dir.join("texture"), &stem)?, crate::models::alpha_of(&img)))
             }
             None => None,
         };
         let Some(src) = crate::makers::polygon(&rel_pts, tex.as_ref().map(|t| t.0.as_str()), tex.as_ref().map(|t| t.1).unwrap_or(0), &s) else {
-            anyhow::bail!("{}", tr("The corners make no area", "Из этих углов не получается площади"));
+            anyhow::bail!("{}", tr("The corners make no area"));
         };
         let Some(added) = self.add_map_object_abs_pending(&roots, &rel, &src, origin)? else {
-            anyhow::bail!("{}", tr("The polygon lies outside the map", "Многоугольник вне карты"));
+            anyhow::bail!("{}", tr("The polygon lies outside the map"));
         };
         self.lib.start_scan(&roots);
         self.ed.select(Some(added));
-        self.ed.toast(tr("Polygon made: Tab edits its mesh", "Многоугольник создан (Tab: редактировать меш)"));
+        self.ed.toast(tr("Polygon made: Tab edits its mesh"));
         Ok(())
     }
 
@@ -1054,7 +1054,7 @@ impl App {
         if !doc.tiles.contains_key(&k) {
             return None;
         }
-        self.ed.history.begin(tr("Add object", "Добавление объекта"));
+        self.ed.history.begin(tr("Add object"));
         self.ed.history.touch_tile(doc, k);
         let id = doc.new_id();
         let org = tile_origin(k);
@@ -1078,7 +1078,7 @@ impl App {
         self.lib.start_scan(&roots);
         self.ed.set_tool(crate::editor::Tool::Objects);
         self.ed.object_type = Some(rel);
-        self.ed.toast(tr("Signal head made: click where it stands (near a crossing with a light program it links to it)", "Светофор создан: кликните, где он стоит (рядом с перекрёстком со светофорной программой он к ней привяжется)"));
+        self.ed.toast(tr("Signal head made: click where it stands (near a crossing with a light program it links to it)"));
         Ok(())
     }
 
@@ -1086,14 +1086,14 @@ impl App {
     /// An object of the installation becomes the map's own copy first, as for a mesh edit.
     pub(super) fn script_object(&mut self, lua: bool) -> anyhow::Result<()> {
         let Some(roots) = self.roots.clone() else { return Ok(()) };
-        let Some(sel @ Sel::Object(k, id)) = self.ed.selected else { anyhow::bail!("{}", tr("select an object first", "сначала выделите объект")) };
+        let Some(sel @ Sel::Object(k, id)) = self.ed.selected else { anyhow::bail!("{}", tr("select an object first")) };
         let file = self.ed.doc.as_ref().and_then(|d| crate::selection::any_object(d, k, id)).map(|o| o.file.clone()).unwrap_or_default();
         let ours = editable::sco_path(&roots, &file).is_some_and(|p| p.starts_with(&roots.content));
         let rel = if ours {
             file
         } else {
             let rel = crate::meshops::make_editable(&mut self.ed, &roots, &self.lib, sel)?;
-            self.ed.toast(tr("A copy of its own was made for the script: the original type is unchanged", "Для скрипта создана собственная копия: исходный тип не изменён"));
+            self.ed.toast(tr("A copy of its own was made for the script: the original type is unchanged"));
             rel
         };
         let path = crate::scripting::add_script(&roots, &rel, lua)?;
@@ -1105,8 +1105,8 @@ impl App {
     /// next click.
     fn new_picture(&mut self, s: &crate::makers::Settings) -> anyhow::Result<()> {
         let Some(roots) = self.roots.clone() else { return Ok(()) };
-        let Some(file) = crate::dialogs::FileDialog::new().set_title(tr("Choose a picture or a texture", "Выберите картинку или текстуру")).add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file() else { return Ok(()) };
-        let img = crate::models::picture(None, Some(&file)).ok_or_else(|| anyhow::anyhow!("{}: {}", tr("cannot read the picture", "картинка не читается"), file.display()))?;
+        let Some(file) = crate::dialogs::FileDialog::new().set_title(tr("Choose a picture or a texture")).add_filter(tr("Pictures"), &["png", "jpg", "jpeg", "bmp", "tga", "dds", "tif", "tiff", "webp"]).pick_file() else { return Ok(()) };
+        let img = crate::models::picture(None, Some(&file)).ok_or_else(|| anyhow::anyhow!("{}: {}", tr("cannot read the picture"), file.display()))?;
         let rel = editable::new_rel(&roots, &self.map_folder(), "Picture");
         let (dir, stem) = editable::folder_of(&roots, &rel);
         let name = bring_picture(&file, &dir.join("texture"), &stem)?;
@@ -1115,7 +1115,7 @@ impl App {
         self.lib.start_scan(&roots);
         self.ed.set_tool(crate::editor::Tool::Objects);
         self.ed.object_type = Some(rel);
-        self.ed.toast(tr("Picture made: click where it goes (it can be moved, turned and scaled after)", "Картинка создана: кликните, куда её поставить (потом её можно двигать, поворачивать и масштабировать)"));
+        self.ed.toast(tr("Picture made: click where it goes (it can be moved, turned and scaled after)"));
         Ok(())
     }
 
@@ -1127,14 +1127,14 @@ impl App {
         self.lib.start_scan(&roots);
         self.ed.set_tool(crate::editor::Tool::Objects);
         self.ed.object_type = Some(rel);
-        self.ed.toast(tr("Light made: click where it shines", "Свет создан: кликните, где он светит"));
+        self.ed.toast(tr("Light made: click where it shines"));
         Ok(())
     }
 
     /// A sound source from a sound file, put on the map with the next click.
     fn new_sound(&mut self, s: &crate::makers::Settings) -> anyhow::Result<()> {
         let Some(roots) = self.roots.clone() else { return Ok(()) };
-        let Some(wav) = crate::dialogs::FileDialog::new().set_title(tr("Choose a sound", "Выберите звук")).add_filter(tr("Sounds", "Звуки"), &["wav"]).pick_file() else { return Ok(()) };
+        let Some(wav) = crate::dialogs::FileDialog::new().set_title(tr("Choose a sound")).add_filter(tr("Sounds"), &["wav"]).pick_file() else { return Ok(()) };
         let rel = editable::new_rel(&roots, &self.map_folder(), "Sound");
         let (dir, stem) = editable::folder_of(&roots, &rel);
         editable::save(&roots, &rel, &crate::makers::sound_source(&stem))?;
@@ -1142,7 +1142,7 @@ impl App {
         self.lib.start_scan(&roots);
         self.ed.set_tool(crate::editor::Tool::Objects);
         self.ed.object_type = Some(rel);
-        self.ed.toast(tr("Sound source made: click where it plays", "Источник звука создан: кликните, где он звучит"));
+        self.ed.toast(tr("Sound source made: click where it plays"));
         Ok(())
     }
 
@@ -1155,7 +1155,7 @@ impl App {
         self.lib.start_scan(&roots);
         self.ed.set_tool(crate::editor::Tool::Objects);
         self.ed.object_type = Some(rel);
-        self.ed.toast(tr("Street lamp made: click where it stands", "Фонарь создан: кликните, где он стоит"));
+        self.ed.toast(tr("Street lamp made: click where it stands"));
         Ok(())
     }
 }
@@ -1187,7 +1187,7 @@ pub fn bring_picture(file: &Path, dir: &Path, stem: &str) -> anyhow::Result<Stri
         std::fs::copy(file, dir.join(&name))?;
         return Ok(name);
     }
-    let img = crate::models::picture(None, Some(file)).ok_or_else(|| anyhow::anyhow!("{}: {}", tr("cannot read the picture", "картинка не читается"), file.display()))?;
+    let img = crate::models::picture(None, Some(file)).ok_or_else(|| anyhow::anyhow!("{}: {}", tr("cannot read the picture"), file.display()))?;
     let name = format!("{stem}.png");
     img.save(dir.join(&name))?;
     Ok(name)

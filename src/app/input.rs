@@ -108,7 +108,7 @@ impl App {
             && !self.keys.shift
             && self.crossing.split_picked()
         {
-            self.ed.toast(tr("Cut in two: each piece can now be changed on its own", "Разрезана надвое: каждый кусок теперь можно менять отдельно"));
+            self.ed.toast(tr("Cut in two: each piece can now be changed on its own"));
             return;
         }
         let ctrl = self.keys.ctrl;
@@ -124,9 +124,9 @@ impl App {
                 self.ui.views.follow(self.ed.doc.as_ref().map(|d| d.dir.as_path()));
                 if shift {
                     let at = self.ui.views.store(n, &self.cam);
-                    self.ed.toast(format!("{} {}", tr("View kept as", "Вид запомнен как"), at + 1));
+                    self.ed.toast(format!("{} {}", tr("View kept as"), at + 1));
                 } else if !self.ui.views.go(n, &mut self.cam) {
-                    self.ed.toast(format!("{} {} (Ctrl+Shift+{})", tr("No view kept as", "Нет вида под номером"), n + 1, n + 1));
+                    self.ed.toast(format!("{} {} (Ctrl+Shift+{})", tr("No view kept as"), n + 1, n + 1));
                 }
             }
             // Alt + arrows: the selection a step (the grid's; Shift: 10 cm) along the map's axis

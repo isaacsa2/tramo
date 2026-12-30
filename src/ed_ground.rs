@@ -316,7 +316,7 @@ impl Editor {
         if set.dry_run {
             return rep;
         }
-        self.history.begin(tr("Form the ground", "Рельеф по покрытиям"));
+        self.history.begin(tr("Form the ground"));
         let pts: Vec<DVec2> = moves.iter().step_by(20).map(|(x, y, _)| DVec2::new(*x as f64 * cell, *y as f64 * cell)).collect();
         self.touch_around(&pts, 400.0);
         let Some(doc) = self.doc.as_mut() else { return rep };

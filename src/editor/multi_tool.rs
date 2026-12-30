@@ -251,7 +251,7 @@ impl Editor {
             .iter()
             .map(|off| {
                 geom::offset_all(&guide, *off).unwrap_or_else(|| {
-                    problem = Some(tr("A bend is too tight for the rows on its inner side: draw it wider or bring the rows closer", "Поворот слишком крутой для рядов с внутренней стороны: рисуйте шире или сблизьте ряды"));
+                    problem = Some(tr("A bend is too tight for the rows on its inner side: draw it wider or bring the rows closer"));
                     Vec::new()
                 })
             })
@@ -262,7 +262,7 @@ impl Editor {
     /// A click of the tool: the line's start, or the set laid along the line to here.
     pub(super) fn multi_click(&mut self, assets: &mut Assets) {
         if !self.multi_ready() {
-            self.toast(tr("Add the spline types of the set first (pick one in the catalogue, then Add)", "Сначала добавьте типы сплайнов набора (выберите тип в каталоге, затем «Добавить»)"));
+            self.toast(tr("Add the spline types of the set first (pick one in the catalogue, then Add)"));
             return;
         }
         let Some(c) = self.cursor else { return };
@@ -285,7 +285,7 @@ impl Editor {
             return;
         }
         let Some(plan) = self.multi.plan.clone() else {
-            self.error(tr("That bend is too sharp", "Слишком крутой поворот"));
+            self.error(tr("That bend is too sharp"));
             return;
         };
         if let Some(why) = plan.problem {
@@ -293,7 +293,7 @@ impl Editor {
             return;
         }
         if let Some(made) = self.lay_set(assets, &plan) {
-            self.toast(format!("{} {made}", tr("Splines laid side by side:", "Сплайнов уложено рядом:")));
+            self.toast(format!("{} {made}", tr("Splines laid side by side:")));
         }
         let last = *plan.guide.last().unwrap();
         let z = plan.profile.last().map(|p| p.0).unwrap_or(0.0);
@@ -311,7 +311,7 @@ impl Editor {
         for p in plan.rows.iter().flatten() {
             let ahead = p.start + roads::dir(p.heading) * (p.length * 0.5).min(0.5);
             if !doc.tiles.contains_key(&tile_of(p.start)) && !doc.tiles.contains_key(&tile_of(ahead)) {
-                self.error(tr("The set leaves the map: add tiles there first", "Набор выходит за карту: сначала добавьте тайлы"));
+                self.error(tr("The set leaves the map: add tiles there first"));
                 return None;
             }
         }
@@ -322,7 +322,7 @@ impl Editor {
             .iter()
             .map(|r| (self.end_to_link(r[0].start, h0), self.end_to_link(r.last().unwrap().end(), h1 + 180.0)))
             .collect();
-        self.history.begin(tr("Build splines side by side", "Строительство сплайнов рядом"));
+        self.history.begin(tr("Build splines side by side"));
         let doc = self.doc.as_mut()?;
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         for k in keys {
@@ -419,7 +419,7 @@ impl Editor {
     pub fn align_plan(&self, lib: &Library) -> Result<Vec<align::Moved>, &'static str> {
         let Some(doc) = self.doc.as_ref() else { return Err("") };
         let Some((k, id)) = self.align_reference() else {
-            return Err(tr("Select the reference spline first, then the others", "Сначала выделите опорный сплайн, затем остальные"));
+            return Err(tr("Select the reference spline first, then the others"));
         };
         let half = |f: &str| self.multi.widths.get(&f.to_lowercase()).copied().or_else(|| lib.find(f).map(|a| a.half_width as f64)).unwrap_or(0.0);
         align::plan(doc, &self.selection(), (k, id), &half, &self.multi.align)
@@ -435,7 +435,7 @@ impl Editor {
             }
         };
         let Some(doc) = self.doc.as_mut() else { return 0 };
-        self.history.begin(tr("Make parallel", "Сделать параллельными"));
+        self.history.begin(tr("Make parallel"));
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         for k in keys {
             self.history.touch_tile(doc, k);
@@ -510,7 +510,7 @@ mod tests {
         ed.hover_point(&mut assets, &lib, DVec3::new(100.0, 160.0, 0.0));
         assert!(ed.multi.plan.as_ref().is_some_and(|p| p.problem.is_none()));
         ed.left_press(&mut assets, &lib, false);
-        assert_eq!(ed.history.undo_label(), Some(tr("Build splines side by side", "Строительство сплайнов рядом")));
+        assert_eq!(ed.history.undo_label(), Some(tr("Build splines side by side")));
         // on round a bend to the right
         ed.hover_point(&mut assets, &lib, DVec3::new(160.0, 220.0, 0.0));
         ed.left_press(&mut assets, &lib, false);

@@ -86,10 +86,10 @@ impl Season {
     }
     pub(crate) fn label(self) -> &'static str {
         match self {
-            Season::Summer => tr("Summer", "Лето"),
-            Season::Winter => tr("Winter", "Зима"),
-            Season::Snow => tr("Snow", "Снег"),
-            Season::Snowfall => tr("Snowfall", "Снегопад"),
+            Season::Summer => tr("Summer"),
+            Season::Winter => tr("Winter"),
+            Season::Snow => tr("Snow"),
+            Season::Snowfall => tr("Snowfall"),
         }
     }
 }
@@ -238,7 +238,7 @@ impl SplineEditor {
         let Some(roots) = roots else { return };
         let path = roots.resolve(rel);
         if !path.is_file() {
-            self.status = format!("{}: {rel}", tr("Could not find the file", "Не найден файл"));
+            self.status = format!("{}: {rel}", tr("Could not find the file"));
             return;
         }
         if self.path.as_deref().is_some_and(|p| same_file(p, &path)) {
@@ -320,7 +320,7 @@ impl SplineEditor {
             Pending::Open(path) => self.load(&path),
             Pending::New => {
                 self.reset(Sli::starter(), None);
-                self.status = tr("A new spline", "Новый сплайн").to_string();
+                self.status = tr("A new spline").to_string();
             }
         }
     }
@@ -331,7 +331,7 @@ impl SplineEditor {
                 self.reset(Sli::from_bytes(&bytes), Some(path.to_path_buf()));
                 self.status = path.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
             }
-            Err(e) => self.status = format!("{}: {e}", tr("Could not read the file", "Не удалось прочитать файл")),
+            Err(e) => self.status = format!("{}: {e}", tr("Could not read the file")),
         }
     }
 
@@ -425,15 +425,15 @@ impl SplineEditor {
                     self.active_tex = tex;
                     self.extra = extra;
                 }
-                self.status = format!("{}: {}", tr("Saved", "Сохранено"), path.display());
+                self.status = format!("{}: {}", tr("Saved"), path.display());
                 if !errors.is_empty() {
-                    self.status = format!("{}. {}: {}", self.status, tr("Not written", "Не записано"), errors.join("; "));
+                    self.status = format!("{}. {}: {}", self.status, tr("Not written"), errors.join("; "));
                 }
                 actions.push(Action::SplineSaved(path));
                 true
             }
             Err(e) => {
-                self.status = format!("{}: {e}", tr("Could not save", "Не удалось сохранить"));
+                self.status = format!("{}: {e}", tr("Could not save"));
                 false
             }
         }
@@ -468,7 +468,7 @@ impl SplineEditor {
     }
 
     fn save_as(&mut self, roots: Option<&Roots>, actions: &mut Vec<Action>) -> bool {
-        let mut d = crate::dialogs::FileDialog::new().set_title(tr("Save the spline", "Сохранить сплайн")).add_filter("OMSI spline", &["sli"]);
+        let mut d = crate::dialogs::FileDialog::new().set_title(tr("Save the spline")).add_filter("OMSI spline", &["sli"]);
         if let Some(dir) = self.path.as_ref().and_then(|p| p.parent()).map(Path::to_path_buf).or_else(|| roots.map(|r| r.content.join("Splines"))) {
             d = d.set_directory(dir);
         }
@@ -489,8 +489,8 @@ impl SplineEditor {
             return;
         }
         let mut open = true;
-        let name = self.path.as_ref().and_then(|p| p.file_name()).map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| tr("new spline", "новый сплайн").to_string());
-        let title = format!("{} · {name}{}", tr("Spline editor", "Редактор сплайнов"), if self.dirty() { " •" } else { "" });
+        let name = self.path.as_ref().and_then(|p| p.file_name()).map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| tr("new spline").to_string());
+        let title = format!("{} · {name}{}", tr("Spline editor"), if self.dirty() { " •" } else { "" });
         let screen = ctx.content_rect();
         let mut w = egui::Window::new(title).id(egui::Id::new("spline_editor")).open(&mut open).collapsible(false).resizable(true).min_size(Vec2::new(760.0, 480.0));
         if self.maximised {
@@ -648,15 +648,15 @@ impl SplineEditor {
 
     fn toolbar(&mut self, ui: &mut egui::Ui, roots: Option<&Roots>, selected: Option<&str>, actions: &mut Vec<Action>) {
         ui.horizontal_wrapped(|ui| {
-            if ui.button(icons::labelled(Icon::NewFile, tr("New", "Новый"))).on_hover_text(tr("Start a new spline: one face 3 m wide with a lane", "Начать новый сплайн: одна грань 3 м шириной с полосой")).clicked() {
+            if ui.button(icons::labelled(Icon::NewFile, tr("New"))).on_hover_text(tr("Start a new spline: one face 3 m wide with a lane")).clicked() {
                 self.ask(Pending::New);
             }
-            if ui.button(icons::labelled(Icon::Open, tr("Open…", "Открыть…"))).on_hover_text(tr("Choose a spline of the content from a list with pictures (or a .sli file anywhere)", "Выбрать сплайн из списка контента с картинками (или файл .sli где угодно)")).clicked() {
+            if ui.button(icons::labelled(Icon::Open, tr("Open…"))).on_hover_text(tr("Choose a spline of the content from a list with pictures (or a .sli file anywhere)")).clicked() {
                 self.show_picker(roots);
             }
             if let Some(rel) = selected {
-                let r = ui.button(icons::labelled(Icon::Road, tr("Selected road", "Выбранная дорога")));
-                if r.on_hover_text(format!("{} {rel}", tr("Open the spline selected on the map:", "Открыть сплайн, выбранный на карте:"))).clicked() {
+                let r = ui.button(icons::labelled(Icon::Road, tr("Selected road")));
+                if r.on_hover_text(format!("{} {rel}", tr("Open the spline selected on the map:"))).clicked() {
                     self.open_rel(rel, roots);
                 }
             }
@@ -677,23 +677,23 @@ impl SplineEditor {
                         });
                     })
                     .response
-                    .on_hover_text(tr("The other splines of this folder: pick one to open it", "Другие сплайны этой папки: выберите, чтобы открыть"));
+                    .on_hover_text(tr("The other splines of this folder: pick one to open it"));
                 if let Some(p) = pick {
                     self.ask(Pending::Open(p));
                 }
             }
-            let save = ui.button(icons::labelled(Icon::Save, tr("Save", "Сохранить")));
-            if save.on_hover_text(tr("Save the .sli (Ctrl+S). A spline of the OMSI 2 installation is saved into the content folder, at the same place", "Сохранить .sli (Ctrl+S). Сплайн из установки OMSI 2 сохраняется в папку контента, по тому же пути")).clicked() {
+            let save = ui.button(icons::labelled(Icon::Save, tr("Save")));
+            if save.on_hover_text(tr("Save the .sli (Ctrl+S). A spline of the OMSI 2 installation is saved into the content folder, at the same place")).clicked() {
                 self.save(roots, actions);
             }
-            if ui.button(tr("Save as…", "Сохранить как…")).on_hover_text(tr("Save the .sli under another name", "Сохранить .sli под другим именем")).clicked() {
+            if ui.button(tr("Save as…")).on_hover_text(tr("Save the .sli under another name")).clicked() {
                 self.save_as(roots, actions);
             }
-            let r = ui.button(icons::labelled(Icon::Road, tr("Use on map", "Уложить на карту")));
-            if r.on_hover_text(tr("Save, then lay this road on the map with the Roads tool", "Сохранить и укладывать эту дорогу инструментом «Дороги»")).clicked() && self.save(roots, actions) && let Some(p) = &self.path {
+            let r = ui.button(icons::labelled(Icon::Road, tr("Use on map")));
+            if r.on_hover_text(tr("Save, then lay this road on the map with the Roads tool")).clicked() && self.save(roots, actions) && let Some(p) = &self.path {
                 actions.push(Action::SplineUseOnMap(p.clone()));
             }
-            if ui.button(icons::labelled(Icon::Merge, tr("Insert .sli…", "Вставить .sli…"))).on_hover_text(tr("Bring another spline's faces, textures and lanes in, beside this one on the right", "Добавить грани, текстуры и полосы другого сплайна справа от этого")).clicked() {
+            if ui.button(icons::labelled(Icon::Merge, tr("Insert .sli…"))).on_hover_text(tr("Bring another spline's faces, textures and lanes in, beside this one on the right")).clicked() {
                 let mut d = crate::dialogs::FileDialog::new().add_filter("OMSI spline", &["sli"]);
                 if let Some(dir) = self.path.as_ref().and_then(|p| p.parent()) {
                     d = d.set_directory(dir);
@@ -705,18 +705,18 @@ impl SplineEditor {
                 }
             }
             ui.separator();
-            if ui.add_enabled(!self.undo.is_empty() || self.committed.doc != self.doc, egui::Button::new(Icon::Undo.text(17.0))).on_hover_text(tr("Undo (Ctrl+Z)", "Отменить (Ctrl+Z)")).clicked() {
+            if ui.add_enabled(!self.undo.is_empty() || self.committed.doc != self.doc, egui::Button::new(Icon::Undo.text(17.0))).on_hover_text(tr("Undo (Ctrl+Z)")).clicked() {
                 self.undo();
             }
-            if ui.add_enabled(!self.redo.is_empty(), egui::Button::new(Icon::Redo.text(17.0))).on_hover_text(tr("Redo (Ctrl+Y)", "Повторить (Ctrl+Y)")).clicked() {
+            if ui.add_enabled(!self.redo.is_empty(), egui::Button::new(Icon::Redo.text(17.0))).on_hover_text(tr("Redo (Ctrl+Y)")).clicked() {
                 self.redo();
             }
             ui.separator();
             for (v, label, hint) in [
-                (Views::Both, tr("2D + 3D", "2D + 3D"), tr("The cross-section and the road in 3D side by side", "Сечение и дорога в 3D рядом")),
-                (Views::Flat, "2D", tr("Only the cross-section", "Только сечение")),
-                (Views::Solid, "3D", tr("Only the road in 3D", "Только дорога в 3D")),
-                (Views::Text, tr("Text", "Текст"), tr("The file's text, to read or edit by hand", "Текст файла, прочитать или править вручную")),
+                (Views::Both, tr("2D + 3D"), tr("The cross-section and the road in 3D side by side")),
+                (Views::Flat, "2D", tr("Only the cross-section")),
+                (Views::Solid, "3D", tr("Only the road in 3D")),
+                (Views::Text, tr("Text"), tr("The file's text, to read or edit by hand")),
             ] {
                 if ui.selectable_label(self.views == v, label).on_hover_text(hint).clicked() {
                     if v == Views::Text {
@@ -728,7 +728,7 @@ impl SplineEditor {
             }
             ui.separator();
             let r = ui.selectable_label(self.maximised, Icon::Fit.text(17.0));
-            if r.on_hover_text(if self.maximised { tr("Back to a window", "Вернуть окно") } else { tr("Fill the screen", "Во весь экран") }).clicked() {
+            if r.on_hover_text(if self.maximised { tr("Back to a window") } else { tr("Fill the screen") }).clicked() {
                 self.maximised = !self.maximised;
             }
         });
@@ -760,10 +760,10 @@ impl SplineEditor {
 
     fn text_view(&mut self, ui: &mut egui::Ui, size: Vec2) {
         ui.horizontal(|ui| {
-            if ui.button(icons::labelled(Icon::Check, tr("Apply", "Применить"))).on_hover_text(tr("Read the text as the spline (one step of the history)", "Прочитать текст как сплайн (один шаг истории)")).clicked() {
+            if ui.button(icons::labelled(Icon::Check, tr("Apply"))).on_hover_text(tr("Read the text as the spline (one step of the history)")).clicked() {
                 let s = Sli::parse(&self.text);
                 if s.profiles.is_empty() && s.paths.is_empty() && s.textures.is_empty() {
-                    self.text_error = Some(tr("The text has no [texture], [profile] or [path]", "В тексте нет [texture], [profile] или [path]").to_string());
+                    self.text_error = Some(tr("The text has no [texture], [profile] or [path]").to_string());
                 } else {
                     let enc = self.doc.encoding;
                     self.doc = s;
@@ -772,7 +772,7 @@ impl SplineEditor {
                     self.text_error = None;
                 }
             }
-            if ui.button(icons::labelled(Icon::Refresh, tr("Reload", "Обновить"))).on_hover_text(tr("Show the text as the spline is now", "Показать текст сплайна как он сейчас")).clicked() {
+            if ui.button(icons::labelled(Icon::Refresh, tr("Reload"))).on_hover_text(tr("Show the text as the spline is now")).clicked() {
                 self.text = self.doc.to_text();
                 self.text_error = None;
             }
@@ -790,21 +790,21 @@ impl SplineEditor {
         let Some(p) = self.pending.clone() else { return };
         let mut answer: Option<bool> = None;
         let mut cancel = false;
-        egui::Window::new(tr("Changes not saved", "Изменения не сохранены"))
+        egui::Window::new(tr("Changes not saved"))
             .id(egui::Id::new("spline_editor_prompt"))
             .collapsible(false)
             .resizable(true)
             .anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO)
             .show(ui.ctx(), |ui| {
-                ui.label(tr("This spline has changes that are not saved.", "В этом сплайне есть несохранённые изменения."));
+                ui.label(tr("This spline has changes that are not saved."));
                 ui.horizontal(|ui| {
-                    if ui.button(icons::labelled(Icon::Save, tr("Save", "Сохранить"))).on_hover_text(tr("Save them, then go on", "Сохранить их и продолжить")).clicked() {
+                    if ui.button(icons::labelled(Icon::Save, tr("Save"))).on_hover_text(tr("Save them, then go on")).clicked() {
                         answer = Some(true);
                     }
-                    if ui.button(tr("Discard", "Не сохранять")).on_hover_text(tr("Drop the changes and go on", "Отбросить изменения и продолжить")).clicked() {
+                    if ui.button(tr("Discard")).on_hover_text(tr("Drop the changes and go on")).clicked() {
                         answer = Some(false);
                     }
-                    if ui.button(tr("Cancel", "Отмена")).on_hover_text(tr("Stay with this spline", "Остаться в этом сплайне")).clicked() {
+                    if ui.button(tr("Cancel")).on_hover_text(tr("Stay with this spline")).clicked() {
                         cancel = true;
                     }
                 });

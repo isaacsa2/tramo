@@ -479,7 +479,7 @@ pub(crate) fn link(doc: &mut Document, a: (TileKey, i64), at_end: bool, b: i64) 
 /// heading `into`: a straight end piece is made longer or shorter; otherwise the road is cut
 /// back and a smooth piece of its own type laid onto the arm.
 fn snap_end(doc: &mut Document, end: (TileKey, i64, bool), to: DVec2, z: f64, into: f64, fitted: Option<f64>) -> Result<(), String> {
-    let too_short = || tr("A road is too short to reach its arm: make the arm longer or the corner smaller", "Дорога слишком коротка, чтобы дойти до своего въезда: удлините въезд или уменьшите угол").to_string();
+    let too_short = || tr("A road is too short to reach its arm: make the arm longer or the corner smaller").to_string();
     let (k, id, at_end) = end;
     let (p, out) = end_of(doc, k, id, at_end).ok_or_else(too_short)?;
     let s = doc.spline(k, id).ok_or_else(too_short)?.clone();
@@ -599,7 +599,7 @@ pub fn saved(roots: &Roots) -> Vec<(String, String)> {
 /// opens in the editor again). Every copy placed on a map takes the file as it is saved.
 /// Gives its path relative to the content folder.
 pub fn save_asset(roots: &Roots, j: &Junction, asphalt: Option<&std::path::Path>) -> anyhow::Result<String> {
-    anyhow::ensure!(!j.name.trim().is_empty(), "{}", tr("Give the junction a name first", "Сначала дайте перекрёстку имя"));
+    anyhow::ensure!(!j.name.trim().is_empty(), "{}", tr("Give the junction a name first"));
     let rel = asset_rel(&j.name);
     write_at(roots, &rel, j, asphalt)?;
     Ok(rel)
@@ -616,7 +616,7 @@ fn asphalt_of(roots: &Roots, j: &Junction, asphalt: Option<&std::path::Path>) ->
 
 fn write_at(roots: &Roots, rel: &str, j: &Junction, asphalt: Option<&std::path::Path>) -> anyhow::Result<()> {
     let plan = j.plan();
-    anyhow::ensure!(super::geom::triangulate(&plan.roadway).is_some(), "{}", plan.problems.first().cloned().unwrap_or_else(|| tr("the junction's shape does not close", "форма перекрёстка не замыкается").to_string()));
+    anyhow::ensure!(super::geom::triangulate(&plan.roadway).is_some(), "{}", plan.problems.first().cloned().unwrap_or_else(|| tr("the junction's shape does not close").to_string()));
     let (dir, _) = crate::editable::folder_of(roots, rel);
     let sco = omsi_cfg::resolve_path(&roots.content, rel);
     let tris = j.triangles(&plan);
@@ -640,7 +640,7 @@ fn write_at(roots: &Roots, rel: &str, j: &Junction, asphalt: Option<&std::path::
     let mut extra = j.helper_lines(&plan);
     extra.push_str(&Junction::path_lines(&j.paths(&plan)));
     extra.push_str(&j.light_lines(&plan));
-    let name = if j.name.trim().is_empty() { format!("{} ({})", tr("Junction", "Перекрёсток"), j.arms.len()) } else { j.name.clone() };
+    let name = if j.name.trim().is_empty() { format!("{} ({})", tr("Junction"), j.arms.len()) } else { j.name.clone() };
     let src = crate::editable::Source { name, model, abs_height: true, extra, ..Default::default() };
     crate::editable::save(roots, rel, &src)?;
     crate::doc::safe::write_atomic(&Junction::spec_path(&sco), serde_json::to_string_pretty(j)?.as_bytes())?;
@@ -804,7 +804,7 @@ pub fn put(doc: &mut Document, roots: &Roots, d: &mut Draft, plan: &super::geom:
                 // a short road of its own, on with the junction's slope
                 let seg = Seg { start: to, heading: a.heading, length: STUB, radius: 0.0 };
                 let rise = j.slope[0] * a.dir().x + j.slope[1] * a.dir().y;
-                lay(doc, &a.road, &[seg], line_z, line_z + rise * STUB).ok_or_else(|| tr("The junction reaches past the map: add tiles there first", "Перекрёсток выходит за карту: сначала добавьте тайлы").to_string())?;
+                lay(doc, &a.road, &[seg], line_z, line_z + rise * STUB).ok_or_else(|| tr("The junction reaches past the map: add tiles there first").to_string())?;
             }
         }
     }
@@ -812,7 +812,7 @@ pub fn put(doc: &mut Document, roots: &Roots, d: &mut Draft, plan: &super::geom:
     let k = tile_of(d.centre);
     let org = tile_origin(k);
     let id = doc.new_id();
-    let t = doc.tiles.get_mut(&k).ok_or_else(|| tr("The junction reaches past the map: add tiles there first", "Перекрёсток выходит за карту: сначала добавьте тайлы").to_string())?;
+    let t = doc.tiles.get_mut(&k).ok_or_else(|| tr("The junction reaches past the map: add tiles there first").to_string())?;
     t.tile.objects.push(MapObject { file: rel, id, pos: [d.centre.x - org.x, d.centre.y - org.y, d.z], rot: [0.0, 0.0, 0.0], ..Default::default() });
     t.touch_content();
     if follow {
@@ -829,18 +829,18 @@ impl Editor {
     pub fn build_complex_junction(&mut self, roots: &Roots, draft: &Draft) -> Result<(TileKey, i64), String> {
         let follow = self.follow_ground;
         let asphalt = self.asphalt.clone();
-        let Some(doc) = self.doc.as_mut() else { return Err(tr("Open a map first", "Сначала откройте карту").to_string()) };
+        let Some(doc) = self.doc.as_mut() else { return Err(tr("Open a map first").to_string()) };
         let mut d = draft.clone();
         d.sort();
         let plan = d.junction.plan();
         if d.junction.arms.iter().any(|a| a.road.is_empty()) {
-            return Err(tr("Every arm needs a road type", "Каждому въезду нужен тип дороги").to_string());
+            return Err(tr("Every arm needs a road type").to_string());
         }
         if let Some(p) = plan.problems.iter().find(|_| super::geom::triangulate(&plan.roadway).is_none() || d.junction.arms.len() < 2) {
             return Err(p.clone());
         }
         let reach = plan.arms.iter().map(|a| a.reach).fold(0.0, f64::max) + 2.0 * STUB;
-        self.history.begin(tr("Complex junction", "Сложный перекрёсток"));
+        self.history.begin(tr("Complex junction"));
         for k in tiles_near(doc, d.centre, reach + 80.0) {
             self.history.touch_tile(doc, k);
         }
@@ -850,7 +850,7 @@ impl Editor {
                 let attached = d.links.clone();
                 d.relink(doc);
                 if attached.iter().zip(&d.links).any(|(old, new)| old.is_some() && new.is_none()) {
-                    return Err(tr("Move the node closer to the road to keep it connected", "Сдвиньте узел ближе к дороге, чтобы сохранить соединение").into());
+                    return Err(tr("Move the node closer to the road to keep it connected").into());
                 }
             }
             Ok(built)

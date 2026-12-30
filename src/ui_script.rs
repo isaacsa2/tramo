@@ -15,7 +15,7 @@ use egui::{RichText, Vec2};
 use crate::doc::{tile_origin, Sel};
 use crate::editable;
 use crate::editor::Editor;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::install::Roots;
 use crate::script::build::{self, Msg};
@@ -246,7 +246,7 @@ impl ScriptsUi {
                 let (nums, _) = scripting::used_vars(&tab.text);
                 let missing: Vec<String> = nums.into_iter().filter(|n| !vars.iter().any(|v| v.eq_ignore_ascii_case(n))).collect();
                 if !missing.is_empty() {
-                    p.push(Problem { line: 0, message: format!("{}: {}", tr("Not in the object's variable list", "Нет в списке переменных объекта"), missing.join(", ")), error: false });
+                    p.push(Problem { line: 0, message: format!("{}: {}", tr("Not in the object's variable list"), missing.join(", ")), error: false });
                 }
                 p
             }
@@ -271,8 +271,8 @@ impl ScriptsUi {
                 // (the loader names the scripts in their order: without it the game runs the old ones)
                 let made = if matches!(t.kind, TabKind::Project(_)) { project.write_made(friendly) } else { Ok(()) };
                 self.message = Some(match made {
-                    Ok(()) => (format!("{} {}", tr("Saved", "Сохранено"), t.title), false),
-                    Err(e) => (format!("{} {e}", tr("Saved, but the scripts' loader could not be written:", "Сохранено, но загрузчик скриптов не записан:")), true),
+                    Ok(()) => (format!("{} {}", tr("Saved"), t.title), false),
+                    Err(e) => (format!("{} {e}", tr("Saved, but the scripts' loader could not be written:")), true),
                 });
             }
             Err(e) => self.message = Some((e.to_string(), true)),
@@ -343,7 +343,7 @@ impl ScriptsUi {
     fn start_run(&mut self, ctx: &egui::Context, ed: &Editor, project: &Project, friendly: &str, step_in: bool) {
         let Some(doc) = ed.doc.as_ref() else { return };
         if let Err(e) = project.write_made(friendly) {
-            self.message = Some((format!("{} {e}", tr("The scripts' loader could not be written:", "Загрузчик скриптов не записан:")), true));
+            self.message = Some((format!("{} {e}", tr("The scripts' loader could not be written:")), true));
             return;
         }
         // the files as they stand in the tabs (unsaved changes included)
@@ -464,7 +464,7 @@ impl ScriptsUi {
                     if let Some(e) = err {
                         self.console.push(Line { kind: LineKind::Error, text: e, at: None });
                     }
-                    self.console.push(Line { kind: LineKind::Note, text: tr("The run ended", "Запуск окончен").into(), at: None });
+                    self.console.push(Line { kind: LineKind::Note, text: tr("The run ended").into(), at: None });
                     ended = true;
                 }
             }
@@ -560,14 +560,14 @@ impl ScriptsUi {
                         if p.starts_with(project.rust_dir()) {
                             let to = project.rust_dir().with_extension("oop");
                             match std::fs::copy(&p, &to) {
-                                Ok(_) => self.build_log.push(format!("{} {}", tr("installed as", "установлено как"), to.display())),
+                                Ok(_) => self.build_log.push(format!("{} {}", tr("installed as"), to.display())),
                                 Err(e) => self.build_log.push(e.to_string()),
                             }
                         }
                         done = true;
                     }
                     Msg::Done(Err(e)) => {
-                        self.build_log.push(format!("{}: {e}", tr("failed", "не вышло")));
+                        self.build_log.push(format!("{}: {e}", tr("failed")));
                         done = true;
                     }
                 }
@@ -608,7 +608,7 @@ impl ScriptsUi {
         }
 
         let mut open = self.open;
-        egui::Window::new(icons::labelled(Icon::Code, tr("Scripts", "Скрипты"))).id(egui::Id::new("scripts ide")).open(&mut open).default_size(Vec2::new(1120.0, 720.0)).min_size(Vec2::new(640.0, 360.0)).resizable(true).show(ctx, |ui| {
+        egui::Window::new(icons::labelled(Icon::Code, tr("Scripts"))).id(egui::Id::new("scripts ide")).open(&mut open).default_size(Vec2::new(1120.0, 720.0)).min_size(Vec2::new(640.0, 360.0)).resizable(true).show(ctx, |ui| {
             self.toolbar(ui, ed, &project, &friendly);
             ui.separator();
             egui::Panel::left("scripts tree").resizable(true).default_size(240.0).size_range(170.0..=420.0).show(ui, |ui| {
@@ -629,39 +629,39 @@ impl ScriptsUi {
             let running = self.session.is_some();
             let paused = self.stopped.is_some();
             if !running {
-                if ui.button(icons::labelled(Icon::Play, tr("Run", "Запустить"))).on_hover_text(tr("Run the scripts here, in the editor, with the game's functions (F5 in the code)", "Запустить скрипты здесь, в редакторе, с функциями игры (F5 в коде)")).clicked() {
+                if ui.button(icons::labelled(Icon::Play, tr("Run"))).on_hover_text(tr("Run the scripts here, in the editor, with the game's functions (F5 in the code)")).clicked() {
                     self.save_all(project, friendly);
                     self.start_run(ui.ctx(), ed, project, friendly, false);
                 }
-                if ui.button(icons::labelled(Icon::StepInto, tr("Step in", "Войти"))).on_hover_text(tr("Run and stop at the first line (F11)", "Запустить и остановиться на первой строке (F11)")).clicked() {
+                if ui.button(icons::labelled(Icon::StepInto, tr("Step in"))).on_hover_text(tr("Run and stop at the first line (F11)")).clicked() {
                     self.start_run(ui.ctx(), ed, project, friendly, true);
                 }
             } else {
                 if paused || !self.running {
-                    if ui.button(icons::labelled(Icon::Play, tr("Continue", "Продолжить"))).on_hover_text("F5").clicked() {
+                    if ui.button(icons::labelled(Icon::Play, tr("Continue"))).on_hover_text("F5").clicked() {
                         self.send(Cmd::Continue);
                         self.running = true;
                     }
-                } else if ui.button(icons::labelled(Icon::Pause, tr("Pause", "Пауза"))).on_hover_text(tr("Stop the clock; a script running stops at its next line", "Остановить часы; работающий скрипт остановится на следующей строке")).clicked() {
+                } else if ui.button(icons::labelled(Icon::Pause, tr("Pause"))).on_hover_text(tr("Stop the clock; a script running stops at its next line")).clicked() {
                     self.send(Cmd::Pause);
                     self.running = false;
                 }
                 ui.add_enabled_ui(paused, |ui| {
-                    if ui.button(icons::labelled(Icon::StepOver, tr("Over", "Шаг"))).on_hover_text(tr("Step over (F10)", "Шаг с обходом (F10)")).clicked() {
+                    if ui.button(icons::labelled(Icon::StepOver, tr("Over"))).on_hover_text(tr("Step over (F10)")).clicked() {
                         self.send(Cmd::StepOver);
                     }
-                    if ui.button(icons::labelled(Icon::StepInto, tr("Into", "Внутрь"))).on_hover_text(tr("Step into (F11)", "Шаг внутрь (F11)")).clicked() {
+                    if ui.button(icons::labelled(Icon::StepInto, tr("Into"))).on_hover_text(tr("Step into (F11)")).clicked() {
                         self.send(Cmd::StepIn);
                     }
-                    if ui.button(icons::labelled(Icon::StepOut, tr("Out", "Наружу"))).on_hover_text(tr("Step out (Shift+F11)", "Шаг наружу (Shift+F11)")).clicked() {
+                    if ui.button(icons::labelled(Icon::StepOut, trc("debugger: out of the call", "Out"))).on_hover_text(tr("Step out (Shift+F11)")).clicked() {
                         self.send(Cmd::StepOut);
                     }
                 });
-                if ui.button(icons::labelled(Icon::Stop, tr("Stop", "Стоп"))).on_hover_text("Shift+F5").clicked() {
+                if ui.button(icons::labelled(Icon::Stop, trc("end a running script", "Stop"))).on_hover_text("Shift+F5").clicked() {
                     self.session = None;
                     self.stopped = None;
                 }
-                if ui.button(icons::labelled(Icon::Restart, tr("Restart", "Заново"))).clicked() {
+                if ui.button(icons::labelled(Icon::Restart, tr("Restart"))).clicked() {
                     self.session = None;
                     self.save_all(project, friendly);
                     self.start_run(ui.ctx(), ed, project, friendly, false);
@@ -671,12 +671,12 @@ impl ScriptsUi {
             // what runs
             let objects = self.objects.clone().unwrap_or_default();
             let label = match self.target {
-                Target::Map => tr("The map's scripts", "Скрипты карты").to_string(),
+                Target::Map => tr("The map's scripts").to_string(),
                 Target::Object(i) => objects.get(i).map(|o| o.script.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()).unwrap_or_default(),
             };
             ui.add_enabled_ui(!running, |ui| {
                 egui::ComboBox::from_id_salt("run target").selected_text(label).width(170.0).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.target, Target::Map, tr("The map's scripts", "Скрипты карты"));
+                    ui.selectable_value(&mut self.target, Target::Map, tr("The map's scripts"));
                     for (i, o) in objects.iter().enumerate() {
                         let name = format!("{} ({} ×{})", o.script.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(), o.object.rsplit('\\').next().unwrap_or(&o.object), o.count);
                         ui.selectable_value(&mut self.target, Target::Object(i), name);
@@ -686,15 +686,15 @@ impl ScriptsUi {
             // the clock
             let shown = if running { self.clock } else { self.start_clock };
             let s = shown as i64;
-            ui.label(mono(format!("{:02}:{:02}:{:02}", s / 3600 % 24, s / 60 % 60, s % 60))).on_hover_text(tr("The game's clock in the run", "Часы игры в запуске"));
+            ui.label(mono(format!("{:02}:{:02}:{:02}", s / 3600 % 24, s / 60 % 60, s % 60))).on_hover_text(tr("The game's clock in the run"));
             if running {
                 let mut h = self.clock / 3600.0;
-                if ui.add(egui::DragValue::new(&mut h).range(0.0..=23.99).speed(0.02).fixed_decimals(2)).on_hover_text(tr("Set the game's clock of the run (sends minute)", "Переставить часы игры в запуске (посылает minute)")).changed() {
+                if ui.add(egui::DragValue::new(&mut h).range(0.0..=23.99).speed(0.02).fixed_decimals(2)).on_hover_text(tr("Set the game's clock of the run (sends minute)")).changed() {
                     self.send(Cmd::SetClock(h * 3600.0));
                 }
             } else {
                 let mut h = self.start_clock / 3600.0;
-                if ui.add(egui::DragValue::new(&mut h).range(0.0..=23.99).speed(0.05).fixed_decimals(2).prefix(tr("starts ", "старт "))).on_hover_text(tr("The hour the run starts at", "Час, с которого начинается запуск")).changed() {
+                if ui.add(egui::DragValue::new(&mut h).range(0.0..=23.99).speed(0.05).fixed_decimals(2).prefix(tr("starts "))).on_hover_text(tr("The hour the run starts at")).changed() {
                     self.start_clock = h * 3600.0;
                 }
             }
@@ -707,17 +707,17 @@ impl ScriptsUi {
             });
             ui.separator();
             let dirty = self.tabs.iter().any(|t| t.dirty());
-            if ui.add_enabled(dirty, egui::Button::new(icons::labelled(Icon::Save, tr("Save all", "Сохранить всё")))).on_hover_text("Ctrl+S").clicked() {
+            if ui.add_enabled(dirty, egui::Button::new(icons::labelled(Icon::Save, tr("Save all")))).on_hover_text("Ctrl+S").clicked() {
                 self.save_all(project, friendly);
             }
-            if ui.add_enabled(self.building.is_none() && project.exists(), egui::Button::new(icons::labelled(Icon::Build, tr("Build .oop", "Собрать .oop")))).on_hover_text(tr("One file of the map's scripts to share: compiled and obfuscated, with the permissions they need (the Development Tools' compiler)", "Один файл со скриптами карты, чтобы делиться: скомпилирован и запутан, с нужными разрешениями (компилятор Development Tools)")).clicked() {
+            if ui.add_enabled(self.building.is_none() && project.exists(), egui::Button::new(icons::labelled(Icon::Build, tr("Build .oop")))).on_hover_text(tr("One file of the map's scripts to share: compiled and obfuscated, with the permissions they need (the Development Tools' compiler)")).clicked() {
                 self.save_all(project, friendly);
                 self.build_log.clear();
                 let key = (!self.sign_key.trim().is_empty()).then(|| PathBuf::from(self.sign_key.trim()));
                 self.building = Some(build::spawn(project.dir.clone(), key, ui.ctx().clone()));
                 self.bottom = Bottom::Build;
             }
-            ui.toggle_value(&mut self.show_api, icons::labelled(Icon::Description, tr("API", "API"))).on_hover_text(tr("The game's functions and events", "Функции и события игры"));
+            ui.toggle_value(&mut self.show_api, icons::labelled(Icon::Description, tr("API"))).on_hover_text(tr("The game's functions and events"));
             if let Some((m, bad)) = &self.message {
                 ui.label(RichText::new(m).small().color(if *bad { ui.visuals().error_fg_color } else { ui.visuals().weak_text_color() }));
             }
@@ -727,8 +727,8 @@ impl ScriptsUi {
     fn tree(&mut self, ui: &mut egui::Ui, ed: &Editor, roots: &Roots, project: &Project, friendly: &str, selected: Option<&str>, actions: &mut Vec<Action>) {
         let weak = ui.visuals().weak_text_color();
         if !project.exists() {
-            ui.label(RichText::new(tr("This map has no scripts yet. Its scripts run in openOMSI while it is played: they react to what happens (a stop, an hour, a trip), show messages, change the traffic and the weather.", "У этой карты пока нет скриптов. Её скрипты выполняются в openOMSI, пока на ней играют: реагируют на происходящее (остановка, час, рейс), показывают сообщения, меняют движение и погоду.")).small().color(weak));
-            if ui.button(icons::labelled(Icon::Add, tr("Start the map's scripts", "Начать скрипты карты"))).clicked() {
+            ui.label(RichText::new(tr("This map has no scripts yet. Its scripts run in openOMSI while it is played: they react to what happens (a stop, an hour, a trip), show messages, change the traffic and the weather.")).small().color(weak));
+            if ui.button(icons::labelled(Icon::Add, tr("Start the map's scripts"))).clicked() {
                 match project.create(friendly).and_then(|_| project.add(Kind::Script, "main", project::templates()[0].text, friendly)) {
                     Ok(f) => {
                         self.files_stale = true;
@@ -743,13 +743,13 @@ impl ScriptsUi {
         }
         // the scripts of objects
         ui.add_space(6.0);
-        let header = egui::CollapsingHeader::new(icons::heading(Icon::Model3d, tr("Object scripts (Lua)", "Скрипты объектов (Lua)"))).id_salt("tree objects").default_open(false).show(ui, |ui| {
+        let header = egui::CollapsingHeader::new(icons::heading(Icon::Model3d, tr("Object scripts (Lua)"))).id_salt("tree objects").default_open(false).show(ui, |ui| {
             if self.objects.is_none() {
                 self.find_object_scripts(ed, roots);
             }
             let list = self.objects.clone().unwrap_or_default();
             if list.is_empty() {
-                ui.label(RichText::new(tr("No object on the map has a Lua script.", "Ни у одного объекта на карте нет Lua-скрипта.")).small().color(weak));
+                ui.label(RichText::new(tr("No object on the map has a Lua script.")).small().color(weak));
             }
             for (i, o) in list.iter().enumerate() {
                 let name = o.script.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
@@ -761,15 +761,15 @@ impl ScriptsUi {
                     }
                 }
             }
-            if ui.small_button(icons::labelled(Icon::Refresh, tr("Refresh", "Обновить"))).clicked() {
+            if ui.small_button(icons::labelled(Icon::Refresh, tr("Refresh"))).clicked() {
                 self.objects = None;
             }
         });
-        header.header_response.on_hover_text(tr("Scripts a scenery object names in [lua_script]: one runs for every object of its type near the camera (openOMSI only)", "Скрипты, названные в [lua_script] сценарного объекта: один работает для всех объектов его типа рядом с камерой (только openOMSI)"));
+        header.header_response.on_hover_text(tr("Scripts a scenery object names in [lua_script]: one runs for every object of its type near the camera (openOMSI only)"));
         // the selected object
-        egui::CollapsingHeader::new(icons::heading(Icon::Cube, tr("Selected object", "Выделенный объект"))).id_salt("tree selected").default_open(true).show(ui, |ui| match selected {
+        egui::CollapsingHeader::new(icons::heading(Icon::Cube, tr("Selected object"))).id_salt("tree selected").default_open(true).show(ui, |ui| match selected {
             None => {
-                ui.label(RichText::new(tr("Select one object on the map to see its scripts.", "Выделите на карте один объект, чтобы увидеть его скрипты.")).small().color(weak));
+                ui.label(RichText::new(tr("Select one object on the map to see its scripts.")).small().color(weak));
             }
             Some(rel) => {
                 crate::ui::long_label(ui, rel.rsplit('\\').next().unwrap_or(rel), egui::TextStyle::Small, weak);
@@ -781,24 +781,24 @@ impl ScriptsUi {
                     }
                 }
                 if self.osc.is_empty() {
-                    ui.label(RichText::new(tr("No OMSI 2 script (.osc).", "Нет скрипта OMSI 2 (.osc).")).small().color(weak));
+                    ui.label(RichText::new(tr("No OMSI 2 script (.osc).")).small().color(weak));
                 }
                 ui.horizontal_wrapped(|ui| {
-                    if ui.button(icons::labelled(Icon::Add, tr("Lua script (openOMSI)", "Lua-скрипт (openOMSI)"))).on_hover_text(tr("A script for every object of this type, beside its .sco and named in it ([lua_script]); OMSI 2 skips it. An object of the installation becomes the map's own copy first.", "Скрипт для всех объектов этого типа, рядом с его .sco и указан в нём ([lua_script]); OMSI 2 его пропускает. Объект установки сначала становится собственной копией карты.")).clicked() {
+                    if ui.button(icons::labelled(Icon::Add, tr("Lua script (openOMSI)"))).on_hover_text(tr("A script for every object of this type, beside its .sco and named in it ([lua_script]); OMSI 2 skips it. An object of the installation becomes the map's own copy first.")).clicked() {
                         actions.push(Action::ScriptObject { lua: true });
                     }
-                    if self.osc.is_empty() && ui.button(icons::labelled(Icon::Add, tr("OMSI 2 script (.osc)", "Скрипт OMSI 2 (.osc)"))).on_hover_text(tr("The object's own script with its variable list, run by OMSI 2 and openOMSI; its lamps and [visible] parts follow the variables it sets", "Собственный скрипт объекта со списком переменных, его выполняют OMSI 2 и openOMSI; лампы и части [visible] следуют переменным, которые он задаёт")).clicked() {
+                    if self.osc.is_empty() && ui.button(icons::labelled(Icon::Add, tr("OMSI 2 script (.osc)"))).on_hover_text(tr("The object's own script with its variable list, run by OMSI 2 and openOMSI; its lamps and [visible] parts follow the variables it sets")).clicked() {
                         actions.push(Action::ScriptObject { lua: false });
                     }
                 });
             }
         });
         // the Rust plugin
-        egui::CollapsingHeader::new(icons::heading(Icon::Build, tr("Rust plugin", "Плагин на Rust"))).id_salt("tree rust").default_open(false).show(ui, |ui| {
+        egui::CollapsingHeader::new(icons::heading(Icon::Build, tr("Rust plugin"))).id_salt("tree rust").default_open(false).show(ui, |ui| {
             let dir = project.rust_dir();
             if !dir.join("Cargo.toml").is_file() {
-                ui.label(RichText::new(tr("A plugin of the map written in Rust, compiled to WebAssembly into an .oop. Building it needs Rust (rustup) with the wasm32-unknown-unknown target.", "Плагин карты на Rust, скомпилированный в WebAssembly в .oop. Для сборки нужен Rust (rustup) с целью wasm32-unknown-unknown.")).small().color(weak));
-                if ui.button(icons::labelled(Icon::Add, tr("Make the Rust plugin", "Создать плагин на Rust"))).clicked() {
+                ui.label(RichText::new(tr("A plugin of the map written in Rust, compiled to WebAssembly into an .oop. Building it needs Rust (rustup) with the wasm32-unknown-unknown target.")).small().color(weak));
+                if ui.button(icons::labelled(Icon::Add, tr("Make the Rust plugin"))).clicked() {
                     match build::create_rust(&dir, &self.map_for, friendly) {
                         Ok(()) => self.open_tab(TabKind::Rust, dir.join("src").join("lib.rs"), true),
                         Err(e) => self.message = Some((e, true)),
@@ -812,7 +812,7 @@ impl ScriptsUi {
                     self.open_tab(TabKind::Rust, p, true);
                 }
             }
-            if ui.add_enabled(self.building.is_none(), egui::Button::new(icons::labelled(Icon::Build, tr("Build and install", "Собрать и установить")))).on_hover_text(tr("cargo builds it, the .oop goes into the content folder's plugins", "cargo собирает его, .oop кладётся в plugins папки контента")).clicked() {
+            if ui.add_enabled(self.building.is_none(), egui::Button::new(icons::labelled(Icon::Build, tr("Build and install")))).on_hover_text(tr("cargo builds it, the .oop goes into the content folder's plugins")).clicked() {
                 self.save_all(project, friendly);
                 self.build_log.clear();
                 let key = (!self.sign_key.trim().is_empty()).then(|| PathBuf::from(self.sign_key.trim()));
@@ -829,7 +829,7 @@ impl ScriptsUi {
             let r = egui::CollapsingHeader::new(icons::heading(icon, title)).id_salt(("tree", title)).default_open(true).show(ui, |ui| {
                 let list: Vec<&project::File> = files.iter().filter(|f| f.kind == kind).collect();
                 if list.is_empty() {
-                    ui.label(RichText::new(tr("(none)", "(нет)")).small().color(weak));
+                    ui.label(RichText::new(tr("(none)")).small().color(weak));
                 }
                 for f in list {
                     let path = project.path(&f.rel);
@@ -838,7 +838,7 @@ impl ScriptsUi {
                     ui.horizontal(|ui| {
                         if kind == Kind::Script {
                             let mut on = f.on;
-                            if crate::theme::tick(ui, &mut on, "").on_hover_text(tr("Starts with the map", "Запускается с картой")).changed() {
+                            if crate::theme::tick(ui, &mut on, "").on_hover_text(tr("Starts with the map")).changed() {
                                 if let Err(e) = project.set_on(f.name(), on, friendly) {
                                     this.message = Some((e.to_string(), true));
                                 }
@@ -859,23 +859,23 @@ impl ScriptsUi {
                         }
                         r.context_menu(|ui| {
                             if f.kind != Kind::Made && f.kind != Kind::Manifest {
-                                if ui.button(icons::labelled(Icon::Edit, tr("Rename…", "Переименовать…"))).clicked() {
+                                if ui.button(icons::labelled(Icon::Edit, tr("Rename…"))).clicked() {
                                     this.rename = Some((f.rel.clone(), f.name().trim_end_matches(".lua").to_string()));
                                     ui.close();
                                 }
                                 if kind == Kind::Script {
-                                    if ui.button(icons::labelled(Icon::Up, tr("Earlier in the order", "Раньше по порядку"))).clicked() {
+                                    if ui.button(icons::labelled(Icon::Up, tr("Earlier in the order"))).clicked() {
                                         let _ = project.move_script(f.name(), -1, friendly);
                                         this.files_stale = true;
                                         ui.close();
                                     }
-                                    if ui.button(icons::labelled(Icon::Down, tr("Later in the order", "Позже по порядку"))).clicked() {
+                                    if ui.button(icons::labelled(Icon::Down, tr("Later in the order"))).clicked() {
                                         let _ = project.move_script(f.name(), 1, friendly);
                                         this.files_stale = true;
                                         ui.close();
                                     }
                                 }
-                                if ui.button(icons::labelled(Icon::Delete, tr("Delete (into Tramo's bin)", "Удалить (в корзину Tramo)"))).clicked() {
+                                if ui.button(icons::labelled(Icon::Delete, tr("Delete (into Tramo's bin)"))).clicked() {
                                     match project.delete(project.dir.parent().and_then(Path::parent).unwrap_or(Path::new("")), &f.rel, friendly) {
                                         Ok(()) => {
                                             this.tabs.retain(|t| t.path != path);
@@ -887,23 +887,23 @@ impl ScriptsUi {
                                     ui.close();
                                 }
                             }
-                            if ui.button(icons::labelled(Icon::Folder, tr("Show in the file manager", "Показать в файловом менеджере"))).clicked() {
+                            if ui.button(icons::labelled(Icon::Folder, tr("Show in the file manager"))).clicked() {
                                 crate::app::reveal(&path);
                                 ui.close();
                             }
                         });
                     });
                 }
-                if kind != Kind::Data && ui.small_button(icons::labelled(Icon::Add, if kind == Kind::Script { tr("New script", "Новый скрипт") } else { tr("New module", "Новый модуль") })).clicked() {
+                if kind != Kind::Data && ui.small_button(icons::labelled(Icon::Add, if kind == Kind::Script { tr("New script") } else { tr("New module") })).clicked() {
                     this.new_file = Some(NewFile { kind, name: String::new(), template: if kind == Kind::Module { 1 } else { 0 } });
                 }
             });
             r.header_response.on_hover_text(help);
         };
-        section(ui, self, Icon::Code, tr("Scripts", "Скрипты"), Kind::Script, tr("Each starts when the map is played, in this order (right-click to move one); one that fails leaves the others running. Use map.on, map.every, map.after: they act on this map only.", "Каждый запускается, когда играют на карте, в этом порядке (правый клик, чтобы переместить); упавший не мешает остальным. Используйте map.on, map.every, map.after: они действуют только на этой карте."));
-        section(ui, self, Icon::Extension, tr("Modules", "Модули"), Kind::Module, tr("Code the scripts share: local util = require(\"modules.util\")", "Код, общий для скриптов: local util = require(\"modules.util\")"));
-        section(ui, self, Icon::DataObject, tr("Data", "Данные"), Kind::Data, tr("Files the scripts read (data/), pictures and sounds", "Файлы, которые читают скрипты (data/), картинки и звуки"));
-        egui::CollapsingHeader::new(icons::labelled(Icon::Lock, tr("Made by Tramo", "Сделано Tramo"))).id_salt("tree made").default_open(false).show(ui, |ui| {
+        section(ui, self, Icon::Code, tr("Scripts"), Kind::Script, tr("Each starts when the map is played, in this order (right-click to move one); one that fails leaves the others running. Use map.on, map.every, map.after: they act on this map only."));
+        section(ui, self, Icon::Extension, tr("Modules"), Kind::Module, tr("Code the scripts share: local util = require(\"modules.util\")"));
+        section(ui, self, Icon::DataObject, tr("Data"), Kind::Data, tr("Files the scripts read (data/), pictures and sounds"));
+        egui::CollapsingHeader::new(icons::labelled(Icon::Lock, tr("Made by Tramo"))).id_salt("tree made").default_open(false).show(ui, |ui| {
             for f in files.iter().filter(|f| matches!(f.kind, Kind::Made | Kind::Manifest)) {
                 let path = project.path(&f.rel);
                 if ui.selectable_label(self.tabs.get(self.active).is_some_and(|t| t.path == path), mono(&f.rel)).clicked() {
@@ -916,7 +916,7 @@ impl ScriptsUi {
     fn editor_area(&mut self, ui: &mut egui::Ui, project: &Project, friendly: &str) {
         if self.tabs.is_empty() {
             ui.centered_and_justified(|ui| {
-                ui.label(RichText::new(tr("Open a script on the left, or make a new one.\n\nF5 runs the scripts here in the editor, F9 sets a breakpoint, F10 / F11 step,\nCtrl+Space completes, Ctrl+F finds, Ctrl+G goes to a line, Ctrl+/ comments out.", "Откройте скрипт слева или создайте новый.\n\nF5 запускает скрипты здесь, в редакторе, F9 ставит точку останова, F10 / F11 шаг,\nCtrl+Space дополняет, Ctrl+F ищет, Ctrl+G переходит к строке, Ctrl+/ комментирует.")).color(ui.visuals().weak_text_color()));
+                ui.label(RichText::new(tr("Open a script on the left, or make a new one.\n\nF5 runs the scripts here in the editor, F9 sets a breakpoint, F10 / F11 step,\nCtrl+Space completes, Ctrl+F finds, Ctrl+G goes to a line, Ctrl+/ comments out.")).color(ui.visuals().weak_text_color()));
             });
             return;
         }
@@ -932,7 +932,7 @@ impl ScriptsUi {
                 if r.middle_clicked() {
                     close = Some(i);
                 }
-                if icons::small(ui, Icon::Close, tr("Close", "Закрыть")).clicked() {
+                if icons::small(ui, Icon::Close, tr("Close")).clicked() {
                     close = Some(i);
                 }
                 ui.add_space(6.0);
@@ -957,7 +957,7 @@ impl ScriptsUi {
         {
             let t = &mut self.tabs[i];
             if !t.writable {
-                ui.label(RichText::new(tr("Read only: a file of the installation or made by Tramo", "Только чтение: файл установки или сделанный Tramo")).small().color(ui.visuals().weak_text_color()));
+                ui.label(RichText::new(tr("Read only: a file of the installation or made by Tramo")).small().color(ui.visuals().weak_text_color()));
             }
             let problems: Vec<(usize, bool)> = t.problems.iter().map(|p| (p.line, p.error)).collect();
             let lang = t.lang();
@@ -983,9 +983,9 @@ impl ScriptsUi {
         ui.horizontal(|ui| {
             let errs = t.problems.iter().filter(|p| p.error).count();
             let warns = t.problems.len() - errs;
-            ui.label(RichText::new(format!("{} {}", tr("Line", "Строка"), t.code.cursor_line)).small());
+            ui.label(RichText::new(format!("{} {}", trc("a line of text", "Line"), t.code.cursor_line)).small());
             if errs + warns > 0 {
-                let r = ui.label(RichText::new(format!("{errs} {} · {warns} {}", tr("errors", "ошибок"), tr("warnings", "предупреждений"))).small().color(if errs > 0 { ui.visuals().error_fg_color } else { ui.visuals().warn_fg_color }));
+                let r = ui.label(RichText::new(format!("{errs} {} · {warns} {}", tr("errors"), tr("warnings"))).small().color(if errs > 0 { ui.visuals().error_fg_color } else { ui.visuals().warn_fg_color }));
                 if r.clicked() {
                     self.bottom = Bottom::Problems;
                 }
@@ -999,11 +999,11 @@ impl ScriptsUi {
     fn bottom_panel(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
             let n: usize = self.tabs.iter().map(|t| t.problems.len()).sum();
-            ui.selectable_value(&mut self.bottom, Bottom::Problems, icons::labelled(Icon::Warning, &format!("{} ({n})", tr("Problems", "Проблемы"))));
-            ui.selectable_value(&mut self.bottom, Bottom::Console, icons::labelled(Icon::Terminal, tr("Console", "Консоль")));
-            ui.selectable_value(&mut self.bottom, Bottom::Debug, icons::labelled(Icon::Bug, tr("Debugger", "Отладчик")));
-            ui.selectable_value(&mut self.bottom, Bottom::Events, icons::labelled(Icon::Bolt, tr("Events", "События")));
-            ui.selectable_value(&mut self.bottom, Bottom::Build, icons::labelled(Icon::Build, tr("Build", "Сборка")));
+            ui.selectable_value(&mut self.bottom, Bottom::Problems, icons::labelled(Icon::Warning, &format!("{} ({n})", tr("Problems"))));
+            ui.selectable_value(&mut self.bottom, Bottom::Console, icons::labelled(Icon::Terminal, tr("Console")));
+            ui.selectable_value(&mut self.bottom, Bottom::Debug, icons::labelled(Icon::Bug, tr("Debugger")));
+            ui.selectable_value(&mut self.bottom, Bottom::Events, icons::labelled(Icon::Bolt, tr("Events")));
+            ui.selectable_value(&mut self.bottom, Bottom::Build, icons::labelled(Icon::Build, trc("compile a script", "Build")));
         });
         ui.separator();
         match self.bottom {
@@ -1023,14 +1023,14 @@ impl ScriptsUi {
                 for p in &t.problems {
                     any = true;
                     let color = if p.error { ui.visuals().error_fg_color } else { ui.visuals().warn_fg_color };
-                    let text = format!("{}  {}:{}  {}", if p.error { tr("error", "ошибка") } else { tr("warning", "предупреждение") }, t.title, p.line, p.message);
+                    let text = format!("{}  {}:{}  {}", if p.error { tr("error") } else { tr("warning") }, t.title, p.line, p.message);
                     if ui.selectable_label(false, RichText::new(text).color(color)).clicked() {
                         go = Some((i, p.line));
                     }
                 }
             }
             if !any {
-                ui.label(RichText::new(tr("No problems in the open files.", "В открытых файлах проблем нет.")).color(ui.visuals().weak_text_color()));
+                ui.label(RichText::new(tr("No problems in the open files.")).color(ui.visuals().weak_text_color()));
             }
         });
         if let Some((i, l)) = go {
@@ -1044,7 +1044,7 @@ impl ScriptsUi {
         let h = ui.available_height() - 28.0;
         egui::ScrollArea::vertical().id_salt("console").auto_shrink([false, false]).max_height(h.max(40.0)).stick_to_bottom(true).show(ui, |ui| {
             if self.console.is_empty() {
-                ui.label(RichText::new(tr("What the scripts print, show on the screen and the errors they make appear here when they run (Run, F5).", "Здесь появляется то, что скрипты печатают, показывают на экране, и их ошибки, когда они запущены (Запустить, F5).")).color(ui.visuals().weak_text_color()));
+                ui.label(RichText::new(tr("What the scripts print, show on the screen and the errors they make appear here when they run (Run, F5).")).color(ui.visuals().weak_text_color()));
             }
             for l in &self.console {
                 let color = match l.kind {
@@ -1068,7 +1068,7 @@ impl ScriptsUi {
             self.goto(&f, n);
         }
         ui.horizontal(|ui| {
-            let r = ui.add(egui::TextEdit::singleline(&mut self.console_input).font(egui::TextStyle::Monospace).hint_text(tr("Lua to run in the scripts (in the frame stopped at, if stopped); Up and Down: history", "Lua для выполнения в скриптах (в кадре остановки, если остановлено); стрелки вверх и вниз: история")).desired_width(ui.available_width() - 70.0));
+            let r = ui.add(egui::TextEdit::singleline(&mut self.console_input).font(egui::TextStyle::Monospace).hint_text(tr("Lua to run in the scripts (in the frame stopped at, if stopped); Up and Down: history")).desired_width(ui.available_width() - 70.0));
             if r.has_focus() && !self.history.is_empty() {
                 if ui.input(|i| i.key_pressed(egui::Key::ArrowUp)) {
                     self.history_at = self.history_at.saturating_sub(1);
@@ -1080,9 +1080,9 @@ impl ScriptsUi {
                 }
             }
             let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-            if (ui.button(icons::labelled(Icon::Play, tr("Run", "Выполнить"))).clicked() || enter) && !self.console_input.trim().is_empty() {
+            if (ui.button(icons::labelled(Icon::Play, tr("Run"))).clicked() || enter) && !self.console_input.trim().is_empty() {
                 if self.session.is_none() {
-                    self.console.push(Line { kind: LineKind::Note, text: tr("Start a run first (Run, F5)", "Сначала запустите (Запустить, F5)").into(), at: None });
+                    self.console.push(Line { kind: LineKind::Note, text: tr("Start a run first (Run, F5)").into(), at: None });
                 } else {
                     let frame = self.stopped.as_ref().map(|_| self.frame);
                     self.send(Cmd::Eval(self.console_input.clone(), frame));
@@ -1091,7 +1091,7 @@ impl ScriptsUi {
                 }
                 r.request_focus();
             }
-            if ui.small_button(icons::labelled(Icon::Delete, tr("Clear", "Очистить"))).clicked() {
+            if ui.small_button(icons::labelled(Icon::Delete, tr("Clear"))).clicked() {
                 self.console.clear();
             }
         });
@@ -1107,7 +1107,7 @@ impl ScriptsUi {
                                 self.value_row(ui, k, v, depth + 1);
                             }
                             if items.is_empty() {
-                                ui.label(RichText::new(tr("(empty)", "(пусто)")).small());
+                                ui.label(RichText::new(tr("(empty)")).small());
                             }
                         }
                         None => {
@@ -1129,7 +1129,7 @@ impl ScriptsUi {
     fn debug_view(&mut self, ui: &mut egui::Ui) {
         let Some(st) = self.stopped.as_ref() else {
             ui.horizontal_wrapped(|ui| {
-                ui.label(RichText::new(if self.session.is_some() { tr("Running. A breakpoint (a click left of a line number, or F9) stops the scripts there; Pause stops them at their next line.", "Работает. Точка останова (клик слева от номера строки или F9) остановит скрипты там; Пауза остановит на следующей строке.") } else { tr("Not running. Run (F5) the scripts; a breakpoint stops them, and here are the call stack, the variables of each function and the values to watch.", "Не запущено. Запустите (F5) скрипты; точка останова их остановит, а здесь будут стек вызовов, переменные каждой функции и значения для наблюдения.") }).color(ui.visuals().weak_text_color()));
+                ui.label(RichText::new(if self.session.is_some() { tr("Running. A breakpoint (a click left of a line number, or F9) stops the scripts there; Pause stops them at their next line.") } else { tr("Not running. Run (F5) the scripts; a breakpoint stops them, and here are the call stack, the variables of each function and the values to watch.") }).color(ui.visuals().weak_text_color()));
             });
             if !self.state.0.is_empty() || !self.state.1.is_empty() {
                 self.state_view(ui);
@@ -1138,10 +1138,10 @@ impl ScriptsUi {
         };
         let stack = st.stack.clone();
         let (reason, file, line) = (st.reason.clone(), st.file.clone(), st.line);
-        ui.label(RichText::new(format!("{}: {file}:{line} ({reason})", tr("Stopped", "Остановлено"))).strong());
+        ui.label(RichText::new(format!("{}: {file}:{line} ({reason})", tr("Stopped"))).strong());
         ui.columns(2, |cols| {
             egui::ScrollArea::vertical().id_salt("stack").auto_shrink([false, false]).show(&mut cols[0], |ui| {
-                ui.label(RichText::new(tr("Call stack", "Стек вызовов")).small().strong());
+                ui.label(RichText::new(tr("Call stack")).small().strong());
                 for (i, f) in stack.iter().enumerate() {
                     if ui.selectable_label(i == self.frame, mono(format!("{}  {}:{}", f.func, f.file, f.line))).clicked() {
                         self.frame = i;
@@ -1152,24 +1152,24 @@ impl ScriptsUi {
             });
             egui::ScrollArea::vertical().id_salt("vars").auto_shrink([false, false]).show(&mut cols[1], |ui| {
                 if let Some(f) = stack.get(self.frame) {
-                    ui.label(RichText::new(tr("Locals", "Локальные")).small().strong());
+                    ui.label(RichText::new(tr("Locals")).small().strong());
                     for (n, v) in &f.locals {
                         self.value_row(ui, n, v, 0);
                     }
                     if !f.upvalues.is_empty() {
-                        ui.label(RichText::new(tr("Upvalues", "Внешние (upvalues)")).small().strong());
+                        ui.label(RichText::new(tr("Upvalues")).small().strong());
                         for (n, v) in &f.upvalues {
                             self.value_row(ui, n, v, 0);
                         }
                     }
                 }
-                ui.label(RichText::new(tr("The console evaluates in this frame: a name, an expression, an assignment.", "Консоль вычисляет в этом кадре: имя, выражение, присваивание.")).small().color(ui.visuals().weak_text_color()));
+                ui.label(RichText::new(tr("The console evaluates in this frame: a name, an expression, an assignment.")).small().color(ui.visuals().weak_text_color()));
             });
         });
     }
 
     fn state_view(&self, ui: &mut egui::Ui) {
-        ui.label(RichText::new(tr("Storage and objects", "Хранилище и объекты")).small().strong());
+        ui.label(RichText::new(tr("Storage and objects")).small().strong());
         egui::ScrollArea::vertical().id_salt("state").show(ui, |ui| {
             for (k, v) in &self.state.0 {
                 ui.label(mono(format!("storage.{k} = {v}")));
@@ -1183,7 +1183,7 @@ impl ScriptsUi {
     fn events_view(&mut self, ui: &mut egui::Ui) {
         let api = crate::script::api::api();
         ui.horizontal(|ui| {
-            ui.label(tr("Send", "Послать"));
+            ui.label(tr("Send"));
             let names: Vec<String> = api.events.iter().map(|e| e.name.clone()).collect();
             let mut pick = self.event.min(names.len().saturating_sub(1));
             egui::ComboBox::from_id_salt("event pick").selected_text(&names[pick]).width(180.0).height(400.0).show_ui(ui, |ui| {
@@ -1201,7 +1201,7 @@ impl ScriptsUi {
                 ui.label(RichText::new(a).small());
                 ui.add(egui::TextEdit::singleline(v).desired_width(90.0).font(egui::TextStyle::Monospace));
             }
-            if ui.add_enabled(self.session.is_some() && self.stopped.is_none(), egui::Button::new(icons::labelled(Icon::Bolt, tr("Send", "Послать")))).on_hover_text(tr("As if the game sent it: every handler of it runs", "Как будто игра его послала: выполняются все его обработчики")).clicked() {
+            if ui.add_enabled(self.session.is_some() && self.stopped.is_none(), egui::Button::new(icons::labelled(Icon::Bolt, tr("Send")))).on_hover_text(tr("As if the game sent it: every handler of it runs")).clicked() {
                 let args = self.event_args.iter().map(|s| Arg::parse(s)).collect();
                 self.send(Cmd::Fire(ev.name.clone(), args));
             }
@@ -1210,18 +1210,18 @@ impl ScriptsUi {
         ui.separator();
         egui::ScrollArea::vertical().id_salt("listening").auto_shrink([false, false]).show(ui, |ui| {
             if self.session.is_none() {
-                ui.label(RichText::new(tr("Run the scripts to send them the game's events by hand: a stop reached, a door, a new hour… The clock sends frame, minute and hour by itself.", "Запустите скрипты, чтобы посылать им события игры вручную: остановка, дверь, новый час… Часы сами посылают frame, minute и hour.")).color(ui.visuals().weak_text_color()));
+                ui.label(RichText::new(tr("Run the scripts to send them the game's events by hand: a stop reached, a door, a new hour… The clock sends frame, minute and hour by itself.")).color(ui.visuals().weak_text_color()));
                 return;
             }
-            ui.label(RichText::new(format!("{}: {}  ·  {}: {}", tr("Listening", "Слушают"), self.listening.0.iter().map(|(e, n)| format!("{e} ×{n}")).collect::<Vec<_>>().join(", "), tr("timers", "таймеры"), self.listening.1)).small());
+            ui.label(RichText::new(format!("{}: {}  ·  {}: {}", tr("Listening"), self.listening.0.iter().map(|(e, n)| format!("{e} ×{n}")).collect::<Vec<_>>().join(", "), tr("timers"), self.listening.1)).small());
         });
     }
 
     fn build_view(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            ui.label(tr("Sign with the key", "Подписать ключом"));
-            ui.add(egui::TextEdit::singleline(&mut self.sign_key).hint_text(tr("a secret key file of oopc keygen (optional)", "файл секретного ключа oopc keygen (необязательно)")).desired_width(320.0));
-            if ui.small_button(icons::labelled(Icon::Folder, tr("Browse…", "Обзор…"))).clicked() {
+            ui.label(tr("Sign with the key"));
+            ui.add(egui::TextEdit::singleline(&mut self.sign_key).hint_text(tr("a secret key file of oopc keygen (optional)")).desired_width(320.0));
+            if ui.small_button(icons::labelled(Icon::Folder, tr("Browse…"))).clicked() {
                 if let Some(p) = crate::dialogs::FileDialog::new().pick_file() {
                     self.sign_key = p.to_string_lossy().to_string();
                 }
@@ -1232,7 +1232,7 @@ impl ScriptsUi {
         });
         egui::ScrollArea::vertical().id_salt("build log").auto_shrink([false, false]).stick_to_bottom(true).show(ui, |ui| {
             if self.build_log.is_empty() {
-                ui.label(RichText::new(tr("Build .oop makes one file of the map's scripts for sharing (in the project's dist folder): compiled, obfuscated, with the permissions its code needs. The game runs the scripts' folder as it is; the .oop is for giving them away without their sources.", "«Собрать .oop» делает один файл со скриптами карты, чтобы делиться (в папке dist проекта): скомпилирован, запутан, с разрешениями, которые нужны его коду. Игра выполняет папку скриптов как есть; .oop нужен, чтобы отдать их без исходников.")).color(ui.visuals().weak_text_color()));
+                ui.label(RichText::new(tr("Build .oop makes one file of the map's scripts for sharing (in the project's dist folder): compiled, obfuscated, with the permissions its code needs. The game runs the scripts' folder as it is; the .oop is for giving them away without their sources.")).color(ui.visuals().weak_text_color()));
             }
             for l in &self.build_log {
                 ui.label(mono(l));
@@ -1245,13 +1245,13 @@ impl ScriptsUi {
         ui.horizontal(|ui| {
             ui.label(RichText::new(format!("openOMSI API {}", api.version)).strong());
         });
-        ui.add(egui::TextEdit::singleline(&mut self.api_search).hint_text(tr("Search functions and events", "Поиск функций и событий")).desired_width(f32::INFINITY));
+        ui.add(egui::TextEdit::singleline(&mut self.api_search).hint_text(tr("Search functions and events")).desired_width(f32::INFINITY));
         let q = self.api_search.to_lowercase();
         let mut insert = None;
         egui::ScrollArea::vertical().id_salt("api list").auto_shrink([false, false]).show(ui, |ui| {
-            egui::CollapsingHeader::new(icons::heading(Icon::Bolt, tr("Events", "События"))).default_open(!q.is_empty()).show(ui, |ui| {
+            egui::CollapsingHeader::new(icons::heading(Icon::Bolt, tr("Events"))).default_open(!q.is_empty()).show(ui, |ui| {
                 for e in api.events.iter().filter(|e| q.is_empty() || e.name.contains(&q) || e.doc.to_lowercase().contains(&q)) {
-                    let r = ui.selectable_label(false, mono(e.signature())).on_hover_text(format!("{}\n{} {}", e.doc, tr("since", "с версии"), e.since));
+                    let r = ui.selectable_label(false, mono(e.signature())).on_hover_text(format!("{}\n{} {}", e.doc, tr("since"), e.since));
                     if r.double_clicked() {
                         insert = Some(format!("map.on(\"{}\", function({})\n\nend)\n", e.name, e.args.join(", ")));
                     }
@@ -1270,9 +1270,9 @@ impl ScriptsUi {
                             ui.label(mono(format!("-> {}", f.returns)));
                             ui.label(&f.doc);
                             if let Some(p) = &f.permission {
-                                ui.label(RichText::new(format!("{} {p} ({})", tr("permission", "разрешение"), tr("for an .oop", "для .oop"))).small());
+                                ui.label(RichText::new(format!("{} {p} ({})", tr("permission"), tr("for an .oop"))).small());
                             }
-                            ui.label(RichText::new(format!("{} {}", tr("since", "с версии"), f.since)).small());
+                            ui.label(RichText::new(format!("{} {}", tr("since"), f.since)).small());
                         });
                         if r.double_clicked() {
                             insert = Some(f.signature());
@@ -1281,7 +1281,7 @@ impl ScriptsUi {
                 });
             }
         });
-        ui.label(RichText::new(tr("Double-click puts it into the script at the cursor.", "Двойной клик вставляет в скрипт у курсора.")).small().color(ui.visuals().weak_text_color()));
+        ui.label(RichText::new(tr("Double-click puts it into the script at the cursor.")).small().color(ui.visuals().weak_text_color()));
         if let (Some(text), Some(t)) = (insert, self.tabs.get_mut(self.active)) {
             if t.writable {
                 let id = egui::Id::new(("code", &t.path)).with("text");
@@ -1297,18 +1297,18 @@ impl ScriptsUi {
         if let Some(nf) = &mut self.new_file {
             let mut open = true;
             let mut make = false;
-            let title = if nf.kind == Kind::Module { tr("New module", "Новый модуль") } else { tr("New script", "Новый скрипт") };
+            let title = if nf.kind == Kind::Module { tr("New module") } else { tr("New script") };
             egui::Window::new(title).collapsible(false).resizable(true).open(&mut open).show(ctx, |ui| {
                 let templates = project::templates();
                 ui.horizontal(|ui| {
-                    ui.label(tr("Name", "Имя"));
+                    ui.label(tr("Name"));
                     let r = ui.add(egui::TextEdit::singleline(&mut nf.name).hint_text(templates[nf.template].name));
                     r.request_focus();
                     if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                         make = true;
                     }
                 });
-                if ui.button(icons::labelled(Icon::Add, tr("Make", "Создать"))).clicked() {
+                if ui.button(icons::labelled(Icon::Add, tr("Make"))).clicked() {
                     make = true;
                 }
             });
@@ -1331,10 +1331,10 @@ impl ScriptsUi {
         if let Some((rel, name)) = &mut self.rename {
             let mut open = true;
             let mut done = false;
-            egui::Window::new(tr("Rename", "Переименовать")).collapsible(false).resizable(true).open(&mut open).show(ctx, |ui| {
+            egui::Window::new(tr("Rename")).collapsible(false).resizable(true).open(&mut open).show(ctx, |ui| {
                 let r = ui.text_edit_singleline(name);
                 r.request_focus();
-                if (r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter))) || ui.button(icons::labelled(Icon::Edit, tr("Rename", "Переименовать"))).clicked() {
+                if (r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter))) || ui.button(icons::labelled(Icon::Edit, tr("Rename"))).clicked() {
                     done = true;
                 }
             });

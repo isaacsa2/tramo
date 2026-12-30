@@ -176,66 +176,66 @@ impl Updater {
         let mut set_mode = mode;
         let mut check = false;
         let mut open = true;
-        egui::Window::new(icons::labelled(Icon::Update, tr("Updates", "Обновления"))).open(&mut open).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).show(ctx, |ui| {
+        egui::Window::new(icons::labelled(Icon::Update, tr("Updates"))).open(&mut open).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).show(ctx, |ui| {
             ui.set_max_width(420.0);
-            ui.label(format!("{} {}", tr("This version:", "Эта версия:"), env!("CARGO_PKG_VERSION")));
+            ui.label(format!("{} {}", tr("This version:"), env!("CARGO_PKG_VERSION")));
             match &self.state {
                 State::Available(r) => {
-                    ui.label(RichText::new(format!("{} {}", tr("New version:", "Новая версия:"), r.version)).strong());
+                    ui.label(RichText::new(format!("{} {}", tr("New version:"), r.version)).strong());
                     if !r.notes.is_empty() {
                         egui::ScrollArea::vertical().max_height(160.0).show(ui, |ui| {
                             crate::markdown::show(ui, r.notes.trim());
                         });
                     }
                     ui.horizontal(|ui| {
-                        if ui.button(icons::labelled(Icon::Update, tr("Install and restart", "Установить и перезапустить"))).clicked() {
+                        if ui.button(icons::labelled(Icon::Update, tr("Install and restart"))).clicked() {
                             install = Some(r.clone());
                         }
-                        if ui.button(tr("Not now", "Не сейчас")).clicked() {
+                        if ui.button(tr("Not now")).clicked() {
                             close = true;
                         }
-                        ui.hyperlink_to(tr("What changed", "Что нового"), PAGE);
+                        ui.hyperlink_to(tr("What changed"), PAGE);
                     });
                 }
                 State::Installing(r, _) => {
                     ui.horizontal(|ui| {
                         ui.spinner();
-                        ui.label(format!("{} {}…", tr("Downloading and installing", "Скачивание и установка"), r.version));
+                        ui.label(format!("{} {}…", tr("Downloading and installing"), r.version));
                     });
                 }
                 State::Installed(v) => {
-                    ui.label(format!("{} {v}", tr("Installed version", "Установлена версия")));
+                    ui.label(format!("{} {v}", tr("Installed version")));
                     if unsaved {
-                        ui.label(RichText::new(tr("Tramo restarts when you save the map.", "Tramo перезапустится, когда вы сохраните карту.")).color(pal().text_dim));
+                        ui.label(RichText::new(tr("Tramo restarts when you save the map.")).color(pal().text_dim));
                     }
                 }
                 State::Checking(_) => {
                     ui.horizontal(|ui| {
                         ui.spinner();
-                        ui.label(tr("Looking for a new version…", "Поиск новой версии…"));
+                        ui.label(tr("Looking for a new version…"));
                     });
                 }
                 State::UpToDate => {
-                    ui.label(tr("This is the newest version.", "Это самая новая версия."));
+                    ui.label(tr("This is the newest version."));
                 }
                 State::Failed(e) => {
                     ui.colored_label(pal().error, e);
-                    ui.hyperlink_to(tr("Download it from GitHub by hand", "Скачать вручную с GitHub"), PAGE);
+                    ui.hyperlink_to(tr("Download it from GitHub by hand"), PAGE);
                 }
                 State::Idle => {}
             }
             if self.window {
                 ui.separator();
-                ui.label(tr("When there is a new version:", "Когда есть новая версия:"));
-                ui.radio_value(&mut set_mode, Mode::Ask, tr("Offer it to me", "Предлагать установить"));
-                ui.radio_value(&mut set_mode, Mode::Auto, tr("Install it and restart by itself", "Ставить и перезапускаться самому"));
-                ui.radio_value(&mut set_mode, Mode::Off, tr("Never look for updates", "Не проверять обновления"));
-                if ui.add_enabled(!matches!(self.state, State::Checking(_) | State::Installing(..) | State::Installed(_)), egui::Button::new(icons::labelled(Icon::Refresh, tr("Check now", "Проверить сейчас")))).clicked() {
+                ui.label(tr("When there is a new version:"));
+                ui.radio_value(&mut set_mode, Mode::Ask, tr("Offer it to me"));
+                ui.radio_value(&mut set_mode, Mode::Auto, tr("Install it and restart by itself"));
+                ui.radio_value(&mut set_mode, Mode::Off, tr("Never look for updates"));
+                if ui.add_enabled(!matches!(self.state, State::Checking(_) | State::Installing(..) | State::Installed(_)), egui::Button::new(icons::labelled(Icon::Refresh, tr("Check now")))).clicked() {
                     check = true;
                 }
             } else if offer {
                 ui.separator();
-                if ui.button(icons::labelled(Icon::Block, tr("Never offer updates again", "Больше не предлагать обновления"))).clicked() {
+                if ui.button(icons::labelled(Icon::Block, tr("Never offer updates again"))).clicked() {
                     set_mode = Mode::Off;
                 }
             }
@@ -319,13 +319,13 @@ pub fn pick(body: &str, current: &str, os: &str, arch: &str, ext: &str) -> Resul
     let assets = v.get("assets").and_then(|a| a.as_array()).cloned().unwrap_or_default();
     let find = |name: &str| assets.iter().find(|a| a.get("name").and_then(|n| n.as_str()) == Some(name)).and_then(|a| a.get("browser_download_url")).and_then(|u| u.as_str()).map(String::from);
     let Some(url) = find(&wanted) else {
-        return Err(format!("{} {version}: {wanted}", tr("The release has no package", "В релизе нет пакета")));
+        return Err(format!("{} {version}: {wanted}", tr("The release has no package")));
     };
     Ok(Some(Release { version, notes: v.get("body").and_then(|b| b.as_str()).unwrap_or("").to_string(), asset: wanted, url, sums_url: find("SHA256SUMS") }))
 }
 
 fn latest() -> Result<Option<Release>, String> {
-    let (os, arch, ext) = platform().ok_or_else(|| tr("No automatic updates for this system.", "Для этой системы нет автообновления.").to_string())?;
+    let (os, arch, ext) = platform().ok_or_else(|| tr("No automatic updates for this system.").to_string())?;
     let mut r = match agent().get(LATEST).header("Accept", "application/vnd.github+json").call() {
         // (nothing published yet, or not for everyone)
         Err(ureq::Error::StatusCode(404)) => return Ok(None),
@@ -336,7 +336,7 @@ fn latest() -> Result<Option<Release>, String> {
 }
 
 fn net(e: ureq::Error) -> String {
-    format!("{} ({e})", tr("No connection to GitHub: are you online?", "Нет связи с GitHub: есть ли интернет?"))
+    format!("{} ({e})", tr("No connection to GitHub: are you online?"))
 }
 
 fn fetch(url: &str, limit: u64) -> Result<Vec<u8>, String> {
@@ -355,15 +355,15 @@ pub fn hash_in(sums: &str, name: &str) -> Option<String> {
 fn download_and_replace(r: &Release) -> Result<(), String> {
     let bytes = fetch(&r.url, 400 << 20)?;
     // the package must be the one the release lists: no sums, no update
-    let sums_url = r.sums_url.as_ref().ok_or_else(|| tr("The release has no SHA256SUMS: not installed.", "В релизе нет SHA256SUMS: не устанавливаю.").to_string())?;
+    let sums_url = r.sums_url.as_ref().ok_or_else(|| tr("The release has no SHA256SUMS: not installed.").to_string())?;
     let sums = String::from_utf8_lossy(&fetch(sums_url, 1 << 20)?).to_string();
-    let want = hash_in(&sums, &r.asset).ok_or_else(|| tr("The package is not in SHA256SUMS: not installed.", "Пакета нет в SHA256SUMS: не устанавливаю.").to_string())?;
+    let want = hash_in(&sums, &r.asset).ok_or_else(|| tr("The package is not in SHA256SUMS: not installed.").to_string())?;
     let got: String = Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect();
     if got != want {
-        return Err(tr("The download does not match its checksum: not installed.", "Скачанное не совпадает с контрольной суммой: не устанавливаю.").to_string());
+        return Err(tr("The download does not match its checksum: not installed.").to_string());
     }
     let program = extract_program(&r.asset, &bytes)?;
-    replace_self(&program).map_err(|e| format!("{}: {e}", tr("Could not replace the program", "Не удалось заменить программу")))
+    replace_self(&program).map_err(|e| format!("{}: {e}", tr("Could not replace the program")))
 }
 
 /// The program's file out of the package.
@@ -381,7 +381,7 @@ fn extract_program(asset: &str, bytes: &[u8]) -> Result<Vec<u8>, String> {
                 return Ok(out);
             }
         }
-        return Err(tr("The package has no program in it.", "В пакете нет программы.").to_string());
+        return Err(tr("The package has no program in it.").to_string());
     }
     // a tar.gz (Linux): unpacked by the system's tar into a folder of its own
     let dir = std::env::temp_dir().join(format!("tramo-update-{}", std::process::id()));
@@ -396,7 +396,7 @@ fn extract_program(asset: &str, bytes: &[u8]) -> Result<Vec<u8>, String> {
     match out {
         Some(Ok(b)) => Ok(b),
         Some(Err(e)) => Err(e.to_string()),
-        None => Err(tr("The package has no program in it.", "В пакете нет программы.").to_string()),
+        None => Err(tr("The package has no program in it.").to_string()),
     }
 }
 

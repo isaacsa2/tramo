@@ -17,7 +17,7 @@ use omsi_geometry::MeshData;
 use omsi_map::MapSpline;
 
 use crate::assets::{Assets, ObjectModel, SplineModel};
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::Icon;
 use crate::install::Roots;
 use crate::theme::pal;
@@ -41,21 +41,21 @@ impl Scene {
 
     pub fn name(self) -> &'static str {
         match self {
-            Scene::Straight => tr("Straight", "Прямая"),
-            Scene::Curve => tr("Bend", "Поворот"),
-            Scene::Frog => tr("Frog", "Стрелка"),
-            Scene::Crossing => tr("Crossing", "Пересечение"),
-            Scene::Junction => tr("Junction", "Перекрёсток"),
+            Scene::Straight => tr("Straight"),
+            Scene::Curve => tr("Bend"),
+            Scene::Frog => tr("Frog"),
+            Scene::Crossing => trc("overhead wire", "Crossing"),
+            Scene::Junction => tr("Junction"),
         }
     }
 
     pub fn help(self) -> &'static str {
         match self {
-            Scene::Straight => tr("A two-way street wired both ways, a section insulator in one wire", "Двусторонняя улица с проводами в обе стороны, секционный изолятор в одном из них"),
-            Scene::Curve => tr("A right-angle bend: the supports stand closer, so the wire keeps over the lane", "Поворот под прямым углом: опоры стоят чаще, чтобы провод держался над полосой"),
-            Scene::Frog => tr("A branch leaving the line: a frog where the wire splits", "Ответвление от линии: стрелка там, где провод расходится"),
-            Scene::Crossing => tr("Two wired streets crossing: a crossing piece where the wires cross", "Пересечение двух улиц с проводами: крестовина там, где провода пересекаются"),
-            Scene::Junction => tr("A T junction: right turns in and out, a frog at each", "Т-образный перекрёсток: правые повороты туда и обратно, стрелка на каждом"),
+            Scene::Straight => tr("A two-way street wired both ways, a section insulator in one wire"),
+            Scene::Curve => tr("A right-angle bend: the supports stand closer, so the wire keeps over the lane"),
+            Scene::Frog => tr("A branch leaving the line: a frog where the wire splits"),
+            Scene::Crossing => tr("Two wired streets crossing: a crossing piece where the wires cross"),
+            Scene::Junction => tr("A T junction: right turns in and out, a frog at each"),
         }
     }
 
@@ -709,7 +709,7 @@ pub fn view(ui: &mut egui::Ui, size: Vec2, look: &Look, o: &mut Orbit) -> egui::
             p.galley(at, g, Color32::BLACK);
         }
     }
-    p.text(rect.left_bottom() + Vec2::new(8.0, -6.0), egui::Align2::LEFT_BOTTOM, tr("Drag: turn · scroll: nearer · double-click: back", "Тяните: повернуть · колесо: ближе · двойной клик: как было"), egui::FontId::proportional(11.0), Color32::from_rgb(30, 34, 40));
+    p.text(rect.left_bottom() + Vec2::new(8.0, -6.0), egui::Align2::LEFT_BOTTOM, tr("Drag: turn · scroll: nearer · double-click: back"), egui::FontId::proportional(11.0), Color32::from_rgb(30, 34, 40));
     resp
 }
 

@@ -37,7 +37,7 @@ pub fn import(path: &Path, content: &Path) -> anyhow::Result<Report> {
                 let dir = path.parent().ok_or_else(|| anyhow::anyhow!("no folder"))?;
                 import_folder(dir, content)
             }
-            _ => anyhow::bail!("{}", tr("Tramo cannot import this kind of file (use a folder, .zip, .obj, .gltf, .glb, .fbx, .stl, .ply, .x, .o3d, .svg or a picture)", "Этот тип файла не импортируется (подходят папка, .zip, .obj, .gltf, .glb, .fbx, .stl, .ply, .x, .o3d, .svg, картинка)")),
+            _ => anyhow::bail!("{}", tr("Tramo cannot import this kind of file (use a folder, .zip, .obj, .gltf, .glb, .fbx, .stl, .ply, .x, .o3d, .svg or a picture)")),
         };
     }
     import_folder(path, content)
@@ -71,7 +71,7 @@ fn import_folder(dir: &Path, content: &Path) -> anyhow::Result<Report> {
                 copied += copy_tree(&e.path(), &target)?;
             }
         }
-        return Ok(Report { copied, objects: Vec::new(), message: format!("{} {copied}", tr("Mod installed, files:", "Мод установлен, файлов:")) });
+        return Ok(Report { copied, objects: Vec::new(), message: format!("{} {copied}", tr("Mod installed, files:")) });
     }
     let has = |ext: &str| walk_has(dir, ext);
     let name = dir.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "Imported".into());
@@ -88,7 +88,7 @@ fn import_folder(dir: &Path, content: &Path) -> anyhow::Result<Report> {
             }
         });
         objects.sort();
-        return Ok(Report { copied, message: format!("{} Sceneryobjects\\{name} ({})", tr("Objects added to", "Объекты добавлены в"), objects.len()), objects });
+        return Ok(Report { copied, message: format!("{} Sceneryobjects\\{name} ({})", tr("Objects added to"), objects.len()), objects });
     }
     // models anywhere in it (not the textures' folders): each becomes an object
     let mut models = Vec::new();
@@ -105,7 +105,7 @@ fn import_folder(dir: &Path, content: &Path) -> anyhow::Result<Report> {
     if has("sli") {
         let target = existing_child(content, "Splines").unwrap_or_else(|| content.join("Splines")).join(&name);
         copied += copy_tree(dir, &target)?;
-        notes.push(format!("{} Splines\\{name}", tr("Road types added to", "Типы дорог добавлены в")));
+        notes.push(format!("{} Splines\\{name}", tr("Road types added to")));
     }
     for p in &models {
         let r = import_model(p, content)?;
@@ -113,10 +113,10 @@ fn import_folder(dir: &Path, content: &Path) -> anyhow::Result<Report> {
         objects.extend(r.objects);
     }
     if !objects.is_empty() {
-        notes.push(format!("{} {}", tr("Models imported:", "Импортировано моделей:"), objects.len()));
+        notes.push(format!("{} {}", tr("Models imported:"), objects.len()));
     }
     if notes.is_empty() {
-        anyhow::bail!("{}", tr("Nothing to import was found in this folder", "В этой папке нечего импортировать"));
+        anyhow::bail!("{}", tr("Nothing to import was found in this folder"));
     }
     Ok(Report { copied, objects, message: notes.join("; ") })
 }
@@ -266,12 +266,12 @@ fn import_model(path: &Path, content: &Path) -> anyhow::Result<Report> {
         .collect();
     src.model.parts.push(crate::editable::part_from_mesh(&m, &safe, 0));
     if src.model.parts.iter().all(|p| p.mesh.is_empty()) {
-        anyhow::bail!("{}", tr("The model has no triangles", "В модели нет треугольников"));
+        anyhow::bail!("{}", tr("The model has no triangles"));
     }
     stand_on_ground(&mut src.model);
     crate::editable::merge_materials(&mut src.model);
     crate::editable::save(&roots, &rel, &src)?;
-    Ok(Report { copied, objects: vec![rel], message: format!("{} {stem}", tr("Model imported:", "Модель импортирована:")) })
+    Ok(Report { copied, objects: vec![rel], message: format!("{} {stem}", tr("Model imported:")) })
 }
 
 /// A model that reaches below its origin is lifted onto the ground, and one that lies far off
@@ -469,9 +469,9 @@ fn pbr_material(pictures: &[PathBuf], tex_dir: &Path, stem: &str) -> anyhow::Res
         }
     };
     let find = |k: &str| pictures.iter().find(|p| kind(p) == k);
-    let base_path = find("color").ok_or_else(|| anyhow::anyhow!("{}", tr("no base colour picture among them", "среди них нет картинки базового цвета")))?;
+    let base_path = find("color").ok_or_else(|| anyhow::anyhow!("{}", tr("no base colour picture among them")))?;
     let name = format!("{stem}_{}", crate::editable::safe_name(&base_path.file_stem().unwrap_or_default().to_string_lossy()));
-    let mut color = crate::models::picture(None, Some(base_path)).ok_or_else(|| anyhow::anyhow!("{}: {}", tr("cannot read the picture", "картинка не читается"), base_path.display()))?;
+    let mut color = crate::models::picture(None, Some(base_path)).ok_or_else(|| anyhow::anyhow!("{}: {}", tr("cannot read the picture"), base_path.display()))?;
     if let Some(op) = find("opacity").and_then(|p| crate::models::picture(None, Some(p))) {
         let op = image::imageops::resize(&op, color.width(), color.height(), image::imageops::FilterType::Triangle);
         for (c, o) in color.pixels_mut().zip(op.pixels()) {

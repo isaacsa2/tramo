@@ -46,13 +46,13 @@ pub fn section(ui: &mut egui::Ui, ed: &mut Editor, id: i64, arms: &[f64], new: &
     let l = layout(ed, id, arms, new);
     let Some(proposed) = sp::propose(&l) else { return };
     ui.add_space(4.0);
-    ui.label(RichText::new(tr("Signal plan", "План светофорного регулирования")).strong());
+    ui.label(RichText::new(tr("Signal plan")).strong());
     // (the plan being edited, kept until it is applied)
     let key = egui::Id::new(("signal plan", id));
     let mut draft: Choice = ui.data_mut(|d| d.get_temp::<Choice>(key)).or_else(|| new.plan.clone()).unwrap_or_else(|| proposed.clone());
     egui::ComboBox::from_id_salt(("signal template", id)).selected_text(draft.template.name()).width(ui.available_width().min(260.0)).show_ui(ui, |ui| {
         for t in Template::ALL.into_iter().filter(|t| t.fits(&l)) {
-            let label = if t == proposed.template { format!("{} ({})", t.name(), tr("proposed", "предложен")) } else { t.name().to_string() };
+            let label = if t == proposed.template { format!("{} ({})", t.name(), tr("proposed")) } else { t.name().to_string() };
             if ui.selectable_label(draft.template == t, label).clicked() && draft.template != t {
                 // (another template has other stages: their greens start afresh)
                 draft.template = t;
@@ -65,12 +65,12 @@ pub fn section(ui: &mut egui::Ui, ed: &mut Editor, id: i64, arms: &[f64], new: &
     let titles = plan.stage_titles();
     egui::Grid::new(("signal times", id)).num_columns(2).spacing(Vec2::new(6.0, 3.0)).show(ui, |ui| {
         for (k, g) in draft.times.greens.iter_mut().enumerate() {
-            ui.label(RichText::new(format!("{} {}", tr("Green, stage", "Зелёный, фаза"), k + 1)).small()).on_hover_text(&titles[k]);
+            ui.label(RichText::new(format!("{} {}", tr("Green, stage"), k + 1)).small()).on_hover_text(&titles[k]);
             ui.add(egui::DragValue::new(g).speed(0.5).range(3.0..=180.0).suffix(" s")).on_hover_text(&titles[k]);
             ui.end_row();
         }
         let t = &mut draft.times;
-        for (name, v) in [(tr("Yellow", "Жёлтый"), &mut t.yellow), (tr("All red", "Всем красный"), &mut t.all_red), (tr("Red and yellow", "Красный и жёлтый"), &mut t.red_yellow)] {
+        for (name, v) in [(tr("Yellow"), &mut t.yellow), (tr("All red"), &mut t.all_red), (tr("Red and yellow"), &mut t.red_yellow)] {
             ui.label(RichText::new(name).small());
             ui.add(egui::DragValue::new(v).speed(0.1).range(0.0..=20.0).suffix(" s"));
             ui.end_row();
@@ -84,18 +84,18 @@ pub fn section(ui: &mut egui::Ui, ed: &mut Editor, id: i64, arms: &[f64], new: &
     findings(ui, &streams, &found);
     ui.horizontal_wrapped(|ui| {
         let changed = new.plan.as_ref() != Some(&draft) || !new.lights;
-        if ui.add_enabled(changed, egui::Button::new(icons::labelled(Icon::Check, tr("Apply", "Применить")))).clicked() {
+        if ui.add_enabled(changed, egui::Button::new(icons::labelled(Icon::Check, tr("Apply")))).clicked() {
             new.plan = Some(draft.clone());
             new.lights = true;
             *apply = true;
         }
-        if new.plan.is_some() && ui.small_button(tr("Remove the plan", "Убрать план")).clicked() {
+        if new.plan.is_some() && ui.small_button(tr("Remove the plan")).clicked() {
             new.plan = None;
             draft = proposed.clone();
             *apply = true;
         }
         // (a crossing piece taken out: made again with no crossing, the road is joined across)
-        if new.mid_crossing && ui.small_button(tr("Take the crossing out", "Убрать переход")).on_hover_text(tr("The piece goes and the road is joined across the gap again", "Кусок убирается, и дорога снова соединяется через разрыв")).clicked() {
+        if new.mid_crossing && ui.small_button(tr("Take the crossing out")).on_hover_text(tr("The piece goes and the road is joined across the gap again")).clicked() {
             *new = Options { signs: new.signs.clone(), ..Options::default() };
             *apply = true;
         }
@@ -106,10 +106,10 @@ pub fn section(ui: &mut egui::Ui, ed: &mut Editor, id: i64, arms: &[f64], new: &
 /// How two movements meet, in words.
 fn kind_name(k: Kind) -> &'static str {
     match k {
-        Kind::Crossing => tr("They cross", "Пересекаются"),
-        Kind::Merging => tr("They merge", "Сливаются"),
-        Kind::Opposing => tr("The turn gives way", "Поворот уступает"),
-        Kind::Pedestrian => tr("Pedestrians", "Пешеходы"),
+        Kind::Crossing => tr("They cross"),
+        Kind::Merging => tr("They merge"),
+        Kind::Opposing => tr("The turn gives way"),
+        Kind::Pedestrian => tr("Pedestrians"),
     }
 }
 
@@ -159,7 +159,7 @@ fn matrix(ui: &mut egui::Ui, streams: &[Stream], conflicts: &[sc::Conflict], fou
 /// What the check finds, a line each (or that it finds nothing).
 fn findings(ui: &mut egui::Ui, streams: &[Stream], found: &[Finding]) {
     if found.is_empty() {
-        ui.label(RichText::new(tr("No conflicts: no two crossing streams are green at once", "Конфликтов нет: никакие два пересекающихся потока не получают зелёный одновременно")).small().color(pal().text_dim));
+        ui.label(RichText::new(tr("No conflicts: no two crossing streams are green at once")).small().color(pal().text_dim));
         return;
     }
     for f in found {
@@ -212,7 +212,7 @@ pub fn findings_list(ui: &mut egui::Ui, c: &Crossing) {
     if have.streams.is_empty() {
         return;
     }
-    egui::CollapsingHeader::new(RichText::new(format!("{} ({})", tr("Conflicts", "Конфликты"), have.found.len())).small()).id_salt("light program conflicts").default_open(!have.found.is_empty()).show(ui, |ui| {
+    egui::CollapsingHeader::new(RichText::new(format!("{} ({})", tr("Conflicts"), have.found.len())).small()).id_salt("light program conflicts").default_open(!have.found.is_empty()).show(ui, |ui| {
         findings(ui, &have.streams, &have.found);
     });
 }

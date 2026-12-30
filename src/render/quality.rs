@@ -33,9 +33,9 @@ impl Quality {
 
     pub fn label(self) -> &'static str {
         match self {
-            Quality::Low => tr("Low (no shadows, rough edges, 3 km view)", "Низкое (без теней, грубые края, обзор 3 км)"),
-            Quality::Medium => tr("Medium (softer shadows, 8 km view)", "Среднее (тени проще, обзор 8 км)"),
-            Quality::High => tr("High", "Высокое"),
+            Quality::Low => tr("Low (no shadows, rough edges, 3 km view)"),
+            Quality::Medium => tr("Medium (softer shadows, 8 km view)"),
+            Quality::High => tr("High"),
         }
     }
 

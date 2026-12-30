@@ -63,9 +63,9 @@ impl Meta {
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
         let min = now.saturating_sub(self.time) / 60;
         match min {
-            0 => tr("just now", "только что").to_string(),
-            m if m < 120 => format!("{m} {}", tr("min ago", "мин назад")),
-            m => format!("{} {}", m / 60, tr("h ago", "ч назад")),
+            0 => tr("just now").to_string(),
+            m if m < 120 => format!("{m} {}", tr("min ago")),
+            m => format!("{} {}", m / 60, tr("h ago")),
         }
     }
 }
@@ -454,25 +454,25 @@ impl Timer {
 /// drop it.
 pub fn offer(ctx: &egui::Context, meta: &Meta) -> Option<bool> {
     let mut answer = None;
-    egui::Window::new(icons::labelled(Icon::Backup, tr("Unsaved changes found", "Найдены несохранённые изменения"))).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).show(ctx, |ui| {
+    egui::Window::new(icons::labelled(Icon::Backup, tr("Unsaved changes found"))).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).show(ctx, |ui| {
         ui.set_width(380.0);
         ui.label(format!(
             "{} «{}» ({}).",
-            tr("Tramo was closed without saving the map", "Tramo был закрыт, не сохранив карту"),
+            tr("Tramo was closed without saving the map"),
             meta.name,
             meta.age()
         ));
-        ui.label(egui::RichText::new(tr("The changes kept by the autosave can be brought back. The map itself was not changed.", "Изменения, сохранённые автосохранением, можно вернуть. Сама карта не изменялась.")).small().color(pal().text_dim));
+        ui.label(egui::RichText::new(tr("The changes kept by the autosave can be brought back. The map itself was not changed.")).small().color(pal().text_dim));
         if meta.disk_newer {
             ui.add_space(4.0);
-            ui.colored_label(pal().warn, tr("The map's files were changed after this autosave (by another program, OMSI 2's editor say). Restoring puts the autosaved, older tiles over those changes.", "Файлы карты изменены после этого автосохранения (другой программой, например редактором OMSI 2). Восстановление положит старые тайлы из автосохранения поверх этих изменений."));
+            ui.colored_label(pal().warn, tr("The map's files were changed after this autosave (by another program, OMSI 2's editor say). Restoring puts the autosaved, older tiles over those changes."));
         }
         ui.add_space(8.0);
         ui.horizontal(|ui| {
-            if ui.button(icons::labelled(Icon::Backup, tr("Restore the changes", "Вернуть изменения"))).clicked() {
+            if ui.button(icons::labelled(Icon::Backup, tr("Restore the changes"))).clicked() {
                 answer = Some(true);
             }
-            if ui.button(icons::labelled(Icon::Delete, tr("Drop them", "Отбросить"))).clicked() {
+            if ui.button(icons::labelled(Icon::Delete, tr("Drop them"))).clicked() {
                 answer = Some(false);
             }
         });

@@ -126,9 +126,9 @@ impl CalendarWindow {
         let (t, cal) = (&mut doc.traffic, &mut doc.timetable.calendar);
         let mut touched: Vec<File> = Vec::new();
         let mut open = self.open;
-        egui::Window::new(icons::labelled(Icon::Calendar, tr("Calendar and place", "Календарь и место"))).id(egui::Id::new("calendar window")).open(&mut open).default_pos([340.0, 100.0]).default_size([460.0, 520.0]).resizable(true).show(ctx, |ui| {
+        egui::Window::new(icons::labelled(Icon::Calendar, tr("Calendar and place"))).id(egui::Id::new("calendar window")).open(&mut open).default_pos([340.0, 100.0]).default_size([460.0, 520.0]).resizable(true).show(ctx, |ui| {
             ui.horizontal(|ui| {
-                for (tab, label) in [(Tab::Place, tr("Place and time", "Место и время")), (Tab::Holidays, tr("Holidays", "Праздники и каникулы")), (Tab::Plates, tr("Number plates", "Номера машин"))] {
+                for (tab, label) in [(Tab::Place, tr("Place and time")), (Tab::Holidays, tr("Holidays")), (Tab::Plates, tr("Number plates"))] {
                     if ui.selectable_label(self.tab == tab, label).clicked() {
                         self.tab = tab;
                     }
@@ -144,44 +144,44 @@ impl CalendarWindow {
                     let mut lat = omsi_cfg::parse_f64(&z.location[0]);
                     let mut lon = omsi_cfg::parse_f64(&z.location[1]);
                     egui::Grid::new("place").num_columns(2).spacing(Vec2::new(8.0, 6.0)).show(ui, |ui| {
-                        prop_row(ui, tr("Latitude", "Широта"), |ui| {
+                        prop_row(ui, tr("Latitude"), |ui| {
                             if ui.add(egui::DragValue::new(&mut lat).range(-90.0..=90.0).clamp_existing_to_range(false).speed(0.01).max_decimals(6).suffix("°")).changed() {
                                 z.location[0] = format!("{lat:.6}");
                                 touched.push(File::TimeZone);
                             }
                         });
-                        prop_row(ui, tr("Longitude", "Долгота"), |ui| {
+                        prop_row(ui, tr("Longitude"), |ui| {
                             if ui.add(egui::DragValue::new(&mut lon).range(-180.0..=180.0).clamp_existing_to_range(false).speed(0.01).max_decimals(6).suffix("°")).changed() {
                                 z.location[1] = format!("{lon:.6}");
                                 touched.push(File::TimeZone);
                             }
                         });
-                        prop_row(ui, tr("Time zone", "Часовой пояс"), |ui| {
+                        prop_row(ui, tr("Time zone"), |ui| {
                             if ui.add(egui::DragValue::new(&mut z.offset_hours).range(-12.0..=14.0).clamp_existing_to_range(false).speed(0.05).max_decimals(2).prefix("UTC ")).changed() {
                                 touched.push(File::TimeZone);
                             }
                         });
                     });
-                    ui.label(RichText::new(tr("Where the sun stands and when it rises and sets come from here.", "Отсюда берутся положение солнца, восход и закат.")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("Where the sun stands and when it rises and sets come from here.")).small().color(pal().text_dim));
                     ui.add_space(8.0);
-                    ui.label(RichText::new(tr("Summer time", "Летнее время")).strong());
+                    ui.label(RichText::new(tr("Summer time")).strong());
                     let (a, b) = (z.dst.first().map(|d| d.start / 10_000), z.dst.last().map(|d| d.start / 10_000));
                     ui.label(match (a, b) {
-                        (Some(a), Some(b)) => format!("{} {} ({a}–{b})", z.dst.len(), tr("years", "лет")),
-                        _ => tr("none: the clocks are never put forward", "нет: часы не переводятся").to_string(),
+                        (Some(a), Some(b)) => format!("{} {} ({a}–{b})", z.dst.len(), tr("years")),
+                        _ => tr("none: the clocks are never put forward").to_string(),
                     });
                     ui.horizontal(|ui| {
                         ui.add(egui::DragValue::new(&mut self.dst_years.0).range(1900..=2100));
                         ui.label("–");
                         ui.add(egui::DragValue::new(&mut self.dst_years.1).range(1900..=2100));
-                        if ui.button(icons::labelled(Icon::AutoFix, tr("EU rules for these years", "Правила ЕС на эти годы"))).on_hover_text(tr("Last Sunday of March to last Sunday of October, replacing what is set for these years", "С последнего воскресенья марта по последнее воскресенье октября, вместо заданного на эти годы")).clicked() {
+                        if ui.button(icons::labelled(Icon::AutoFix, tr("EU rules for these years"))).on_hover_text(tr("Last Sunday of March to last Sunday of October, replacing what is set for these years")).clicked() {
                             let (from, to) = (self.dst_years.0.min(self.dst_years.1), self.dst_years.0.max(self.dst_years.1));
                             z.dst.retain(|d| d.start / 10_000 < from || d.start / 10_000 > to);
                             z.dst.extend(eu_summer_time(from, to));
                             z.dst.sort_by_key(|d| d.start);
                             touched.push(File::TimeZone);
                         }
-                        if !z.dst.is_empty() && ui.button(tr("None", "Нет")).clicked() {
+                        if !z.dst.is_empty() && ui.button(tr("None")).clicked() {
                             z.dst.clear();
                             touched.push(File::TimeZone);
                         }
@@ -190,15 +190,15 @@ impl CalendarWindow {
                 Tab::Holidays => {
                     let c = &mut *cal;
                     ui.horizontal(|ui| {
-                        ui.label(tr("Year", "Год"));
+                        ui.label(tr("Year"));
                         ui.add(egui::DragValue::new(&mut self.year).range(1900..=2100));
                         let n = c.holidays.iter().filter(|h| h.date / 10_000 == self.year).count() + c.ranges.iter().filter(|r| r.start / 10_000 == self.year).count();
-                        ui.label(RichText::new(format!("{n} {}", tr("entries", "записей"))).color(pal().text_dim));
+                        ui.label(RichText::new(format!("{n} {}", tr("entries"))).color(pal().text_dim));
                     });
-                    ui.label(RichText::new(tr("Public holidays run Sunday's timetable; school holidays the holiday one.", "В праздники ходит воскресное расписание, в каникулы: каникулярное.")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("Public holidays run Sunday's timetable; school holidays the holiday one.")).small().color(pal().text_dim));
                     let y = self.year;
                     egui::ScrollArea::vertical().auto_shrink([false, true]).max_height(360.0).show(ui, |ui| {
-                        ui.label(RichText::new(tr("Public holidays", "Праздники")).strong());
+                        ui.label(RichText::new(tr("Public holidays")).strong());
                         let mut remove = None;
                         let mut idx: Vec<usize> = (0..c.holidays.len()).filter(|&i| c.holidays[i].date / 10_000 == y).collect();
                         idx.sort_by_key(|&i| c.holidays[i].date);
@@ -207,7 +207,7 @@ impl CalendarWindow {
                             ui.horizontal(|ui| {
                                 date_field(ui, &mut h.date);
                                 ui.add(egui::TextEdit::singleline(&mut h.name).desired_width(200.0));
-                                if icons::small(ui, Icon::Delete, tr("Delete", "Удалить")).clicked() {
+                                if icons::small(ui, Icon::Delete, tr("Delete")).clicked() {
                                     remove = Some(i);
                                 }
                             });
@@ -215,11 +215,11 @@ impl CalendarWindow {
                         if let Some(i) = remove {
                             c.holidays.remove(i);
                         }
-                        if ui.button(icons::labelled(Icon::Add, tr("Add a holiday", "Добавить праздник"))).clicked() {
-                            c.holidays.push(Holiday { date: y * 10_000 + 101, name: tr("Holiday", "Праздник").into() });
+                        if ui.button(icons::labelled(Icon::Add, tr("Add a holiday"))).clicked() {
+                            c.holidays.push(Holiday { date: y * 10_000 + 101, name: tr("Holiday").into() });
                         }
                         ui.add_space(8.0);
-                        ui.label(RichText::new(tr("School holidays", "Школьные каникулы")).strong());
+                        ui.label(RichText::new(tr("School holidays")).strong());
                         let mut remove = None;
                         let mut idx: Vec<usize> = (0..c.ranges.len()).filter(|&i| c.ranges[i].start / 10_000 == y).collect();
                         idx.sort_by_key(|&i| c.ranges[i].start);
@@ -231,35 +231,35 @@ impl CalendarWindow {
                                 // (school holidays over New Year end in the next year)
                                 date_field(ui, &mut r.end);
                                 ui.add(egui::TextEdit::singleline(&mut r.name).desired_width(120.0));
-                                if icons::small(ui, Icon::Delete, tr("Delete", "Удалить")).clicked() {
+                                if icons::small(ui, Icon::Delete, tr("Delete")).clicked() {
                                     remove = Some(i);
                                 }
                             });
                             if r.end < r.start {
-                                ui.label(RichText::new(tr("Ends before it starts", "Кончается раньше начала")).small().color(pal().warn));
+                                ui.label(RichText::new(tr("Ends before it starts")).small().color(pal().warn));
                             }
                         }
                         if let Some(i) = remove {
                             c.ranges.remove(i);
                         }
-                        if ui.button(icons::labelled(Icon::Add, tr("Add school holidays", "Добавить каникулы"))).clicked() {
-                            c.ranges.push(HolidayRange { start: y * 10_000 + 701, end: y * 10_000 + 831, name: tr("Summer", "Лето").into() });
+                        if ui.button(icons::labelled(Icon::Add, tr("Add school holidays"))).clicked() {
+                            c.ranges.push(HolidayRange { start: y * 10_000 + 701, end: y * 10_000 + 831, name: tr("Summer").into() });
                         }
                     });
                 }
                 Tab::Plates => {
-                    ui.label(RichText::new(tr("The AI's cars carry these, one a line.", "Эти номера носят машины ИИ, по одному в строке.")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("The AI's cars carry these, one a line.")).small().color(pal().text_dim));
                     let text = self.plates.get_or_insert_with(|| t.registrations.join("\n"));
                     ui.horizontal(|ui| {
-                        ui.add(egui::TextEdit::singleline(&mut self.pattern).desired_width(110.0)).on_hover_text(tr("X: a letter, 9: a digit", "X: буква, 9: цифра"));
+                        ui.add(egui::TextEdit::singleline(&mut self.pattern).desired_width(110.0)).on_hover_text(tr("X: a letter, 9: a digit"));
                         ui.add(egui::DragValue::new(&mut self.count).range(1..=5000).prefix("× "));
-                        if ui.button(icons::labelled(Icon::Add, tr("Make", "Создать"))).on_hover_text(tr("Replaces the list with plates of the pattern", "Заменяет список номерами по образцу")).clicked() {
+                        if ui.button(icons::labelled(Icon::Add, tr("Make"))).on_hover_text(tr("Replaces the list with plates of the pattern")).clicked() {
                             let seed = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(7);
                             *text = plates(&self.pattern, self.count, seed).join("\n");
                         }
                     });
                     let n = text.lines().filter(|l| !l.trim().is_empty()).count();
-                    ui.label(RichText::new(format!("{n} {}", tr("plates", "номеров"))).color(pal().text_dim));
+                    ui.label(RichText::new(format!("{n} {}", tr("plates"))).color(pal().text_dim));
                     egui::ScrollArea::vertical().max_height(340.0).show(ui, |ui| {
                         ui.add(egui::TextEdit::multiline(text).desired_width(f32::INFINITY).font(egui::TextStyle::Monospace));
                     });
@@ -281,7 +281,7 @@ impl CalendarWindow {
         }
         let traffic = doc.traffic != before;
         if traffic || calendar {
-            ed.history.push_snapshot(tr("Calendar and place", "Календарь и место"), crate::history::Snapshot { traffic: traffic.then_some(before), timetable: calendar.then_some(tt_whole), ..Default::default() });
+            ed.history.push_snapshot(tr("Calendar and place"), crate::history::Snapshot { traffic: traffic.then_some(before), timetable: calendar.then_some(tt_whole), ..Default::default() });
         }
     }
 }

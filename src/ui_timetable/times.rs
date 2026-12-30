@@ -30,7 +30,7 @@ impl TimetableUi {
         let mut remove = false;
         ui.add_space(6.0);
         ui.horizontal_wrapped(|ui| {
-            ui.label(tr("Time profile", "Профиль времени")).on_hover_text(tr("A trip can have several profiles (rush hour, night…): each tour's departure says which one it runs to", "У рейса может быть несколько профилей (час пик, ночь…): каждое отправление выхода указывает, по какому оно идёт"));
+            ui.label(tr("Time profile")).on_hover_text(tr("A trip can have several profiles (rush hour, night…): each tour's departure says which one it runs to"));
             egui::ComboBox::from_id_salt(("tt profile", lower(name))).selected_text(format!("{} · {}", p.name.trim(), mmss(p.factor))).width(170.0).show_ui(ui, |ui| {
                 for (k, x) in t.profiles.iter().enumerate() {
                     if ui.selectable_label(k == pi, format!("{} · {}", x.name.trim(), mmss(x.factor))).clicked() {
@@ -38,24 +38,24 @@ impl TimetableUi {
                     }
                 }
             });
-            ui.add(egui::TextEdit::singleline(&mut p.name).desired_width(90.0)).on_hover_text(tr("The profile's name", "Имя профиля"));
-            if small_button(ui, Icon::Copy, tr("A new profile, a copy of this one", "Новый профиль, копия этого")) {
+            ui.add(egui::TextEdit::singleline(&mut p.name).desired_width(90.0)).on_hover_text(tr("The profile's name"));
+            if small_button(ui, Icon::Copy, tr("A new profile, a copy of this one")) {
                 add = true;
             }
-            if count > 1 && small_button(ui, Icon::Delete, tr("Delete this profile (its departures run to the first)", "Удалить этот профиль (его отправления пойдут по первому)")) {
+            if count > 1 && small_button(ui, Icon::Delete, tr("Delete this profile (its departures run to the first)")) {
                 remove = true;
             }
         });
         // the trip's time
         ui.horizontal(|ui| {
-            ui.label(tr("Trip time", "Время в пути"));
+            ui.label(tr("Trip time"));
             let mut m = p.factor;
-            if ui.add(egui::DragValue::new(&mut m).range(0.5..=600.0).clamp_existing_to_range(false).speed(0.25).max_decimals(2).suffix(tr(" min", " мин"))).changed() {
+            if ui.add(egui::DragValue::new(&mut m).range(0.5..=600.0).clamp_existing_to_range(false).speed(0.25).max_decimals(2).suffix(tr(" min"))).changed() {
                 profile::set_total(&mut p, n, m);
             }
             if let Some(len) = route_len {
                 let guess = ((len / 1000.0 / BUS_SPEED * 60.0) + 0.4 * n as f64).ceil().max(1.0) as f32;
-                if ui.button(format!("{} {guess:.0}", tr("Guess:", "Оценка:"))).on_hover_text(tr("From the route's length at the pace of a town bus", "По длине пути и темпу городского автобуса")).clicked() {
+                if ui.button(format!("{} {guess:.0}", tr("Guess:"))).on_hover_text(tr("From the route's length at the pace of a town bus")).clicked() {
                     profile::set_total(&mut p, n, guess);
                 }
             }
@@ -66,12 +66,12 @@ impl TimetableUi {
             let mut set: Option<(usize, Option<f32>)> = None;
             let mut leg: Option<(usize, f32)> = None;
             let mut clear = false;
-            egui::CollapsingHeader::new(icons::labelled(Icon::Schedule, tr("Times from stop to stop", "Время от остановки до остановки"))).id_salt(("tt times", lower(name))).default_open(true).show(ui, |ui| {
-                ui.label(RichText::new(tr("The time from the stop before can be set at each stop: the times after it move along, the trip's time with them. Times not set follow the distance between the fixed ones; at a fixed stop a bus that is early waits.", "У каждой остановки можно задать время от предыдущей: следующие времена сдвигаются, а с ними и время рейса. Незаданные времена следуют расстоянию между закреплёнными; на закреплённой остановке автобус, пришедший раньше, ждёт.")).small().color(pal().text_dim));
+            egui::CollapsingHeader::new(icons::labelled(Icon::Schedule, tr("Times from stop to stop"))).id_salt(("tt times", lower(name))).default_open(true).show(ui, |ui| {
+                ui.label(RichText::new(tr("The time from the stop before can be set at each stop: the times after it move along, the trip's time with them. Times not set follow the distance between the fixed ones; at a fixed stop a bus that is early waits.")).small().color(pal().text_dim));
                 egui::Grid::new(("tt stop times", lower(name))).num_columns(4).striped(true).spacing(Vec2::new(12.0, 3.0)).show(ui, |ui| {
-                    ui.label(RichText::new(tr("Stop", "Остановка")).small().color(pal().text_dim));
-                    ui.label(RichText::new(tr("From the stop before", "От предыдущей")).small().color(pal().text_dim));
-                    ui.label(RichText::new(tr("After departure", "После отправления")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("Stop")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("From the stop before")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("After departure")).small().color(pal().text_dim));
                     ui.label("");
                     ui.end_row();
                     for (i, (a, d, fixed)) in times.iter().enumerate() {
@@ -83,14 +83,14 @@ impl TimetableUi {
                         let at = if i + 1 == n { *a } else { *d };
                         if i > 0 {
                             let mut m = *a - times[i - 1].1;
-                            if ui.add(egui::DragValue::new(&mut m).range(0.0..=600.0).clamp_existing_to_range(false).speed(0.05).max_decimals(2).suffix(tr(" min", " мин"))).on_hover_text(tr("Minutes from the stop before to this one", "Минуты от предыдущей остановки до этой")).changed() {
+                            if ui.add(egui::DragValue::new(&mut m).range(0.0..=600.0).clamp_existing_to_range(false).speed(0.05).max_decimals(2).suffix(tr(" min"))).on_hover_text(tr("Minutes from the stop before to this one")).changed() {
                                 leg = Some((i, m));
                             }
                         } else {
                             ui.label("");
                         }
                         ui.label(RichText::new(format!("+{}", mmss(at))).color(if *fixed { pal().text_strong } else { pal().text_dim }));
-                        if i > 0 && i + 1 < n && check(ui, *fixed, tr("fixed", "закреплено")) {
+                        if i > 0 && i + 1 < n && check(ui, *fixed, trc("a time set by hand", "fixed")) {
                             set = Some((i, if *fixed { None } else { Some((at * 2.0).round() / 2.0) }));
                         } else if i == 0 || i + 1 == n {
                             ui.label("");
@@ -98,7 +98,7 @@ impl TimetableUi {
                         ui.end_row();
                     }
                 });
-                if times.iter().skip(1).take(n.saturating_sub(2)).any(|t| t.2) && ui.button(icons::labelled(Icon::Spread, tr("Spread all by distance", "Распределить по расстоянию"))).clicked() {
+                if times.iter().skip(1).take(n.saturating_sub(2)).any(|t| t.2) && ui.button(icons::labelled(Icon::Spread, tr("Spread all by distance"))).clicked() {
                     clear = true;
                 }
             });
@@ -149,8 +149,8 @@ impl TimetableUi {
         }
         let p = t.profiles.get(self.profile).or(t.profiles.first()).cloned().unwrap_or_default();
         let mut serve: Option<(usize, i32)> = None;
-        egui::CollapsingHeader::new(icons::labelled(Icon::Bus, tr("How the stops are served", "Как обслуживаются остановки"))).id_salt(("tt serve", lower(name))).default_open(false).show(ui, |ui| {
-            ui.label(RichText::new(tr("As in OMSI 2's editor. Hover a choice to see what the bus does.", "Как в редакторе OMSI 2. Наведите на вариант, чтобы увидеть, что делает автобус.")).small().color(pal().text_dim));
+        egui::CollapsingHeader::new(icons::labelled(Icon::Bus, tr("How the stops are served"))).id_salt(("tt serve", lower(name))).default_open(false).show(ui, |ui| {
+            ui.label(RichText::new(tr("As in OMSI 2's editor. Hover a choice to see what the bus does.")).small().color(pal().text_dim));
             egui::Grid::new(("tt serve grid", lower(name))).num_columns(2).striped(true).spacing(Vec2::new(12.0, 3.0)).show(ui, |ui| {
                 for i in 0..n {
                     ui.allocate_ui_with_layout(Vec2::new(220.0, 18.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {

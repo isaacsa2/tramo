@@ -144,7 +144,7 @@ impl Repo {
         let mut out = Vec::new();
         flate2::read::ZlibDecoder::new(&z[..]).read_to_end(&mut out).map_err(|e| anyhow::anyhow!("{h}: {e}"))?;
         if hash(&out) != h {
-            anyhow::bail!("{h}: {}", crate::i18n::tr("a file kept in the history is damaged", "файл в истории повреждён"));
+            anyhow::bail!("{h}: {}", crate::i18n::tr("a file kept in the history is damaged"));
         }
         Ok(out)
     }
@@ -329,7 +329,7 @@ impl Repo {
         let name = name.trim();
         let mut r = self.refs();
         if name.is_empty() || r.branches.contains_key(name) {
-            anyhow::bail!("{name}: {}", crate::i18n::tr("a branch of this name is there already", "ветка с таким именем уже есть"));
+            anyhow::bail!("{name}: {}", crate::i18n::tr("a branch of this name is there already"));
         }
         r.branches.insert(name.to_string(), at.to_string());
         self.save_refs(&r)
@@ -340,7 +340,7 @@ impl Repo {
         let to = to.trim();
         let mut r = self.refs();
         if to.is_empty() || r.branches.contains_key(to) {
-            anyhow::bail!("{to}: {}", crate::i18n::tr("a branch of this name is there already", "ветка с таким именем уже есть"));
+            anyhow::bail!("{to}: {}", crate::i18n::tr("a branch of this name is there already"));
         }
         let Some(id) = r.branches.remove(from) else { anyhow::bail!("{from}: no such branch") };
         r.branches.insert(to.to_string(), id);
@@ -355,7 +355,7 @@ impl Repo {
         let _l = lock();
         let mut r = self.refs();
         if r.head == name {
-            anyhow::bail!(crate::i18n::tr("The map is on this branch: switch to another first", "Карта на этой ветке: сначала переключитесь на другую"));
+            anyhow::bail!(crate::i18n::tr("The map is on this branch: switch to another first"));
         }
         r.branches.remove(name);
         self.save_refs(&r)
@@ -397,7 +397,7 @@ impl Repo {
     /// last version is written. The map has to be read again afterwards.
     pub fn switch(&self, branch: &str, author: &str) -> anyhow::Result<()> {
         let _l = lock();
-        self.snapshot_held(crate::i18n::tr("Changes before switching branch", "Изменения перед сменой ветки"), author)?;
+        self.snapshot_held(crate::i18n::tr("Changes before switching branch"), author)?;
         let mut r = self.refs();
         let Some(c) = r.branches.get(branch).and_then(|id| self.commit(id)) else { anyhow::bail!("{branch}: no such branch") };
         self.write_files(&c.files, &c.case)?;
@@ -410,11 +410,11 @@ impl Repo {
     pub fn restore(&self, id: &str, author: &str) -> anyhow::Result<Commit> {
         let _l = lock();
         let Some(old) = self.commit(id) else { anyhow::bail!("{id}: no such version") };
-        self.snapshot_held(crate::i18n::tr("Changes before restoring a version", "Изменения перед возвратом версии"), author)?;
+        self.snapshot_held(crate::i18n::tr("Changes before restoring a version"), author)?;
         self.write_files(&old.files, &old.case)?;
         let r = self.refs();
         let parents = r.branches.get(&r.head).cloned().into_iter().collect();
-        let msg = format!("{} «{}»", crate::i18n::tr("Restored the version", "Возвращена версия"), first_line(&old.message));
+        let msg = format!("{} «{}»", crate::i18n::tr("Restored the version"), first_line(&old.message));
         self.record(old.files, old.case, parents, &r.head, &msg, author)
     }
 
@@ -422,7 +422,7 @@ impl Repo {
     /// the result and keep it as a version with both parents.
     pub fn merge_into_head(&self, theirs: &str, choice: &BTreeMap<String, merge::Side>, author: &str) -> anyhow::Result<Commit> {
         let _l = lock();
-        self.snapshot_held(crate::i18n::tr("Changes before merging", "Изменения перед слиянием"), author)?;
+        self.snapshot_held(crate::i18n::tr("Changes before merging"), author)?;
         let Some(mine) = self.head() else { anyhow::bail!("no version yet") };
         let Some(their) = self.commit(theirs) else { anyhow::bail!("{theirs}: no such version") };
         let base = self.merge_base(&mine.id, theirs).and_then(|b| self.commit(&b));
@@ -431,7 +431,7 @@ impl Repo {
         case.extend(mine.case.clone());
         case.retain(|k, _| m.files.contains_key(k));
         self.write_files(&m.files, &case)?;
-        let msg = format!("{} «{}» ({})", crate::i18n::tr("Merged", "Слияние"), their.branch, first_line(&their.message));
+        let msg = format!("{} «{}» ({})", crate::i18n::tr("Merged"), their.branch, first_line(&their.message));
         let r = self.refs();
         self.record(m.files, case, vec![mine.id, their.id], &r.head, &msg, author)
     }

@@ -172,6 +172,6 @@ pub(crate) fn show(cj: &mut ComplexJunctions, ui: &mut egui::Ui, size: Vec2, pla
         cj.v3.fitted = false;
     }
     if resp.hovered() {
-        resp.on_hover_text_at_pointer(tr("Drag (or right drag): turn the view, middle drag: pan, wheel: zoom", "Тянуть (или правой кнопкой): вращать вид, средняя кнопка: сдвиг, колесо: масштаб"));
+        resp.on_hover_text_at_pointer(tr("Drag (or right drag): turn the view, middle drag: pan, wheel: zoom"));
     }
 }

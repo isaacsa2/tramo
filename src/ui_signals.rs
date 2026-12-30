@@ -30,7 +30,7 @@ pub(crate) fn name_of(ed: &Editor, lib: &Library, id: i64) -> String {
     let file = ed.doc.as_ref().and_then(|d| d.tiles.values().find_map(|t| t.tile.objects.iter().chain(&t.tile.attach_objects).find(|o| o.id == id).map(|o| o.file.clone()).or_else(|| t.tile.spline_attachments.iter().find(|a| a.id == id).map(|a| a.file.clone()))));
     match file {
         Some(f) => format!("{} ({id})", lib.find(&f).map(|a| a.name.clone()).unwrap_or_else(|| f.rsplit('\\').next().unwrap_or(&f).to_string())),
-        None => format!("{id} ({})", tr("not on the map", "нет на карте")),
+        None => format!("{id} ({})", tr("not on the map")),
     }
 }
 
@@ -70,30 +70,30 @@ impl SignalWindow {
         self.finder.show_route(ed, roots, self.current.and_then(|i| routes.get(i)));
         let mut show: Option<Vec<Sel>> = None;
         let mut open = self.open;
-        egui::Window::new(icons::labelled(Icon::Traffic, tr("Signal routes", "Маршруты сигналов"))).id(egui::Id::new("signal routes")).open(&mut open).default_pos([330.0, 90.0]).default_size([480.0, 560.0]).resizable(true).show(ctx, |ui| {
-            ui.label(RichText::new(tr("Each railway signal clears when a train wants the track pieces of its route and none stands on them.", "Сигнал открывается, когда поезду нужны пути его маршрута и на них никто не стоит.")).small().color(pal().text_dim));
+        egui::Window::new(icons::labelled(Icon::Traffic, tr("Signal routes"))).id(egui::Id::new("signal routes")).open(&mut open).default_pos([330.0, 90.0]).default_size([480.0, 560.0]).resizable(true).show(ctx, |ui| {
+            ui.label(RichText::new(tr("Each railway signal clears when a train wants the track pieces of its route and none stands on them.")).small().color(pal().text_dim));
             ui.horizontal(|ui| {
                 let can = sel_object.is_some();
-                if ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::Add, tr("New route for the selected signal", "Новый маршрут для выбранного сигнала")))).on_disabled_hover_text(tr("Select a signal (one object) in the view first", "Сначала выберите в окне вида сигнал (один объект)")).clicked() {
+                if ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::Add, tr("New route for the selected signal")))).on_disabled_hover_text(tr("Select a signal (one object) in the view first")).clicked() {
                     if let Some((id, _)) = sel_object {
                         routes.push(SignalRoute { kind: 0, signal: (id, 1), ..Default::default() });
                         self.current = Some(routes.len() - 1);
                     }
                 }
-                if ui.button(icons::labelled(Icon::Route, tr("New route from a signal…", "Новый маршрут от сигнала…"))).on_hover_text(tr("Pick the signal, and the rails are searched from it for the ways to the next signal", "Выберите сигнал, и от него по рельсам будут найдены пути до следующего сигнала")).clicked() {
+                if ui.button(icons::labelled(Icon::Route, tr("New route from a signal…"))).on_hover_text(tr("Pick the signal, and the rails are searched from it for the ways to the next signal")).clicked() {
                     self.finder.start(ed);
                 }
             });
             if let Some((_, false)) = sel_object {
-                ui.label(RichText::new(tr("The selected object does not look like a signal (its name says nothing of one): check it is.", "Выбранный объект не похож на сигнал (в названии этого нет): проверьте.")).small().color(pal().warn));
+                ui.label(RichText::new(tr("The selected object does not look like a signal (its name says nothing of one): check it is.")).small().color(pal().warn));
             }
             ui.separator();
             egui::ScrollArea::vertical().id_salt("routes").max_height(200.0).auto_shrink([false, true]).show(ui, |ui| {
                 if routes.is_empty() {
-                    ui.label(RichText::new(tr("No routes yet: select a signal in the view, then New route for the selected signal.", "Маршрутов пока нет: выделите сигнал в окне вида, затем «Новый маршрут для выбранного сигнала».")).color(pal().text_dim));
+                    ui.label(RichText::new(tr("No routes yet: select a signal in the view, then New route for the selected signal.")).color(pal().text_dim));
                 }
                 for (i, r) in routes.iter().enumerate() {
-                    let text = format!("{i}: {} · {} {}{}", name_of(ed, lib, r.signal.0), r.entries.len(), tr("pieces", "участков"), r.speed_limit.map(|v| format!(" · {v:.0} km/h")).unwrap_or_default());
+                    let text = format!("{i}: {} · {} {}{}", name_of(ed, lib, r.signal.0), r.entries.len(), tr("pieces"), r.speed_limit.map(|v| format!(" · {v:.0} km/h")).unwrap_or_default());
                     if ui.selectable_label(self.current == Some(i), text).clicked() {
                         self.current = Some(i);
                         if let Some(d) = ed.doc.as_ref() {
@@ -107,33 +107,33 @@ impl SignalWindow {
             let mut remove = false;
             {
                 let r = &mut routes[i];
-                ui.label(RichText::new(format!("{} {i}", tr("Route", "Маршрут"))).strong().color(pal().accent));
+                ui.label(RichText::new(format!("{} {i}", tr("Route"))).strong().color(pal().accent));
                 egui::Grid::new("route").num_columns(2).spacing(Vec2::new(8.0, 6.0)).show(ui, |ui| {
-                    prop_row(ui, tr("Signal", "Сигнал"), |ui| {
+                    prop_row(ui, tr("Signal"), |ui| {
                         ui.label(name_of(ed, lib, r.signal.0));
                         if let Some((id, _)) = sel_object.filter(|s| s.0 != r.signal.0) {
-                            if ui.small_button(icons::labelled(Icon::Dropper, tr("the selected", "выбранный"))).clicked() {
+                            if ui.small_button(icons::labelled(Icon::Dropper, tr("the selected"))).clicked() {
                                 r.signal.0 = id;
                             }
                         }
                     });
-                    prop_row(ui, tr("Aspect", "Показание"), |ui| {
-                        ui.add(egui::DragValue::new(&mut r.signal.1).range(0..=9).clamp_existing_to_range(false)).on_hover_text(tr("What the signal shows when this route is clear: 1 proceed, 2 proceed slowly (with a speed limit)…", "Что показывает сигнал, когда маршрут свободен: 1: ехать, 2: ехать медленно (с ограничением)…"));
+                    prop_row(ui, tr("Aspect"), |ui| {
+                        ui.add(egui::DragValue::new(&mut r.signal.1).range(0..=9).clamp_existing_to_range(false)).on_hover_text(tr("What the signal shows when this route is clear: 1 proceed, 2 proceed slowly (with a speed limit)…"));
                     });
-                    for (label, v) in [(tr("Distant signal", "Предсигнал"), &mut r.dist_signal), (tr("Next signal", "Следующий сигнал"), &mut r.next_signal)] {
+                    for (label, v) in [(tr("Distant signal"), &mut r.dist_signal), (tr("Next signal"), &mut r.next_signal)] {
                         prop_row(ui, label, |ui| {
-                            ui.label(v.map(|id| name_of(ed, lib, id)).unwrap_or_else(|| tr("none", "нет").to_string()));
+                            ui.label(v.map(|id| name_of(ed, lib, id)).unwrap_or_else(|| tr("none").to_string()));
                             if let Some((id, _)) = sel_object.filter(|s| Some(s.0) != *v && s.0 != r.signal.0) {
-                                if ui.small_button(icons::labelled(Icon::Dropper, tr("the selected", "выбранный"))).clicked() {
+                                if ui.small_button(icons::labelled(Icon::Dropper, tr("the selected"))).clicked() {
                                     *v = Some(id);
                                 }
                             }
-                            if v.is_some() && icons::small(ui, Icon::Close, tr("None", "Нет")).clicked() {
+                            if v.is_some() && icons::small(ui, Icon::Close, tr("None")).clicked() {
                                 *v = None;
                             }
                         });
                     }
-                    prop_row(ui, tr("Speed limit", "Ограничение"), |ui| {
+                    prop_row(ui, tr("Speed limit"), |ui| {
                         let mut on = r.speed_limit.is_some();
                         if crate::theme::tick(ui, &mut on, "").changed() {
                             r.speed_limit = on.then_some(40.0);
@@ -143,33 +143,33 @@ impl SignalWindow {
                             ui.add(egui::DragValue::new(v).range(5.0..=300.0).clamp_existing_to_range(false).suffix(" km/h"));
                         }
                     });
-                    prop_row(ui, tr("Kind", "Вид"), |ui| {
-                        ui.add(egui::DragValue::new(&mut r.kind).range(0..=9).clamp_existing_to_range(false)).on_hover_text(tr("OMSI's route kind (the stock maps have 0 and 1)", "Вид маршрута OMSI (на стоковых картах 0 и 1)"));
+                    prop_row(ui, tr("Kind"), |ui| {
+                        ui.add(egui::DragValue::new(&mut r.kind).range(0..=9).clamp_existing_to_range(false)).on_hover_text(tr("OMSI's route kind (the stock maps have 0 and 1)"));
                     });
                 });
                 ui.add_space(4.0);
-                ui.label(RichText::new(format!("{}: {}", tr("Track pieces", "Участки пути"), r.entries.len())).strong());
+                ui.label(RichText::new(format!("{}: {}", tr("Track pieces"), r.entries.len())).strong());
                 self.finder.switches_ui(ui);
                 ui.horizontal_wrapped(|ui| {
-                    let label = format!("{} ({})", tr("Take the selected track", "Взять выбранные пути"), pieces.len());
-                    if ui.add_enabled(!pieces.is_empty(), egui::Button::new(label)).on_hover_text(tr("Every rail path of the selected tracks and switches (double-click a track: all of it); replaces the pieces", "Все рельсовые пути выбранных рельсов и стрелок (двойной клик по пути: весь); заменяет участки")).clicked() {
+                    let label = format!("{} ({})", tr("Take the selected track"), pieces.len());
+                    if ui.add_enabled(!pieces.is_empty(), egui::Button::new(label)).on_hover_text(tr("Every rail path of the selected tracks and switches (double-click a track: all of it); replaces the pieces")).clicked() {
                         r.entries = pieces.iter().map(|(id, p)| [*id, *p, 0, 0]).collect();
                     }
-                    if ui.add_enabled(!pieces.is_empty(), egui::Button::new(icons::labelled(Icon::Add, tr("Add them", "Добавить их")))).clicked() {
+                    if ui.add_enabled(!pieces.is_empty(), egui::Button::new(icons::labelled(Icon::Add, tr("Add them")))).clicked() {
                         for (id, p) in &pieces {
                             if !r.entries.iter().any(|e| e[0] == *id && e[1] == *p) {
                                 r.entries.push([*id, *p, 0, 0]);
                             }
                         }
                     }
-                    if ui.button(icons::labelled(Icon::Focus, tr("Show", "Показать"))).on_hover_text(tr("Select the signal and its pieces in the view", "Выделить сигнал и его участки в окне вида")).clicked() {
+                    if ui.button(icons::labelled(Icon::Focus, tr("Show"))).on_hover_text(tr("Select the signal and its pieces in the view")).clicked() {
                         if let Some(d) = ed.doc.as_ref() {
                             show = Some(crate::signals::selection_of(d, r));
                         }
                     }
                 });
                 ui.add_space(6.0);
-                if ui.button(icons::labelled(Icon::Delete, tr("Delete the route", "Удалить маршрут"))).clicked() {
+                if ui.button(icons::labelled(Icon::Delete, tr("Delete the route"))).clicked() {
                     remove = true;
                 }
             }
@@ -195,7 +195,7 @@ impl SignalWindow {
             let old = doc.traffic.clone();
             doc.traffic.signal_routes = routes;
             doc.traffic.touch(File::SignalRoutes);
-            ed.history.push_snapshot(tr("Signal routes", "Маршруты сигналов"), crate::history::Snapshot { traffic: Some(old), ..Default::default() });
+            ed.history.push_snapshot(tr("Signal routes"), crate::history::Snapshot { traffic: Some(old), ..Default::default() });
         }
     }
 }

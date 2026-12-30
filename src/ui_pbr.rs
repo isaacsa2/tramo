@@ -69,11 +69,11 @@ impl PbrWindow {
         }
         let Some(roots) = roots else { return };
         let mut open = self.open;
-        egui::Window::new(icons::labelled(Icon::Texture, tr("PBR material", "PBR-материал"))).open(&mut open).resizable(true).default_width(640.0).show(ctx, |ui| {
+        egui::Window::new(icons::labelled(Icon::Texture, tr("PBR material"))).open(&mut open).resizable(true).default_width(640.0).show(ctx, |ui| {
             // which texture
             ui.horizontal(|ui| {
                 let name = |p: &Path| p.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
-                let current = self.texture.as_deref().map(name).unwrap_or_else(|| tr("none", "нет").to_string());
+                let current = self.texture.as_deref().map(name).unwrap_or_else(|| tr("none").to_string());
                 let mut pick = None;
                 egui::ComboBox::from_id_salt("pbr texture").width(300.0).selected_text(current).show_ui(ui, |ui| {
                     for t in &self.textures {
@@ -82,8 +82,8 @@ impl PbrWindow {
                         }
                     }
                 });
-                if ui.button(icons::labelled(Icon::Open, tr("Own picture…", "Своя картинка…"))).clicked() {
-                    if let Some(f) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds"]).pick_file() {
+                if ui.button(icons::labelled(Icon::Open, tr("Own picture…"))).clicked() {
+                    if let Some(f) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures"), &["png", "jpg", "jpeg", "bmp", "tga", "dds"]).pick_file() {
                         self.textures.push(f.clone());
                         pick = Some(f);
                     }
@@ -93,7 +93,7 @@ impl PbrWindow {
                 }
             });
             let Some(tex) = self.texture.clone() else {
-                ui.label(tr("Choose a texture of the object, or a picture of your own.", "Выберите текстуру объекта или свою картинку."));
+                ui.label(tr("Choose a texture of the object, or a picture of your own."));
                 return;
             };
             if let Some(e) = &self.error {
@@ -114,7 +114,7 @@ impl PbrWindow {
             }
             if let Some(shown) = &self.shown {
                 ui.horizontal(|ui| {
-                    for (t, label) in shown.iter().zip([tr("Colour", "Цвет"), tr("Normals (_nn)", "Нормали (_nn)"), tr("Roughness", "Шероховатость"), tr("Shadow in hollows", "Тень во впадинах")]) {
+                    for (t, label) in shown.iter().zip([tr("Colour"), tr("Normals (_nn)"), tr("Roughness"), tr("Shadow in hollows")]) {
                         ui.vertical(|ui| {
                             ui.add(egui::Image::new((t.id(), Vec2::splat(150.0))));
                             ui.label(RichText::new(label).small());
@@ -125,55 +125,55 @@ impl PbrWindow {
             ui.add_space(4.0);
             let p = &mut self.params;
             egui::Grid::new("pbr params").num_columns(2).spacing(Vec2::new(10.0, 4.0)).show(ui, |ui| {
-                ui.label(tr("Bumps", "Рельеф"));
+                ui.label(tr("Bumps"));
                 ui.add(egui::Slider::new(&mut p.bumps, 0.0..=10.0));
                 ui.end_row();
-                ui.label(tr("Only big shapes", "Только крупные формы"));
+                ui.label(tr("Only big shapes"));
                 ui.add(egui::Slider::new(&mut p.blur, 0.0..=8.0).step_by(1.0).suffix(" px"));
                 ui.end_row();
                 ui.label("");
-                crate::ui::check(ui, &mut p.invert, tr("Dark parts stand out (not sink in)", "Тёмное выступает (а не утоплено)"));
+                crate::ui::check(ui, &mut p.invert, tr("Dark parts stand out (not sink in)"));
                 ui.end_row();
-                ui.label(tr("Roughness", "Шероховатость"));
+                ui.label(tr("Roughness"));
                 ui.add(egui::Slider::new(&mut p.rough, 0.0..=1.0));
                 ui.end_row();
-                ui.label(tr("Bright parts smoother", "Светлое глаже"));
+                ui.label(tr("Bright parts smoother"));
                 ui.add(egui::Slider::new(&mut p.rough_detail, 0.0..=1.0));
                 ui.end_row();
-                ui.label(tr("Metal", "Металл"));
+                ui.label(tr("Metal"));
                 ui.add(egui::Slider::new(&mut p.metal, 0.0..=1.0));
                 ui.end_row();
-                ui.label(tr("Shadow in hollows", "Тень во впадинах"));
+                ui.label(tr("Shadow in hollows"));
                 ui.add(egui::Slider::new(&mut p.occlusion, 0.0..=1.0));
                 ui.end_row();
             });
-            if ui.small_button(icons::labelled(Icon::Restart, tr("Back to the defaults", "Вернуть по умолчанию"))).clicked() {
+            if ui.small_button(icons::labelled(Icon::Restart, tr("Back to the defaults"))).clicked() {
                 self.params = PbrParams::default();
             }
             if self.foreign {
-                ui.label(RichText::new(tr("This texture has PBR maps of its own already: new ones made here are taken instead of them.", "У этой текстуры уже есть свои PBR-карты: сделанные здесь будут использоваться вместо них.")).small().color(pal().warn));
+                ui.label(RichText::new(tr("This texture has PBR maps of its own already: new ones made here are taken instead of them.")).small().color(pal().warn));
             }
             let [nn, orm, _] = pbr_maker::files(&tex, &roots.omsi, &roots.content);
-            ui.label(RichText::new(format!("{}\n{}\n{}", tr("Written as:", "Записывается как:"), nn.display(), orm.display())).small().color(pal().text_dim));
+            ui.label(RichText::new(format!("{}\n{}\n{}", tr("Written as:"), nn.display(), orm.display())).small().color(pal().text_dim));
             ui.horizontal(|ui| {
-                let label = if self.made { tr("Apply", "Применить") } else { tr("Create PBR", "Создать PBR") };
+                let label = if self.made { tr("Apply") } else { tr("Create PBR") };
                 if ui.button(icons::labelled(Icon::CheckCircle, label)).clicked() {
                     match pbr_maker::create(&tex, &roots.omsi, &roots.content, &self.params) {
                         Ok(()) => {
                             self.made = true;
                             self.foreign = false;
-                            actions.push(Action::ReloadContent(tr("PBR maps made", "PBR-карты созданы").to_string()));
+                            actions.push(Action::ReloadContent(tr("PBR maps made").to_string()));
                         }
                         Err(e) => self.error = Some(e.to_string()),
                     }
                 }
-                if self.made && ui.button(icons::labelled(Icon::Delete, tr("Delete the PBR material", "Удалить PBR-материал"))).clicked() {
+                if self.made && ui.button(icons::labelled(Icon::Delete, tr("Delete the PBR material"))).clicked() {
                     match pbr_maker::remove(&tex, &roots.omsi, &roots.content) {
                         Ok(()) => {
                             self.made = false;
                             self.foreign = !omsi_texture::pbr::find(&tex).is_empty();
                             self.params = PbrParams::default();
-                            actions.push(Action::ReloadContent(tr("PBR maps taken away", "PBR-карты удалены").to_string()));
+                            actions.push(Action::ReloadContent(tr("PBR maps taken away").to_string()));
                         }
                         Err(e) => self.error = Some(e.to_string()),
                     }

@@ -570,7 +570,7 @@ impl ApplicationHandler for App {
         if self.gfx.is_none() {
             if let Err(e) = self.init_gfx(el) {
                 log::error!("could not open the window: {e:#}");
-                let _ = crate::dialogs::MessageDialog::new().set_title("Tramo").set_description(format!("{}\n\n{e:#}", tr("The graphics could not be started.", "Не удалось запустить графику."))).set_level(crate::dialogs::MessageLevel::Error).show();
+                let _ = crate::dialogs::MessageDialog::new().set_title("Tramo").set_description(format!("{}\n\n{e:#}", tr("The graphics could not be started."))).set_level(crate::dialogs::MessageLevel::Error).show();
                 el.exit();
             }
         }
@@ -944,7 +944,7 @@ impl ApplicationHandler for App {
                     MouseScrollDelta::LineDelta(_, y) if self.mouse.right => {
                         self.cam.fly_faster(y);
                         self.prefs.cam_tune.fly_speed = self.cam.fly_speed;
-                        self.ed.toast(format!("{} {:.0} m/s", tr("Flying speed", "Скорость полёта"), self.cam.fly_speed));
+                        self.ed.toast(format!("{} {:.0} m/s", tr("Flying speed"), self.cam.fly_speed));
                         return;
                     }
                     MouseScrollDelta::LineDelta(_, y) if self.fly_style() && !self.keys.ctrl && !(self.keys.shift && (matches!(self.ed.tool, Tool::Terrain | Tool::Paint) || (self.ed.tool == Tool::Objects && self.ed.plant_brush))) => {
@@ -1130,12 +1130,12 @@ fn copy_map(roots: &Roots, cfg: &Path) -> anyhow::Result<PathBuf> {
     let src = cfg.parent().ok_or_else(|| anyhow::anyhow!("no folder"))?;
     let folder = src.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "Map".into());
     let maps = roots.content.join("maps");
-    let free = (1..).map(|i| if i == 1 { format!("{folder} {}", tr("copy", "копия")) } else { format!("{folder} {} {i}", tr("copy", "копия")) }).find(|n| !maps.join(n).exists()).unwrap();
+    let free = (1..).map(|i| if i == 1 { format!("{folder} {}", tr("copy")) } else { format!("{folder} {} {i}", tr("copy")) }).find(|n| !maps.join(n).exists()).unwrap();
     let mut doc = Document::load(roots, cfg, |_| {})?;
     doc.dir = maps.join(&free);
     doc.source = Some(src.to_path_buf());
     let name = if doc.global.friendly_name.is_empty() { doc.global.name.clone() } else { doc.global.friendly_name.clone() };
-    doc.global.friendly_name = format!("{name} ({})", tr("copy", "копия"));
+    doc.global.friendly_name = format!("{name} ({})", tr("copy"));
     doc.global_dirty = true;
     crate::doc::save(&mut doc)?;
     Ok(doc.dir.join("global.cfg"))
@@ -1144,7 +1144,7 @@ fn copy_map(roots: &Roots, cfg: &Path) -> anyhow::Result<PathBuf> {
 /// A content folder map's folder moved into `openMapper\bin\maps` (never the installation's).
 fn bin_map(content: &Path, cfg: &Path) -> anyhow::Result<()> {
     let dir = cfg.parent().ok_or_else(|| anyhow::anyhow!("no folder"))?;
-    anyhow::ensure!(dir.starts_with(content.join("maps")) && dir.is_dir(), "{}", tr("Only maps of the content folder can be moved", "Переносить можно только карты папки контента"));
+    anyhow::ensure!(dir.starts_with(content.join("maps")) && dir.is_dir(), "{}", tr("Only maps of the content folder can be moved"));
     let bin = content.join("openMapper").join("bin").join("maps");
     std::fs::create_dir_all(&bin)?;
     let name = dir.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
@@ -1157,7 +1157,7 @@ fn bin_map(content: &Path, cfg: &Path) -> anyhow::Result<()> {
 /// can be put back by hand. Only ever the content folder's own files.
 fn bin_asset(content: &Path, rel: &str) -> anyhow::Result<()> {
     let p = omsi_cfg::resolve_path(content, rel);
-    anyhow::ensure!(p.starts_with(content) && p.is_file(), "{}", tr("Only assets of the content folder can be deleted", "Удалять можно только ассеты папки контента"));
+    anyhow::ensure!(p.starts_with(content) && p.is_file(), "{}", tr("Only assets of the content folder can be deleted"));
     let to = content.join("openMapper").join("bin").join(p.strip_prefix(content)?);
     std::fs::create_dir_all(to.parent().unwrap())?;
     std::fs::rename(&p, &to)?;

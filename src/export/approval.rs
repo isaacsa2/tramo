@@ -62,13 +62,13 @@ pub enum Why {
 impl Why {
     pub fn text(&self) -> String {
         match self {
-            Why::Protected(f) => format!("{}: {f}", tr("a protected model (paid mod)", "защищённая модель (платный мод)")),
-            Why::Paid(f) => format!("{}: {f}", tr("part of a paid add-on from Steam", "часть платного дополнения из Steam")),
-            Why::Omsi => tr("part of OMSI 2 itself", "часть самой OMSI 2").into(),
-            Why::NoShare => tr("its author marked it as not to be shared", "автор запретил им делиться").into(),
-            Why::Publisher(f) => format!("{}: {f}", tr("its publisher keeps it", "издатель не разрешает передавать")),
-            Why::SaidNo => tr("its author has not allowed it", "автор не дал разрешения").into(),
-            Why::NoWord => tr("no word from its author", "автор ничего не сказал").into(),
+            Why::Protected(f) => format!("{}: {f}", tr("a protected model (paid mod)")),
+            Why::Paid(f) => format!("{}: {f}", tr("part of a paid add-on from Steam")),
+            Why::Omsi => tr("part of OMSI 2 itself").into(),
+            Why::NoShare => tr("its author marked it as not to be shared").into(),
+            Why::Publisher(f) => format!("{}: {f}", tr("its publisher keeps it")),
+            Why::SaidNo => tr("its author has not allowed it").into(),
+            Why::NoWord => tr("no word from its author").into(),
         }
     }
 
@@ -395,13 +395,13 @@ pub enum Problem {
 impl Problem {
     pub fn text(&self) -> String {
         match self {
-            Problem::NoMap => tr("There must be exactly one map in the package", "В пакете должна быть ровно одна карта").into(),
-            Problem::Place(f) => format!("{}: {f}", tr("A file in a place where none belongs", "Файл не на своём месте")),
-            Problem::Program(f) => format!("{}: {f}", tr("A program in the package", "Программа в пакете")),
-            Problem::Twice(f) => format!("{}: {f}", tr("The same file twice", "Файл записан дважды")),
-            Problem::Changed(f) => format!("{}: {f}", tr("Changed after the export", "Изменено после экспорта")),
-            Problem::NotListed(f) => format!("{}: {f}", tr("Added after the export", "Добавлено после экспорта")),
-            Problem::Gone(f) => format!("{}: {f}", tr("Taken out after the export", "Убрано после экспорта")),
+            Problem::NoMap => tr("There must be exactly one map in the package").into(),
+            Problem::Place(f) => format!("{}: {f}", tr("A file in a place where none belongs")),
+            Problem::Program(f) => format!("{}: {f}", tr("A program in the package")),
+            Problem::Twice(f) => format!("{}: {f}", tr("The same file twice")),
+            Problem::Changed(f) => format!("{}: {f}", tr("Changed after the export")),
+            Problem::NotListed(f) => format!("{}: {f}", tr("Added after the export")),
+            Problem::Gone(f) => format!("{}: {f}", tr("Taken out after the export")),
         }
     }
 }
@@ -468,7 +468,7 @@ pub fn check_package(path: &Path, known: &Known) -> anyhow::Result<Checked> {
             }
             n += k as u64;
             c.bytes += k as u64;
-            anyhow::ensure!(c.bytes <= UNPACKED_MAX, "{}", tr("The package is too large", "Пакет слишком большой"));
+            anyhow::ensure!(c.bytes <= UNPACKED_MAX, "{}", tr("The package is too large"));
             hash.update(&buf[..k]);
             if keep && n <= READ_MAX {
                 data.extend_from_slice(&buf[..k]);

@@ -8,7 +8,7 @@ impl Editor {
     /// Put the object type chosen in the catalogue along the selected roads.
     pub fn place_rows(&mut self) {
         let Some(file) = self.object_type.clone() else {
-            self.toast(tr("Pick an object in the Objects tool's catalogue first", "Сначала выберите объект в каталоге инструмента «Объекты»"));
+            self.toast(tr("Pick an object in the Objects tool's catalogue first"));
             return;
         };
         let sels = self.selection();
@@ -16,10 +16,10 @@ impl Editor {
         let chains = crate::rows::chains(doc, &sels);
         let rows: Vec<_> = chains.iter().flat_map(|c| crate::rows::plan(doc, c, &file, &self.row_params)).collect();
         if rows.is_empty() {
-            self.toast(tr("The road is too short for that", "Дорога для этого слишком короткая"));
+            self.toast(tr("The road is too short for that"));
             return;
         }
-        self.history.begin(tr("Objects along the road", "Объекты вдоль дороги"));
+        self.history.begin(tr("Objects along the road"));
         for (k, _, _) in &rows {
             self.history.touch_tile(doc, *k);
         }
@@ -33,12 +33,12 @@ impl Editor {
         let objects = crate::rows::objects_in(&rows);
         let n = crate::rows::add(doc, rows);
         self.history.commit();
-        self.toast(format!("{} {objects} ({} {n})", tr("Objects placed:", "Расставлено объектов:"), tr("rows:", "рядов:")));
+        self.toast(format!("{} {objects} ({} {n})", tr("Objects placed:"), tr("rows:")));
     }
 
     /// Change a row (the road's properties): one step while a number is dragged.
     pub fn edit_row(&mut self, k: TileKey, row: usize, f: impl FnOnce(&mut omsi_map::SplineAttachment)) {
-        self.begin_panel_step(tr("Edit row of objects", "Изменение ряда объектов"));
+        self.begin_panel_step(tr("Edit row of objects"));
         let Some(doc) = self.doc.as_mut() else { return };
         self.history.touch_tile(doc, k);
         if let Some(t) = doc.tiles.get_mut(&k) {
@@ -51,7 +51,7 @@ impl Editor {
 
     pub fn remove_row(&mut self, k: TileKey, row: usize) {
         let Some(doc) = self.doc.as_mut() else { return };
-        self.history.begin(tr("Remove row of objects", "Удаление ряда объектов"));
+        self.history.begin(tr("Remove row of objects"));
         self.history.touch_tile(doc, k);
         crate::rows::remove(doc, k, row);
         self.history.commit();
@@ -61,7 +61,7 @@ impl Editor {
     pub fn remove_rows_of_selection(&mut self) {
         let sels = self.selection();
         let Some(doc) = self.doc.as_mut() else { return };
-        self.history.begin(tr("Remove rows of objects", "Удаление рядов объектов"));
+        self.history.begin(tr("Remove rows of objects"));
         for s in &sels {
             let Sel::Spline(k, id) = *s else { continue };
             self.history.touch_tile(doc, k);
@@ -159,7 +159,7 @@ impl Editor {
     /// to its edge, junctions where they meet it.
     pub fn build_roundabout(&mut self, assets: &mut Assets, centre: DVec3, r: f64) {
         let Some(rel) = self.road_type.clone() else {
-            self.toast(tr("Pick a road type in the catalogue first", "Сначала выберите тип дороги в каталоге"));
+            self.toast(tr("Pick a road type in the catalogue first"));
             return;
         };
         let Some(model) = assets.spline(&rel) else { return };
@@ -209,9 +209,9 @@ impl Editor {
         self.ring_entries(assets, centre.truncate(), r, z, half, &made, &cut, false);
         let n = if self.auto_junctions { self.make_junctions(assets, &made, half, None, None) } else { 0 };
         self.history.commit();
-        self.toast(format!("{} {n}", tr("Roundabout built; roads joined to it:", "Кольцо построено; дорог присоединено:")));
+        self.toast(format!("{} {n}", tr("Roundabout built; roads joined to it:")));
         if two_way {
-            self.error(tr("This road type carries traffic both ways: pick a one-way road for a proper roundabout", "У этого типа дороги движение в обе стороны: для настоящего кольца выберите одностороннюю дорогу"));
+            self.error(tr("This road type carries traffic both ways: pick a one-way road for a proper roundabout"));
         }
     }
 

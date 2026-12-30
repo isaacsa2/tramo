@@ -21,15 +21,15 @@ impl Editor {
                 self.tile_marks.push(k);
             }
             let n = self.tile_marks.len();
-            self.toast(format!("{} {n}. {}", tr("Tiles chosen:", "Тайлов выбрано:"), tr("Shift+click adds another. Right-click removes a tile from the map.", "Shift+клик добавляет ещё. Правый клик удаляет тайл с карты.")));
+            self.toast(format!("{} {n}. {}", tr("Tiles chosen:"), tr("Shift+click adds another. Right-click removes a tile from the map.")));
             return;
         }
         let near = doc.tiles.is_empty() || [(-1, 0), (1, 0), (0, -1), (0, 1)].iter().any(|(dx, dy)| doc.tiles.contains_key(&(k.0 + dx, k.1 + dy)));
         if !near {
-            self.error(tr("New tiles go next to the map", "Новые тайлы добавляются рядом с картой"));
+            self.error(tr("New tiles go next to the map"));
             return;
         }
-        self.history.begin(tr("Add tile", "Добавление тайла"));
+        self.history.begin(tr("Add tile"));
         self.history.touch_tile(doc, k);
         self.history.touch_global(doc);
         doc.add_tile(k);
@@ -40,7 +40,7 @@ impl Editor {
     /// A tile's water: on at a height (all four corners), or off. Kept open as one step
     /// while the number is dragged.
     pub fn set_water(&mut self, k: TileKey, level: Option<f32>) {
-        self.begin_panel_step(tr("Water", "Вода"));
+        self.begin_panel_step(tr("Water"));
         let Some(doc) = self.doc.as_mut() else { return };
         self.history.touch_tile(doc, k);
         if let Some(t) = doc.tiles.get_mut(&k) {
@@ -57,7 +57,7 @@ impl Editor {
             return;
         }
         let from = crate::doc::mask_size(&doc.global.ground_textures[layer]);
-        self.history.begin(tr("Paint detail", "Детальность покраски"));
+        self.history.begin(tr("Paint detail"));
         self.history.touch_global(doc);
         doc.global.ground_textures[layer].params[0] = p;
         let to = crate::doc::mask_size(&doc.global.ground_textures[layer]);
@@ -87,7 +87,7 @@ impl Editor {
         if layer == 0 || other == 0 || layer >= n || other >= n {
             return;
         }
-        self.history.begin(tr("Ground layer order", "Порядок слоёв земли"));
+        self.history.begin(tr("Ground layer order"));
         self.history.touch_global(doc);
         doc.global.ground_textures.swap(layer, other);
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
@@ -112,7 +112,7 @@ impl Editor {
         if layer >= doc.global.ground_textures.len() {
             return;
         }
-        self.history.begin(if detail { tr("Detail texture", "Детальная текстура") } else { tr("Ground texture", "Текстура земли") });
+        self.history.begin(if detail { tr("Detail texture") } else { tr("Ground texture") });
         self.history.touch_global(doc);
         let g = &mut doc.global.ground_textures[layer];
         if detail {
@@ -129,7 +129,7 @@ impl Editor {
     /// (`[variable_terrainlightmap]`: it bakes the tile's light map when it loads it).
     pub fn set_tile_lamplight(&mut self, k: TileKey, on: bool) {
         let Some(doc) = self.doc.as_mut() else { return };
-        self.history.begin(tr("Lamp light on the ground", "Свет фонарей на земле"));
+        self.history.begin(tr("Lamp light on the ground"));
         self.history.touch_tile(doc, k);
         if let Some(t) = doc.tiles.get_mut(&k) {
             t.tile.variable_terrain_lightmap = on;
@@ -153,7 +153,7 @@ impl Editor {
             }
         }
         new.sort();
-        self.history.begin(tr("Add tiles", "Добавление тайлов"));
+        self.history.begin(tr("Add tiles"));
         self.history.touch_global(doc);
         // (side neighbours first: a corner tile takes its edges' heights from them)
         new.sort_by_key(|k| std::cmp::Reverse([(-1, 0), (1, 0), (0, -1), (0, 1)].iter().filter(|(dx, dy)| doc.tiles.contains_key(&(k.0 + dx, k.1 + dy))).count()));
@@ -171,10 +171,10 @@ impl Editor {
             return;
         }
         if doc.tiles.len() == 1 {
-            self.error(tr("A map needs at least one tile", "На карте должен остаться хотя бы один тайл"));
+            self.error(tr("A map needs at least one tile"));
             return;
         }
-        self.history.begin(tr("Remove tile", "Удаление тайла"));
+        self.history.begin(tr("Remove tile"));
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         for t in keys {
             self.history.touch_tile(doc, t);

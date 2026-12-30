@@ -11,8 +11,8 @@ use crate::ui::check;
 /// Its tick box and, while it is on, whether the crossing gets lights.
 pub fn options(ui: &mut egui::Ui, ed: &mut Editor) {
     let others = ed.bus_pocket || ed.fork_tool || ed.roundabout || ed.multi.on;
-    let r = check(ui, &mut ed.insert_crossing.on, icons::labelled(Icon::Walk, tr("Insert crossing", "Вставить переход")));
-    let r = r.on_hover_text(tr("Tick it, then press on a road: a short piece of the same road is cut in there with zebra bars, lowered kerbs and a footpath across joined to the footways on both sides. Cars give way to people on it. One undo takes it away; in its properties it can get lights or be taken out again", "Включите и нажмите на дорогу: в неё вставляется короткий кусок той же дороги с зеброй, опущенными бордюрами и тропой поперёк, соединённой с тротуарами с обеих сторон. Машины уступают людям на нём. Одна отмена убирает его; в его свойствах можно добавить светофор или убрать переход"));
+    let r = check(ui, &mut ed.insert_crossing.on, icons::labelled(Icon::Walk, tr("Insert crossing")));
+    let r = r.on_hover_text(tr("Tick it, then press on a road: a short piece of the same road is cut in there with zebra bars, lowered kerbs and a footpath across joined to the footways on both sides. Cars give way to people on it. One undo takes it away; in its properties it can get lights or be taken out again"));
     if r.changed() && ed.insert_crossing.on {
         ed.bus_pocket = false;
         ed.fork_tool = false;
@@ -31,6 +31,6 @@ pub fn options(ui: &mut egui::Ui, ed: &mut Editor) {
         return;
     }
     egui::Frame::new().inner_margin(Margin { left: 18, ..Default::default() }).show(ui, |ui| {
-        check(ui, &mut ed.insert_crossing.lights, tr("With lights on request", "Со светофором по вызову")).on_hover_text(tr("Lights that stay green for the vehicles until somebody waiting at the crossing asks, with heads for the cars and for the people on both kerbs", "Светофор, который горит зелёным для транспорта, пока ожидающий у перехода не вызовет, с головками для машин и для людей на обоих бордюрах"));
+        check(ui, &mut ed.insert_crossing.lights, tr("With lights on request")).on_hover_text(tr("Lights that stay green for the vehicles until somebody waiting at the crossing asks, with heads for the cars and for the people on both kerbs"));
     });
 }

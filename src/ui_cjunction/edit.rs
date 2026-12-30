@@ -73,7 +73,7 @@ pub fn delete(d: &mut Draft, sel: &Selection) -> Option<String> {
         match *it {
             Item::Arm(a) => {
                 if j.arms.len() <= 2 {
-                    said = Some(tr("A junction keeps two arms at least", "У перекрёстка остаётся хотя бы два въезда").to_string());
+                    said = Some(tr("A junction keeps two arms at least").to_string());
                     continue;
                 }
                 if let Some(i) = j.arm_at(a) {
@@ -85,7 +85,7 @@ pub fn delete(d: &mut Draft, sel: &Selection) -> Option<String> {
                 let Some(i) = j.arm_at(a) else { continue };
                 let lanes = j.arms[i].own_lanes();
                 if lanes.len() <= 1 {
-                    said = Some(tr("An arm keeps one lane at least", "У въезда остаётся хотя бы одна полоса").to_string());
+                    said = Some(tr("An arm keeps one lane at least").to_string());
                     continue;
                 }
                 lanes.retain(|g| g.id != l);
@@ -129,7 +129,7 @@ pub fn delete(d: &mut Draft, sel: &Selection) -> Option<String> {
             if isl.pts.len() > 3 {
                 isl.pts.remove(k);
             } else {
-                said = Some(tr("An island keeps three corners at least: delete the island instead", "У островка остаётся хотя бы три угла: удалите островок целиком").to_string());
+                said = Some(tr("An island keeps three corners at least: delete the island instead").to_string());
             }
         }
     }
@@ -292,7 +292,7 @@ pub fn mirror(d: &mut Draft, sel: &Selection) -> Option<String> {
         return None;
     }
     if d.links.iter().any(|l| l.is_some()) {
-        return Some(tr("Arms joined to roads on the map cannot be mirrored: mirror it before putting it on the map", "Въезды, присоединённые к дорогам карты, не отразить: отразите до того, как ставить на карту").to_string());
+        return Some(tr("Arms joined to roads on the map cannot be mirrored: mirror it before putting it on the map").to_string());
     }
     let n = j.arms.len();
     // (the corner after arm k comes to lie after what was arm k + 1, drawn the other way)

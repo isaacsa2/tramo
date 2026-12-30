@@ -231,9 +231,9 @@ pub fn starter_presets() -> Vec<Preset> {
     let avenue = Options { line_offset: 4.0, line_both: true, ..Default::default() };
     let scrub = Options { falloff: 0.7, flow: 0.3, max_slope: 35.0, follow_slope: true, ..Default::default() };
     vec![
-        Preset { name: tr("Avenue", "Аллея").into(), mix: Vec::new(), spacing: 10.0, radius: 25.0, opts: avenue },
-        Preset { name: tr("Scrub on slopes", "Кустарник на склонах").into(), mix: Vec::new(), spacing: 3.0, radius: 15.0, opts: scrub },
-        Preset { name: tr("Wood", "Лес").into(), mix: Vec::new(), spacing: 6.0, radius: 40.0, opts: wood },
+        Preset { name: tr("Avenue").into(), mix: Vec::new(), spacing: 10.0, radius: 25.0, opts: avenue },
+        Preset { name: tr("Scrub on slopes").into(), mix: Vec::new(), spacing: 3.0, radius: 15.0, opts: scrub },
+        Preset { name: tr("Wood").into(), mix: Vec::new(), spacing: 6.0, radius: 40.0, opts: wood },
     ]
 }
 

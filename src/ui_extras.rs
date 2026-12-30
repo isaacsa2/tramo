@@ -9,7 +9,7 @@ use omsi_map::global::Bay;
 use crate::doc::Document;
 use crate::editor::Editor;
 use crate::extras::{self, Answer, Area, Climate, Event, Kept};
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::theme::pal;
 use crate::ui::{check, prop_row};
@@ -54,7 +54,7 @@ fn line(ui: &mut egui::Ui, value: &mut String, hint: &str, width: f32) -> bool {
 /// laid first: a width reckoned beforehand made the window grow with every frame.)
 fn line_and_delete(ui: &mut egui::Ui, value: &mut String, hint: &str) -> bool {
     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-        let gone = icons::small(ui, Icon::Delete, tr("Delete", "Удалить")).clicked();
+        let gone = icons::small(ui, Icon::Delete, tr("Delete")).clicked();
         let width = ui.available_width();
         line(ui, value, hint, width);
         gone
@@ -87,7 +87,7 @@ impl ExtrasWindow {
     pub fn saved(&mut self, ed: &mut Editor) {
         let Some(doc) = ed.doc.as_ref().filter(|d| d.dir == self.kept.dir) else { return };
         if let Err(e) = self.kept.save(&extras::starts(doc)) {
-            ed.error(format!("{}: {e}", tr("The files for openOMSI could not be written", "Не удалось записать файлы для openOMSI")));
+            ed.error(format!("{}: {e}", tr("The files for openOMSI could not be written")));
         }
     }
 
@@ -101,20 +101,20 @@ impl ExtrasWindow {
         self.shown = true;
         let mut open = true;
         let before = self.kept.changed();
-        egui::Window::new(icons::labelled(Icon::Bus, tr("For openOMSI…", "Для openOMSI…").trim_end_matches('…'))).id(egui::Id::new("map extras")).open(&mut open).default_pos([330.0, 90.0]).default_size([500.0, 520.0]).resizable(true).show(ctx, |ui| {
+        egui::Window::new(icons::labelled(Icon::Bus, tr("For openOMSI…").trim_end_matches('…'))).id(egui::Id::new("map extras")).open(&mut open).default_pos([330.0, 90.0]).default_size([500.0, 520.0]).resizable(true).show(ctx, |ui| {
             ui.horizontal_wrapped(|ui| {
-                for (p, name) in [(Page::Depot, tr("Depot", "Депо")), (Page::Radio, tr("Radio", "Радио")), (Page::Climate, tr("Climate", "Климат")), (Page::Weather, tr("Live weather", "Живая погода")), (Page::Career, tr("Career", "Карьера"))] {
+                for (p, name) in [(Page::Depot, tr("Depot")), (Page::Radio, tr("Radio")), (Page::Climate, tr("Climate")), (Page::Weather, tr("Live weather")), (Page::Career, tr("Career"))] {
                     ui.selectable_value(&mut self.page, p, name);
                 }
             });
             ui.separator();
             // (these files are not part of a session: the host has them)
             if guest && self.page != Page::Depot {
-                note(ui, tr("In multiplayer the host saves the map. Leave the session to save this as a copy of your own.", "В совместной правке карту сохраняет хост. Выйдите из сессии, чтобы сохранить копию для себя."));
+                note(ui, tr("In multiplayer the host saves the map. Leave the session to save this as a copy of your own."));
                 ui.disable();
             }
             for f in &self.kept.unread {
-                ui.label(RichText::new(format!("{f}: {}", tr("could not be read; it is replaced only if you change this page", "не удалось прочитать; файл заменится, только если изменить эту страницу"))).color(pal().warn));
+                ui.label(RichText::new(format!("{f}: {}", tr("could not be read; it is replaced only if you change this page"))).color(pal().warn));
             }
             egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| match self.page {
                 Page::Depot => self.depot(ui, ed, at, facing),
@@ -135,18 +135,18 @@ impl ExtrasWindow {
 
     fn depot(&mut self, ui: &mut egui::Ui, ed: &mut Editor, at: DVec3, facing: f64) {
         let Some(doc) = ed.doc.as_mut() else { return };
-        note(ui, tr("With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.", "Со стоянками карта становится депо: в openOMSI на них стоят автобусы из депо игрока."));
+        note(ui, tr("With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them."));
         ui.add_space(4.0);
         let before = doc.global.clone();
         let mut add = false;
         let bays = &mut doc.global.bays;
         ui.horizontal_wrapped(|ui| {
             ui.add(egui::DragValue::new(&mut self.row.0).range(1..=50).prefix("× "));
-            ui.label(tr("apart", "шаг"));
+            ui.label(tr("apart"));
             ui.add(egui::DragValue::new(&mut self.row.1).range(3.0..=30.0).speed(0.1).suffix(" m"));
-            ui.label(tr("bus up to", "автобус до"));
+            ui.label(tr("bus up to"));
             ui.add(egui::DragValue::new(&mut self.row.2).range(5.0..=40.0).speed(0.1).suffix(" m"));
-            if ui.button(icons::labelled(Icon::Add, tr("Add in the middle of the view", "Добавить в центре вида"))).clicked() {
+            if ui.button(icons::labelled(Icon::Add, tr("Add in the middle of the view"))).clicked() {
                 add = true;
             }
         });
@@ -159,8 +159,8 @@ impl ExtrasWindow {
                 ui.add(egui::DragValue::new(&mut b.pos[1]).speed(0.1).max_decimals(2).prefix("Y "));
                 ui.add(egui::DragValue::new(&mut b.heading).speed(1.0).max_decimals(1).suffix("°"));
                 ui.add(egui::DragValue::new(&mut b.length).range(5.0..=40.0).clamp_existing_to_range(false).speed(0.1).suffix(" m"));
-                check(ui, &mut b.workshop, tr("workshop", "мастерская"));
-                if icons::small(ui, Icon::Delete, tr("Delete", "Удалить")).clicked() {
+                check(ui, &mut b.workshop, tr("workshop"));
+                if icons::small(ui, Icon::Delete, tr("Delete")).clicked() {
                     remove = Some(i);
                 }
             });
@@ -179,18 +179,18 @@ impl ExtrasWindow {
         if doc.global.bays != before.bays {
             let order = doc.order.clone();
             doc.global_dirty = true;
-            ed.history.push_snapshot(tr("Depot", "Депо"), crate::history::Snapshot { global: Some((before, order)), timetable: None, traffic: None, descriptions: None, groups: None });
+            ed.history.push_snapshot(tr("Depot"), crate::history::Snapshot { global: Some((before, order)), timetable: None, traffic: None, descriptions: None, groups: None });
         }
     }
 
     fn radio(&mut self, ui: &mut egui::Ui) {
-        note(ui, tr("The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.", "Эти станции идут первыми в радио автобуса на этой карте. После адреса — частоты: | 94.6 везде, | 94.6 @ 1200, -300 рядом с местом на карте."));
+        note(ui, tr("The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map."));
         ui.add_space(4.0);
         let list = &mut self.kept.now.radio;
         let mut remove = None;
         for (i, (name, address)) in list.iter_mut().enumerate() {
             ui.horizontal(|ui| {
-                line(ui, name, tr("Name", "Название"), 120.0);
+                line(ui, name, tr("Name"), 120.0);
                 if line_and_delete(ui, address, "https://…/stream.mp3 | 94.6") {
                     remove = Some(i);
                 }
@@ -199,17 +199,17 @@ impl ExtrasWindow {
         if let Some(i) = remove {
             list.remove(i);
         }
-        if ui.button(icons::labelled(Icon::Add, tr("Add", "Добавить"))).clicked() {
+        if ui.button(icons::labelled(Icon::Add, tr("Add"))).clicked() {
             list.push((String::new(), String::new()));
         }
     }
 
     fn climate(&mut self, ui: &mut egui::Ui) {
-        note(ui, tr("The natural weather of openOMSI follows these monthly means.", "Естественная погода openOMSI следует этим средним по месяцам."));
+        note(ui, tr("The natural weather of openOMSI follows these monthly means."));
         ui.add_space(4.0);
         let c = &mut self.kept.now.climate;
         let mut own = c.is_some();
-        if check(ui, &mut own, tr("The map has a climate of its own", "У карты свой климат")).changed() {
+        if check(ui, &mut own, tr("The map has a climate of its own")).changed() {
             *c = own.then(Climate::default);
         }
         if let Some(c) = c {
@@ -225,7 +225,7 @@ impl ExtrasWindow {
     }
 
     fn weather(&mut self, ui: &mut egui::Ui, ed: &Editor) {
-        note(ui, tr("The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.", "Настоящая погода района, чья точка старта ближе всего (Tomorrow.io; каждому игроку нужен свой ключ). Ключ сюда не записывают."));
+        note(ui, tr("The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here."));
         ui.add_space(4.0);
         let Some(doc) = ed.doc.as_ref() else { return };
         let starts = extras::starts(doc);
@@ -233,10 +233,10 @@ impl ExtrasWindow {
         let mut remove = None;
         for (i, g) in w.groups.iter_mut().enumerate() {
             ui.horizontal(|ui| {
-                line(ui, &mut g.name, tr("Name", "Название"), 150.0);
+                line(ui, &mut g.name, tr("Name"), 150.0);
                 ui.add(egui::DragValue::new(&mut g.latitude).range(-90.0..=90.0).clamp_existing_to_range(false).speed(0.01).max_decimals(6).prefix("φ "));
                 ui.add(egui::DragValue::new(&mut g.longitude).range(-180.0..=180.0).clamp_existing_to_range(false).speed(0.01).max_decimals(6).prefix("λ "));
-                if icons::small(ui, Icon::Delete, tr("Delete", "Удалить")).clicked() {
+                if icons::small(ui, Icon::Delete, tr("Delete")).clicked() {
                     remove = Some(i);
                 }
             });
@@ -244,7 +244,7 @@ impl ExtrasWindow {
         if let Some(i) = remove {
             w.groups.remove(i);
         }
-        if ui.button(icons::labelled(Icon::Add, tr("Add", "Добавить"))).clicked() {
+        if ui.button(icons::labelled(Icon::Add, tr("Add"))).clicked() {
             w.groups.push(Area { name: String::new(), latitude: 0.0, longitude: 0.0, spawnpoints: Vec::new() });
         }
         if w.groups.is_empty() {
@@ -252,7 +252,7 @@ impl ExtrasWindow {
         }
         ui.add_space(6.0);
         if starts.is_empty() {
-            ui.label(RichText::new(tr("No start point", "Нет точки старта")).color(pal().warn));
+            ui.label(RichText::new(tr("No start point")).color(pal().warn));
         }
         egui::Grid::new("weather starts").num_columns(2).striped(true).show(ui, |ui| {
             for s in &starts {
@@ -278,22 +278,22 @@ impl ExtrasWindow {
             }
         });
         if w.groups.iter().any(|g| g.spawnpoints.is_empty()) {
-            note(ui, tr("An area without a start point is not saved.", "Район без точки старта не сохраняется."));
+            note(ui, tr("An area without a start point is not saved."));
         }
     }
 
     fn career(&mut self, ui: &mut egui::Ui) {
-        note(ui, tr("People and events for careers on this map, in the map's own language. What is left empty the game makes up.", "Люди и события для карьеры на этой карте, на языке карты. Пустое игра придумает сама."));
+        note(ui, tr("People and events for careers on this map, in the map's own language. What is left empty the game makes up."));
         ui.add_space(4.0);
         let c = &mut self.kept.now.career;
         egui::Grid::new("career people").num_columns(2).show(ui, |ui| {
-            for (name, v) in [(tr("Tutor", "Наставник"), &mut c.people.tutor), (tr("Dispatcher", "Диспетчер"), &mut c.people.dispatcher), (tr("Trainee", "Стажёр"), &mut c.people.trainee), (tr("Rival", "Соперник"), &mut c.people.rival)] {
+            for (name, v) in [(tr("Tutor"), &mut c.people.tutor), (tr("Dispatcher"), &mut c.people.dispatcher), (tr("Trainee"), &mut c.people.trainee), (tr("Rival"), &mut c.people.rival)] {
                 prop_row(ui, name, |ui| {
                     line(ui, v, "", 240.0);
                 });
             }
         });
-        ui.label(tr("Regular passengers, one per line", "Постоянные пассажиры, по одному в строке"));
+        ui.label(tr("Regular passengers, one per line"));
         let mut regulars = c.regulars.join("\n");
         if ui.add(egui::TextEdit::multiline(&mut regulars).desired_rows(2).desired_width(f32::INFINITY)).changed() {
             c.regulars = regulars.split('\n').map(str::to_string).take(60).collect();
@@ -304,34 +304,34 @@ impl ExtrasWindow {
         ui.add_space(6.0);
         let mut remove = None;
         for (i, e) in c.events.iter_mut().enumerate() {
-            let title = if e.who.is_empty() { format!("{} {}", tr("Event", "Событие"), i + 1) } else { e.who.clone() };
+            let title = if e.who.is_empty() { format!("{} {}", tr("Event"), i + 1) } else { e.who.clone() };
             egui::CollapsingHeader::new(title).id_salt(("career event", i)).show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    line(ui, &mut e.who, tr("Who", "Кто"), 180.0);
-                    line(ui, &mut e.line, tr("Line (empty: any)", "Маршрут (пусто: любой)"), 150.0);
-                    if icons::small(ui, Icon::Delete, tr("Delete", "Удалить")).clicked() {
+                    line(ui, &mut e.who, tr("Who"), 180.0);
+                    line(ui, &mut e.line, tr("Line (empty: any)"), 150.0);
+                    if icons::small(ui, Icon::Delete, tr("Delete")).clicked() {
                         remove = Some(i);
                     }
                 });
-                ui.add(egui::TextEdit::multiline(&mut e.text).hint_text(tr("What they say", "Что говорит")).desired_rows(2).char_limit(400).desired_width(f32::INFINITY));
+                ui.add(egui::TextEdit::multiline(&mut e.text).hint_text(tr("What they say")).desired_rows(2).char_limit(400).desired_width(f32::INFINITY));
                 let mut gone = None;
                 for (j, a) in e.answers.iter_mut().enumerate() {
                     ui.horizontal(|ui| {
-                        line(ui, &mut a.text, tr("Answer", "Ответ"), 130.0);
-                        if line_and_delete(ui, &mut a.reply, tr("What happens then", "Что происходит")) {
+                        line(ui, &mut a.text, tr("Answer"), 130.0);
+                        if line_and_delete(ui, &mut a.reply, tr("What happens then")) {
                             gone = Some(j);
                         }
                     });
                     ui.horizontal(|ui| {
-                        ui.add(egui::DragValue::new(&mut a.money).range(-300..=300).clamp_existing_to_range(false).prefix(format!("{} ", tr("Money", "Деньги"))));
-                        ui.add(egui::DragValue::new(&mut a.reputation).range(-10..=10).clamp_existing_to_range(false).speed(0.1).prefix(format!("{} ", tr("Reputation", "Репутация"))));
-                        ui.add(egui::DragValue::new(&mut a.trust).range(-10..=10).clamp_existing_to_range(false).speed(0.1).prefix(format!("{} ", tr("Trust", "Доверие"))));
+                        ui.add(egui::DragValue::new(&mut a.money).range(-300..=300).clamp_existing_to_range(false).prefix(format!("{} ", trc("an amount", "Money"))));
+                        ui.add(egui::DragValue::new(&mut a.reputation).range(-10..=10).clamp_existing_to_range(false).speed(0.1).prefix(format!("{} ", tr("Reputation"))));
+                        ui.add(egui::DragValue::new(&mut a.trust).range(-10..=10).clamp_existing_to_range(false).speed(0.1).prefix(format!("{} ", tr("Trust"))));
                     });
                 }
                 if let Some(j) = gone {
                     e.answers.remove(j);
                 }
-                if e.answers.len() < 3 && ui.button(icons::labelled(Icon::Add, tr("Answer", "Ответ"))).clicked() {
+                if e.answers.len() < 3 && ui.button(icons::labelled(Icon::Add, tr("Answer"))).clicked() {
                     e.answers.push(Answer::default());
                 }
             });
@@ -339,11 +339,11 @@ impl ExtrasWindow {
         if let Some(i) = remove {
             c.events.remove(i);
         }
-        if c.events.len() < 60 && ui.button(icons::labelled(Icon::Add, tr("Event", "Событие"))).clicked() {
+        if c.events.len() < 60 && ui.button(icons::labelled(Icon::Add, tr("Event"))).clicked() {
             c.events.push(Event { answers: vec![Answer::default()], ..Default::default() });
         }
         if c.events.iter().any(|e| e.text.trim().is_empty() || e.answers.iter().all(|a| a.text.trim().is_empty())) {
-            note(ui, tr("The game passes over an event without words or without an answer.", "Событие без слов или без ответа игра пропускает."));
+            note(ui, tr("The game passes over an event without words or without an answer."));
         }
     }
 

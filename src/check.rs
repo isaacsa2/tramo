@@ -142,39 +142,39 @@ pub enum Kind {
 impl Kind {
     pub fn label(self) -> &'static str {
         match self {
-            Kind::MissingObject => tr("Missing objects", "Нет файлов объектов"),
-            Kind::MissingSpline => tr("Missing roads and splines", "Нет файлов дорог и сплайнов"),
-            Kind::MissingTexture => tr("Missing textures", "Нет текстур"),
-            Kind::UnlinkedEnds => tr("Road ends not joined", "Несоединённые концы дорог"),
-            Kind::BrokenLink => tr("Links to splines that are gone", "Ссылки на исчезнувшие сплайны"),
-            Kind::StopOffRoad => tr("Bus stops away from a road", "Остановки вдали от дороги"),
-            Kind::StopName => tr("Stops sharing a name", "Остановки с одним именем"),
-            Kind::EntryOffRoad => tr("Start points away from a road", "Точки старта вдали от дороги"),
-            Kind::EntryLost => tr("Start points without their object", "Точки старта без объекта"),
-            Kind::NoEntry => tr("No start point", "Нет точки старта"),
-            Kind::DuplicateId => tr("IDCodes used twice", "Повторные IDCode"),
-            Kind::NextId => tr("Next IDCode too low", "Слишком малый NextIDCode"),
-            Kind::OutsideTile => tr("Objects off their tile", "Объекты вне своего тайла"),
-            Kind::TileMissing => tr("Tiles without a file", "Тайлы без файла"),
-            Kind::NoGround => tr("Tiles without ground", "Тайлы без земли"),
-            Kind::TripNoRoute => tr("Trips without a way", "Рейсы без пути"),
-            Kind::TourEmpty => tr("Tours without departures", "Выходы без рейсов"),
-            Kind::TourNoDepot => tr("Tours without a depot", "Выходы без депо"),
-            Kind::UnschedMissing => tr("Traffic groups not in the AI lists", "Группы трафика не в списках ИИ"),
-            Kind::StopUnused => tr("Stops no trip calls at", "Остановки без рейсов"),
-            Kind::SignalRouteBroken => tr("Signal routes naming what is gone", "Маршруты сигналов с исчезнувшим"),
-            Kind::TrolleyWire => tr("Trolleybus wire the game cannot use", "Контактная сеть, которую игра не поймёт"),
-            Kind::ChronoUnmatched => tr("Chrono changes of what is gone", "Хроно-изменения исчезнувшего"),
-            Kind::LampsDark => tr("Lamps lighting no ground at night", "Фонари не освещают землю ночью"),
-            Kind::HeavyTile => tr("Tiles with very many objects", "Тайлы с очень большим числом объектов"),
-            Kind::LinkLost => tr("Objects linked to one that is gone", "Объекты, связанные с исчезнувшим"),
-            Kind::HeadUnlinked => tr("Signal heads linked to no crossing", "Светофоры без перекрёстка"),
-            Kind::DepotFile => tr("Depot files (destinations)", "Файлы депо (конечные)"),
-            Kind::RowBeforeSpline => tr("Rows the game does not show", "Ряды, которые игра не показывает"),
-            Kind::LanesNowhere => tr("Junction lanes leading nowhere", "Полосы перекрёстков, ведущие в никуда"),
+            Kind::MissingObject => tr("Missing objects"),
+            Kind::MissingSpline => tr("Missing roads and splines"),
+            Kind::MissingTexture => tr("Missing textures"),
+            Kind::UnlinkedEnds => tr("Road ends not joined"),
+            Kind::BrokenLink => tr("Links to splines that are gone"),
+            Kind::StopOffRoad => tr("Bus stops away from a road"),
+            Kind::StopName => tr("Stops sharing a name"),
+            Kind::EntryOffRoad => tr("Start points away from a road"),
+            Kind::EntryLost => tr("Start points without their object"),
+            Kind::NoEntry => tr("No start point"),
+            Kind::DuplicateId => tr("IDCodes used twice"),
+            Kind::NextId => tr("Next IDCode too low"),
+            Kind::OutsideTile => tr("Objects off their tile"),
+            Kind::TileMissing => tr("Tiles without a file"),
+            Kind::NoGround => tr("Tiles without ground"),
+            Kind::TripNoRoute => tr("Trips without a way"),
+            Kind::TourEmpty => tr("Tours without departures"),
+            Kind::TourNoDepot => tr("Tours without a depot"),
+            Kind::UnschedMissing => tr("Traffic groups not in the AI lists"),
+            Kind::StopUnused => tr("Stops no trip calls at"),
+            Kind::SignalRouteBroken => tr("Signal routes naming what is gone"),
+            Kind::TrolleyWire => tr("Trolleybus wire the game cannot use"),
+            Kind::ChronoUnmatched => tr("Chrono changes of what is gone"),
+            Kind::LampsDark => tr("Lamps lighting no ground at night"),
+            Kind::HeavyTile => tr("Tiles with very many objects"),
+            Kind::LinkLost => tr("Objects linked to one that is gone"),
+            Kind::HeadUnlinked => tr("Signal heads linked to no crossing"),
+            Kind::DepotFile => tr("Depot files (destinations)"),
+            Kind::RowBeforeSpline => tr("Rows the game does not show"),
+            Kind::LanesNowhere => tr("Junction lanes leading nowhere"),
             Kind::ParkingSpace => crate::parking_check::space_label(),
             Kind::ParkingList => crate::parking_check::list_label(),
-            Kind::SignalConflict => tr("Traffic light conflicts", "Конфликты светофоров"),
+            Kind::SignalConflict => tr("Traffic light conflicts"),
             Kind::RailEnd | Kind::SwitchBranch | Kind::SwitchData | Kind::BranchNoSwitch => crate::rail_check::label(self),
         }
     }
@@ -182,40 +182,40 @@ impl Kind {
     /// What it means and what to do, for someone new to it.
     pub fn help(self) -> &'static str {
         match self {
-            Kind::MissingObject => tr("The map uses an object (.sco) that is not installed. The game leaves it out. Install the mod it comes from, or delete the object. A junction of Tramo's whose file is gone (the map was moved without it) is made again for its roads with \"Fix\".", "Карта использует объект (.sco), которого нет. Игра его пропустит. Установите мод, из которого он, или удалите объект. Перекрёсток Tramo, файл которого пропал (карту перенесли без него), «Исправить» построит заново для его дорог."),
-            Kind::MissingSpline => tr("The map uses a road or spline type (.sli) that is not installed: that road is missing in the game, and buses cannot drive there.", "Карта использует тип дороги или сплайна (.sli), которого нет: этой дороги в игре не будет, и автобусы там не проедут."),
-            Kind::MissingTexture => tr("An object or road names a picture that cannot be found. It will look white or black in the game.", "Объект или дорога ссылается на картинку, которой нет. В игре он будет белым или чёрным."),
-            Kind::UnlinkedEnds => tr("Two road ends lie on one another but are not joined. Traffic still finds its way (the game joins lanes by their ends), but rows of lamps and posts and the road's texture do not run on across, and the editor does not treat them as one road. \"Join\" links them.", "Два конца дорог лежат друг на друге, но не соединены. Транспорт проедет (игра соединяет полосы по концам), но ряды фонарей и столбиков и текстура дороги не продолжаются через стык, а редактор не считает их одной дорогой. «Соединить» свяжет их."),
-            Kind::BrokenLink => tr("A spline says it goes on into another one that no longer exists. \"Fix\" forgets that link.", "Сплайн ссылается на продолжение, которого больше нет. «Исправить» уберёт эту ссылку."),
-            Kind::StopOffRoad => tr("A bus stop belongs to the lane it stands beside (within about 25 m). This one has none near, so buses cannot stop at it. Move it next to the road, or \"Fix\" puts it at the kerb of the nearest lane (within 80 m).", "Остановка относится к полосе, у которой стоит (не дальше примерно 25 м). У этой рядом полосы нет, автобус не сможет у неё остановиться. Передвиньте её к дороге или «Исправить» поставит её у бордюра ближайшей полосы (до 80 м)."),
-            Kind::StopName => tr("Two stops far from each other have one name. The two across a road may share it (they are a pair), but elsewhere the game, the displays and the people who choose where to get off cannot tell them apart. \"Fix\" gives the later one a number after its name.", "У двух далёких друг от друга остановок одно имя. Напротив через дорогу оно может совпадать (это пара), но в остальных случаях игра, табло и пассажиры, выбирающие, где выйти, не отличат их. «Исправить» добавит позднейшей номер после имени."),
-            Kind::EntryOffRoad => tr("A start point is where the bus appears. This one is away from any lane: fine in a depot yard, otherwise the bus starts off the road.", "Точка старта: где появляется автобус. Эта далеко от полос: в парке это нормально, иначе автобус окажется вне дороги."),
-            Kind::EntryLost => tr("A start point refers to an object that was deleted. \"Fix\" removes the start point.", "Точка старта ссылается на удалённый объект. «Исправить» удалит точку старта."),
-            Kind::NoEntry => tr("There is nowhere for the bus to appear. Place a start point (Game logic > Start points) on a road, or \"Fix\" puts one on a lane some 40 m before a bus stop.", "Автобусу негде появиться. Поставьте точку старта (Служебное > Точки старта) на дорогу или «Исправить» поставит её на полосу метрах в 40 перед остановкой."),
-            Kind::DuplicateId => tr("Two things on the map share one IDCode: links, timetables and start points may pick the wrong one.", "Две вещи на карте с одним IDCode: связи, расписания и точки старта могут указать не на ту."),
-            Kind::NextId => tr("The counter for new IDCodes is below codes already used, so new objects would get codes twice. \"Fix\" raises it.", "Счётчик новых IDCode ниже уже занятых, новые объекты получат повторные коды. «Исправить» поднимет его."),
-            Kind::OutsideTile => tr("An object standing on the ground lies outside its own tile. The game does not show it. Move it a little or put it again.", "Объект, стоящий на земле, лежит вне своего тайла. Игра его не покажет. Сдвиньте его или поставьте заново."),
-            Kind::TileMissing => tr("global.cfg lists tiles whose file is not there. The game leaves them out; they stay listed, as start points and timetables count tiles by their place in the list.", "В global.cfg указаны тайлы без файла. Игра их пропускает; они остаются в списке, ведь точки старта и расписания считают тайлы по месту в нём."),
-            Kind::NoGround => tr("A tile has no height file: its ground is flat. Saving writes one.", "У тайла нет файла высот: земля плоская. Сохранение запишет его."),
-            Kind::TripNoRoute => tr("No way along the roads was found through this trip's stops, so buses cannot drive it. Open it in Map > Lines and timetable to see where it breaks.", "Через остановки этого рейса не найден путь по дорогам, автобусы его не проедут. Откройте его в Карта > Линии и расписание, чтобы увидеть, где он рвётся."),
-            Kind::TourEmpty => tr("A tour (a bus's day on the line) has no trips, so no bus runs it.", "У выхода (дня автобуса на линии) нет рейсов, по нему никто не поедет."),
-            Kind::TourNoDepot => tr("A tour names no depot or group of the AI lists (or one that is not there): the game has no vehicle to send on it. Choose a depot for it in the Lines window, or \"Fix\" gives it the map's depot (one of OMSI 2's MAN buses added where the map has none).", "Выход не указывает депо или группу из списка ИИ (или указывает несуществующую): игре нечем его обслужить. Выберите депо в окне линий или «Исправить» назначит ему депо карты (а если его нет, добавит депо с автобусами MAN из OMSI 2)."),
-            Kind::UnschedMissing => tr("The unscheduled traffic names a group that the AI lists do not have: those cars never appear. Add the group in Map > Traffic and AI, or \"Fix\" copies it from OMSI 2's own maps where they have it.", "Свободное движение указывает группу, которой нет в списке ИИ: эти машины не появятся. Добавьте группу в Карта > Трафик и ИИ или «Исправить» скопирует её из карт OMSI 2, если она там есть."),
-            Kind::StopUnused => tr("A stop of the timetable that no trip calls at. Nothing is wrong, it is only not used yet.", "Остановка расписания, на которой не останавливается ни один рейс. Ничего страшного, просто она пока не используется."),
-            Kind::ChronoUnmatched => tr("A chrono scenario takes away, retypes or relabels something that is no longer on the map (it was deleted or its IDCode changed): that change does nothing. Open Map > Chrono scenarios, the scenario's properties, and take the change out.", "Хроно-сценарий убирает, меняет тип или тексты того, чего на карте больше нет (удалено или сменился IDCode): это изменение ничего не делает. Откройте Карта > Хроно-сценарии, свойства сценария, и уберите изменение."),
-            Kind::HeavyTile => tr("A tile holds far more objects than the stock maps' tiles (up to some 600): the game may stutter when it loads it or looks across it. Thin out a wood planted too densely (Plant brush, Clear) or plant it with more space between the trees.", "На тайле объектов намного больше, чем на тайлах стоковых карт (до 600): игра может подтормаживать, загружая его или глядя через него. Проредите слишком густой лес (кисть растений, «Убирать») или сажайте реже."),
-            Kind::LampsDark => tr("Street lamps stand on a tile the game does not light from its lamps ([variable_terrainlightmap] is off): at night the ground under them stays dark (unless the tile's light map file was made by OMSI 2's editor). \"Fix\" turns it on, as on nearly every tile of the stock maps.", "Фонари стоят на тайле, который игра не освещает от фонарей ([variable_terrainlightmap] выключен): ночью земля под ними тёмная (если файл карты освещения не сделан редактором OMSI 2). «Исправить» включит его, как почти на всех тайлах стоковых карт."),
-            Kind::LinkLost => tr("An object takes its state ([varparent]) from an object no longer on the map: a signal head stays dark, a display blank. Link it to another in its properties (Linked objects), or \"Fix\" forgets the link.", "Объект берёт состояние ([varparent]) от объекта, которого больше нет на карте: светофор не горит, табло пустое. Свяжите его с другим в свойствах («Связанные объекты») или «Исправить» уберёт связь."),
-            Kind::HeadUnlinked => tr("A traffic light's signal head takes its light from a crossing's program ([varparent]); this one is linked to none while others like it are, so it stays dark in the game. Select it and link it in its properties (Linked objects).", "Головка светофора берёт сигнал из программы перекрёстка ([varparent]); эта ни с чем не связана, хотя такие же связаны, и в игре она не горит. Выберите её и свяжите в свойствах («Связанные объекты»)."),
-            Kind::DepotFile => tr("A depot file (.hof) gives the buses their destinations, the stop names on their displays and the routes their IBIS knows. Without one the signs stay empty and the IBIS knows no line. \"Fix\" makes it from the map's lines, or adds what the lines need to the map's own (Map > Depot files to see and change it).", "Файл депо (.hof) даёт автобусам конечные, имена остановок на табло и маршруты, которые знает IBIS. Без него указатели пусты, а IBIS не знает ни одной линии. «Исправить» создаст его по линиям карты или добавит в собственный файл карты то, чего не хватает линиям (Карта > Файлы депо, чтобы посмотреть и изменить)."),
-            Kind::RowBeforeSpline => tr("A row of objects along a road (lamps, posts, parking bays) starts before the road it is laid on: its distance counts from the start of the road's chain, and this one is smaller than the length of the chain before its road. OMSI 2 and openOMSI show none of it, and neither does the editor. Lay the row again, or give it a larger start in its properties.", "Ряд объектов вдоль дороги (фонари, столбики, парковочные места) начинается раньше дороги, на которой лежит: его расстояние считается от начала цепочки дороги, а здесь оно меньше длины цепочки до этой дороги. OMSI 2 и openOMSI не показывают его совсем, редактор тоже. Положите ряд заново или увеличьте его начало в свойствах."),
-            Kind::LanesNowhere => tr("The lanes through one of Tramo's junctions are chosen by hand, and a lane coming in leads on to no lane going out: the traffic on it stops dead at the junction. Select the junction and join the lane to a lane going out under \"Lanes through the junction\", or reset them to automatic.", "Полосы через перекрёсток Tramo выбраны вручную, и полоса въезда не ведёт ни к одной полосе выезда: движение по ней встаёт на перекрёстке. Выделите перекрёсток и соедините полосу с полосой выезда в разделе «Полосы через перекрёсток» или сбросьте их на автоматически."),
+            Kind::MissingObject => tr("The map uses an object (.sco) that is not installed. The game leaves it out. Install the mod it comes from, or delete the object. A junction of Tramo's whose file is gone (the map was moved without it) is made again for its roads with \"Fix\"."),
+            Kind::MissingSpline => tr("The map uses a road or spline type (.sli) that is not installed: that road is missing in the game, and buses cannot drive there."),
+            Kind::MissingTexture => tr("An object or road names a picture that cannot be found. It will look white or black in the game."),
+            Kind::UnlinkedEnds => tr("Two road ends lie on one another but are not joined. Traffic still finds its way (the game joins lanes by their ends), but rows of lamps and posts and the road's texture do not run on across, and the editor does not treat them as one road. \"Join\" links them."),
+            Kind::BrokenLink => tr("A spline says it goes on into another one that no longer exists. \"Fix\" forgets that link."),
+            Kind::StopOffRoad => tr("A bus stop belongs to the lane it stands beside (within about 25 m). This one has none near, so buses cannot stop at it. Move it next to the road, or \"Fix\" puts it at the kerb of the nearest lane (within 80 m)."),
+            Kind::StopName => tr("Two stops far from each other have one name. The two across a road may share it (they are a pair), but elsewhere the game, the displays and the people who choose where to get off cannot tell them apart. \"Fix\" gives the later one a number after its name."),
+            Kind::EntryOffRoad => tr("A start point is where the bus appears. This one is away from any lane: fine in a depot yard, otherwise the bus starts off the road."),
+            Kind::EntryLost => tr("A start point refers to an object that was deleted. \"Fix\" removes the start point."),
+            Kind::NoEntry => tr("There is nowhere for the bus to appear. Place a start point (Game logic > Start points) on a road, or \"Fix\" puts one on a lane some 40 m before a bus stop."),
+            Kind::DuplicateId => tr("Two things on the map share one IDCode: links, timetables and start points may pick the wrong one."),
+            Kind::NextId => tr("The counter for new IDCodes is below codes already used, so new objects would get codes twice. \"Fix\" raises it."),
+            Kind::OutsideTile => tr("An object standing on the ground lies outside its own tile. The game does not show it. Move it a little or put it again."),
+            Kind::TileMissing => tr("global.cfg lists tiles whose file is not there. The game leaves them out; they stay listed, as start points and timetables count tiles by their place in the list."),
+            Kind::NoGround => tr("A tile has no height file: its ground is flat. Saving writes one."),
+            Kind::TripNoRoute => tr("No way along the roads was found through this trip's stops, so buses cannot drive it. Open it in Map > Lines and timetable to see where it breaks."),
+            Kind::TourEmpty => tr("A tour (a bus's day on the line) has no trips, so no bus runs it."),
+            Kind::TourNoDepot => tr("A tour names no depot or group of the AI lists (or one that is not there): the game has no vehicle to send on it. Choose a depot for it in the Lines window, or \"Fix\" gives it the map's depot (one of OMSI 2's MAN buses added where the map has none)."),
+            Kind::UnschedMissing => tr("The unscheduled traffic names a group that the AI lists do not have: those cars never appear. Add the group in Map > Traffic and AI, or \"Fix\" copies it from OMSI 2's own maps where they have it."),
+            Kind::StopUnused => tr("A stop of the timetable that no trip calls at. Nothing is wrong, it is only not used yet."),
+            Kind::ChronoUnmatched => tr("A chrono scenario takes away, retypes or relabels something that is no longer on the map (it was deleted or its IDCode changed): that change does nothing. Open Map > Chrono scenarios, the scenario's properties, and take the change out."),
+            Kind::HeavyTile => tr("A tile holds far more objects than the stock maps' tiles (up to some 600): the game may stutter when it loads it or looks across it. Thin out a wood planted too densely (Plant brush, Clear) or plant it with more space between the trees."),
+            Kind::LampsDark => tr("Street lamps stand on a tile the game does not light from its lamps ([variable_terrainlightmap] is off): at night the ground under them stays dark (unless the tile's light map file was made by OMSI 2's editor). \"Fix\" turns it on, as on nearly every tile of the stock maps."),
+            Kind::LinkLost => tr("An object takes its state ([varparent]) from an object no longer on the map: a signal head stays dark, a display blank. Link it to another in its properties (Linked objects), or \"Fix\" forgets the link."),
+            Kind::HeadUnlinked => tr("A traffic light's signal head takes its light from a crossing's program ([varparent]); this one is linked to none while others like it are, so it stays dark in the game. Select it and link it in its properties (Linked objects)."),
+            Kind::DepotFile => tr("A depot file (.hof) gives the buses their destinations, the stop names on their displays and the routes their IBIS knows. Without one the signs stay empty and the IBIS knows no line. \"Fix\" makes it from the map's lines, or adds what the lines need to the map's own (Map > Depot files to see and change it)."),
+            Kind::RowBeforeSpline => tr("A row of objects along a road (lamps, posts, parking bays) starts before the road it is laid on: its distance counts from the start of the road's chain, and this one is smaller than the length of the chain before its road. OMSI 2 and openOMSI show none of it, and neither does the editor. Lay the row again, or give it a larger start in its properties."),
+            Kind::LanesNowhere => tr("The lanes through one of Tramo's junctions are chosen by hand, and a lane coming in leads on to no lane going out: the traffic on it stops dead at the junction. Select the junction and join the lane to a lane going out under \"Lanes through the junction\", or reset them to automatic."),
             Kind::ParkingSpace => crate::parking_check::space_help(),
             Kind::ParkingList => crate::parking_check::list_help(),
             Kind::RailEnd | Kind::SwitchBranch | Kind::SwitchData | Kind::BranchNoSwitch => crate::rail_check::help(self),
-            Kind::SignalConflict => tr("A crossing's light program lets streams that cross go at the same time, leaves too little time between one stream's green and a crossing one's, or never lets a stream go. Select the junction and look at its signal plan, or open the crossing in the crossing editor: its timeline marks where.", "Программа светофора перекрёстка пускает пересекающиеся потоки одновременно, оставляет слишком мало времени между зелёным одного потока и пересекающего его или никогда не пускает поток. Выделите перекрёсток и посмотрите его план регулирования или откройте его в редакторе перекрёстков: временная диаграмма покажет где."),
-            Kind::TrolleyWire => tr("openOMSI makes a switch only where exactly three spans of the overhead wire meet, and a switch set where none meet any more is left out; a span in a section the network lacks has no substation. Open Map > Trolleybus wire to put it right.", "openOMSI делает стрелку только там, где сходятся ровно три пролёта контактной сети, а стрелку там, где они больше не сходятся, пропускает; пролёт в секции, которой нет в сети, остаётся без подстанции. Откройте Карта > Контактная сеть троллейбуса, чтобы исправить."),
-            Kind::SignalRouteBroken => tr("A signal route names a signal or track pieces no longer on the map: the signal may never clear. Open Map > Signal routes and take the track again, or delete the route.", "Маршрут сигнала указывает сигнал или участки пути, которых больше нет на карте: сигнал может так и не открыться. Откройте Карта > Маршруты сигналов и возьмите пути заново или удалите маршрут."),
+            Kind::SignalConflict => tr("A crossing's light program lets streams that cross go at the same time, leaves too little time between one stream's green and a crossing one's, or never lets a stream go. Select the junction and look at its signal plan, or open the crossing in the crossing editor: its timeline marks where."),
+            Kind::TrolleyWire => tr("openOMSI makes a switch only where exactly three spans of the overhead wire meet, and a switch set where none meet any more is left out; a span in a section the network lacks has no substation. Open Map > Trolleybus wire to put it right."),
+            Kind::SignalRouteBroken => tr("A signal route names a signal or track pieces no longer on the map: the signal may never clear. Open Map > Signal routes and take the track again, or delete the route."),
         }
     }
 }
@@ -452,7 +452,7 @@ pub(crate) fn missing_textures(path: &Path, is_spline: bool, roots: &[PathBuf]) 
     // (a text on the object needs its font: without it the sign stays blank, in the game too)
     for tt in model.text_textures.iter().filter(|t| crate::texts::label_of(t).is_some()) {
         if !crate::texts::has_font(&tt.font, &omsi, &content) {
-            out.push(format!("{} {}", tr("font", "шрифт"), tt.font.trim()));
+            out.push(format!("{} {}", tr("font"), tt.font.trim()));
         }
     }
     for md in &model.meshes {
@@ -532,7 +532,7 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
                     Sel::Object(_, id) if crate::editor::is_own_junction(&name) => Some(Fix::RemakeJunction(*id)),
                     _ => None,
                 };
-                out.push(issue(sev, kind, name.clone(), format!("{} {}", tr("used", "используется"), times(*n)), Some(*at), Some(*sel), fix));
+                out.push(issue(sev, kind, name.clone(), format!("{} {}", tr("used"), times(*n)), Some(*at), Some(*sel), fix));
             }
             Some(path) => {
                 let (tex, paths) = inspect(&path, *is_spline, &roots);
@@ -551,7 +551,7 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
     for o in s.objects.iter().filter(|o| crate::editor::is_own_junction(&o.file)) {
         let lanes = nowhere.entry(o.file.to_lowercase()).or_insert_with(|| find_file(&o.file, &roots).map(|p| crate::junction::Options::read(&p).stopping).unwrap_or_default());
         for (h, k) in lanes.iter() {
-            out.push(issue(Severity::Warning, Kind::LanesNowhere, short(&o.file), format!("{} {:.0}°, {} {}", tr("road", "дорога"), h, tr("lane from the right", "полоса справа"), k + 1), Some(o.world), Some(Sel::Object(o.tile, o.id)), None));
+            out.push(issue(Severity::Warning, Kind::LanesNowhere, short(&o.file), format!("{} {:.0}°, {} {}", tr("road"), h, tr("lane from the right"), k + 1), Some(o.world), Some(Sel::Object(o.tile, o.id)), None));
         }
     }
     // crossings whose light program lets conflicting streams go together (each file once)
@@ -569,7 +569,7 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
         let first = users.first().cloned().unwrap_or_default();
         let at = s.objects.iter().find(|o| o.file == first).map(|o| (o.world, Sel::Object(o.tile, o.id))).or_else(|| s.splines.iter().find(|x| x.file == first).map(|x| (x.ends[0].0.truncate(), Sel::Spline(x.tile, x.id))));
         let more = if users.len() > 1 { format!(" (+{})", users.len() - 1) } else { String::new() };
-        out.push(issue(Severity::Warning, Kind::MissingTexture, t, format!("{} {first}{more}", tr("in", "в")), at.map(|a| a.0), at.map(|a| a.1), None));
+        out.push(issue(Severity::Warning, Kind::MissingTexture, t, format!("{} {first}{more}", tr("in")), at.map(|a| a.0), at.map(|a| a.1), None));
     }
     for g in &s.ground {
         if g.trim().is_empty() {
@@ -577,7 +577,7 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
         }
         let here = omsi_cfg::resolve_path(&s.map_dir, g);
         if !omsi_cfg::vfs::is_file(&here) && find_file(g, &roots).is_none() {
-            out.push(issue(Severity::Warning, Kind::MissingTexture, g.clone(), tr("a ground texture of the map", "текстура земли карты").to_string(), None, None, None));
+            out.push(issue(Severity::Warning, Kind::MissingTexture, g.clone(), tr("a ground texture of the map").to_string(), None, None, None));
         }
     }
 
@@ -621,8 +621,8 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
                     out.push(issue(
                         Severity::Info,
                         Kind::UnlinkedEnds,
-                        format!("{} {} / {}", tr("splines", "сплайны"), sp.id, o.id),
-                        format!("{}, {:.2} m {}", short(&sp.file), (p - q).truncate().length(), tr("apart", "между ними")),
+                        format!("{} {} / {}", tr("splines"), sp.id, o.id),
+                        format!("{}, {:.2} m {}", short(&sp.file), (p - q).truncate().length(), tr("apart")),
                         Some(p.truncate()),
                         Some(Sel::Spline(sp.tile, sp.id)),
                         Some(Fix::Link((sp.tile, sp.id, e == 1), (o.tile, o.id, oe == 1))),
@@ -632,7 +632,7 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
         }
         for (e, link) in [(0, sp.prev), (1, sp.next)] {
             if link != 0 && !by_id.contains_key(&link) {
-                out.push(issue(Severity::Warning, Kind::BrokenLink, format!("{} {}", tr("spline", "сплайн"), sp.id), format!("{} {link}", tr("goes on into", "продолжается в")), Some(sp.ends[e].0.truncate()), Some(Sel::Spline(sp.tile, sp.id)), Some(Fix::Unlink((sp.tile, sp.id, e == 1)))));
+                out.push(issue(Severity::Warning, Kind::BrokenLink, format!("{} {}", tr("spline"), sp.id), format!("{} {link}", tr("goes on into")), Some(sp.ends[e].0.truncate()), Some(Sel::Spline(sp.tile, sp.id)), Some(Fix::Unlink((sp.tile, sp.id, e == 1)))));
             }
         }
     }
@@ -675,7 +675,7 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
         if gap > 20.0 {
             stops += 1;
             if stops <= LIST {
-                let how = if gap == f64::MAX { tr("no road near", "рядом нет дороги").to_string() } else { format!("{:.0} m {}", gap, tr("from the road", "от дороги")) };
+                let how = if gap == f64::MAX { tr("no road near").to_string() } else { format!("{:.0} m {}", gap, tr("from the road")) };
                 let fix = (gap < 80.0 && roots.len() >= 2 && !o.attached).then(|| Fix::StopToKerb(o.tile, o.id, roots[0].clone(), roots[roots.len() - 1].clone()));
                 out.push(issue(Severity::Warning, Kind::StopOffRoad, short(&o.file), how, Some(o.world), Some(Sel::Object(o.tile, o.id)), fix));
             }
@@ -692,18 +692,18 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
         named += 1;
         if named <= LIST {
             let first = others.iter().filter(|o| o.id < f.id).map(|o| o.id).min().unwrap_or(0);
-            out.push(issue(Severity::Warning, Kind::StopName, f.name.trim().to_string(), format!("{} {first}", tr("same name as the stop", "то же имя, что у остановки")), Some(f.at), Some(Sel::Object(*tile, f.id)), Some(Fix::UniqueStopName(*tile, f.id))));
+            out.push(issue(Severity::Warning, Kind::StopName, f.name.trim().to_string(), format!("{} {first}", tr("same name as the stop")), Some(f.at), Some(Sel::Object(*tile, f.id)), Some(Fix::UniqueStopName(*tile, f.id))));
         }
     }
     let objects_by_id: HashMap<i64, &ObjRec> = s.objects.iter().map(|o| (o.id, o)).collect();
     for (id, name, _) in &s.entries {
-        let label = if name.trim().is_empty() { format!("{} {id}", tr("start point", "точка старта")) } else { name.clone() };
+        let label = if name.trim().is_empty() { format!("{} {id}", tr("start point")) } else { name.clone() };
         match objects_by_id.get(id) {
-            None => out.push(issue(Severity::Error, Kind::EntryLost, label, format!("{} {id}", tr("object", "объект")), None, None, Some(Fix::DropEntry(*id)))),
+            None => out.push(issue(Severity::Error, Kind::EntryLost, label, format!("{} {id}", tr("object")), None, None, Some(Fix::DropEntry(*id)))),
             Some(o) => {
                 let gap = road_gap(o.world);
                 if gap > 10.0 {
-                    let how = if gap == f64::MAX { tr("no road near", "рядом нет дороги").to_string() } else { format!("{:.0} m {}", gap, tr("from the road", "от дороги")) };
+                    let how = if gap == f64::MAX { tr("no road near").to_string() } else { format!("{:.0} m {}", gap, tr("from the road")) };
                     out.push(issue(Severity::Info, Kind::EntryOffRoad, label, how, Some(o.world), Some(Sel::Object(o.tile, o.id)), None));
                 }
             }
@@ -711,7 +711,7 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
     }
     if s.entries.is_empty() {
         let fix = (s.splines.len() > 0 && roots.len() >= 2).then(|| Fix::AddStart(roots[0].clone(), roots[roots.len() - 1].clone()));
-        out.push(issue(Severity::Warning, Kind::NoEntry, tr("The map has no start point", "На карте нет точки старта").to_string(), String::new(), None, None, fix));
+        out.push(issue(Severity::Warning, Kind::NoEntry, tr("The map has no start point").to_string(), String::new(), None, None, fix));
     }
 
     // IDCodes
@@ -725,11 +725,11 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
     let mut dups: Vec<_> = ids.iter().filter(|(id, v)| **id > 0 && v.len() > 1).collect();
     dups.sort_by_key(|d| *d.0);
     for (id, v) in dups.iter().take(LIST) {
-        out.push(issue(Severity::Warning, Kind::DuplicateId, format!("IDCode {id}"), format!("{} {}", v.len(), tr("things have it", "объекта с ним")), Some(v[0].1), Some(v[0].0), None));
+        out.push(issue(Severity::Warning, Kind::DuplicateId, format!("IDCode {id}"), format!("{} {}", v.len(), tr("things have it")), Some(v[0].1), Some(v[0].0), None));
     }
     let max_id = ids.keys().copied().max().unwrap_or(0);
     if max_id >= s.next_id {
-        out.push(issue(Severity::Error, Kind::NextId, format!("NextIDCode {}", s.next_id), format!("{} {max_id}", tr("highest in use:", "наибольший занятый:")), None, None, Some(Fix::RaiseNextId(max_id + 1))));
+        out.push(issue(Severity::Error, Kind::NextId, format!("NextIDCode {}", s.next_id), format!("{} {max_id}", tr("highest in use:")), None, None, Some(Fix::RaiseNextId(max_id + 1))));
     }
 
     // objects standing off their own tile (the game looks for their ground on it alone)
@@ -743,7 +743,7 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
                 // (only when the tile it stands on is there, and nothing hangs on it)
                 let to = crate::doc::tile_of(o.world);
                 let fix = (s.tiles.contains(&to) && !s.parents.contains(&o.id)).then_some(Fix::MoveToTile(o.tile, o.id));
-                out.push(issue(Severity::Warning, Kind::OutsideTile, short(&o.file), format!("{} {},{}", tr("tile", "тайл"), o.tile.0, o.tile.1), Some(o.world), Some(Sel::Object(o.tile, o.id)), fix));
+                out.push(issue(Severity::Warning, Kind::OutsideTile, short(&o.file), format!("{} {},{}", tr("tile"), o.tile.0, o.tile.1), Some(o.world), Some(Sel::Object(o.tile, o.id)), fix));
             }
         }
     }
@@ -758,10 +758,10 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
 
     // tiles
     for (x, y, file) in &s.listed_missing {
-        out.push(issue(Severity::Info, Kind::TileMissing, file.clone(), format!("{} {x},{y}", tr("tile", "тайл")), Some(tile_origin((*x, *y)) + DVec2::splat(tile_size() / 2.0)), None, None));
+        out.push(issue(Severity::Info, Kind::TileMissing, file.clone(), format!("{} {x},{y}", tr("tile")), Some(tile_origin((*x, *y)) + DVec2::splat(tile_size() / 2.0)), None, None));
     }
     for k in &s.no_terrain {
-        out.push(issue(Severity::Info, Kind::NoGround, format!("tile_{}_{}.map", k.0, k.1), tr("no .terrain file: flat", "нет файла .terrain: плоская").to_string(), Some(tile_origin(*k) + DVec2::splat(tile_size() / 2.0)), None, None));
+        out.push(issue(Severity::Info, Kind::NoGround, format!("tile_{}_{}.map", k.0, k.1), tr("no .terrain file: flat").to_string(), Some(tile_origin(*k) + DVec2::splat(tile_size() / 2.0)), None, None));
     }
     // tiles far fuller than the stock maps'
     let mut per_tile: HashMap<TileKey, usize> = HashMap::new();
@@ -771,7 +771,7 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
     let mut heavy: Vec<(TileKey, usize)> = per_tile.into_iter().filter(|(_, n)| *n > 1500).collect();
     heavy.sort();
     for (k, n) in heavy {
-        out.push(issue(Severity::Info, Kind::HeavyTile, format!("tile_{}_{}.map", k.0, k.1), format!("{n} {}", tr("objects", "объектов")), Some(tile_origin(k) + DVec2::splat(tile_size() / 2.0)), None, None));
+        out.push(issue(Severity::Info, Kind::HeavyTile, format!("tile_{}_{}.map", k.0, k.1), format!("{n} {}", tr("objects")), Some(tile_origin(k) + DVec2::splat(tile_size() / 2.0)), None, None));
     }
     // lamps on tiles the game lights none from
     let mut lamps: HashMap<TileKey, (usize, DVec2)> = HashMap::new();
@@ -781,7 +781,7 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
     let mut lamps: Vec<_> = lamps.into_iter().collect();
     lamps.sort_by_key(|(k, _)| *k);
     for (k, (n, at)) in lamps {
-        out.push(issue(Severity::Info, Kind::LampsDark, format!("tile_{}_{}.map", k.0, k.1), format!("{n} {}", tr("lamps", "фонарей")), Some(at), None, Some(Fix::LampLight(k))));
+        out.push(issue(Severity::Info, Kind::LampsDark, format!("tile_{}_{}.map", k.0, k.1), format!("{n} {}", tr("lamps")), Some(at), None, Some(Fix::LampLight(k))));
     }
     // signal heads that take their light from nothing (a head hanging on a post takes it
     // from the post)
@@ -830,7 +830,7 @@ fn depot_issues(d: &Document, roots: &[PathBuf], out: &mut Vec<Issue>) {
     named.sort_by_key(|n| n.to_lowercase());
     named.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
     if named.is_empty() && d.traffic.depots.is_empty() {
-        out.push(Issue { severity: Severity::Warning, kind: Kind::DepotFile, title: tr("The map has no depot file", "У карты нет файла депо").into(), detail: tr("the buses show no destination", "автобусы не показывают конечную").into(), at: None, sel: None, fix: Some(Fix::MakeDepot(String::new())) });
+        out.push(Issue { severity: Severity::Warning, kind: Kind::DepotFile, title: tr("The map has no depot file").into(), detail: tr("the buses show no destination").into(), at: None, sel: None, fix: Some(Fix::MakeDepot(String::new())) });
         return;
     }
     // the destinations the trips go to
@@ -840,7 +840,7 @@ fn depot_issues(d: &Document, roots: &[PathBuf], out: &mut Vec<Issue>) {
     for n in &named {
         match depot_file(n, d, roots) {
             None => {}
-            Some(None) => out.push(Issue { severity: Severity::Warning, kind: Kind::DepotFile, title: format!("{n}.hof"), detail: tr("named by the map's depot, but found nowhere", "указан депо карты, но нигде не найден").into(), at: None, sel: None, fix: Some(Fix::MakeDepot(n.clone())) }),
+            Some(None) => out.push(Issue { severity: Severity::Warning, kind: Kind::DepotFile, title: format!("{n}.hof"), detail: tr("named by the map's depot, but found nowhere").into(), at: None, sel: None, fix: Some(Fix::MakeDepot(n.clone())) }),
             Some(Some(p)) => {
                 // another map's (a new map's depot has Grundorf's): does it know the lines'
                 // destinations?
@@ -848,7 +848,7 @@ fn depot_issues(d: &Document, roots: &[PathBuf], out: &mut Vec<Issue>) {
                 let lacking: Vec<&String> = termini.iter().filter(|t| h.terminus_named(t).is_none()).collect();
                 if !lacking.is_empty() {
                     let all = lacking.len() == termini.len();
-                    let detail = format!("{} {} {}: {}", if all { tr("knows none of the", "не знает ни одной из") } else { tr("lacks", "не хватает") }, lacking.len(), tr("destinations of the lines", "конечных линий"), lacking.iter().take(4).map(|s| s.as_str()).collect::<Vec<_>>().join(", "));
+                    let detail = format!("{} {} {}: {}", if all { tr("knows none of the") } else { tr("lacks") }, lacking.len(), tr("destinations of the lines"), lacking.iter().take(4).map(|s| s.as_str()).collect::<Vec<_>>().join(", "));
                     out.push(Issue { severity: if all { Severity::Warning } else { Severity::Info }, kind: Kind::DepotFile, title: format!("{n}.hof"), detail, at: None, sel: None, fix: Some(Fix::OwnDepot(n.clone())) });
                 }
             }
@@ -857,7 +857,7 @@ fn depot_issues(d: &Document, roots: &[PathBuf], out: &mut Vec<Issue>) {
     for h in &d.traffic.depots {
         let (a, b, c) = h.clone().fill_from(&d.timetable);
         if (a, b, c) != (0, 0, 0) {
-            let detail = format!("{} {a} {}, {b} {}, {c} {}", tr("the lines need", "линиям не хватает:"), tr("destinations", "конечных"), tr("stops", "остановок"), tr("routes", "маршрутов"));
+            let detail = format!("{} {a} {}, {b} {}, {c} {}", tr("the lines need"), tr("destinations"), tr("stops"), tr("routes"));
             out.push(Issue { severity: Severity::Info, kind: Kind::DepotFile, title: h.file_name(), detail, at: None, sel: None, fix: Some(Fix::FillDepot(h.file.clone())) });
         }
     }
@@ -879,13 +879,13 @@ fn timetable_issues(d: &Document, roots: &[PathBuf], out: &mut Vec<Issue>) {
     let can_add_depot = find_file(crate::traffic::DEPOT_BUS, roots).is_some();
     for line in &tt.lines {
         for tour in &line.tours {
-            let label = format!("{} {} {}", line.name, tr("tour", "выход"), tour.number);
+            let label = format!("{} {} {}", line.name, tr("tour"), tour.number);
             if tour.trips.is_empty() {
                 out.push(Issue { severity: Severity::Warning, kind: Kind::TourEmpty, title: label.clone(), detail: String::new(), at: None, sel: None, fix: None });
             }
             // (a bus's tour names a depot; a train's an ordinary group of the AI lists)
             if tour.ai_group.trim().is_empty() || !(depots.contains(&tour.ai_group.to_lowercase()) || groups.contains(&tour.ai_group.to_lowercase())) {
-                let detail = if tour.ai_group.trim().is_empty() { tr("no depot named", "депо не указано").to_string() } else { format!("{} «{}»", tr("not in the AI lists:", "нет в списке ИИ:"), tour.ai_group) };
+                let detail = if tour.ai_group.trim().is_empty() { tr("no depot named").to_string() } else { format!("{} «{}»", tr("not in the AI lists:"), tour.ai_group) };
                 let fix = (!depots.is_empty() || can_add_depot).then(|| Fix::TourDepot(line.name.clone(), tour.number.clone(), can_add_depot));
                 out.push(Issue { severity: Severity::Warning, kind: Kind::TourNoDepot, title: label, detail, at: None, sel: None, fix });
             }
@@ -916,7 +916,7 @@ fn timetable_issues(d: &Document, roots: &[PathBuf], out: &mut Vec<Issue>) {
                     let lanes: Vec<usize> = lanes.into_iter().flatten().collect();
                     if let Some(&(k, m)) = crate::timetable::way::gaps(&net, &lanes).first() {
                         let p = net.lanes[lanes[k]].pts.last().copied();
-                        out.push(Issue { severity: Severity::Warning, kind: Kind::TripNoRoute, title: trip.name.clone(), detail: format!("{} {} ({m:.1} m)", tr("its way has a gap after path", "в его пути разрыв после пути"), k + 1), at: p.map(|p| p.truncate()), sel: None, fix: None });
+                        out.push(Issue { severity: Severity::Warning, kind: Kind::TripNoRoute, title: trip.name.clone(), detail: format!("{} {} ({m:.1} m)", tr("its way has a gap after path"), k + 1), at: p.map(|p| p.truncate()), sel: None, fix: None });
                         continue;
                     }
                 }
@@ -930,12 +930,12 @@ fn timetable_issues(d: &Document, roots: &[PathBuf], out: &mut Vec<Issue>) {
             }
             use crate::timetable::route::Problem;
             let (i, detail) = match r.problems.first() {
-                Some(Problem::NoObject(i)) => (*i, format!("{} {}", tr("the stop has no object:", "у остановки нет объекта:"), stop_name(trip.stations[*i]))),
-                Some(Problem::NoRoad(i)) if r.ways == Some(crate::timetable::route::Ways::Rail) => (*i, format!("{} {}", tr("no track beside", "нет рельсов у"), stop_name(trip.stations[*i]))),
-                Some(Problem::NoRoad(i)) => (*i, format!("{} {}", tr("no road beside", "нет дороги у"), stop_name(trip.stations[*i]))),
-                Some(Problem::OffWay(i)) => (*i, format!("{} {}", tr("its way does not pass", "его путь не проходит у"), stop_name(trip.stations[*i]))),
-                Some(Problem::NoWay(i)) =>(*i, format!("{} {} -> {}", tr("no way", "нет пути"), stop_name(trip.stations[*i]), trip.stations.get(i + 1).map(|s| stop_name(*s)).unwrap_or_default())),
-                None => (0, tr("no way found", "путь не найден").to_string()),
+                Some(Problem::NoObject(i)) => (*i, format!("{} {}", tr("the stop has no object:"), stop_name(trip.stations[*i]))),
+                Some(Problem::NoRoad(i)) if r.ways == Some(crate::timetable::route::Ways::Rail) => (*i, format!("{} {}", tr("no track beside"), stop_name(trip.stations[*i]))),
+                Some(Problem::NoRoad(i)) => (*i, format!("{} {}", tr("no road beside"), stop_name(trip.stations[*i]))),
+                Some(Problem::OffWay(i)) => (*i, format!("{} {}", tr("its way does not pass"), stop_name(trip.stations[*i]))),
+                Some(Problem::NoWay(i)) =>(*i, format!("{} {} -> {}", tr("no way"), stop_name(trip.stations[*i]), trip.stations.get(i + 1).map(|s| stop_name(*s)).unwrap_or_default())),
+                None => (0, tr("no way found").to_string()),
             };
             let (at, sel) = trip.stations.get(i).map(|id| place(&mut files, *id)).unwrap_or((None, None));
             out.push(Issue { severity: Severity::Warning, kind: Kind::TripNoRoute, title: trip.name.clone(), detail, at, sel, fix: None });
@@ -949,13 +949,13 @@ fn timetable_issues(d: &Document, roots: &[PathBuf], out: &mut Vec<Issue>) {
         let gone = std::iter::once(r.signal.0).chain(r.entries.iter().filter(|e| shipped(e[2])).map(|e| e[0])).filter(|id| !ids.contains(id)).count();
         if gone > 0 {
             let k = d.tiles.iter().find(|(_, t)| t.tile.objects.iter().any(|o| o.id == r.signal.0)).map(|(k, _)| *k);
-            out.push(Issue { severity: Severity::Warning, kind: Kind::SignalRouteBroken, title: format!("{} {i}", tr("Route", "Маршрут")), detail: format!("{gone} {}", tr("gone", "нет на карте")), at: None, sel: k.map(|k| Sel::Object(k, r.signal.0)), fix: None });
+            out.push(Issue { severity: Severity::Warning, kind: Kind::SignalRouteBroken, title: format!("{} {i}", tr("Route")), detail: format!("{gone} {}", tr("gone")), at: None, sel: k.map(|k| Sel::Object(k, r.signal.0)), fix: None });
         }
     }
     // the trolleybus wire: joints the game cannot use, switches without a frog
     if let Some(w) = &d.traffic.trolley {
         for (p, text) in crate::trolley::problems(w) {
-            out.push(Issue { severity: Severity::Warning, kind: Kind::TrolleyWire, title: tr("Trolleybus wire", "Контактная сеть").to_string(), detail: text, at: Some(p.truncate()), sel: None, fix: None });
+            out.push(Issue { severity: Severity::Warning, kind: Kind::TrolleyWire, title: tr("Trolleybus wire").to_string(), detail: text, at: Some(p.truncate()), sel: None, fix: None });
         }
     }
     // chrono scenarios: their changes name things of the map or of a scenario
@@ -984,7 +984,7 @@ fn timetable_issues(d: &Document, roots: &[PathBuf], out: &mut Vec<Issue>) {
         }
     }
     for (name, n) in by_scenario {
-        out.push(Issue { severity: Severity::Info, kind: Kind::ChronoUnmatched, title: name, detail: format!("{n} {}", tr("changes of nothing", "изменений впустую")), at: None, sel: None, fix: None });
+        out.push(Issue { severity: Severity::Info, kind: Kind::ChronoUnmatched, title: name, detail: format!("{n} {}", tr("changes of nothing")), at: None, sel: None, fix: None });
     }
     let used: HashSet<i64> = tt.trips.iter().flat_map(|t| t.stations.iter().copied()).collect();
     for st in tt.stops.iter().filter(|st| !used.contains(&st.object_id)) {
@@ -994,7 +994,7 @@ fn timetable_issues(d: &Document, roots: &[PathBuf], out: &mut Vec<Issue>) {
 }
 
 fn times(n: usize) -> String {
-    format!("{n} {}", if n == 1 { tr("time", "раз") } else { tr("times", "раз") })
+    format!("{n} {}", if n == 1 { tr("time") } else { tr("times") })
 }
 
 /// A file's name without its folders.
@@ -1025,7 +1025,7 @@ pub fn apply(ed: &mut Editor, fix: &Fix) -> bool {
         return ed.remake_junction(*id);
     }
     let Some(doc) = ed.doc.as_mut() else { return false };
-    ed.history.begin(tr("Fix from the map check", "Исправление из проверки карты"));
+    ed.history.begin(tr("Fix from the map check"));
     let done = match fix {
         Fix::Link(a, b) => {
             // (still both free: the map may have changed since the check)
@@ -1148,7 +1148,7 @@ pub fn apply(ed: &mut Editor, fix: &Fix) -> bool {
             let before = doc.traffic.clone();
             let n = crate::traffic::fill_named_groups(&mut doc.traffic, omsi);
             if n > 0 {
-                ed.history.push_snapshot(tr("Car groups from OMSI 2's maps", "Группы машин из карт OMSI 2"), crate::history::Snapshot { traffic: Some(before), ..Default::default() });
+                ed.history.push_snapshot(tr("Car groups from OMSI 2's maps"), crate::history::Snapshot { traffic: Some(before), ..Default::default() });
             }
             n > 0
         }
@@ -1158,7 +1158,7 @@ pub fn apply(ed: &mut Editor, fix: &Fix) -> bool {
                 Some((at, heading)) => {
                     ed.history.touch_tile(doc, crate::doc::tile_of(at));
                     ed.history.touch_global(doc);
-                    crate::sample::add_start(doc, at, heading, tr("Start", "Старт"));
+                    crate::sample::add_start(doc, at, heading, tr("Start"));
                     true
                 }
                 None => false,
@@ -1175,7 +1175,7 @@ pub fn apply(ed: &mut Editor, fix: &Fix) -> bool {
                 (Some(d), Some(t)) => {
                     t.ai_group = d;
                     doc.timetable.touch_line(line);
-                    ed.history.push_snapshot(tr("A depot for the tour", "Депо для выхода"), before);
+                    ed.history.push_snapshot(tr("A depot for the tour"), before);
                     true
                 }
                 _ => false,
@@ -1189,7 +1189,7 @@ pub fn apply(ed: &mut Editor, fix: &Fix) -> bool {
                 g.hof = Some(file.clone());
             }
             doc.traffic.touch(crate::traffic::File::AiLists);
-            ed.history.push_snapshot(tr("A depot file from the lines", "Файл депо по линиям"), before);
+            ed.history.push_snapshot(tr("A depot file from the lines"), before);
             true
         }
         Fix::FillDepot(file) => {
@@ -1199,7 +1199,7 @@ pub fn apply(ed: &mut Editor, fix: &Fix) -> bool {
                 Some(h) => {
                     h.fill_from(tt);
                     doc.traffic.touch(crate::traffic::File::Depots);
-                    ed.history.push_snapshot(tr("Depot file: what the lines need", "Файл депо: что нужно линиям"), before);
+                    ed.history.push_snapshot(tr("Depot file: what the lines need"), before);
                     true
                 }
                 None => false,
@@ -1323,28 +1323,28 @@ impl Checker {
         }
         let mut open = self.open;
         let mut fix_now: Vec<(usize, Fix)> = Vec::new();
-        egui::Window::new(icons::labelled(Icon::FactCheck, tr("Map check", "Проверка карты"))).id(egui::Id::new("map check")).open(&mut open).default_pos([300.0, 90.0]).default_size([460.0, 520.0]).resizable(true).show(ctx, |ui| {
+        egui::Window::new(icons::labelled(Icon::FactCheck, tr("Map check"))).id(egui::Id::new("map check")).open(&mut open).default_pos([300.0, 90.0]).default_size([460.0, 520.0]).resizable(true).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 let can = !self.running() && !lib.scanning && ed.doc.is_some();
-                if ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::Refresh, tr("Check again", "Проверить снова")))).clicked() {
+                if ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::Refresh, tr("Check again")))).clicked() {
                     if let Some(doc) = &ed.doc {
                         self.start(doc, lib);
                     }
                 }
                 if self.running() || lib.scanning {
                     ui.spinner();
-                    ui.label(RichText::new(tr("Checking the map…", "Проверяем карту…")).color(pal().text_dim));
+                    ui.label(RichText::new(tr("Checking the map…")).color(pal().text_dim));
                 } else if let Some(list) = &self.issues {
                     let errors = list.iter().filter(|i| i.severity == Severity::Error).count();
                     let warnings = list.iter().filter(|i| i.severity == Severity::Warning).count();
                     let notes = list.len() - errors - warnings;
-                    ui.label(RichText::new(format!("{} {errors} · {} {warnings} · {} {notes}", tr("errors", "ошибок"), tr("warnings", "предупреждений"), tr("notes", "заметок"))).color(pal().text_dim));
+                    ui.label(RichText::new(format!("{} {errors} · {} {warnings} · {} {notes}", tr("errors"), tr("warnings"), tr("notes"))).color(pal().text_dim));
                 }
             });
             ui.separator();
             let Some(list) = &self.issues else { return };
             if list.is_empty() {
-                ui.label(icons::labelled(Icon::CheckCircle, tr("Nothing found: the map looks fine.", "Ничего не найдено: карта в порядке.")));
+                ui.label(icons::labelled(Icon::CheckCircle, tr("Nothing found: the map looks fine.")));
                 return;
             }
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
@@ -1372,7 +1372,7 @@ impl Checker {
                         }
                         ui.label(icon.text(15.0).color(color));
                         let fixable: Vec<usize> = group.clone().filter(|n| list[*n].fix.is_some() && !self.fixed.contains(n)).collect();
-                        if fixable.len() > 1 && ui.small_button(icons::labelled(Icon::Build, tr("Fix all", "Исправить все"))).clicked() {
+                        if fixable.len() > 1 && ui.small_button(icons::labelled(Icon::Build, tr("Fix all"))).clicked() {
                             for n in fixable {
                                 fix_now.push((n, list[n].fix.clone().unwrap()));
                             }
@@ -1388,7 +1388,7 @@ impl Checker {
                             let row = egui::vec2(ui.available_width(), ui.spacing().interact_size.y);
                             ui.allocate_ui_with_layout(row, egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                 if let (Some(f), false) = (&it.fix, done) {
-                                    let label = if matches!(f, Fix::Link(..)) { tr("Join", "Соединить") } else { tr("Fix", "Исправить") };
+                                    let label = if matches!(f, Fix::Link(..)) { tr("Join") } else { tr("Fix") };
                                     if ui.small_button(label).clicked() {
                                         fix_now.push((n, f.clone()));
                                     }
@@ -1399,7 +1399,7 @@ impl Checker {
                                     let text = RichText::new(full.clone());
                                     let text = if done { text.strikethrough().color(pal().text_off) } else { text };
                                     let r = ui.add(egui::Label::new(text).sense(egui::Sense::click()).truncate());
-                                    let hint = if it.at.is_some() { format!("{full}\n{}", tr("Click to fly there", "Клик: перелететь туда")) } else { full };
+                                    let hint = if it.at.is_some() { format!("{full}\n{}", tr("Click to fly there")) } else { full };
                                     let r = r.on_hover_text(hint);
                                     if let (Some(at), true) = (it.at, r.clicked()) {
                                         actions.push(Action::LookAt(at));
@@ -1431,7 +1431,7 @@ impl Checker {
             }
         }
         if n_done > 0 {
-            ed.toast(format!("{} {n_done}", tr("Fixed:", "Исправлено:")));
+            ed.toast(format!("{} {n_done}", tr("Fixed:")));
         }
     }
 }

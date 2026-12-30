@@ -254,9 +254,9 @@ impl Project {
         let (dir, old) = rel.rsplit_once('/').unwrap_or(("", rel));
         let ext = old.rsplit_once('.').map(|(_, e)| format!(".{e}")).unwrap_or_default();
         let stem = if ext == ".lua" { file_stem(new_name) } else { new_name.trim().trim_end_matches(&ext).to_string() };
-        anyhow::ensure!(!stem.is_empty(), "{}", tr("a name is needed", "нужно имя"));
+        anyhow::ensure!(!stem.is_empty(), "{}", tr("a name is needed"));
         let new_rel = if dir.is_empty() { format!("{stem}{ext}") } else { format!("{dir}/{stem}{ext}") };
-        anyhow::ensure!(!self.path(&new_rel).exists(), "{}", tr("a file of that name is there already", "файл с таким именем уже есть"));
+        anyhow::ensure!(!self.path(&new_rel).exists(), "{}", tr("a file of that name is there already"));
         std::fs::rename(self.path(rel), self.path(&new_rel))?;
         let mut s = self.settings();
         let new_name = new_rel.rsplit('/').next().unwrap_or_default().to_string();
@@ -407,8 +407,8 @@ pub struct Template {
 
 pub fn templates() -> Vec<Template> {
     vec![
-        Template { title: tr("Empty script", "Пустой скрипт"), name: "script", text: "-- What should happen on this map. `map.on`, `map.every`, `map.after` work while it is played.\n-- map.on(\"stop_arrive\", function(name, id, number, delay) end)\n" },
-        Template { title: tr("Empty module", "Пустой модуль"), name: "module", text: "-- Code the map's scripts share: local m = require(\"modules.<name>\")\nlocal M = {}\n\nreturn M\n" },
+        Template { title: tr("Empty script"), name: "script", text: "-- What should happen on this map. `map.on`, `map.every`, `map.after` work while it is played.\n-- map.on(\"stop_arrive\", function(name, id, number, delay) end)\n" },
+        Template { title: tr("Empty module"), name: "module", text: "-- Code the map's scripts share: local m = require(\"modules.<name>\")\nlocal M = {}\n\nreturn M\n" },
     ]
 }
 

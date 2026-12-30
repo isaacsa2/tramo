@@ -55,18 +55,18 @@ pub struct Report {
 impl Report {
     /// The report in a line, for the toast.
     pub fn text(&self) -> String {
-        let mut t = format!("{} {}", tr("Stops placed:", "Остановок поставлено:"), self.placed);
+        let mut t = format!("{} {}", tr("Stops placed:"), self.placed);
         if self.reused > 0 {
-            t += &format!(" · {} {}", tr("already there:", "уже были:"), self.reused);
+            t += &format!(" · {} {}", tr("already there:"), self.reused);
         }
         if self.no_road > 0 {
-            t += &format!(" · {} {}", tr("no road near:", "нет дороги рядом:"), self.no_road);
+            t += &format!(" · {} {}", tr("no road near:"), self.no_road);
         }
         if self.outside > 0 {
-            t += &format!(" · {} {}", tr("off the map:", "вне карты:"), self.outside);
+            t += &format!(" · {} {}", tr("off the map:"), self.outside);
         }
         if self.lines + self.trips > 0 {
-            t += &format!(" · {} {} · {} {} ({} {}) · {} {} · {} {}", tr("lines:", "линий:"), self.lines, tr("trips:", "рейсов:"), self.trips, tr("found their way:", "с путём:"), self.routed, tr("tours:", "выходов:"), self.tours, tr("departures:", "отправлений:"), self.departures);
+            t += &format!(" · {} {} · {} {} ({} {}) · {} {} · {} {}", tr("lines:"), self.lines, tr("trips:"), self.trips, tr("found their way:"), self.routed, tr("tours:"), self.tours, tr("departures:"), self.departures);
         }
         t
     }
@@ -86,7 +86,7 @@ pub fn apply(ed: &mut Editor, assets: &mut Assets, roots: Vec<PathBuf>, omsi: &P
     // the stops: the map's own (where they stand, facing which way) and the new ones
     let mut stood: Vec<(i64, DVec2, f64)> = doc.tiles.iter().flat_map(|(k, t)| t.tile.objects.iter().filter(|o| o.flag == 7 && o.extra.len() >= 4).map(move |o| (o.id, tile_origin(*k) + DVec2::new(o.pos[0], o.pos[1]), o.rot[0]))).collect();
     let mut ids: Vec<Option<i64>> = vec![None; plan.stops.len()];
-    ed.history.begin(tr("Stops from GTFS", "Остановки из GTFS"));
+    ed.history.begin(tr("Stops from GTFS"));
     for (i, s) in plan.stops.iter().enumerate() {
         let travel = (s.travel.length_squared() > 1e-9).then(|| roads::heading_of(s.travel));
         let (at, heading) = if o.at_road {
@@ -115,7 +115,7 @@ pub fn apply(ed: &mut Editor, assets: &mut Assets, roots: Vec<PathBuf>, omsi: &P
         ed.history.touch_tile(doc, k);
         let id = doc.new_id();
         let org = tile_origin(k);
-        let label = if s.name.trim().is_empty() { tr("Stop", "Остановка").to_string() } else { s.name.trim().to_string() };
+        let label = if s.name.trim().is_empty() { tr("Stop").to_string() } else { s.name.trim().to_string() };
         let obj = MapObject { file: o.stop_object.clone(), id, pos: [at.x - org.x, at.y - org.y, 0.0], rot: [heading, 0.0, 0.0], extra: crate::stops::StopSettings::new_strings(&label, Default::default()), flag: 7, ..Default::default() };
         let t = doc.tiles.get_mut(&k).unwrap();
         t.tile.objects.push(obj);
@@ -133,7 +133,7 @@ pub fn apply(ed: &mut Editor, assets: &mut Assets, roots: Vec<PathBuf>, omsi: &P
     if o.lines && !plan.departures.is_empty() {
         lines(ed, roots, omsi, plan, &ids, o, &mut r);
     }
-    ed.history.merge_since(mark, tr("Import GTFS", "Импорт GTFS"));
+    ed.history.merge_since(mark, tr("Import GTFS"));
     r
 }
 
@@ -242,5 +242,5 @@ fn lines(ed: &mut Editor, roots: Vec<PathBuf>, omsi: &Path, plan: &Plan, ids: &[
     crate::traffic::fill_named_groups(&mut doc.traffic, omsi);
     // (the map's own depot files learn the new lines' destinations, stops and routes)
     crate::ui_hof::follow_lines(doc);
-    ed.history.push_snapshot(tr("Lines from GTFS", "Линии из GTFS"), before);
+    ed.history.push_snapshot(tr("Lines from GTFS"), before);
 }

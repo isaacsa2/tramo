@@ -793,24 +793,24 @@ impl Document {
     pub fn join_splines(&mut self, k: TileKey, id: i64) -> Result<(), &'static str> {
         let a = self.spline(k, id).cloned().ok_or("")?;
         let Some((bk, b)) = self.find_spline(a.next_id).map(|(bk, b)| (bk, b.clone())) else {
-            return Err(tr("Nothing comes after it to join", "За ней нечего присоединять"));
+            return Err(tr("Nothing comes after it to join"));
         };
         if b.prev_id != a.id || b.id == a.id {
-            return Err(tr("The next piece runs the other way: reverse it first", "Следующий кусок идёт в другую сторону: сначала разверните его"));
+            return Err(tr("The next piece runs the other way: reverse it first"));
         }
         if bk != k {
-            return Err(tr("The next piece lies on another tile", "Следующий кусок лежит на другой плитке"));
+            return Err(tr("The next piece lies on another tile"));
         }
         if !a.file.eq_ignore_ascii_case(&b.file) || a.mirror != b.mirror {
-            return Err(tr("The two pieces are of different road types", "Куски разных типов дорог"));
+            return Err(tr("The two pieces are of different road types"));
         }
         if a.is_h != b.is_h || a.rules != b.rules || a.terrain_align != b.terrain_align || a.terrain_align_flag != b.terrain_align_flag || a.skew_end != 0.0 || b.skew_start != 0.0 {
-            return Err(tr("The two pieces have different settings (path rules, ground, skew)", "У кусков разные настройки (правила путей, земля, скос)"));
+            return Err(tr("The two pieces have different settings (path rules, ground, skew)"));
         }
         let t = self.tiles.get(&k).ok_or("")?;
         let ib = t.tile.splines.iter().position(|s| s.id == b.id).ok_or("")?;
         if t.tile.spline_attachments.iter().any(|r| r.spline_index == ib as i32 && r.repeater.is_some()) {
-            return Err(tr("A row of objects comes onto the next piece from another tile", "На следующий кусок заходит ряд объектов с другой плитки"));
+            return Err(tr("A row of objects comes onto the next piece from another tile"));
         }
         let org = tile_origin(k);
         let mut m = a.clone();
@@ -831,7 +831,7 @@ impl Document {
             for (c, own, joined) in checks {
                 let off = (c.point_at(own) - cm.point_at(joined)).length();
                 if off > 0.05 || (c.cant_at(own) - cm.cant_at(joined)).abs() > 0.05 {
-                    return Err(tr("The two pieces do not bend, climb or bank alike: joined they would change shape", "Куски изгибаются, поднимаются или наклоняются по-разному: при соединении изменилась бы форма"));
+                    return Err(tr("The two pieces do not bend, climb or bank alike: joined they would change shape"));
                 }
             }
         }

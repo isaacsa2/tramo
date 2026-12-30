@@ -10,7 +10,7 @@ use std::path::Path;
 
 use omsi_cfg::{CfgFile, KeywordRule};
 
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::timetable::Timetable;
 
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -63,26 +63,26 @@ pub struct Hof {
 /// Spandau's depot files: eight texts).
 pub fn terminus_label(i: usize) -> String {
     match i {
-        0 => tr("IBIS and roller blind", "IBIS и роллбанд").into(),
-        1 => tr("Front sign, line 1", "Передний указатель, строка 1").into(),
-        2 => tr("Front sign, line 2", "Передний указатель, строка 2").into(),
-        3 => tr("Side sign", "Боковой указатель").into(),
-        4 => tr("Roller blind texture", "Текстура роллбанда").into(),
-        5 => tr("IBIS 2 (20 letters)", "IBIS 2 (20 знаков)").into(),
-        6 => tr("Extra sign", "Доп. табличка").into(),
-        7 => tr("Krüger picture", "Картинка Krüger").into(),
-        _ => format!("{} {}", tr("Text", "Текст"), i + 1),
+        0 => tr("IBIS and roller blind").into(),
+        1 => tr("Front sign, line 1").into(),
+        2 => tr("Front sign, line 2").into(),
+        3 => tr("Side sign").into(),
+        4 => tr("Roller blind texture").into(),
+        5 => tr("IBIS 2 (20 letters)").into(),
+        6 => tr("Extra sign").into(),
+        7 => tr("Krüger picture").into(),
+        _ => format!("{} {}", tr("Text"), i + 1),
     }
 }
 
 /// What a stop's texts are for (OMSI 2's buses: four).
 pub fn stop_label(i: usize) -> String {
     match i {
-        0 => tr("IBIS (16 letters)", "IBIS (16 знаков)").into(),
-        1 => tr("Display, line 1", "Табло, строка 1").into(),
-        2 => tr("Display, line 2", "Табло, строка 2").into(),
-        3 => tr("Full name (20 letters)", "Полное имя (20 знаков)").into(),
-        _ => format!("{} {}", tr("Text", "Текст"), i + 1),
+        0 => tr("IBIS (16 letters)").into(),
+        1 => tr("Display, line 1").into(),
+        2 => tr("Display, line 2").into(),
+        3 => tr("Full name (20 letters)").into(),
+        _ => format!("{} {}", tr("Text"), i + 1),
     }
 }
 
@@ -102,10 +102,10 @@ impl Hof {
     /// A new depot file with the stock layout of texts and the three signs every OMSI 2
     /// depot has (empty, service trip, special trip).
     pub fn new(file: &str) -> Hof {
-        let service = tr("Service trip", "В парк").to_string();
-        let special = tr("Special trip", "Заказной").to_string();
+        let service = trc("destination sign: to the depot", "Service trip").to_string();
+        let special = tr("Special trip").to_string();
         let mut h = Hof { file: file.into(), name: file.into(), service_trip: service.clone(), global_strings: vec![String::new(); 4], terminus_strings: 8, stop_strings: 4, ..Default::default() };
-        let blank = Terminus { code: 0, ident: tr("Blank", "Пусто").into(), all_exit: true, strings: vec![String::new(); 8] };
+        let blank = Terminus { code: 0, ident: tr("Blank").into(), all_exit: true, strings: vec![String::new(); 8] };
         h.termini.push(blank);
         for (code, n) in [(1, service), (2, special)] {
             let mut t = terminus_for(&h, code, &n);

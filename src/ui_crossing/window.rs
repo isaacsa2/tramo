@@ -108,8 +108,8 @@ impl CrossingPaths {
         }
         // (each page named as the crossing editor's own window names it)
         let title = match self.tab {
-            Tab::Paths => icons::labelled(Icon::Crossing, tr("Crossing editor", "Редактор перекрёстка")),
-            Tab::Lights => icons::labelled(Icon::Traffic, tr("Traffic lights", "Светофоры")),
+            Tab::Paths => icons::labelled(Icon::Crossing, tr("Crossing editor")),
+            Tab::Lights => icons::labelled(Icon::Traffic, tr("Traffic lights")),
         };
         let mut window = egui::Window::new(title)
             .id(egui::Id::new(("crossing paths window", beside)))
@@ -149,18 +149,18 @@ impl CrossingPaths {
                             ui.set_max_width(340.0);
                             ui.set_min_width(340.0);
                             ui.horizontal(|ui| {
-                                if ui.button(icons::labelled(Icon::Map, tr("Back to 2D", "К 2D"))).on_hover_text(tr("Draw the crossing from above, in the window, and lay paths there", "Рисовать перекрёсток сверху, в окне, и проводить пути там")).clicked() {
+                                if ui.button(icons::labelled(Icon::Map, tr("Back to 2D"))).on_hover_text(tr("Draw the crossing from above, in the window, and lay paths there")).clicked() {
                                     self.view_3d = false;
                                 }
-                                if ui.button(icons::labelled(Icon::Fit, tr("Frame", "Вписать"))).on_hover_text(tr("Put the crossing in the middle of the map's view", "Поставить перекрёсток в середину вида карты")).clicked() {
+                                if ui.button(icons::labelled(Icon::Fit, tr("Frame"))).on_hover_text(tr("Put the crossing in the middle of the map's view")).clicked() {
                                     self.frame_on_map = true;
                                 }
-                                if ui.selectable_label(ed.hide[0], icons::labelled(Icon::Tree, tr("Hide trees", "Скрыть деревья"))).on_hover_text(tr("Hide trees: hide 2D and 3D trees in the view so roads and crossings underneath are easy to see", "Скрыть деревья: спрятать 2D- и 3D-деревья на виде, чтобы было видно дороги и перекрёстки под ними")).clicked() {
+                                if ui.selectable_label(ed.hide[0], icons::labelled(Icon::Tree, tr("Hide trees"))).on_hover_text(tr("Hide trees: hide 2D and 3D trees in the view so roads and crossings underneath are easy to see")).clicked() {
                                     ed.hide[0] = !ed.hide[0];
                                 }
                             });
-                            ui.label(RichText::new(tr("Click a path on the map to pick it. Drag an end there to move it: it snaps to another path's end - the crossing's own or a nearby object's - and Ctrl keeps it free. A snapped end takes that path's way and rise, so the two meet smoothly", "Щёлкните путь на карте, чтобы выбрать его. Тяните конец: он притягивается к концу другого пути (своего или соседнего объекта), с Ctrl: свободно. Притянутый конец принимает направление и уклон того пути, так что они сходятся плавно")).small().color(pal().text_dim));
-                            ui.label(RichText::new(tr("Nearby paths are drawn paler: another object's, and the roads' own lanes. An end can be joined to theirs, but they are not changed from here", "Ближние пути нарисованы бледнее: чужих объектов и полосы самих дорог. К их концу можно присоединиться, но отсюда они не меняются")).small().color(pal().text_dim));
+                            ui.label(RichText::new(tr("Click a path on the map to pick it. Drag an end there to move it: it snaps to another path's end - the crossing's own or a nearby object's - and Ctrl keeps it free. A snapped end takes that path's way and rise, so the two meet smoothly")).small().color(pal().text_dim));
+                            ui.label(RichText::new(tr("Nearby paths are drawn paler: another object's, and the roads' own lanes. An end can be joined to theirs, but they are not changed from here")).small().color(pal().text_dim));
                             ui.separator();
                             self.paths_side(ui, ed, &mut sheet);
                         });
@@ -218,9 +218,9 @@ impl CrossingPaths {
             let screen = ctx.content_rect();
             let leaving = self.ask_leave;
             let (title, save_text, drop_text) = if leaving {
-                (tr("Close this crossing", "Закрыть этот перекрёсток"), tr("Save and close it", "Сохранить и закрыть его"), tr("Close it without saving", "Закрыть его без сохранения"))
+                (tr("Close this crossing"), tr("Save and close it"), tr("Close it without saving"))
             } else {
-                (tr("Close the crossing editor", "Закрыть редактор перекрёстка"), tr("Save and close", "Сохранить и закрыть"), tr("Close without saving", "Закрыть без сохранения"))
+                (tr("Close the crossing editor"), tr("Save and close"), tr("Close without saving"))
             };
             egui::Window::new(icons::labelled(Icon::Crossing, title))
                 .id(egui::Id::new("crossing close question"))
@@ -229,7 +229,7 @@ impl CrossingPaths {
                 .anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO)
                 .show(ctx, |ui| {
                     ui.set_max_width((screen.width() * 0.5).clamp(280.0, 460.0));
-                    ui.label(RichText::new(tr("There are changes here that are not saved yet. Save them before closing?", "Здесь есть несохранённые правки. Сохранить их перед закрытием?")).strong());
+                    ui.label(RichText::new(tr("There are changes here that are not saved yet. Save them before closing?")).strong());
                     ui.add_space(6.0);
                     ui.horizontal(|ui| {
                         if ui.button(icons::labelled(Icon::Save, save_text)).clicked() {
@@ -238,7 +238,7 @@ impl CrossingPaths {
                         if ui.button(icons::labelled(Icon::Close, drop_text)).clicked() {
                             answer = Some(false);
                         }
-                        if ui.button(tr("Cancel", "Отмена")).clicked() {
+                        if ui.button(tr("Cancel")).clicked() {
                             self.ask_close = false;
                         }
                     });
@@ -278,7 +278,7 @@ impl CrossingPaths {
             }
             self.forget_gestures();
             self.fix_picks();
-            self.message = Some((tr("Back to how it was opened", "Обратно к состоянию при открытии").into(), false));
+            self.message = Some((tr("Back to how it was opened").into(), false));
         }
         if save {
             if let (Some(roots), Some(assets)) = (roots, assets.as_deref_mut()) {
@@ -295,46 +295,46 @@ impl CrossingPaths {
         // (beside the map the head is laid in rows: a single row of it would widen the panel
         // over the crossing it is there to leave seen)
         let side = self.view_3d && self.tab == Tab::Paths;
-        let paths = format!("{} ({})", tr("Paths", "Пути"), sheet.crossing.paths.len());
-        let lights = format!("{} ({})", tr("Traffic lights", "Светофоры"), sheet.crossing.lights.len());
+        let paths = format!("{} ({})", tr("Paths"), sheet.crossing.paths.len());
+        let lights = format!("{} ({})", tr("Traffic lights"), sheet.crossing.lights.len());
         let in_place = self.save_mode == SaveMode::InPlace;
         let save_label = if in_place || copied {
-            tr("Save", "Сохранить")
+            tr("Save")
         } else {
-            tr("Save as a copy", "Сохранить копию")
+            tr("Save as a copy")
         };
         let save_hint = if in_place {
-            tr("Write the paths into the object's own file; the file as it stood is kept as a .bak beside it", "Записать пути в собственный файл объекта; прежний файл сохраняется рядом как .bak")
+            tr("Write the paths into the object's own file; the file as it stood is kept as a .bak beside it")
         } else if copied {
-            tr("Write the paths into Tramo's copy of the object", "Записать пути в копию объекта Tramo")
+            tr("Write the paths into Tramo's copy of the object")
         } else {
-            tr("The object's folder is copied into Tramo's, the paths written there, and the map's object pointed at it: the original file is not touched", "Папка объекта копируется в Tramo, пути пишутся туда, объект карты начинает ссылаться на неё: исходный файл не трогается")
+            tr("The object's folder is copied into Tramo's, the paths written there, and the map's object pointed at it: the original file is not touched")
         };
-        let revert_hint = tr("Back to how the object was when it was opened (the file is not touched)", "Обратно к тому, каким объект был при открытии (файл не трогается)");
-        let leave_text = tr("Close this crossing", "Закрыть этот перекрёсток");
-        let leave_hint = tr("Stop editing this object and go back to the list of the map's crossings (asked first when there are changes)", "Закончить правку этого объекта и вернуться к списку перекрёстков карты (с вопросом, если есть правки)");
+        let revert_hint = tr("Back to how the object was when it was opened (the file is not touched)");
+        let leave_text = tr("Close this crossing");
+        let leave_hint = tr("Stop editing this object and go back to the list of the map's crossings (asked first when there are changes)");
         // (how it saves, and the backups it has made: the crossing editor's own "Save as")
         let menu = |ui: &mut egui::Ui, me: &mut CrossingPaths| {
             ui.menu_button("…", |ui| {
                 let in_place = me.save_mode == SaveMode::InPlace;
-                if ui.selectable_label(in_place, tr("In the object's own file (a .bak keeps the old one)", "В собственном файле объекта (старый: в .bak)")).on_hover_text(tr("The map's object already names this file: the paths are written into it, and the file as it stood is kept beside it as its .bak", "Объект карты уже ссылается на этот файл: пути пишутся в него, прежний сохраняется рядом как .bak")).clicked() {
+                if ui.selectable_label(in_place, tr("In the object's own file (a .bak keeps the old one)")).on_hover_text(tr("The map's object already names this file: the paths are written into it, and the file as it stood is kept beside it as its .bak")).clicked() {
                     me.save_mode = SaveMode::InPlace;
                     ui.close();
                 }
-                if ui.selectable_label(!in_place, tr("As a new file", "Новым файлом")).on_hover_text(tr("The whole object is copied into Tramo's content folder under a name of its own, and the map's object points at the copy", "Объект целиком копируется в папку содержимого Tramo под собственным именем, объект карты ссылается на копию")).clicked() {
+                if ui.selectable_label(!in_place, tr("As a new file")).on_hover_text(tr("The whole object is copied into Tramo's content folder under a name of its own, and the map's object points at the copy")).clicked() {
                     me.save_mode = SaveMode::Copy;
                     ui.close();
                 }
                 ui.separator();
                 let own = roots.and_then(|r| crossing_edit::bak_of(&me.abs, r));
-                if ui.add_enabled(own.is_some(), egui::Button::new(icons::labelled(Icon::Delete, tr("Remove this file's .bak", "Удалить .bak этого файла")))).clicked() {
+                if ui.add_enabled(own.is_some(), egui::Button::new(icons::labelled(Icon::Delete, tr("Remove this file's .bak")))).clicked() {
                     if crossing_edit::remove_bak(&me.abs) {
-                        me.message = Some((tr("Its .bak is gone", "Его .bak удалён").into(), false));
+                        me.message = Some((tr("Its .bak is gone").into(), false));
                     }
                     ui.close();
                 }
                 let count = roots.map(crossing_edit::baks::list).map(|l| l.len()).unwrap_or(0);
-                if ui.add_enabled(count > 0, egui::Button::new(format!("{} ({count})", tr("Remove the .bak files this editor made", "Удалить .bak, сделанные этим редактором")))).clicked() {
+                if ui.add_enabled(count > 0, egui::Button::new(format!("{} ({count})", tr("Remove the .bak files this editor made")))).clicked() {
                     if let Some(r) = roots {
                         let n = crossing_edit::baks::clear(r);
                         me.message = Some((format!("{n} .bak"), false));
@@ -360,18 +360,18 @@ impl CrossingPaths {
             });
             ui.horizontal(|ui| {
                 *save = ui.button(icons::labelled(Icon::Save, save_label)).on_hover_text(save_hint).clicked();
-                *revert = ui.button(icons::labelled(Icon::Undo, tr("Revert", "Отменить"))).on_hover_text(revert_hint).clicked();
+                *revert = ui.button(icons::labelled(Icon::Undo, tr("Revert"))).on_hover_text(revert_hint).clicked();
                 *leave = ui.button(icons::labelled(Icon::Close, leave_text)).on_hover_text(leave_hint).clicked();
             });
         } else {
             ui.horizontal(|ui| {
                 ui.label(RichText::new(name).strong());
                 let note = if in_place {
-                    tr("in its own file (a .bak keeps the old one)", "в своём файле (старый: в .bak)")
+                    tr("in its own file (a .bak keeps the old one)")
                 } else if copied {
-                    tr("Tramo's copy", "Копия Tramo")
+                    tr("Tramo's copy")
                 } else {
-                    tr("as a new file (a copy is made on saving)", "новым файлом (копия делается при сохранении)")
+                    tr("as a new file (a copy is made on saving)")
                 };
                 ui.label(RichText::new(note).small().color(pal().text_dim));
                 ui.separator();
@@ -385,7 +385,7 @@ impl CrossingPaths {
                     *leave = ui.button(icons::labelled(Icon::Close, leave_text)).on_hover_text(leave_hint).clicked();
                     menu(ui, self);
                     *save = ui.button(icons::labelled(Icon::Save, save_label)).on_hover_text(save_hint).clicked();
-                    *revert = ui.button(icons::labelled(Icon::Undo, tr("Revert", "Отменить"))).on_hover_text(revert_hint).clicked();
+                    *revert = ui.button(icons::labelled(Icon::Undo, tr("Revert"))).on_hover_text(revert_hint).clicked();
                 });
             });
         }
@@ -462,8 +462,8 @@ impl CrossingPaths {
 
     fn no_target(&mut self, ui: &mut egui::Ui, ed: &mut Editor, roots: Option<&Roots>, lib: &Library) {
         ui.add_space(4.0);
-        ui.label(RichText::new(tr("Pick a crossing object of the map", "Возьмите объект перекрёстка на карте")).strong());
-        ui.label(RichText::new(tr("The paths, the blocking and the traffic light program of an existing crossing are edited here. A save writes the object's own file, the file as it stood kept as a .bak beside it; a copy of the object can be made instead.", "Здесь правят пути, блокировки и программу светофора готового перекрёстка. Сохранение пишет собственный файл объекта, прежний остаётся рядом как .bak; вместо этого можно сделать копию объекта.")).small().color(pal().text_dim));
+        ui.label(RichText::new(tr("Pick a crossing object of the map")).strong());
+        ui.label(RichText::new(tr("The paths, the blocking and the traffic light program of an existing crossing are edited here. A save writes the object's own file, the file as it stood kept as a .bak beside it; a copy of the object can be made instead.")).small().color(pal().text_dim));
         if let Some((msg, bad)) = &self.message {
             ui.colored_label(if *bad { pal().error } else { pal().text_dim }, msg);
         }

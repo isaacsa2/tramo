@@ -59,9 +59,9 @@ impl Editor {
         let missing = p.missing.len();
         self.placing = Some(p);
         if missing > 0 {
-            self.toast(format!("«{name}»: {} {missing}", tr("files missing on this install:", "файлов нет в этой установке:")));
+            self.toast(format!("«{name}»: {} {missing}", tr("files missing on this install:")));
         } else {
-            self.toast(format!("«{name}»: {}", tr("click to put it down; R or Ctrl+wheel turns it, Shift puts it freely, Esc ends", "кликните, чтобы поставить; R или Ctrl+колесо поворачивает, Shift ставит свободно, Esc завершает")));
+            self.toast(format!("«{name}»: {}", tr("click to put it down; R or Ctrl+wheel turns it, Shift puts it freely, Esc ends")));
         }
     }
 
@@ -128,10 +128,10 @@ impl Editor {
         let Some(doc) = self.doc.as_mut() else { return };
         let tiles = crate::clipboard::tiles_touched(doc, &clip, pose.at.truncate());
         if tiles.is_empty() || clip.is_empty() {
-            self.error(tr("There is no tile here: add one with the Tiles tool", "Здесь нет тайла: добавьте его инструментом «Тайлы»"));
+            self.error(tr("There is no tile here: add one with the Tiles tool"));
             return;
         }
-        self.history.begin(&format!("{} «{name}»", tr("Place preset", "Установка пресета")));
+        self.history.begin(&format!("{} «{name}»", tr("Place preset")));
         for k in tiles {
             self.history.touch_tile(doc, k);
         }
@@ -143,12 +143,12 @@ impl Editor {
         self.ground_to(&roads, &|f| lib.find(f).filter(|a| matches!(a.category, crate::library::Category::Roads | crate::library::Category::Tracks)).map(|a| a.half_width as f64).unwrap_or(0.0));
         self.history.commit();
         let n = got.len();
-        let mut msg = format!("«{name}»: {} {n}", tr("put down:", "поставлено:"));
+        let mut msg = format!("«{name}»: {} {n}", tr("put down:"));
         if n < clip.len() {
-            msg += &format!(" / {} ({})", clip.len(), tr("the rest is off the map", "остальное за картой"));
+            msg += &format!(" / {} ({})", clip.len(), tr("the rest is off the map"));
         }
         if joints > 0 {
-            msg += &format!(", {} {joints}", tr("joined to roads:", "присоединено к дорогам:"));
+            msg += &format!(", {} {joints}", tr("joined to roads:"));
         }
         self.toast(msg);
         self.set_selection(got);

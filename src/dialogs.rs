@@ -64,8 +64,8 @@ mod phone {
             let d = folder("in");
             let found = super::newest(&d, &self.ext, folders);
             let text = match &found {
-                Some(f) => format!("{}: {}", tr("The newest file is taken", "Взят самый новый файл"), f.file_name().unwrap_or_default().to_string_lossy()),
-                None => format!("{} {} ({})", tr("Put the file into this folder and try again:", "Положите файл в эту папку и повторите:"), d.display(), if folders { "…/".to_string() } else { self.ext.join(", ") }),
+                Some(f) => format!("{}: {}", tr("The newest file is taken"), f.file_name().unwrap_or_default().to_string_lossy()),
+                None => format!("{} {} ({})", tr("Put the file into this folder and try again:"), d.display(), if folders { "…/".to_string() } else { self.ext.join(", ") }),
             };
             crate::android::say(&text);
             found
@@ -86,7 +86,7 @@ mod phone {
         pub fn save_file(self) -> Option<PathBuf> {
             let name = if self.name.is_empty() { format!("tramo.{}", self.ext.first().map(String::as_str).unwrap_or("txt")) } else { self.name.replace(['/', '\\', ':'], "_") };
             let f = folder("out").join(name);
-            crate::android::say(&format!("{} {}", tr("Saved to", "Сохранено в"), f.display()));
+            crate::android::say(&format!("{} {}", tr("Saved to"), f.display()));
             Some(f)
         }
     }

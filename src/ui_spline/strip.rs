@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use egui::{Align2, Color32, FontId, Rect, RichText, Sense, Stroke, Vec2};
 
 use super::SplineEditor;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::install::Roots;
 use crate::sli::edit::{self, Item};
@@ -28,16 +28,16 @@ pub(crate) fn strip(ed: &mut SplineEditor, ui: &mut egui::Ui, roots: Option<&Roo
                         card(ed, ui, roots, i, current == Some(i), faces);
                     }
                     if ed.doc.textures.is_empty() {
-                        ui.label(RichText::new(tr("No textures: add one", "Нет текстур: добавьте")).color(pal().text_dim));
+                        ui.label(RichText::new(tr("No textures: add one")).color(pal().text_dim));
                     }
                 });
             });
         });
         ui.vertical(|ui| {
             ui.set_width(buttons_w);
-            ui.label(RichText::new(tr("TEXTURES", "ТЕКСТУРЫ")).small().strong().color(pal().text_dim));
-            let r = ui.button(icons::labelled(Icon::Add, tr("Add new", "Добавить")));
-            let r = r.on_hover_text(tr("Add a texture: one of the pictures in the spline's texture folder, or any picture (copied there)", "Добавить текстуру: одну из картинок папки texture сплайна или любую (будет скопирована туда)"));
+            ui.label(RichText::new(tr("TEXTURES")).small().strong().color(pal().text_dim));
+            let r = ui.button(icons::labelled(Icon::Add, tr("Add new")));
+            let r = r.on_hover_text(tr("Add a texture: one of the pictures in the spline's texture folder, or any picture (copied there)"));
             egui::Popup::menu(&r).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
                 if let Some(p) = pick_picture(ed, ui, roots) {
                     if let Ok(name) = ed.files.adopt(&p, ed.path.as_deref(), roots) {
@@ -50,21 +50,21 @@ pub(crate) fn strip(ed: &mut SplineEditor, ui: &mut egui::Ui, roots: Option<&Roo
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
                 let n = ed.doc.textures.len();
-                if ui.add_enabled(cur.is_some_and(|c| c > 0), egui::Button::new(Icon::Left.text(15.0)).small()).on_hover_text(tr("Move the texture one place to the left (its faces keep their picture)", "Сдвинуть текстуру на место влево (её грани сохраняют картинку)")).clicked() {
+                if ui.add_enabled(cur.is_some_and(|c| c > 0), egui::Button::new(Icon::Left.text(15.0)).small()).on_hover_text(tr("Move the texture one place to the left (its faces keep their picture)")).clicked() {
                     let c = cur.unwrap();
                     edit::swap_textures(&mut ed.doc, c, c - 1);
                     ed.active_tex = c - 1;
                 }
-                if ui.add_enabled(cur.is_some_and(|c| c + 1 < n), egui::Button::new(Icon::Right.text(15.0)).small()).on_hover_text(tr("Move the texture one place to the right (its faces keep their picture)", "Сдвинуть текстуру на место вправо (её грани сохраняют картинку)")).clicked() {
+                if ui.add_enabled(cur.is_some_and(|c| c + 1 < n), egui::Button::new(Icon::Right.text(15.0)).small()).on_hover_text(tr("Move the texture one place to the right (its faces keep their picture)")).clicked() {
                     let c = cur.unwrap();
                     edit::swap_textures(&mut ed.doc, c, c + 1);
                     ed.active_tex = c + 1;
                 }
                 let uses = cur.map(|c| edit::uses(&ed.doc, c)).unwrap_or(0);
                 let hint = if uses > 0 {
-                    format!("{} ({uses} {})", tr("Take the texture away: its faces take the texture before it", "Убрать текстуру: её грани получат текстуру перед ней"), tr("faces", "гр."))
+                    format!("{} ({uses} {})", tr("Take the texture away: its faces take the texture before it"), trc("short, after a number", "faces"))
                 } else {
-                    tr("Take the texture away", "Убрать текстуру").to_string()
+                    tr("Take the texture away").to_string()
                 };
                 if ui.add_enabled(cur.is_some(), egui::Button::new(Icon::Delete.text(15.0)).small()).on_hover_text(hint).clicked() {
                     edit::remove_texture(&mut ed.doc, cur.unwrap());
@@ -104,9 +104,9 @@ fn card(ed: &mut SplineEditor, ui: &mut egui::Ui, roots: Option<&Roots>, i: usiz
     if current || resp.hovered() {
         p.rect_stroke(rect, 3.0, Stroke::new(1.5, if current { pal().accent } else { pal().widget_stroke_hover }), egui::StrokeKind::Inside);
     }
-    let mut hint = format!("{i}. {name}\n{}\n{} {uses}", found.as_ref().map(|f| f.display().to_string()).unwrap_or_else(|| tr("The picture is not found", "Картинка не найдена").to_string()), tr("Faces drawn with it:", "Граней с ней:"));
+    let mut hint = format!("{i}. {name}\n{}\n{} {uses}", found.as_ref().map(|f| f.display().to_string()).unwrap_or_else(|| tr("The picture is not found").to_string()), tr("Faces drawn with it:"));
     hint.push('\n');
-    hint.push_str(if faces { tr("Click: give it to the selected faces", "Щелчок: дать её выбранным граням") } else { tr("Click: show its properties. Double-click: select its faces", "Щелчок: показать её свойства. Двойной щелчок: выбрать её грани") });
+    hint.push_str(if faces { tr("Click: give it to the selected faces") } else { tr("Click: show its properties. Double-click: select its faces") });
     let resp = resp.on_hover_text(hint);
     if resp.clicked() {
         ed.active_tex = i;
@@ -130,9 +130,9 @@ pub(crate) fn pick_picture(ed: &mut SplineEditor, ui: &mut egui::Ui, roots: Opti
     let mut out = None;
     let list = ed.files.folder_pictures(ed.path.as_deref(), roots);
     if list.is_empty() {
-        ui.label(RichText::new(tr("The spline's texture folder has no pictures", "В папке texture сплайна нет картинок")).small().color(pal().text_dim));
+        ui.label(RichText::new(tr("The spline's texture folder has no pictures")).small().color(pal().text_dim));
     } else {
-        ui.label(RichText::new(tr("In the spline's texture folder:", "В папке texture сплайна:")).small().color(pal().text_dim));
+        ui.label(RichText::new(tr("In the spline's texture folder:")).small().color(pal().text_dim));
         egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
             for p in &list {
                 let n = p.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
@@ -143,8 +143,8 @@ pub(crate) fn pick_picture(ed: &mut SplineEditor, ui: &mut egui::Ui, roots: Opti
         });
     }
     ui.separator();
-    if ui.button(icons::labelled(Icon::Folder, tr("Other picture…", "Другая картинка…"))).on_hover_text(tr("Any picture: it is copied into the spline's texture folder", "Любая картинка: она копируется в папку texture сплайна")).clicked() {
-        out = crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["bmp", "dds", "png", "jpg", "jpeg", "tga"]).pick_file();
+    if ui.button(icons::labelled(Icon::Folder, tr("Other picture…"))).on_hover_text(tr("Any picture: it is copied into the spline's texture folder")).clicked() {
+        out = crate::dialogs::FileDialog::new().add_filter(tr("Pictures"), &["bmp", "dds", "png", "jpg", "jpeg", "tga"]).pick_file();
     }
     out
 }

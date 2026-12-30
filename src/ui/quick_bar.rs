@@ -86,14 +86,14 @@ pub(super) fn tip(c: &Command, ed: &Editor, f: BarFacts) -> String {
     let tool = |t: Tool| format!("{}{}\n{}", t.label(), key_hint(tool_cmd(t)), t.hint());
     let xform = |x: crate::editor::Xform| format!("{}{}", x.label(), x.cmd().map(key_hint).unwrap_or_default());
     match c.id {
-        "New map…" => tr("New map", "Новая карта").to_string(),
-        "Open map…" => tr("Open a map", "Открыть карту").to_string(),
+        "New map…" => tr("New map").to_string(),
+        "Open map…" => tr("Open a map").to_string(),
         "Save" => {
             let dirty = ed.doc.as_ref().is_some_and(|d| d.is_dirty());
-            format!("{}{}{}", tr("Save", "Сохранить"), key_hint(Cmd::Save), if dirty { tr(": there are unsaved changes", ": есть несохранённые изменения") } else { "" })
+            format!("{}{}{}", tr("Save"), key_hint(Cmd::Save), if dirty { tr(": there are unsaved changes") } else { "" })
         }
-        "Import assets…" => tr("Import assets: a mod folder or .zip, a .obj / .x / .o3d model (or drop files on the window)", "Импорт ассетов: папка мода или .zip, модель .obj / .x / .o3d (или перетащите файлы в окно)").to_string(),
-        "Undo" => format!("{}{}{}", tr("Undo", "Отменить"), key_hint(Cmd::Undo), ed.history.undo_label().map(|l| format!(": {l}")).unwrap_or_default()),
+        "Import assets…" => tr("Import assets: a mod folder or .zip, a .obj / .x / .o3d model (or drop files on the window)").to_string(),
+        "Undo" => format!("{}{}{}", tr("Undo"), key_hint(Cmd::Undo), ed.history.undo_label().map(|l| format!(": {l}")).unwrap_or_default()),
         "Select" => tool(Tool::Select),
         "Roads" => tool(Tool::Roads),
         "Objects" => tool(Tool::Objects),
@@ -107,12 +107,12 @@ pub(super) fn tip(c: &Command, ed: &Editor, f: BarFacts) -> String {
         "Move handles" => xform(crate::editor::Xform::Move),
         "Rotate handles" => xform(crate::editor::Xform::Rotate),
         "Scale handles" => xform(crate::editor::Xform::Scale),
-        "Hide trees" if ed.hide[0] => tr("Trees hidden: click to show trees in the view again", "Деревья скрыты: щёлкните, чтобы снова показать их на виде").to_string(),
-        "Hide trees" => tr("Hide trees: hide 2D and 3D trees in the view so roads and crossings underneath are easy to see", "Скрыть деревья: спрятать 2D- и 3D-деревья на виде, чтобы было видно дороги и перекрёстки под ними").to_string(),
-        "Assets" => format!("{}{}", tr("Assets: every object and road type, with pictures", "Ассеты: все объекты и типы дорог с картинками"), key_hint(Cmd::Assets)),
-        TEST_DRIVE if crate::drive::running() => format!("{}{}", tr("Close the openOMSI session started from here", "Закрыть сессию openOMSI, запущенную отсюда"), key_hint(Cmd::TestDrive)),
-        TEST_DRIVE if f.game_found => format!("{}{}", tr("Choose where to start, the vehicle, the time and the weather, then drive the map in openOMSI", "Выбрать место старта, транспорт, время и погоду и проехать карту в openOMSI"), key_hint(Cmd::TestDrive)),
-        TEST_DRIVE => tr("openOMSI was not found: install it to test maps", "openOMSI не найден: установите его, чтобы проверять карты").to_string(),
+        "Hide trees" if ed.hide[0] => tr("Trees hidden: click to show trees in the view again").to_string(),
+        "Hide trees" => tr("Hide trees: hide 2D and 3D trees in the view so roads and crossings underneath are easy to see").to_string(),
+        "Assets" => format!("{}{}", tr("Assets: every object and road type, with pictures"), key_hint(Cmd::Assets)),
+        TEST_DRIVE if crate::drive::running() => format!("{}{}", tr("Close the openOMSI session started from here"), key_hint(Cmd::TestDrive)),
+        TEST_DRIVE if f.game_found => format!("{}{}", tr("Choose where to start, the vehicle, the time and the weather, then drive the map in openOMSI"), key_hint(Cmd::TestDrive)),
+        TEST_DRIVE => tr("openOMSI was not found: install it to test maps").to_string(),
         _ => format!("{}{}", c.name, key_of(c)),
     }
 }
@@ -125,7 +125,7 @@ fn icon_of(c: &Command) -> Icon {
 /// The name shown by the icon: shorter than the menu's (no "…"; Test drive as it was).
 pub(crate) fn short_name(c: &Command) -> String {
     if c.id == TEST_DRIVE {
-        return if crate::drive::running() { tr("Close test drive", "Закрыть тест-драйв") } else { tr("Test drive", "Тест-драйв") }.to_string();
+        return if crate::drive::running() { tr("Close test drive") } else { tr("Test drive") }.to_string();
     }
     c.name.trim_end_matches('…').to_string()
 }
@@ -181,7 +181,7 @@ pub(super) fn quick_bar(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, f:
     }
     if cut < left.len() {
         let r = tool_button(ui, Icon::ChevronRight, false, true);
-        let hint = tr("More of the bar's buttons: the window is too narrow for them", "Остальные кнопки панели: окно для них слишком узкое");
+        let hint = tr("More of the bar's buttons: the window is too narrow for them");
         help(st, &r, hint);
         let r = r.on_hover_text(hint);
         egui::Popup::menu(&r).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).show(|ui| {
@@ -217,7 +217,7 @@ pub(super) fn quick_bar(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, f:
     if bar_hovered {
         icons::paint(ui.painter(), Icon::Add, rect.center(), 18.0, if r.hovered() { pal().text } else { pal().text_off });
     }
-    let hint = tr("Customize the bar: add, remove and order its buttons (or right-click the bar)", "Настроить панель: добавить, убрать и расставить кнопки (или правый клик по панели)");
+    let hint = tr("Customize the bar: add, remove and order its buttons (or right-click the bar)");
     help(st, &r, hint);
     let r = r.on_hover_text(hint);
     if r.clicked() {
@@ -284,7 +284,7 @@ fn place(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, item: &Item, at: 
                     menu_entry(ui, st, ed, c, f, actions);
                 }
                 if items.is_empty() {
-                    ui.label(RichText::new(tr("(empty: add commands to it in Customize)", "(пусто: добавьте команды в «Настроить»)")).color(pal().text_dim));
+                    ui.label(RichText::new(tr("(empty: add commands to it in Customize)")).color(pal().text_dim));
                 }
             });
             r.context_menu(|ui| bar_menu(ui, st, at));
@@ -341,17 +341,17 @@ fn command_button(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, c: &Comm
 /// The bar's right-click menu; `at`: the button right-clicked, which can be taken away.
 pub(super) fn bar_menu(ui: &mut egui::Ui, st: &mut UiState, at: Option<usize>) {
     if let Some(i) = at
-        && menu_item(ui, Icon::Close, tr("Remove from the bar", "Убрать с панели"), "", true)
+        && menu_item(ui, Icon::Close, tr("Remove from the bar"), "", true)
     {
         st.quick.remove(i);
         ui.close();
     }
-    if menu_item(ui, Icon::Tune, tr("Customize the bar…", "Настроить панель…"), "", true) {
+    if menu_item(ui, Icon::Tune, tr("Customize the bar…"), "", true) {
         st.quick_edit.open = true;
         ui.close();
     }
     let mut text = st.quick.current().text;
-    if check(ui, &mut text, icons::labelled(Icon::Label, tr("Names by the icons", "Названия у значков"))).changed() {
+    if check(ui, &mut text, icons::labelled(Icon::Label, tr("Names by the icons"))).changed() {
         st.quick.layout_mut().text = text;
     }
     if st.quick.layouts.len() > 1 {
@@ -364,7 +364,7 @@ pub(super) fn bar_menu(ui: &mut egui::Ui, st: &mut UiState, at: Option<usize>) {
         }
     }
     ui.separator();
-    if menu_item(ui, Icon::Restart, tr("Reset the bar to default", "Вернуть панель по умолчанию"), "", !st.quick.is_default()) {
+    if menu_item(ui, Icon::Restart, tr("Reset the bar to default"), "", !st.quick.is_default()) {
         st.quick.reset();
         ui.close();
     }
@@ -372,5 +372,5 @@ pub(super) fn bar_menu(ui: &mut egui::Ui, st: &mut UiState, at: Option<usize>) {
 
 /// A layout's name ("" is the first one's: Standard).
 pub(super) fn layout_name(name: &str) -> String {
-    if name.is_empty() { tr("Standard", "Стандартная").to_string() } else { name.to_string() }
+    if name.is_empty() { tr("Standard").to_string() } else { name.to_string() }
 }

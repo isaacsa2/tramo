@@ -125,30 +125,30 @@ impl Guide {
         let s = self.state.clone();
         let saved = !doc.fresh && !doc.is_dirty();
         let steps: [(bool, &str, &str, Option<Go>); 10] = [
-            (s.tiles, tr("Ground", "Земля"), tr("The map's tiles: 300 m squares. Add more beside them with the Tiles tool.", "Тайлы карты: квадраты по 300 м. Новые добавляются инструментом «Тайлы»."), Some(Go::Tool(Tool::Tiles))),
-            (s.road, tr("A road", "Дорога"), tr("Roads tool: click where it starts, then where it ends. Click on a road's end to go on from it.", "Инструмент «Дороги»: клик в начале, затем в конце. Клик по концу дороги: продолжить её."), Some(Go::Tool(Tool::Roads))),
-            (s.stop_on_road, tr("A bus stop by the road", "Остановка у дороги"), tr("Game logic > Bus stops: put one at the kerb, on the side the doors open. Name it on the right.", "Служебное > Остановки: у бордюра, со стороны дверей. Имя: справа."), Some(match s.stop_off_road.filter(|_| s.stops > 0 && !s.stop_on_road) {
+            (s.tiles, tr("Ground"), tr("The map's tiles: 300 m squares. Add more beside them with the Tiles tool."), Some(Go::Tool(Tool::Tiles))),
+            (s.road, tr("A road"), tr("Roads tool: click where it starts, then where it ends. Click on a road's end to go on from it."), Some(Go::Tool(Tool::Roads))),
+            (s.stop_on_road, tr("A bus stop by the road"), tr("Game logic > Bus stops: put one at the kerb, on the side the doors open. Name it on the right."), Some(match s.stop_off_road.filter(|_| s.stops > 0 && !s.stop_on_road) {
                 Some(p) => Go::LookAt(p),
                 None => Go::Logic(LogicMode::Stops),
             })),
-            (s.start, tr("A start point", "Точка старта"), tr("Game logic > Start points: where your bus appears, on a road, facing the way to drive.", "Служебное > Точки старта: где появится автобус: на дороге, лицом по ходу."), Some(Go::Logic(LogicMode::Start))),
-            (s.routed, tr("A line with a trip", "Линия с рейсом"), tr("Lines window: New line, New trip, then click the stops in order. The way is found along the roads.", "Окно «Линии»: новая линия, новый рейс, затем кликайте остановки по порядку. Путь найдётся по дорогам."), Some(Go::Lines)),
-            (s.tour, tr("A tour with departures", "Выход с отправлениями"), tr("Lines window > Tours and times: New tour, then Fill from … to … .", "Окно «Линии» > Выходы и время: новый выход, затем «Заполнить с … до …»."), Some(Go::Lines)),
-            (s.depot, tr("Buses for the tours", "Автобусы для выходов"), tr("A depot the tours take their buses from (Tours: Add a depot, or Traffic and AI).", "Депо, из которого выходы берут автобусы (Выходы: «Добавить депо» или «Трафик и ИИ»)."), Some(Go::Traffic)),
-            (checked, tr("Checked", "Проверено"), tr("Map > Check map: what would go wrong in the game, most of it put right with one click.", "Карта > Проверить карту: что пойдёт не так в игре; почти всё исправляется одним кликом."), Some(Go::Check)),
-            (saved, tr("Saved", "Сохранено"), tr("Ctrl+S. Maps are saved into openOMSI's content folder.", "Ctrl+S. Карты сохраняются в папку контента openOMSI."), Some(Go::Save)),
-            (self.driven, tr("A test drive", "Тест-драйв"), tr("F5 saves and starts openOMSI on the map: pick line 1 and drive.", "F5 сохраняет и запускает openOMSI на карте: выберите линию и езжайте."), game_found.then_some(Go::Play)),
+            (s.start, tr("A start point"), tr("Game logic > Start points: where your bus appears, on a road, facing the way to drive."), Some(Go::Logic(LogicMode::Start))),
+            (s.routed, tr("A line with a trip"), tr("Lines window: New line, New trip, then click the stops in order. The way is found along the roads."), Some(Go::Lines)),
+            (s.tour, tr("A tour with departures"), tr("Lines window > Tours and times: New tour, then Fill from … to … ."), Some(Go::Lines)),
+            (s.depot, tr("Buses for the tours"), tr("A depot the tours take their buses from (Tours: Add a depot, or Traffic and AI)."), Some(Go::Traffic)),
+            (checked, tr("Checked"), tr("Map > Check map: what would go wrong in the game, most of it put right with one click."), Some(Go::Check)),
+            (saved, tr("Saved"), tr("Ctrl+S. Maps are saved into openOMSI's content folder."), Some(Go::Save)),
+            (self.driven, tr("A test drive"), tr("F5 saves and starts openOMSI on the map: pick line 1 and drive."), game_found.then_some(Go::Play)),
         ];
         let done = steps.iter().filter(|x| x.0).count();
         let mut open = self.open;
-        egui::Window::new(icons::labelled(Icon::School, tr("Getting started", "С чего начать")))
+        egui::Window::new(icons::labelled(Icon::School, tr("Getting started")))
             .id(egui::Id::new("guide window"))
             .open(&mut open)
             .default_pos([ctx.content_rect().right() - 640.0, 80.0])
             .default_width(340.0)
             .resizable(true)
             .show(ctx, |ui| {
-                ui.label(RichText::new(format!("{} {done} / {}", tr("A map you can drive in service:", "Карта, по которой можно ездить по расписанию:"), steps.len())).color(pal().text_strong));
+                ui.label(RichText::new(format!("{} {done} / {}", tr("A map you can drive in service:"), steps.len())).color(pal().text_strong));
                 ui.add(egui::ProgressBar::new(done as f32 / steps.len() as f32).desired_height(6.0));
                 ui.add_space(4.0);
                 let mut first_open = true;
@@ -164,7 +164,7 @@ impl Guide {
                             }
                         });
                         if let Some(b) = button {
-                            if !ok && ui.add(egui::Button::new(icons::labelled(Icon::Visible, tr("Show me", "Показать"))).min_size(Vec2::new(0.0, 22.0))).clicked() {
+                            if !ok && ui.add(egui::Button::new(icons::labelled(Icon::Visible, tr("Show me"))).min_size(Vec2::new(0.0, 22.0))).clicked() {
                                 go.push(b);
                             }
                         }
@@ -174,16 +174,16 @@ impl Guide {
                     }
                 }
                 if s.stops > 0 && !s.stop_on_road {
-                    ui.label(RichText::new(tr("Your stops stand away from the roads: a bus serves a stop within 15 m of its lane.", "Остановки стоят далеко от дорог: автобус обслуживает остановку в пределах 15 м от полосы.")).small().color(pal().warn));
+                    ui.label(RichText::new(tr("Your stops stand away from the roads: a bus serves a stop within 15 m of its lane.")).small().color(pal().warn));
                 }
                 // (a real place: most of it can come at once)
                 if !s.road {
-                    ui.label(RichText::new(tr("A real place? Map > Real place: find it, load the satellite and the terrain, then Generate the map from OpenStreetMap (+ LiDAR) builds its roads, buildings, trees, water and stops.", "Реальное место? «Карта > Реальное место»: найдите его, загрузите спутник и рельеф, затем «Сгенерировать карту по OpenStreetMap (+ LiDAR)» построит дороги, здания, деревья, воду и остановки.")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("A real place? Map > Real place: find it, load the satellite and the terrain, then Generate the map from OpenStreetMap (+ LiDAR) builds its roads, buildings, trees, water and stops.")).small().color(pal().text_dim));
                 }
                 ui.separator();
                 let auto = !prefs.guide_off;
                 let mut a = auto;
-                if crate::theme::tick(ui, &mut a, tr("Show this for new maps", "Показывать для новых карт")).changed() {
+                if crate::theme::tick(ui, &mut a, tr("Show this for new maps")).changed() {
                     go.push(Go::Auto(a));
                 }
             });

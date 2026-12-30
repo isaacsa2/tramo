@@ -30,7 +30,7 @@ use crate::cjunction::paths::PathRec;
 use crate::cjunction::{Arm, Junction, Profile};
 use crate::doc::{Sel, TileKey};
 use crate::editor::{Editor, Tool as MapTool};
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::install::Roots;
 use crate::library::{Category, Kind, Library};
@@ -214,17 +214,17 @@ impl Template {
 
     fn label(self) -> (&'static str, &'static str) {
         match self {
-            Template::Cross => (tr("Crossroads", "Перекрёсток"), tr("Four arms at right angles", "Четыре въезда под прямым углом")),
-            Template::Tee => (tr("T junction", "Т-образный"), tr("A road ending at another that runs on", "Дорога, упирающаяся в другую, идущую дальше")),
-            Template::Wye => (tr("Y junction", "Y-образный"), tr("Three arms, two of them at a sharp angle", "Три въезда, два под острым углом")),
-            Template::Five => (tr("Five arms", "Пять въездов"), tr("Five arms at uneven angles", "Пять въездов под неравными углами")),
-            Template::Six => (tr("Six arms", "Шесть въездов"), tr("Three roads crossing at 60°", "Три дороги под углом 60°")),
-            Template::Eight => (tr("Eight arms", "Восемь въездов"), tr("Four roads crossing at 45°", "Четыре дороги под углом 45°")),
-            Template::Staggered => (tr("Staggered junction", "Смещённый перекрёсток"), tr("Two side streets offset by eight metres", "Боковые улицы смещены на восемь метров")),
-            Template::TurnLanes => (tr("Crossroads with turn lanes", "Перекрёсток с полосами поворота"), tr("Every arm widens to a lane of its own for turning across, with a splitter island", "Каждый въезд расширяется до отдельной полосы поворота через встречку, с направляющим островком")),
-            Template::Slips => (tr("Crossroads with slip lanes", "Перекрёсток со съездами"), tr("Every corner has a slip lane cut off by an island, with a crossing over it", "На каждом углу съезд, отделённый островком, с переходом через него")),
-            Template::MainRoad => (tr("T junction on a main road", "Т-образный на главной дороге"), tr("The road running through goes first; the side road gives way", "Сквозная дорога едет первой; второстепенная уступает")),
-            Template::Lights => (tr("Crossroads with traffic lights", "Перекрёсток со светофорами"), tr("Turn lanes on every arm and lights in two stages, opposite arms together", "Полосы поворота на каждом въезде и светофоры в две стадии, встречные вместе")),
+            Template::Cross => (tr("Crossroads"), tr("Four arms at right angles")),
+            Template::Tee => (tr("T junction"), tr("A road ending at another that runs on")),
+            Template::Wye => (tr("Y junction"), tr("Three arms, two of them at a sharp angle")),
+            Template::Five => (tr("Five arms"), tr("Five arms at uneven angles")),
+            Template::Six => (tr("Six arms"), tr("Three roads crossing at 60°")),
+            Template::Eight => (tr("Eight arms"), tr("Four roads crossing at 45°")),
+            Template::Staggered => (tr("Staggered junction"), tr("Two side streets offset by eight metres")),
+            Template::TurnLanes => (tr("Crossroads with turn lanes"), tr("Every arm widens to a lane of its own for turning across, with a splitter island")),
+            Template::Slips => (tr("Crossroads with slip lanes"), tr("Every corner has a slip lane cut off by an island, with a crossing over it")),
+            Template::MainRoad => (tr("T junction on a main road"), tr("The road running through goes first; the side road gives way")),
+            Template::Lights => (tr("Crossroads with traffic lights"), tr("Turn lanes on every arm and lights in two stages, opposite arms together")),
         }
     }
 
@@ -421,9 +421,9 @@ impl ComplexJunctions {
             return;
         }
         let mut open = true;
-        let name = self.draft.as_ref().map(|d| d.junction.name.clone()).filter(|n| !n.is_empty()).unwrap_or_else(|| tr("not saved", "не сохранён").to_string());
+        let name = self.draft.as_ref().map(|d| d.junction.name.clone()).filter(|n| !n.is_empty()).unwrap_or_else(|| tr("not saved").to_string());
         let changed = self.asset.is_some() && self.saved_as.as_ref() != self.draft.as_ref().map(|d| &d.junction);
-        let title = format!("{} · {name}{}", tr("Junction editor", "Редактор перекрёстков"), if changed { " •" } else { "" });
+        let title = format!("{} · {name}{}", tr("Junction editor"), if changed { " •" } else { "" });
         let screen = ctx.content_rect();
         let mut w = egui::Window::new(title).id(egui::Id::new("junction_editor")).open(&mut open).collapsible(false).resizable(true).min_size(Vec2::new(760.0, 480.0));
         if self.maximised {
@@ -441,7 +441,7 @@ impl ComplexJunctions {
             }
             self.name_prompt(ui, roots, actions);
             if self.tool == Tool::Select && self.views != Views::Solid {
-                ui.label(tr("Drag a blue square to move a road node. Drag the circle to change direction.", "Тяните синий квадрат, чтобы переместить узел дороги. Круг меняет направление."));
+                ui.label(tr("Drag a blue square to move a road node. Drag the circle to change direction."));
             }
             ui.separator();
             // (the parts laid into the room the window has, never asking for more)
@@ -502,14 +502,14 @@ impl ComplexJunctions {
     /// The bar shown while a place on the map is being picked.
     fn picking_bar(&mut self, ctx: &egui::Context, ed: &mut Editor) {
         let text = match self.picking {
-            Some(Pick::Gather) => tr("Click where the roads meet: their ends become the junction's arms", "Щёлкните там, где сходятся дороги: их концы станут въездами перекрёстка"),
-            _ => tr("Click where the junction goes: its arms join the roads they reach there", "Щёлкните, где будет перекрёсток: его въезды присоединятся к дорогам, до которых достанут"),
+            Some(Pick::Gather) => tr("Click where the roads meet: their ends become the junction's arms"),
+            _ => tr("Click where the junction goes: its arms join the roads they reach there"),
         };
         let mut cancel = ctx.input(|i| i.key_pressed(egui::Key::Escape));
-        egui::Window::new(tr("Junction editor", "Редактор перекрёстков")).id(egui::Id::new("junction_pick")).collapsible(false).resizable(false).title_bar(false).anchor(egui::Align2::CENTER_TOP, Vec2::new(0.0, 40.0)).show(ctx, |ui| {
+        egui::Window::new(tr("Junction editor")).id(egui::Id::new("junction_pick")).collapsible(false).resizable(false).title_bar(false).anchor(egui::Align2::CENTER_TOP, Vec2::new(0.0, 40.0)).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 ui.label(icons::labelled(Icon::Focus, text));
-                cancel |= ui.button(tr("Cancel", "Отмена")).on_hover_text(tr("Back to the editor (Esc)", "Назад в редактор (Esc)")).clicked();
+                cancel |= ui.button(tr("Cancel")).on_hover_text(tr("Back to the editor (Esc)")).clicked();
             });
         });
         if cancel {
@@ -569,7 +569,7 @@ impl ComplexJunctions {
             ed.look_request = Some(d.centre);
             self.message = Some((describe(d), false));
         } else {
-            self.message = Some((tr("Cannot read the junction or its connected roads", "Не удалось прочитать перекрёсток или его дороги").into(), true));
+            self.message = Some((tr("Cannot read the junction or its connected roads").into(), true));
         }
         let opened = ed.doc.as_ref().map(|doc| d.as_ref().map(|d| made_here(doc, d)).unwrap_or(false)).unwrap_or(false);
         self.set_draft(d, true, opened);
@@ -631,7 +631,7 @@ impl ComplexJunctions {
                 self.placed = true;
                 self.built = None;
                 let n = d.junction.arms.len();
-                self.message = Some((format!("{}: {joined} / {n} {}", tr("Put on the map", "Поставлен на карту"), tr("arms joined to roads there; the others get a new road", "въездов присоединены к дорогам; остальные получат новую дорогу")), false));
+                self.message = Some((format!("{}: {joined} / {n} {}", tr("Put on the map"), tr("arms joined to roads there; the others get a new road")), false));
                 self.v2.fitted = false;
             }
         }
@@ -815,7 +815,7 @@ impl ComplexJunctions {
         {
             let _ = doc;
             self.placed = false;
-            self.message = Some((tr("A new junction: put it on the map again to join it to the roads there", "Новый перекрёсток: поставьте его на карту снова, чтобы присоединить к дорогам").to_string(), false));
+            self.message = Some((tr("A new junction: put it on the map again to join it to the roads there").to_string(), false));
         }
         self.sel.clear();
         self.v2.fitted = false;
@@ -826,7 +826,7 @@ impl ComplexJunctions {
     fn toolbar(&mut self, ui: &mut egui::Ui, ed: &mut Editor, roots: Option<&Roots>, lib: &Library, assets: &mut Assets, plan: &Plan, actions: &mut Vec<Action>) {
         let _ = (lib, assets);
         ui.horizontal_wrapped(|ui| {
-            ui.menu_button(icons::labelled(Icon::NewFile, tr("New", "Новый")), |ui| {
+            ui.menu_button(icons::labelled(Icon::NewFile, tr("New")), |ui| {
                 for t in Template::ALL {
                     let (name, hint) = t.label();
                     if ui.button(name).on_hover_text(hint).clicked() {
@@ -836,10 +836,10 @@ impl ComplexJunctions {
                 }
             })
             .response
-            .on_hover_text(tr("Start again from a template, with the road type of the arm picked (Ctrl+Z takes it back)", "Начать заново с шаблона, с типом дороги выбранного въезда (Ctrl+Z отменяет)"));
-            let r = ui.menu_button(icons::labelled(Icon::Open, tr("Open", "Открыть")), |ui| {
+            .on_hover_text(tr("Start again from a template, with the road type of the arm picked (Ctrl+Z takes it back)"));
+            let r = ui.menu_button(icons::labelled(Icon::Open, tr("Open")), |ui| {
                 if self.saved_list.is_empty() {
-                    ui.label(RichText::new(tr("No junction saved yet", "Пока нет сохранённых перекрёстков")).small().color(pal().text_dim));
+                    ui.label(RichText::new(tr("No junction saved yet")).small().color(pal().text_dim));
                 }
                 egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
                     for (name, rel) in self.saved_list.clone() {
@@ -852,53 +852,53 @@ impl ComplexJunctions {
                     }
                 });
                 ui.separator();
-                if ui.button(icons::labelled(Icon::Focus, tr("From the map…", "С карты…"))).on_hover_text(tr("Click on the map where roads meet: their ends become the arms, a road running past is cut in two, a junction there is taken over (one made here opens to be changed)", "Щёлкните на карте, где сходятся дороги: их концы станут въездами, дорога мимо будет разрезана надвое, перекрёсток там будет заменён (сделанный здесь откроется для правки)")).clicked() {
+                if ui.button(icons::labelled(Icon::Focus, tr("From the map…"))).on_hover_text(tr("Click on the map where roads meet: their ends become the arms, a road running past is cut in two, a junction there is taken over (one made here opens to be changed)")).clicked() {
                     self.picking = Some(Pick::Gather);
                     ed.picked = None;
                     ui.close();
                 }
             });
-            if r.response.on_hover_text(tr("Open a junction saved before, to change it (every copy on the maps changes with it), or take one from the roads on the map", "Открыть сохранённый перекрёсток, чтобы изменить его (все копии на картах изменятся с ним), или взять с дорог карты")).clicked() {
+            if r.response.on_hover_text(tr("Open a junction saved before, to change it (every copy on the maps changes with it), or take one from the roads on the map")).clicked() {
                 self.saved_list = roots.map(crate::cjunction::map::saved).unwrap_or_default();
             }
-            let r = ui.add_enabled(roots.is_some(), egui::Button::new(icons::labelled(Icon::Save, tr("Save", "Сохранить"))));
-            if r.on_hover_text(tr("Save the junction as one object of its own in the content folder (Ctrl+S): its surfaces, every lane's and footway's path, its lights and the points roads join it at. It shows in the objects' catalogue and is placed like any object, as many times as you like; saved again, every copy changes", "Сохранить перекрёсток одним объектом в папке контента (Ctrl+S): поверхности, пути всех полос и тротуаров, светофоры и точки, где к нему присоединяются дороги. Он появится в каталоге объектов и ставится как любой объект, сколько угодно раз; при повторном сохранении меняются все копии")).clicked() {
+            let r = ui.add_enabled(roots.is_some(), egui::Button::new(icons::labelled(Icon::Save, tr("Save"))));
+            if r.on_hover_text(tr("Save the junction as one object of its own in the content folder (Ctrl+S): its surfaces, every lane's and footway's path, its lights and the points roads join it at. It shows in the objects' catalogue and is placed like any object, as many times as you like; saved again, every copy changes")).clicked() {
                 self.save(roots, actions, false);
             }
-            if ui.add_enabled(roots.is_some(), egui::Button::new(tr("Save as…", "Сохранить как…"))).on_hover_text(tr("Save it under another name: a junction of its own", "Сохранить под другим именем: отдельный перекрёсток")).clicked() {
+            if ui.add_enabled(roots.is_some(), egui::Button::new(tr("Save as…"))).on_hover_text(tr("Save it under another name: a junction of its own")).clicked() {
                 self.save(roots, actions, true);
             }
-            let r = ui.add_enabled(roots.is_some() && ed.doc.is_some(), egui::Button::new(icons::labelled(Icon::Objects, tr("Place on the map", "Поставить на карту"))));
-            if r.on_hover_text(tr("Save it, then place copies with the Objects tool: each clicks onto the road ends near it, turned to meet them", "Сохранить и ставить копии инструментом «Объекты»: каждая защёлкивается на концах дорог рядом, повернувшись к ним")).clicked() && self.save(roots, actions, false)
+            let r = ui.add_enabled(roots.is_some() && ed.doc.is_some(), egui::Button::new(icons::labelled(Icon::Objects, tr("Place on the map"))));
+            if r.on_hover_text(tr("Save it, then place copies with the Objects tool: each clicks onto the road ends near it, turned to meet them")).clicked() && self.save(roots, actions, false)
                 && let Some(rel) = self.asset.clone()
             {
                 ed.set_tool(MapTool::Objects);
                 ed.object_type = Some(rel);
-                ed.toast(tr("Click on the map to place the junction: it clicks onto the road ends near it", "Щёлкните на карте, чтобы поставить перекрёсток: он защёлкнется на концах дорог рядом"));
+                ed.toast(tr("Click on the map to place the junction: it clicks onto the road ends near it"));
                 self.open = false;
             }
             let roads_set = self.draft.as_ref().map(|d| d.junction.arms.iter().all(|a| !a.road.is_empty())).unwrap_or(false);
             let again = self.draft.as_ref().is_some_and(|d| d.replaces.iter().any(|(k, id)| ed.doc.as_ref().and_then(|doc| doc.object(*k, *id)).map(|o| crate::cjunction::is_creator_object(&o.file)).unwrap_or(false)));
             if self.placed && self.asset.is_none() && let Some(roots) = roots {
                 let can = plan.problems.is_empty() && roads_set;
-                if ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::Build, tr("Apply on the map", "Применить на карте")))).clicked() {
+                if ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::Build, tr("Apply on the map")))).clicked() {
                     self.build(ed, roots);
                 }
             }
-            ui.menu_button(icons::labelled(Icon::Map, tr("Build into the roads", "Встроить в дороги")), |ui| {
-                ui.label(RichText::new(tr("One junction made for one place: the roads there are cut back or carried on to it", "Перекрёсток для одного места: дороги там обрезаются или продлеваются до него")).small().color(pal().text_dim));
-                let place = if self.placed { tr("Move on the map…", "Переставить…") } else { tr("Put on the map…", "Поставить на карту…") };
+            ui.menu_button(icons::labelled(Icon::Map, tr("Build into the roads")), |ui| {
+                ui.label(RichText::new(tr("One junction made for one place: the roads there are cut back or carried on to it")).small().color(pal().text_dim));
+                let place = if self.placed { tr("Move on the map…") } else { tr("Put on the map…") };
                 let r = ui.add_enabled(ed.doc.is_some(), egui::Button::new(icons::labelled(Icon::Focus, place)));
-                if r.on_hover_text(tr("Click on the map where the junction goes: each arm joins the road whose free end it reaches there (taking its direction and type), the others get a new road. Nothing is built until you build it", "Щёлкните на карте, где будет перекрёсток: каждый въезд присоединится к дороге, свободный конец которой он достаёт (приняв её направление и тип), остальные получат новую дорогу. Ничего не строится, пока вы не построите")).clicked() {
+                if r.on_hover_text(tr("Click on the map where the junction goes: each arm joins the road whose free end it reaches there (taking its direction and type), the others get a new road. Nothing is built until you build it")).clicked() {
                     self.picking = Some(Pick::Place);
                     ed.picked = None;
                     ui.close();
                 }
                 let can = roots.is_some() && self.placed && plan.problems.is_empty() && roads_set;
-                let label = if again { tr("Apply on the map", "Применить на карте") } else { tr("Build on the map", "Построить на карте") };
+                let label = if again { tr("Apply on the map") } else { tr("Build on the map") };
                 let r = ui.add_enabled(can, egui::Button::new(icons::labelled(Icon::Build, label)));
-                let r = r.on_hover_text(tr("Puts the junction on the map as one object with its lanes and footways: the roads on the map are cut back or carried on to its arms, arms with no road get a 20 m road, the ground is brought to it. One step: Ctrl+Z on the map takes it back", "Ставит перекрёсток на карту одним объектом с полосами и тротуарами: дороги карты обрезаются или продлеваются до въездов, въезды без дороги получают дорогу 20 м, грунт подгоняется. Один шаг: Ctrl+Z на карте отменяет"));
-                let r = r.on_disabled_hover_text(if !self.placed { tr("Put it on the map first", "Сначала поставьте его на карту") } else { tr("Put right what the line at the bottom marks red first (every arm needs a road type)", "Сначала исправьте отмеченное красным внизу (каждому въезду нужен тип дороги)") });
+                let r = r.on_hover_text(tr("Puts the junction on the map as one object with its lanes and footways: the roads on the map are cut back or carried on to its arms, arms with no road get a 20 m road, the ground is brought to it. One step: Ctrl+Z on the map takes it back"));
+                let r = r.on_disabled_hover_text(if !self.placed { tr("Put it on the map first") } else { tr("Put right what the line at the bottom marks red first (every arm needs a road type)") });
                 if r.clicked()
                     && let Some(roots) = roots
                 {
@@ -907,21 +907,21 @@ impl ComplexJunctions {
                 }
             })
             .response
-            .on_hover_text(tr("Instead of a saved object: build this junction into the roads at one place on the map", "Вместо сохранённого объекта: встроить перекрёсток в дороги в одном месте карты"));
+            .on_hover_text(tr("Instead of a saved object: build this junction into the roads at one place on the map"));
             ui.separator();
-            if ui.add_enabled(!self.undo.is_empty() || self.committed.as_ref().is_some_and(|c| Some(&c.draft) != self.draft.as_ref()), egui::Button::new(Icon::Undo.text(17.0))).on_hover_text(tr("Undo in the editor (Ctrl+Z)", "Отменить в редакторе (Ctrl+Z)")).clicked() {
+            if ui.add_enabled(!self.undo.is_empty() || self.committed.as_ref().is_some_and(|c| Some(&c.draft) != self.draft.as_ref()), egui::Button::new(Icon::Undo.text(17.0))).on_hover_text(tr("Undo in the editor (Ctrl+Z)")).clicked() {
                 self.undo();
             }
-            if ui.add_enabled(!self.redo.is_empty(), egui::Button::new(Icon::Redo.text(17.0))).on_hover_text(tr("Redo in the editor (Ctrl+Y)", "Повторить в редакторе (Ctrl+Y)")).clicked() {
+            if ui.add_enabled(!self.redo.is_empty(), egui::Button::new(Icon::Redo.text(17.0))).on_hover_text(tr("Redo in the editor (Ctrl+Y)")).clicked() {
                 self.redo();
             }
             ui.separator();
             for (t, icon, hint) in [
-                (Tool::Select, Icon::Select, tr("Pick and drag (V): handles reshape, islands and crossings move", "Выбор и перетаскивание (V): ручки меняют форму, островки и переходы двигаются")),
-                (Tool::Island, Icon::Polygon, tr("Draw a raised island with a kerb, corner by corner (I)", "Нарисовать приподнятый островок с бордюром, угол за углом (I)")),
-                (Tool::Painted, Icon::Texture, tr("Draw a painted island: hatching on the road (H)", "Нарисовать островок разметкой: штриховка на дороге (H)")),
-                (Tool::Crossing, Icon::Walk, tr("Draw a zebra crossing anywhere, from footway or island to footway or island (C)", "Нарисовать пешеходный переход где угодно, от тротуара или островка к тротуару или островку (C)")),
-                (Tool::Connect, Icon::Link, tr("Draw a way through from a lane coming in to a lane going out (L)", "Провести путь от входящей полосы к выходящей (L)")),
+                (Tool::Select, Icon::Select, tr("Pick and drag (V): handles reshape, islands and crossings move")),
+                (Tool::Island, Icon::Polygon, tr("Draw a raised island with a kerb, corner by corner (I)")),
+                (Tool::Painted, Icon::Texture, tr("Draw a painted island: hatching on the road (H)")),
+                (Tool::Crossing, Icon::Walk, tr("Draw a zebra crossing anywhere, from footway or island to footway or island (C)")),
+                (Tool::Connect, Icon::Link, tr("Draw a way through from a lane coming in to a lane going out (L)")),
             ] {
                 if ui.selectable_label(self.tool == t, icon.text(17.0)).on_hover_text(hint).clicked() {
                     self.set_tool(t);
@@ -929,20 +929,20 @@ impl ComplexJunctions {
             }
             ui.separator();
             let some = !self.sel.is_empty();
-            if ui.add_enabled(some, egui::Button::new(Icon::Delete.text(17.0))).on_hover_text(tr("Delete what is picked (Del): a way through is taken away, a corner goes back to round", "Удалить выбранное (Del): путь убирается, угол становится обычным скруглённым")).clicked() {
+            if ui.add_enabled(some, egui::Button::new(Icon::Delete.text(17.0))).on_hover_text(tr("Delete what is picked (Del): a way through is taken away, a corner goes back to round")).clicked() {
                 self.delete();
             }
-            if ui.add_enabled(some, egui::Button::new(Icon::Duplicate.text(17.0))).on_hover_text(tr("Duplicate what is picked (Ctrl+D): islands, crossings, lanes, arms", "Дублировать выбранное (Ctrl+D): островки, переходы, полосы, въезды")).clicked() {
+            if ui.add_enabled(some, egui::Button::new(Icon::Duplicate.text(17.0))).on_hover_text(tr("Duplicate what is picked (Ctrl+D): islands, crossings, lanes, arms")).clicked() {
                 self.duplicate();
             }
-            if ui.button(Icon::Flip.text(17.0)).on_hover_text(tr("Mirror (M): the islands and crossings picked about their middle; with nothing of them picked, the whole junction east to west", "Отразить (M): выбранные островки и переходы относительно их середины; если их не выбрано, весь перекрёсток с востока на запад")).clicked() {
+            if ui.button(Icon::Flip.text(17.0)).on_hover_text(tr("Mirror (M): the islands and crossings picked about their middle; with nothing of them picked, the whole junction east to west")).clicked() {
                 self.mirror();
             }
             ui.separator();
             for (v, label, hint) in [
-                (Views::Both, tr("2D + 3D", "2D + 3D"), tr("The plan and the junction in 3D side by side", "План и перекрёсток в 3D рядом")),
-                (Views::Plan, "2D", tr("Only the plan", "Только план")),
-                (Views::Solid, "3D", tr("Only the junction in 3D", "Только перекрёсток в 3D")),
+                (Views::Both, tr("2D + 3D"), tr("The plan and the junction in 3D side by side")),
+                (Views::Plan, "2D", tr("Only the plan")),
+                (Views::Solid, "3D", tr("Only the junction in 3D")),
             ] {
                 if ui.selectable_label(self.views == v, label).on_hover_text(hint).clicked() {
                     self.views = v;
@@ -951,18 +951,18 @@ impl ComplexJunctions {
                 }
             }
             ui.separator();
-            if ui.selectable_label(self.show_paths, Icon::Car.text(17.0)).on_hover_text(tr("Show the traffic's ways through", "Показывать пути транспорта")).clicked() {
+            if ui.selectable_label(self.show_paths, Icon::Car.text(17.0)).on_hover_text(tr("Show the traffic's ways through")).clicked() {
                 self.show_paths = !self.show_paths;
             }
-            if ui.selectable_label(self.show_walks, Icon::Walk.text(17.0)).on_hover_text(tr("Show the footways' paths", "Показывать пешеходные пути")).clicked() {
+            if ui.selectable_label(self.show_walks, Icon::Walk.text(17.0)).on_hover_text(tr("Show the footways' paths")).clicked() {
                 self.show_walks = !self.show_walks;
             }
-            if ui.selectable_label(self.snap, Icon::Snap.text(17.0)).on_hover_text(tr("Snap: points to a quarter metre, directions to whole degrees (Alt while dragging: the other way)", "Привязка: точки к четверти метра, направления к целым градусам (Alt при перетаскивании: наоборот)")).clicked() {
+            if ui.selectable_label(self.snap, Icon::Snap.text(17.0)).on_hover_text(tr("Snap: points to a quarter metre, directions to whole degrees (Alt while dragging: the other way)")).clicked() {
                 self.snap = !self.snap;
             }
             ui.separator();
             let r = ui.selectable_label(self.maximised, Icon::Fit.text(17.0));
-            if r.on_hover_text(if self.maximised { tr("Back to a window", "Вернуть окно") } else { tr("Fill the screen", "Во весь экран") }).clicked() {
+            if r.on_hover_text(if self.maximised { tr("Back to a window") } else { tr("Fill the screen") }).clicked() {
                 self.maximised = !self.maximised;
             }
         });
@@ -982,8 +982,8 @@ impl ComplexJunctions {
             Ok(rel) => {
                 self.asset = Some(rel.clone());
                 self.saved_as = Some(d.junction.clone());
-                self.message = Some((format!("{}: {rel}", tr("Saved", "Сохранено")), false));
-                actions.push(Action::ReloadContent(format!("{}: {}", tr("Junction saved", "Перекрёсток сохранён"), d.junction.name)));
+                self.message = Some((format!("{}: {rel}", tr("Saved")), false));
+                actions.push(Action::ReloadContent(format!("{}: {}", tr("Junction saved"), d.junction.name)));
                 true
             }
             Err(e) => {
@@ -998,18 +998,18 @@ impl ComplexJunctions {
         let Some(mut name) = self.naming.clone() else { return };
         let (mut ok, mut cancel) = (false, false);
         let taken = roots.map(crate::cjunction::map::saved).unwrap_or_default().into_iter().any(|(_, rel)| rel.eq_ignore_ascii_case(&crate::cjunction::map::asset_rel(&name)) && Some(&rel) != self.asset.as_ref());
-        egui::Window::new(tr("Save the junction", "Сохранить перекрёсток")).id(egui::Id::new("junction_name")).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ui.ctx(), |ui| {
-            ui.label(tr("Its name (the object's file is named after it):", "Его имя (по нему назван файл объекта):"));
-            let r = ui.add(egui::TextEdit::singleline(&mut name).desired_width(280.0)).on_hover_text(tr("Letters, digits, spaces; it shows in the objects' catalogue", "Буквы, цифры, пробелы; так он будет называться в каталоге объектов"));
+        egui::Window::new(tr("Save the junction")).id(egui::Id::new("junction_name")).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ui.ctx(), |ui| {
+            ui.label(tr("Its name (the object's file is named after it):"));
+            let r = ui.add(egui::TextEdit::singleline(&mut name).desired_width(280.0)).on_hover_text(tr("Letters, digits, spaces; it shows in the objects' catalogue"));
             r.request_focus();
             ok |= r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             ui.label(RichText::new(crate::cjunction::map::asset_rel(&name)).small().color(pal().text_dim));
             if taken {
-                ui.label(RichText::new(tr("A junction of this name is saved already: saving replaces it, and every copy of it on the maps", "Перекрёсток с таким именем уже сохранён: сохранение заменит его и все его копии на картах")).small().color(pal().warn));
+                ui.label(RichText::new(tr("A junction of this name is saved already: saving replaces it, and every copy of it on the maps")).small().color(pal().warn));
             }
             ui.horizontal(|ui| {
-                ok |= ui.add_enabled(!name.trim().is_empty(), egui::Button::new(icons::labelled(Icon::Save, tr("Save", "Сохранить")))).on_hover_text(tr("Save it under this name", "Сохранить под этим именем")).clicked();
-                cancel = ui.button(tr("Cancel", "Отмена")).on_hover_text(tr("Do not save", "Не сохранять")).clicked();
+                ok |= ui.add_enabled(!name.trim().is_empty(), egui::Button::new(icons::labelled(Icon::Save, tr("Save")))).on_hover_text(tr("Save it under this name")).clicked();
+                cancel = ui.button(tr("Cancel")).on_hover_text(tr("Do not save")).clicked();
             });
         });
         if cancel {
@@ -1029,7 +1029,7 @@ impl ComplexJunctions {
     pub(crate) fn open_asset(&mut self, roots: &Roots, rel: &str) {
         let sco = roots.resolve(rel);
         let Some(mut j) = Junction::read(&sco) else {
-            self.message = Some((format!("{}: {rel}", tr("Could not read the junction", "Не удалось прочитать перекрёсток")), true));
+            self.message = Some((format!("{}: {rel}", tr("Could not read the junction")), true));
             return;
         };
         if j.name.is_empty() {
@@ -1041,7 +1041,7 @@ impl ComplexJunctions {
         self.set_draft(Some(Draft { junction: j.clone(), links: vec![None; n], ..Default::default() }), false, false);
         self.asset = Some(rel.to_string());
         self.saved_as = Some(j);
-        self.message = Some((format!("{}: {rel}", tr("Opened", "Открыт")), false));
+        self.message = Some((format!("{}: {rel}", tr("Opened")), false));
     }
 
     /// The line at the bottom: what was said last, what keeps it from being built, what is
@@ -1063,9 +1063,9 @@ impl ComplexJunctions {
             let d = self.draft.as_ref();
             let (n, joined) = d.map(|d| (d.junction.arms.len(), d.links.iter().filter(|l| l.is_some()).count())).unwrap_or((0, 0));
             let text = if self.placed {
-                format!("{n} {} · {joined} {}", tr("arms", "въездов"), tr("joined to roads on the map", "присоединены к дорогам карты"))
+                format!("{n} {} · {joined} {}", tr("arms"), tr("joined to roads on the map"))
             } else {
-                format!("{n} {} · {}", tr("arms", "въездов"), tr("put it on the map to build it", "поставьте на карту, чтобы построить"))
+                format!("{n} {} · {}", tr("arms"), tr("put it on the map to build it"))
             };
             ui.label(RichText::new(text).small().color(pal().text_dim));
         }
@@ -1087,8 +1087,8 @@ impl ComplexJunctions {
                 if let Some(d) = &self.draft {
                     self.sel = edit::valid(&d.junction, &sel);
                 }
-                self.message = Some((tr("Built: one step on the map, Ctrl+Z there takes it back. Change it here and apply again, or close this window.", "Построен: один шаг на карте, Ctrl+Z там отменяет. Меняйте здесь и примените снова или закройте окно.").to_string(), false));
-                ed.toast(tr("Complex junction built", "Сложный перекрёсток построен"));
+                self.message = Some((tr("Built: one step on the map, Ctrl+Z there takes it back. Change it here and apply again, or close this window.").to_string(), false));
+                ed.toast(tr("Complex junction built"));
             }
             Err(e) => self.message = Some((e, true)),
         }
@@ -1137,22 +1137,22 @@ fn describe(d: &Draft) -> String {
     let roads = d.links.iter().filter(|l| l.is_some()).count();
     let cut = d.links.iter().any(|l| matches!(l, Some(Link::Cut { .. })));
     if roads == 0 {
-        tr("No road ends there: every arm gets a new road", "Там нет концов дорог: каждый въезд получит новую дорогу").to_string()
+        tr("No road ends there: every arm gets a new road").to_string()
     } else if cut {
-        tr("A road runs past there: it is cut in two, two arms. Add the others", "Там проходит дорога: она разрезается надвое, это два въезда. Добавьте остальные").to_string()
+        tr("A road runs past there: it is cut in two, two arms. Add the others").to_string()
     } else {
-        format!("{} {}", roads, tr("road ends found: each is an arm", "концов дорог найдено: каждый стал въездом"))
+        format!("{} {}", roads, tr("road ends found: each is an arm"))
     }
 }
 
 /// A count of lanes to look for, or any.
 fn lanes_pick(ui: &mut egui::Ui, id: &str, want: &mut Option<usize>) {
-    egui::ComboBox::from_id_salt(id).width(52.0).selected_text(want.map(|n| n.to_string()).unwrap_or_else(|| tr("any", "любое").to_string())).show_ui(ui, |ui| {
-        ui.selectable_value(want, None, tr("any", "любое"));
+    egui::ComboBox::from_id_salt(id).width(52.0).selected_text(want.map(|n| n.to_string()).unwrap_or_else(|| trc("any direction", "any").to_string())).show_ui(ui, |ui| {
+        ui.selectable_value(want, None, trc("any direction", "any"));
         for k in 0..=4 {
             ui.selectable_value(want, Some(k), k.to_string());
         }
-    }).response.on_hover_text(tr("Show only road types with so many lanes", "Показывать только типы дорог с таким числом полос"));
+    }).response.on_hover_text(tr("Show only road types with so many lanes"));
 }
 
 /// The arms with a new road spread evenly over the gaps the roads on the map leave.
@@ -1199,18 +1199,18 @@ pub fn object_section(ui: &mut egui::Ui, ed: &Editor, k: TileKey, id: i64, actio
         return;
     }
     let (label, hint) = if saved {
-        (tr("Change this junction (every copy)…", "Изменить этот перекрёсток (все копии)…"), tr("Opens the saved junction in the junction editor: saved again, every copy of it on the maps changes", "Открывает сохранённый перекрёсток в редакторе: после сохранения изменятся все его копии на картах"))
+        (tr("Change this junction (every copy)…"), tr("Opens the saved junction in the junction editor: saved again, every copy of it on the maps changes"))
     } else if made_here {
-        (tr("Change in the junction creator…", "Изменить в редакторе перекрёстков…"), tr("Opens this junction in the complex junction creator: its arms, corners, crossings and road types", "Открывает этот перекрёсток в редакторе сложных перекрёстков: въезды, углы, переходы и типы дорог"))
+        (tr("Change in the junction creator…"), tr("Opens this junction in the complex junction creator: its arms, corners, crossings and road types"))
     } else {
-        (tr("Make it a complex junction…", "Сделать сложным перекрёстком…"), tr("Opens the complex junction creator on the roads of this automatic junction: corners, crossings and markings of your own", "Открывает редактор сложных перекрёстков на дорогах этого автоматического перекрёстка: свои углы, переходы и разметка"))
+        (tr("Make it a complex junction…"), tr("Opens the complex junction creator on the roads of this automatic junction: corners, crossings and markings of your own"))
     };
-    let label = if saved { label } else { tr("Edit junction nodes…", "Редактировать узлы перекрёстка…") };
+    let label = if saved { label } else { tr("Edit junction nodes…") };
     if ui.add(egui::Button::new(icons::labelled(Icon::Junction, label)).min_size(Vec2::new(ui.available_width(), 32.0))).on_hover_text(hint).clicked() {
         actions.push(Action::EditComplexJunction(k, id));
     }
     if !saved {
-        ui.label(tr("Select tool · drag a blue node on the map or click to edit.", "Инструмент «Выбор» · потяни синий узел на карте или нажми для настройки."));
+        ui.label(tr("Select tool · drag a blue node on the map or click to edit."));
     }
 }
 

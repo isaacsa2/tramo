@@ -70,7 +70,7 @@ fn edge_distance(poly: &[DVec2], p: DVec2) -> f64 {
 /// How many tiles got water.
 pub fn apply(doc: &mut Document, hist: &mut History, areas: &[Vec<DVec2>], islands: &[Vec<DVec2>], depth: f64) -> usize {
     const SLOPE: f64 = 6.0;
-    hist.begin(crate::i18n::tr("Water from OpenStreetMap", "Вода из OpenStreetMap"));
+    hist.begin(crate::i18n::tr("Water from OpenStreetMap"));
     let mut wet: Vec<(TileKey, f32)> = Vec::new();
     for area in areas {
         // the banks' height: the ground along the edge within the map, every 5 m

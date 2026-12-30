@@ -148,10 +148,10 @@ pub fn plan(ev: &Evidence, opt: &Options) -> RoadPlan {
     let mut notes = Vec::new();
     if opt.bus_routes {
         if ev.osm.routes.is_empty() {
-            notes.push(crate::i18n::tr("No bus lines in the data (an older download, or none mapped here): download OSM again", "В данных нет автобусных маршрутов (старая загрузка или их тут не нанесли): скачайте OSM заново").to_string());
+            notes.push(crate::i18n::tr("No bus lines in the data (an older download, or none mapped here): download OSM again").to_string());
         }
-        let lines = if opt.bus_lines.is_empty() { crate::i18n::tr("all", "все").to_string() } else { opt.bus_lines.join(", ") };
-        notes.push(format!("{} {lines}", crate::i18n::tr("Only the roads of the bus lines:", "Только дороги автобусных линий:")));
+        let lines = if opt.bus_lines.is_empty() { crate::i18n::tr("all").to_string() } else { opt.bus_lines.join(", ") };
+        notes.push(format!("{} {lines}", crate::i18n::tr("Only the roads of the bus lines:")));
     }
     let input = input(ev, opt);
     let design = rn::design(&input, &rn::Options { paths: opt.paths, props: opt.lamps || opt.furniture || opt.street_trees });
@@ -173,20 +173,20 @@ pub fn plan(ev: &Evidence, opt: &Options) -> RoadPlan {
         0,
         format!(
             "{} {} {}, {divided} {}, {} {}, {} {rings}",
-            crate::i18n::tr("Roads:", "Дороги:"),
+            crate::i18n::tr("Roads:"),
             d.streets.len(),
-            crate::i18n::tr("streets", "улиц"),
-            crate::i18n::tr("divided", "с разделителем"),
+            crate::i18n::tr("streets"),
+            crate::i18n::tr("divided"),
             d.layout.junctions.len(),
-            crate::i18n::tr("junctions", "перекрёстков"),
-            crate::i18n::tr("roundabouts", "кольцевых"),
+            crate::i18n::tr("junctions"),
+            crate::i18n::tr("roundabouts"),
         ),
     );
     if !d.issues.is_empty() {
         let mut kinds: Vec<String> = d.issues.iter().map(|i| format!("{:?}", i.kind)).collect();
         kinds.sort();
         kinds.dedup();
-        notes.push(format!("{} {} ({})", crate::i18n::tr("Design check:", "Проверка проекта:"), d.issues.len(), kinds.join(", ")));
+        notes.push(format!("{} {} ({})", crate::i18n::tr("Design check:"), d.issues.len(), kinds.join(", ")));
     }
     notes.extend(d.notes.iter().take(20).cloned());
     RoadPlan { design, tracks, notes }

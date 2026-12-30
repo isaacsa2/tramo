@@ -26,7 +26,7 @@ pub struct Source {
 pub fn open(cfg: &Path) -> Result<Source, String> {
     let global = crate::doc::global::load(cfg).map_err(|e| e.to_string())?;
     if global.world_coordinates {
-        return Err(tr("This map lies on the world's grid ([worldcoordinates]): its tiles cannot be taken yet", "Эта карта лежит на мировой сетке ([worldcoordinates]): её тайлы пока нельзя взять").into());
+        return Err(tr("This map lies on the world's grid ([worldcoordinates]): its tiles cannot be taken yet").into());
     }
     let dir = cfg.parent().unwrap_or(Path::new(".")).to_path_buf();
     let keys = global.tiles.iter().filter(|t| dir.join(&t.file).is_file()).map(|t| (t.x, t.y)).collect();
@@ -103,7 +103,7 @@ fn blend_edges(doc: &Document, k: TileKey, t: &mut TileDoc) {
 #[allow(clippy::too_many_arguments)]
 pub fn add_tiles(doc: &mut Document, hist: &mut History, src: &Source, chosen: &[TileKey], offset: (i32, i32), dz: f32, blend: bool, abs: impl Fn(&str) -> bool) -> Result<usize, String> {
     if doc.global.world_coordinates {
-        return Err(tr("This map lies on the world's grid ([worldcoordinates]): tiles cannot be added from another yet", "Эта карта лежит на мировой сетке ([worldcoordinates]): тайлы из другой пока нельзя добавить").into());
+        return Err(tr("This map lies on the world's grid ([worldcoordinates]): tiles cannot be added from another yet").into());
     }
     let to = |k: TileKey| (k.0 + offset.0, k.1 + offset.1);
     let mut read: Vec<(TileKey, TileDoc)> = Vec::new();
@@ -115,7 +115,7 @@ pub fn add_tiles(doc: &mut Document, hist: &mut History, src: &Source, chosen: &
     if read.is_empty() {
         return Ok(0);
     }
-    hist.begin(tr("Tiles from another map", "Тайлы из другой карты"));
+    hist.begin(tr("Tiles from another map"));
     hist.touch_global(doc);
     let layer = layers(doc, &src.global);
     // fresh IDCodes for all they hold

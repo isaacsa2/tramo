@@ -821,7 +821,7 @@ impl Editor {
             }
         }
         let Some(doc) = self.doc.as_ref() else { return rep };
-        self.history.begin(tr("Streets from the street model", "Улицы по модели улиц"));
+        self.history.begin(tr("Streets from the street model"));
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         for k in keys {
             self.history.touch_tile(doc, k);

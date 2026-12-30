@@ -42,10 +42,10 @@ impl Mosaic {
         let (x0, x1, y0, y1) = (cell(lo.x), cell(hi.x), cell(lo.y), cell(hi.y));
         let (nx, ny) = (x1 - x0 + 1, y1 - y0 + 1);
         if nx * ny > 40 * 40 {
-            return Err(tr("The area is too large for this zoom", "Слишком большая область для этого масштаба").into());
+            return Err(tr("The area is too large for this zoom").into());
         }
         let jobs: Vec<(u32, u32)> = (0..ny).flat_map(|j| (0..nx).map(move |i| (i, j))).collect();
-        let cancelled = || -> Error { tr("Cancelled", "Отменено").into() };
+        let cancelled = || -> Error { tr("Cancelled").into() };
         // (no picture at all: grey, or 0 m)
         let empty = if heights { [128u8, 0, 0] } else { [128u8, 128, 128] };
         // the first tile tells the pixels a tile has; every later one is copied into the
@@ -91,7 +91,7 @@ impl Mosaic {
             }
         };
         // (a height tile with nothing in it would be 0 m: the ground silently flat, #186)
-        let no_heights = || -> Error { tr("The height server sent no heights for this place", "Сервер высот не прислал высот для этого места").into() };
+        let no_heights = || -> Error { tr("The height server sent no heights for this place").into() };
         if heights && first.is_none() {
             return Err(no_heights());
         }

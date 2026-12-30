@@ -12,7 +12,7 @@
 use glam::{DVec2, DVec3};
 
 use crate::doc::{tile_origin, Document, Sel};
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 
 /// Ends closer than this are one joint (openOMSI's `omsi_trolley::wire::JOIN`).
 pub const JOIN: f64 = 1.2;
@@ -115,10 +115,10 @@ impl Mode {
 
     pub fn name(self) -> &'static str {
         match self {
-            Mode::Power => tr("power (current on: branch)", "по току (с током: ответвление)"),
-            Mode::Indicator => tr("indicator", "по указателю поворота"),
-            Mode::Radio => tr("radio", "по радио"),
-            Mode::Fixed => tr("fixed", "неподвижная"),
+            Mode::Power => tr("power (current on: branch)"),
+            Mode::Indicator => tr("indicator"),
+            Mode::Radio => tr("radio"),
+            Mode::Fixed => tr("fixed"),
         }
     }
 }
@@ -145,9 +145,9 @@ impl Initial {
 
     pub fn name(self) -> &'static str {
         match self {
-            Initial::Straight => tr("straight", "прямо"),
-            Initial::Branch => tr("to the branch", "на ответвление"),
-            Initial::Random => tr("at random", "случайно"),
+            Initial::Straight => trc("driving direction", "straight"),
+            Initial::Branch => tr("to the branch"),
+            Initial::Random => tr("at random"),
         }
     }
 }
@@ -548,17 +548,17 @@ pub fn problems(w: &Wire) -> Vec<(DVec3, String)> {
     let js = joints(w);
     let mut out = Vec::new();
     for j in js.iter().filter(|j| j.ends.len() > 3) {
-        out.push((j.pos, format!("{} {}", j.ends.len(), tr("spans meet in one point: the game makes no switch there (a frog is three)", "пролётов сходятся в одной точке: игра не сделает здесь стрелку (стрелка: это три)"))));
+        out.push((j.pos, format!("{} {}", j.ends.len(), tr("spans meet in one point: the game makes no switch there (a frog is three)"))));
     }
     for s in &w.switches {
         if !js.iter().any(|j| j.ends.len() == 3 && j.pos.distance(s.pos) < SWITCH_REACH) {
-            out.push((s.pos, format!("{} «{}»: {}", tr("Switch", "Стрелка"), s.name, tr("no three spans meet there any more", "здесь больше не сходятся три пролёта"))));
+            out.push((s.pos, format!("{} «{}»: {}", tr("Switch"), s.name, tr("no three spans meet there any more"))));
         }
     }
     for sp in &w.spans {
         if !w.sections.is_empty() && !w.sections.iter().any(|c| c.id == sp.section) {
             if let Some(p) = sp.points.first() {
-                out.push((*p, format!("{} {} {}", tr("A span is in section", "Пролёт в секции"), sp.section, tr("that the network does not have", "которой нет в сети"))));
+                out.push((*p, format!("{} {} {}", tr("A span is in section"), sp.section, tr("that the network does not have"))));
             }
         }
     }

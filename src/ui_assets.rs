@@ -81,7 +81,7 @@ impl Default for AssetBrowser {
 
 /// An asset's folder path as the tree shows it.
 fn folder_of(a: &Asset) -> &str {
-    if a.dir.is_empty() { crate::i18n::tr("(not in a folder)", "(вне папок)") } else { &a.dir }
+    if a.dir.is_empty() { crate::i18n::tr("(not in a folder)") } else { &a.dir }
 }
 
 impl AssetBrowser {
@@ -119,10 +119,10 @@ impl AssetBrowser {
             ui.scope(|ui| {
                 ui.set_max_width(ui.available_width() - 26.0);
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(icons::labelled(Icon::Assets, tr("Assets", "Ассеты")));
-                    ui.add(egui::TextEdit::singleline(&mut self.search).hint_text(tr("Search", "Поиск")).desired_width(200.0));
+                    ui.label(icons::labelled(Icon::Assets, tr("Assets")));
+                    ui.add(egui::TextEdit::singleline(&mut self.search).hint_text(tr("Search")).desired_width(200.0));
                     let armed = matches!(ed.sample, Some(Sample::Either));
-                    let tip = tr("Click an object or a spline in the view", "Щёлкните объект или сплайн в виде");
+                    let tip = tr("Click an object or a spline in the view");
                     if ui.add(egui::Button::new(Icon::Dropper.text(16.0)).selected(armed)).on_hover_text(tip).clicked() {
                         if armed {
                             ed.sample = None;
@@ -132,7 +132,7 @@ impl AssetBrowser {
                             ed.toast(tip);
                         }
                     }
-                    for (s, label) in [(Show::All, tr("All", "Все")), (Show::Objects, tr("Objects", "Объекты")), (Show::Splines, tr("Roads and splines", "Дороги и сплайны")), (Show::Textures, tr("Textures", "Текстуры"))] {
+                    for (s, label) in [(Show::All, tr("All")), (Show::Objects, tr("Objects")), (Show::Splines, tr("Roads and splines")), (Show::Textures, tr("Textures"))] {
                         if ui.selectable_label(self.show == s, label).clicked() {
                             self.show = s;
                             self.folder = None;
@@ -140,18 +140,18 @@ impl AssetBrowser {
                         }
                     }
                     ui.separator();
-                    ui.add(egui::Slider::new(&mut self.size, 56.0..=160.0).show_value(false)).on_hover_text(tr("Picture size", "Размер картинок"));
-                    if ui.button(icons::labelled(Icon::Import, tr("Import…", "Импорт…"))).clicked() {
+                    ui.add(egui::Slider::new(&mut self.size, 56.0..=160.0).show_value(false)).on_hover_text(tr("Picture size"));
+                    if ui.button(icons::labelled(Icon::Import, tr("Import…"))).clicked() {
                         actions.push(Action::Import);
                     }
-                    ui.menu_button(icons::labelled(Icon::Shapes, tr("Shapes…", "Фигуры…")), |ui| crate::ui_mesh::primitives_menu(ui, actions));
+                    ui.menu_button(icons::labelled(Icon::Shapes, tr("Shapes…")), |ui| crate::ui_mesh::primitives_menu(ui, actions));
                 });
             });
             let r = ui.interact(close, ui.id().with("assets close"), Sense::click());
             let fill = if r.is_pointer_button_down_on() { pal().pressed } else if r.hovered() { pal().hover } else { pal().widget };
             ui.painter().rect(close, CornerRadius::same(3), fill, Stroke::new(1.0, pal().widget_stroke), egui::StrokeKind::Inside);
             icons::paint(ui.painter(), Icon::Close, close.center(), 16.0, pal().text);
-            if r.on_hover_text(format!("{}{}", tr("Close", "Закрыть"), crate::controls::key_hint(crate::controls::Cmd::Assets))).clicked() {
+            if r.on_hover_text(format!("{}{}", tr("Close"), crate::controls::key_hint(crate::controls::Cmd::Assets))).clicked() {
                 self.open = false;
             }
             ui.separator();
@@ -168,7 +168,7 @@ impl AssetBrowser {
                     ui.set_width(220.0);
                     egui::ScrollArea::vertical().id_salt("asset folders").max_height(height).auto_shrink([false, false]).show(ui, |ui| {
                         let none = if on_textures { self.tex_folder.is_none() } else { self.folder.is_none() };
-                        if ui.selectable_label(none, RichText::new(tr("Everything", "Всё")).strong()).clicked() {
+                        if ui.selectable_label(none, RichText::new(tr("Everything")).strong()).clicked() {
                             self.folder = None;
                             self.tex_folder = None;
                         }
@@ -190,11 +190,11 @@ impl AssetBrowser {
                             }
                             return;
                         }
-                        if !favourites.is_empty() && ui.selectable_label(self.folder.as_ref().map(|f| f.1 == "\u{2605}").unwrap_or(false), icons::labelled(Icon::Star, tr("Favourites", "Избранное"))).clicked() {
+                        if !favourites.is_empty() && ui.selectable_label(self.folder.as_ref().map(|f| f.1 == "\u{2605}").unwrap_or(false), icons::labelled(Icon::Star, tr("Favourites"))).clicked() {
                             self.folder = Some((Kind::Object, "\u{2605}".into()));
                         }
                         for (kind, tops) in cache.tree.iter().filter(|(k, _)| kinds.contains(k)) {
-                            let title = if *kind == Kind::Object { tr("Scenery objects", "Объекты") } else { tr("Splines (roads, tracks…)", "Сплайны (дороги, рельсы…)") };
+                            let title = if *kind == Kind::Object { tr("Scenery objects") } else { tr("Splines (roads, tracks…)") };
                             egui::CollapsingHeader::new(RichText::new(title).strong()).id_salt(("asset kind", *kind == Kind::Spline)).default_open(true).show(ui, |ui| {
                                 for (top, n, subs) in tops {
                                     let on = self.folder.as_ref().map(|f| f.0 == *kind && f.1 == *top).unwrap_or(false);
@@ -225,7 +225,7 @@ impl AssetBrowser {
                         let grid_w = (ui.available_width() - detail_w - 8.0).max(120.0);
                         ui.vertical(|ui| {
                             ui.set_width(grid_w);
-                            ui.label(RichText::new(format!("{} {}", cache.items.len(), tr("items", "шт."))).small().color(pal().text_dim));
+                            ui.label(RichText::new(format!("{} {}", cache.items.len(), tr("items"))).small().color(pal().text_dim));
                             let cell = Vec2::new(self.size + 8.0, self.size + 30.0);
                             let per_row = ((grid_w / cell.x).floor() as usize).max(1);
                             // (only the rows in view are drawn, and only those ask for pictures)
@@ -348,7 +348,7 @@ impl AssetBrowser {
         ui.label(RichText::new(rel.rsplit('\\').next().unwrap_or(rel)).strong().color(pal().text_strong));
         ui.label(RichText::new(rel).small().color(pal().text_dim));
         ui.add_space(4.0);
-        if ui.button(icons::labelled(Icon::Paint, tr("Add as a ground texture", "Добавить как текстуру земли"))).clicked() {
+        if ui.button(icons::labelled(Icon::Paint, tr("Add as a ground texture"))).clicked() {
             actions.push(Action::AddGroundTexture(rel.to_string()));
         }
     }
@@ -402,25 +402,25 @@ impl AssetBrowser {
             self.dragging = Some(a.rel.clone());
         }
         resp.context_menu(|ui| {
-            if ui.button(icons::labelled(Icon::Star, tr("Favourite on / off", "Избранное вкл / выкл"))).clicked() {
+            if ui.button(icons::labelled(Icon::Star, tr("Favourite on / off"))).clicked() {
                 actions.push(Action::ToggleFavourite(a.rel.clone()));
                 ui.close();
             }
             if a.kind == Kind::Object {
-                if ui.button(icons::labelled(Icon::Brush, tr("Spray it with the brush", "Распылять кистью"))).on_hover_text(tr("Paint it over the map with the mouse held down, scattered and turned at random (the Objects tool's spray brush)", "Рисуйте им по карте с зажатой кнопкой мыши: разбрасывается и поворачивается случайно (кисть-распылитель инструмента «Объекты»)")).clicked() {
+                if ui.button(icons::labelled(Icon::Brush, tr("Spray it with the brush"))).on_hover_text(tr("Paint it over the map with the mouse held down, scattered and turned at random (the Objects tool's spray brush)")).clicked() {
                     ed.spray_with(&a.rel, false);
                     ui.close();
                 }
-                if ui.button(icons::labelled(Icon::Add, tr("Add to the spray mix", "Добавить в смесь распылителя"))).clicked() {
+                if ui.button(icons::labelled(Icon::Add, tr("Add to the spray mix"))).clicked() {
                     ed.spray_with(&a.rel, true);
                     ui.close();
                 }
-                if ui.button(icons::labelled(Icon::Image, tr("Textures and looks…", "Текстуры и образы…"))).clicked() {
+                if ui.button(icons::labelled(Icon::Image, tr("Textures and looks…"))).clicked() {
                     actions.push(Action::Retexture(Some(a.rel.clone())));
                     ui.close();
                 }
             }
-            if ui.button(icons::labelled(Icon::Folder, tr("Show in the file manager", "Показать в файловом менеджере"))).clicked() {
+            if ui.button(icons::labelled(Icon::Folder, tr("Show in the file manager"))).clicked() {
                 actions.push(Action::RevealAsset(a.rel.clone()));
                 ui.close();
             }
@@ -433,33 +433,33 @@ impl AssetBrowser {
         }
         ui.label(RichText::new(&a.name).strong().color(pal().text_strong));
         ui.label(RichText::new(&a.rel).small().color(pal().text_dim));
-        ui.label(RichText::new(format!("{} · {}", a.category.label(), if a.from_content { tr("content folder (mod, import, own)", "папка контента (мод, импорт, своё)") } else { tr("OMSI 2", "OMSI 2") })).small());
+        ui.label(RichText::new(format!("{} · {}", a.category.label(), if a.from_content { tr("content folder (mod, import, own)") } else { tr("OMSI 2") })).small());
         if a.kind == Kind::Spline && a.half_width > 0.0 {
-            ui.label(RichText::new(format!("{} {:.1} m", tr("width", "ширина"), a.half_width * 2.0)).small());
+            ui.label(RichText::new(format!("{} {:.1} m", tr("width"), a.half_width * 2.0)).small());
         }
         ui.add_space(4.0);
-        let use_label = if a.kind == Kind::Spline { tr("Build with it", "Строить им") } else { tr("Place it", "Поставить") };
+        let use_label = if a.kind == Kind::Spline { tr("Build with it") } else { tr("Place it") };
         if ui.button(icons::labelled(if a.kind == Kind::Spline { Icon::Road } else { Icon::Objects }, use_label)).clicked() {
             use_asset(ed, a);
         }
-        if a.kind == Kind::Object && ui.button(icons::labelled(Icon::Brush, tr("Spray it with the brush", "Распылять кистью"))).on_hover_text(tr("Shift+click more assets in the grid to spray a mix", "Shift+клик по другим ассетам в сетке — распылять смесь")).clicked() {
+        if a.kind == Kind::Object && ui.button(icons::labelled(Icon::Brush, tr("Spray it with the brush"))).on_hover_text(tr("Shift+click more assets in the grid to spray a mix")).clicked() {
             ed.spray_with(&a.rel, false);
         }
         let starred = favourites.iter().any(|f| f.eq_ignore_ascii_case(&a.rel));
-        if ui.button(icons::labelled(Icon::Star, if starred { tr("Remove from favourites", "Убрать из избранного") } else { tr("Add to favourites", "В избранное") })).clicked() {
+        if ui.button(icons::labelled(Icon::Star, if starred { tr("Remove from favourites") } else { tr("Add to favourites") })).clicked() {
             actions.push(Action::ToggleFavourite(a.rel.clone()));
         }
-        if ui.button(icons::labelled(Icon::Texture, tr("PBR material…", "PBR-материал…"))).clicked() {
+        if ui.button(icons::labelled(Icon::Texture, tr("PBR material…"))).clicked() {
             actions.push(if a.kind == Kind::Spline { Action::PbrForSpline(a.rel.clone()) } else { Action::PbrForObject(a.rel.clone()) });
         }
-        if ui.button(icons::labelled(Icon::Folder, tr("Show in the file manager", "Показать в файловом менеджере"))).clicked() {
+        if ui.button(icons::labelled(Icon::Folder, tr("Show in the file manager"))).clicked() {
             actions.push(Action::RevealAsset(a.rel.clone()));
         }
-        if a.from_content && ui.button(icons::labelled(Icon::Delete, tr("Delete…", "Удалить…"))).clicked() {
+        if a.from_content && ui.button(icons::labelled(Icon::Delete, tr("Delete…"))).clicked() {
             self.confirm_delete = Some(a.rel.clone());
         }
         if matches!(a.category, Category::Technical) {
-            ui.label(RichText::new(tr("Not seen in the game (a helper).", "В игре не видно (служебный).")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("Not seen in the game (a helper).")).small().color(pal().text_dim));
         }
     }
 
@@ -467,16 +467,16 @@ impl AssetBrowser {
         let Some(rel) = self.confirm_delete.clone() else { return };
         let name = lib.find(&rel).map(|a| a.name.clone()).unwrap_or_else(|| rel.clone());
         let mut close = false;
-        egui::Window::new(icons::labelled(Icon::Delete, tr("Delete the asset?", "Удалить ассет?"))).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
+        egui::Window::new(icons::labelled(Icon::Delete, tr("Delete the asset?"))).collapsible(false).resizable(true).anchor(egui::Align2::CENTER_CENTER, Vec2::ZERO).show(ctx, |ui| {
             ui.label(format!("{name}\n{rel}"));
-            ui.label(RichText::new(tr("Its folder goes into Tramo's bin in the content folder (openMapper\\bin), from where it can be put back by hand. Maps that use it show it missing.", "Его папка переносится в корзину Tramo в папке контента (openMapper\\bin), откуда её можно вернуть вручную. Карты, где он стоит, покажут его отсутствующим.")).small());
+            ui.label(RichText::new(tr("Its folder goes into Tramo's bin in the content folder (openMapper\\bin), from where it can be put back by hand. Maps that use it show it missing.")).small());
             ui.horizontal(|ui| {
-                if ui.button(icons::labelled(Icon::Delete, tr("Delete", "Удалить"))).clicked() {
+                if ui.button(icons::labelled(Icon::Delete, tr("Delete"))).clicked() {
                     actions.push(Action::DeleteAsset(rel.clone()));
                     self.picked = None;
                     close = true;
                 }
-                if ui.button(tr("Cancel", "Отмена")).clicked() {
+                if ui.button(tr("Cancel")).clicked() {
                     close = true;
                 }
             });

@@ -1049,7 +1049,7 @@ pub fn find(roots: &crate::install::Roots, rel: &str) -> Option<PathBuf> {
 
 /// Read an object's `.sco`: its bytes (for the code page) and the sheet.
 pub fn open(roots: &crate::install::Roots, rel: &str) -> anyhow::Result<(PathBuf, Vec<u8>, Sheet)> {
-    let path = find(roots, rel).ok_or_else(|| anyhow::anyhow!("{rel}: {}", crate::i18n::tr("file not found", "файл не найден")))?;
+    let path = find(roots, rel).ok_or_else(|| anyhow::anyhow!("{rel}: {}", crate::i18n::tr("file not found")))?;
     let bytes = std::fs::read(&path)?;
     let text = omsi_cfg::decode_text(&bytes);
     Ok((path, bytes, Sheet::parse(&text)))
@@ -1062,7 +1062,7 @@ pub fn why_not(roots: &crate::install::Roots, rel: &str) -> Option<&'static str>
     let path = find(roots, rel)?;
     let text = omsi_cfg::decode_text(&std::fs::read(path).ok()?);
     if omsi_cfg::split_lines(&text).iter().any(|l| omsi_cfg::keyword_of(l).map(|k| k.eq_ignore_ascii_case("paths")).unwrap_or(false)) {
-        return Some(crate::i18n::tr("its paths are in a file of their own (`[paths]`), which this editor does not read", "его пути в отдельном файле (`[paths]`), который этот редактор не читает"));
+        return Some(crate::i18n::tr("its paths are in a file of their own (`[paths]`), which this editor does not read"));
     }
     None
 }
@@ -1126,12 +1126,12 @@ fn copy_tree(from: &FsPath, to: &FsPath) -> anyhow::Result<()> {
 /// objects (openMapper's own junctions are flat files of the map's folder, where the copy
 /// itself goes) gives only the files this one names, and the textures.
 pub fn copy_into(roots: &crate::install::Roots, rel: &str, map: &str, name: &str) -> anyhow::Result<String> {
-    let from = find(roots, rel).ok_or_else(|| anyhow::anyhow!("{rel}: {}", crate::i18n::tr("file not found", "файл не найден")))?;
+    let from = find(roots, rel).ok_or_else(|| anyhow::anyhow!("{rel}: {}", crate::i18n::tr("file not found")))?;
     let src = tidy(from.parent().unwrap_or(FsPath::new("")));
     let mut named = Vec::new();
     named_files(&omsi_cfg::decode_text(&std::fs::read(&from)?), &src, 3, &mut named);
     if let Some(out) = named.iter().find(|p| !p.starts_with(&src)) {
-        anyhow::bail!("{}: {}", out.display(), crate::i18n::tr("the object names this file outside its own folder, which a copy would lose", "объект называет этот файл вне своей папки, копия его потеряет"));
+        anyhow::bail!("{}: {}", out.display(), crate::i18n::tr("the object names this file outside its own folder, which a copy would lose"));
     }
     let new_rel = crate::editable::new_rel(roots, map, name);
     let dst = omsi_cfg::resolve_path(&roots.content, &new_rel);
@@ -1306,7 +1306,7 @@ pub mod baks {
 pub fn verify(abs: &FsPath, crossing: &Crossing) -> anyhow::Result<()> {
     let sco = omsi_scenery::SceneryObject::load(abs).map_err(|e| anyhow::anyhow!("{e}"))?;
     if sco.paths_file.is_some() || sco.paths.len() != crossing.paths.len() || sco.traffic_lights.len() != crossing.lights.len() || sco.spline_helpers.len() != crossing.helpers.len() {
-        anyhow::bail!("{}", crate::i18n::tr("what was written does not read back the same", "записанное читается не так, как записано"));
+        anyhow::bail!("{}", crate::i18n::tr("what was written does not read back the same"));
     }
     let dir = abs.parent().map(FsPath::to_path_buf).unwrap_or_default();
     let model = dir.join("model");
@@ -1318,7 +1318,7 @@ pub fn verify(abs: &FsPath, crossing: &Crossing) -> anyhow::Result<()> {
         if omsi_cfg::vfs::is_file(&omsi_cfg::resolve_path(&dir, &f)) || omsi_cfg::vfs::is_file(&omsi_cfg::resolve_path(&model, &f)) {
             continue;
         }
-        anyhow::bail!("{}: {}", crate::i18n::tr("a file the object names is missing", "файл, названный объектом, потерян"), f);
+        anyhow::bail!("{}: {}", crate::i18n::tr("a file the object names is missing"), f);
     }
     Ok(())
 }

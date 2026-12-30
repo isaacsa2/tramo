@@ -62,10 +62,10 @@ impl Template {
 
     pub fn name(self) -> &'static str {
         match self {
-            Template::TwoPhase => tr("Two phases", "Две фазы"),
-            Template::ProtectedTurn => tr("Two phases and a turning phase", "Две фазы и фаза поворота"),
-            Template::TeeThree => tr("Three phases (T junction)", "Три фазы (Т-образный перекрёсток)"),
-            Template::OnRequest => tr("Crossing on request", "Переход по вызову"),
+            Template::TwoPhase => tr("Two phases"),
+            Template::ProtectedTurn => tr("Two phases and a turning phase"),
+            Template::TeeThree => tr("Three phases (T junction)"),
+            Template::OnRequest => tr("Crossing on request"),
         }
     }
 
@@ -175,8 +175,8 @@ impl Movement {
     /// Its name in the interface (arms counted from 1).
     pub fn title(&self) -> String {
         match (self.turn, self.to) {
-            (Turn::Walk, _) | (_, None) => tr("Walk across road {}", "Пешеходы через дорогу {}").replacen("{}", &(self.from + 1).to_string(), 1),
-            (_, Some(to)) => format!("{} {} → {}", tr("Road", "Дорога"), self.from + 1, to + 1),
+            (Turn::Walk, _) | (_, None) => tr("Walk across road {}").replacen("{}", &(self.from + 1).to_string(), 1),
+            (_, Some(to)) => format!("{} {} → {}", tr("Road"), self.from + 1, to + 1),
         }
     }
 }
@@ -289,11 +289,11 @@ impl Group {
             _ => (self.name.as_str(), None),
         };
         let t = match head {
-            "Main road" => tr("Main road", "Главная дорога"),
-            "Main road, turning" => tr("Main road, turning", "Главная дорога, поворот"),
-            "Side roads" => tr("Side roads", "Второстепенные дороги"),
-            "Vehicles" => tr("Vehicles", "Транспорт"),
-            "Pedestrians" => tr("Pedestrians", "Пешеходы"),
+            "Main road" => tr("Main road"),
+            "Main road, turning" => tr("Main road, turning"),
+            "Side roads" => tr("Side roads"),
+            "Vehicles" => tr("Vehicles"),
+            "Pedestrians" => tr("Pedestrians"),
             _ => return self.name.clone(),
         };
         match arm {

@@ -21,7 +21,7 @@ impl App {
         // folder; what OMSI 2's editor changed in the installation's since is offered then
         let copy = crate::doc::sync::copy_of(roots, cfg);
         if copy.is_some() {
-            self.ed.toast(tr("Opened Tramo's copy of this map in the content folder (the OMSI 2 folder's own is never written)", "Открыта копия этой карты Tramo в папке контента (карта в папке OMSI 2 не изменяется)"));
+            self.ed.toast(tr("Opened Tramo's copy of this map in the content folder (the OMSI 2 folder's own is never written)"));
         }
         let cfg = copy.as_deref().unwrap_or(cfg);
         let loaded = Document::load(roots, cfg, |_| {});
@@ -31,7 +31,7 @@ impl App {
                 self.ui.vcs.map_opened(&doc, &self.collab.name);
                 self.after_open(doc);
             }
-            Err(e) => self.ed.error(format!("{}: {e}", tr("Could not open the map", "Не удалось открыть карту"))),
+            Err(e) => self.ed.error(format!("{}: {e}", tr("Could not open the map"))),
         }
         crate::logging::busy("");
     }
@@ -59,10 +59,7 @@ impl App {
             .set_level(crate::dialogs::MessageLevel::Info)
             .set_title("Tramo")
             .set_buttons(crate::dialogs::MessageButtons::YesNo)
-            .set_description(tr(
-                "Load a big map 100 tiles at a time, as OMSI 2's own editor does?\n\nOnly the 100 tiles round the camera are kept in graphics memory; the others load as you go there. It keeps very big maps light. You can change it any time in View > Load all tiles at once (off).",
-                "Загружать большую карту по 100 тайлов, как в редакторе OMSI 2?\n\nВ графической памяти остаются только 100 тайлов вокруг камеры, остальные загружаются, когда вы туда доходите. Это сильно облегчает очень большие карты. Можно изменить в любой момент: Вид > Загружать все тайлы сразу (выключено).",
-            ))
+            .set_description(tr("Load a big map 100 tiles at a time, as OMSI 2's own editor does?\n\nOnly the 100 tiles round the camera are kept in graphics memory; the others load as you go there. It keeps very big maps light. You can change it any time in View > Load all tiles at once (off)."))
             .show();
         self.prefs.tile_streaming = Some(yes == crate::dialogs::MessageDialogResult::Yes);
         self.prefs.save();
@@ -677,9 +674,9 @@ impl App {
         self.ed.set_tool(Tool::Roads);
         if options.real_place {
             self.osm.open = true;
-            self.ed.toast(tr("Find the place in the window and build from it", "Найдите место в окне и постройте карту по нему"));
+            self.ed.toast(tr("Find the place in the window and build from it"));
         } else {
-            self.ed.toast(tr("Your map is ready. Start with a road!", "Карта готова. Начните с дороги!"));
+            self.ed.toast(tr("Your map is ready. Start with a road!"));
         }
         self.guide.map_made(&self.prefs);
     }
@@ -711,9 +708,9 @@ impl App {
                 self.cam.jump_to(DVec3::new(centre.x, centre.y, 0.0), 380.0);
                 self.cam.yaw = 0.0;
                 self.cam.pitch = 50.0;
-                self.ed.toast(tr("A ring road with line 1 on it: save, then try it in openOMSI (F5).", "Кольцевая дорога с линией 1: сохраните и попробуйте в openOMSI (F5)."));
+                self.ed.toast(tr("A ring road with line 1 on it: save, then try it in openOMSI (F5)."));
             }
-            Err(e) => self.ed.error(format!("{}: {e}", tr("The sample could not be made", "Пример не получился"))),
+            Err(e) => self.ed.error(format!("{}: {e}", tr("The sample could not be made"))),
         }
     }
 
@@ -762,7 +759,7 @@ impl App {
 
     pub(super) fn save(&mut self) -> bool {
         if self.collab.is_guest() {
-            self.ed.error(tr("In multiplayer the host saves the map. Leave the session to save this as a copy of your own.", "В совместной правке карту сохраняет хост. Выйдите из сессии, чтобы сохранить копию для себя."));
+            self.ed.error(tr("In multiplayer the host saves the map. Leave the session to save this as a copy of your own."));
             return false;
         }
         if self.save_flight.is_some() && !self.finish_save() {
@@ -774,11 +771,11 @@ impl App {
     /// Ctrl+S: the files are written on another thread, and the view keeps drawing.
     pub(super) fn save_smooth(&mut self) {
         if self.collab.is_guest() {
-            self.ed.error(tr("In multiplayer the host saves the map. Leave the session to save this as a copy of your own.", "В совместной правке карту сохраняет хост. Выйдите из сессии, чтобы сохранить копию для себя."));
+            self.ed.error(tr("In multiplayer the host saves the map. Leave the session to save this as a copy of your own."));
             return;
         }
         if self.save_flight.is_some() {
-            self.ed.toast(tr("Still saving", "Ещё сохраняется"));
+            self.ed.toast(tr("Still saving"));
             return;
         }
         if !self.prepare_for_save() {
@@ -790,17 +787,17 @@ impl App {
         if std::thread::Builder::new().name("save".into()).spawn(move || {
             let _ = tx.send(job.run());
         }).is_err() {
-            self.ed.error(tr("Could not save (the changes are still here, nothing is lost)", "Не удалось сохранить (изменения остались здесь, ничего не потеряно)"));
+            self.ed.error(tr("Could not save (the changes are still here, nothing is lost)"));
             return;
         }
         self.save_flight = Some(rx);
-        self.ed.toast(tr("Saving…", "Сохранение…"));
+        self.ed.toast(tr("Saving…"));
     }
 
     /// A save that has to be finished before the next step (a test drive, closing).
     pub(super) fn save_blocking(&mut self) -> bool {
         if self.collab.is_guest() {
-            self.ed.error(tr("In multiplayer the host saves the map. Leave the session to save this as a copy of your own.", "В совместной правке карту сохраняет хост. Выйдите из сессии, чтобы сохранить копию для себя."));
+            self.ed.error(tr("In multiplayer the host saves the map. Leave the session to save this as a copy of your own."));
             return false;
         }
         if !self.prepare_for_save() {
@@ -816,7 +813,7 @@ impl App {
                 true
             }
             Err(e) => {
-                self.ed.error(format!("{}: {e}", tr("Could not save (the changes are still here, nothing is lost)", "Не удалось сохранить (изменения остались здесь, ничего не потеряно)")));
+                self.ed.error(format!("{}: {e}", tr("Could not save (the changes are still here, nothing is lost)")));
                 false
             }
         }
@@ -852,7 +849,7 @@ impl App {
             Some(rx) => match rx.try_recv() {
                 Ok(r) => Some(r),
                 Err(std::sync::mpsc::TryRecvError::Empty) => None,
-                Err(std::sync::mpsc::TryRecvError::Disconnected) => Some(Err(anyhow::anyhow!(tr("Could not save (the changes are still here, nothing is lost)", "Не удалось сохранить (изменения остались здесь, ничего не потеряно)")))),
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => Some(Err(anyhow::anyhow!(tr("Could not save (the changes are still here, nothing is lost)")))),
             },
             None => return,
         };
@@ -860,7 +857,7 @@ impl App {
         self.save_flight = None;
         match r {
             Ok(stamp) => self.save_landed(stamp),
-            Err(e) => self.ed.error(format!("{}: {e}", tr("Could not save (the changes are still here, nothing is lost)", "Не удалось сохранить (изменения остались здесь, ничего не потеряно)"))),
+            Err(e) => self.ed.error(format!("{}: {e}", tr("Could not save (the changes are still here, nothing is lost)"))),
         }
     }
 
@@ -873,11 +870,11 @@ impl App {
                 true
             }
             Ok(Err(e)) => {
-                self.ed.error(format!("{}: {e}", tr("Could not save (the changes are still here, nothing is lost)", "Не удалось сохранить (изменения остались здесь, ничего не потеряно)")));
+                self.ed.error(format!("{}: {e}", tr("Could not save (the changes are still here, nothing is lost)")));
                 false
             }
             Err(_) => {
-                self.ed.error(tr("Could not save (the changes are still here, nothing is lost)", "Не удалось сохранить (изменения остались здесь, ничего не потеряно)"));
+                self.ed.error(tr("Could not save (the changes are still here, nothing is lost)"));
                 false
             }
         }
@@ -911,13 +908,13 @@ impl App {
         // (kept as a version in the map's history)
         let steps = self.ed.history.steps().0.into_iter().map(str::to_string).collect();
         self.ui.vcs.saved(doc, steps, &self.collab.name);
-        self.ed.toast(format!("{} {dir}", tr("Saved:", "Сохранено:")));
+        self.ed.toast(format!("{} {dir}", tr("Saved:")));
         let gone = self.ed.clean_junction_files();
         if gone > 0 {
             log::info!("removed {gone} unused junction file(s)");
         }
         if !has_start {
-            self.ed.toast(tr("Tip: place a start point (Game logic > Start points) so the bus has somewhere to appear", "Совет: поставьте точку старта (Служебное > Точки старта), чтобы автобусу было где появиться"));
+            self.ed.toast(tr("Tip: place a start point (Game logic > Start points) so the bus has somewhere to appear"));
         }
     }
 
@@ -927,7 +924,7 @@ impl App {
         if let Some(doc) = self.ed.doc.take() {
             self.ed.open(doc);
         }
-        self.ed.toast(format!("{} {}", tr("Read in again, changed on disk by another program:", "Загружено заново, изменено на диске другой программой:"), done.describe()));
+        self.ed.toast(format!("{} {}", tr("Read in again, changed on disk by another program:"), done.describe()));
     }
 
     /// Bring an autosave's changes back (or drop them).
@@ -942,9 +939,9 @@ impl App {
                 // (this openMapper's own from now on: cleared when the map is saved)
                 crate::doc::autosave::adopt(&roots.content, meta);
                 self.after_open(doc);
-                self.ed.toast(tr("The unsaved changes are back. Save to keep them.", "Несохранённые изменения возвращены. Сохраните, чтобы оставить их."));
+                self.ed.toast(tr("The unsaved changes are back. Save to keep them."));
             }
-            Err(e) => self.ed.error(format!("{}: {e}", tr("Could not restore the changes", "Не удалось вернуть изменения"))),
+            Err(e) => self.ed.error(format!("{}: {e}", tr("Could not restore the changes"))),
         }
     }
 
@@ -952,7 +949,7 @@ impl App {
     /// picture taken from the view as it is.
     pub(super) fn game_check(&mut self) {
         if self.game.is_none() {
-            self.ed.error(tr("openOMSI was not found", "openOMSI не найдена"));
+            self.ed.error(tr("openOMSI was not found"));
             return;
         }
         if !self.save() {
@@ -974,11 +971,11 @@ impl App {
         let best = doc.global.entry_points.iter().enumerate().filter_map(|(i, e)| at(e.object_id).map(|p| (i, (p - here).length(), e.name.clone()))).min_by(|a, b| a.1.total_cmp(&b.1));
         match best {
             Some((i, _, name)) => {
-                self.ed.toast(format!("{} «{name}»", tr("From the start point", "С точки старта")));
+                self.ed.toast(format!("{} «{name}»", tr("From the start point")));
                 Some(vec!["--entry".into(), i.to_string()])
             }
             None => {
-                self.ed.error(tr("The map has no start point: place one with Game logic > Start points", "На карте нет точки старта: поставьте её в «Служебное» > «Точки старта»"));
+                self.ed.error(tr("The map has no start point: place one with Game logic > Start points"));
                 None
             }
         }
@@ -994,7 +991,7 @@ impl App {
     pub(super) fn play(&mut self, extra: Vec<String>) -> bool {
         // (one session at a time: a second click or key press must not start another)
         if self.drive.is_running() {
-            self.ed.toast(tr("A test drive is running: close it first", "Тест-драйв уже запущен: сначала закройте его"));
+            self.ed.toast(tr("A test drive is running: close it first"));
             return false;
         }
         if !self.save() {
@@ -1005,8 +1002,8 @@ impl App {
             let _ = &extra;
             let opened = crate::android::open_game();
             match opened {
-                true => self.ed.toast(tr("The map is saved: choose it in openOMSI", "Карта сохранена: выберите её в openOMSI")),
-                false => self.ed.error(tr("openOMSI is not installed on this phone", "openOMSI не установлен на этом телефоне")),
+                true => self.ed.toast(tr("The map is saved: choose it in openOMSI")),
+                false => self.ed.error(tr("openOMSI is not installed on this phone")),
             }
             return opened;
         }
@@ -1016,11 +1013,11 @@ impl App {
         }
         // (every way out says why: a click on Start that does nothing is the worst answer, #184)
         let Some(game) = self.game.clone() else {
-            self.ed.error(tr("openOMSI was not found: install it with its launcher, or put openomsi.exe beside Tramo", "openOMSI не найден: установите его через лаунчер или положите openomsi.exe рядом с Tramo"));
+            self.ed.error(tr("openOMSI was not found: install it with its launcher, or put openomsi.exe beside Tramo"));
             return false;
         };
         let Some(roots) = self.roots.clone() else {
-            self.ed.error(tr("The OMSI 2 folder is not set", "Папка OMSI 2 не выбрана"));
+            self.ed.error(tr("The OMSI 2 folder is not set"));
             return false;
         };
         let Some(doc) = &self.ed.doc else { return false };
@@ -1045,7 +1042,7 @@ impl App {
         match cmd.spawn() {
             Ok(child) => {
                 self.drive.started(child, Some(log));
-                self.ed.toast(tr("Starting openOMSI…", "Запускаем openOMSI…"));
+                self.ed.toast(tr("Starting openOMSI…"));
                 true
             }
             Err(e) => {
@@ -1070,7 +1067,7 @@ impl App {
                 .set_buttons(crate::dialogs::MessageButtons::YesNo)
                 .set_description(format!(
                     "{}\n\n{}",
-                    tr("To drive the map in OMSI 2 itself it has to be copied into the OMSI 2 folder (Maps, and the objects, roads and textures made for it). Nothing that is there is replaced except earlier copies of this map. Copy it there?", "Чтобы проехать карту в самом OMSI 2, её нужно скопировать в папку OMSI 2 (Maps, а также объекты, дороги и текстуры, сделанные для неё). Ничего из имеющегося не заменяется, кроме прежних копий этой карты. Копировать?"),
+                    tr("To drive the map in OMSI 2 itself it has to be copied into the OMSI 2 folder (Maps, and the objects, roads and textures made for it). Nothing that is there is replaced except earlier copies of this map. Copy it there?"),
                     root.display()
                 ))
                 .show();
@@ -1094,14 +1091,14 @@ impl App {
                         let mut cmd = std::process::Command::new(&exe);
                         cmd.current_dir(&root);
                         match cmd.spawn() {
-                            Ok(_) => self.ed.toast(format!("{} \"{folder}\"", tr("Starting OMSI 2: choose the map", "Запускаем OMSI 2: выберите карту"))),
+                            Ok(_) => self.ed.toast(format!("{} \"{folder}\"", tr("Starting OMSI 2: choose the map"))),
                             Err(e) => self.ed.error(format!("OMSI 2: {e}")),
                         }
                     }
-                    _ => self.ed.toast(format!("{} {}", tr("The map is copied into the OMSI 2 folder; OMSI 2 itself runs on Windows only:", "Карта скопирована в папку OMSI 2; сам OMSI 2 работает только в Windows:"), root.display())),
+                    _ => self.ed.toast(format!("{} {}", tr("The map is copied into the OMSI 2 folder; OMSI 2 itself runs on Windows only:"), root.display())),
                 }
             }
-            Err(e) => self.ed.error(format!("{}: {e}", tr("Could not copy the map into OMSI 2", "Не удалось скопировать карту в OMSI 2"))),
+            Err(e) => self.ed.error(format!("{}: {e}", tr("Could not copy the map into OMSI 2"))),
         }
     }
 
@@ -1252,7 +1249,7 @@ impl App {
         if let (Some(o), true) = (placed, self.ed.doc.is_some()) {
             self.ed.set_tool(Tool::Objects);
             self.ed.object_type = Some(o);
-            self.ed.toast(tr("Click on the map to place it", "Кликните по карте, чтобы поставить"));
+            self.ed.toast(tr("Click on the map to place it"));
         }
     }
 
@@ -1293,7 +1290,7 @@ impl App {
             Action::Open(p) => self.open_map(&p),
             Action::OpenDialog => {
                 let start = self.roots.as_ref().map(|r| r.content.join("maps"));
-                let mut dlg = crate::dialogs::FileDialog::new().add_filter("OMSI map", &["cfg"]).set_title(tr("Open a map (its global.cfg)", "Открыть карту (её global.cfg)"));
+                let mut dlg = crate::dialogs::FileDialog::new().add_filter("OMSI map", &["cfg"]).set_title(tr("Open a map (its global.cfg)"));
                 if let Some(s) = start {
                     dlg = dlg.set_directory(s);
                 }
@@ -1321,9 +1318,9 @@ impl App {
                             d.tiles.values_mut().for_each(|t| t.dirty = false);
                         }
                         self.open_map(&dir.join("global.cfg"));
-                        self.ed.toast(format!("{} ({n})", tr("The map is back as it was before that save", "Карта возвращена к виду до того сохранения")));
+                        self.ed.toast(format!("{} ({n})", tr("The map is back as it was before that save")));
                     }
-                    Err(e) => self.ed.error(format!("{}: {e}", tr("Could not go back", "Не удалось вернуть"))),
+                    Err(e) => self.ed.error(format!("{}: {e}", tr("Could not go back"))),
                 }
             }
             Action::ExportPlan => {
@@ -1418,10 +1415,10 @@ impl App {
                 }
             },
             Action::Import => {
-                let files = crate::dialogs::FileDialog::new().add_filter(tr("Mods, models and pictures", "Моды, модели и картинки"), &["zip", "obj", "gltf", "glb", "fbx", "stl", "ply", "x", "o3d", "sco", "sli", "svg", "png", "jpg", "jpeg", "webp", "bmp", "tga", "dds", "tif", "tiff"]).set_title(tr("Import assets", "Импорт ассетов")).pick_files();
+                let files = crate::dialogs::FileDialog::new().add_filter(tr("Mods, models and pictures"), &["zip", "obj", "gltf", "glb", "fbx", "stl", "ply", "x", "o3d", "sco", "sli", "svg", "png", "jpg", "jpeg", "webp", "bmp", "tga", "dds", "tif", "tiff"]).set_title(tr("Import assets")).pick_files();
                 if let Some(f) = files {
                     self.import(f);
-                } else if let Some(d) = crate::dialogs::FileDialog::new().set_title(tr("…or choose a mod folder", "…или выберите папку мода")).pick_folder() {
+                } else if let Some(d) = crate::dialogs::FileDialog::new().set_title(tr("…or choose a mod folder")).pick_folder() {
                     self.import(vec![d]);
                 }
             }
@@ -1437,14 +1434,14 @@ impl App {
                         if self.ed.doc.is_some() {
                             self.ed.set_tool(Tool::Objects);
                             self.ed.object_type = Some(rel);
-                            self.ed.toast(tr("Click on the map to put it there", "Кликните по карте, чтобы поставить"));
+                            self.ed.toast(tr("Click on the map to put it there"));
                         }
                     }
-                    Err(e) => self.ed.error(format!("{}: {e}", tr("Could not make the shape", "Не удалось создать фигуру"))),
+                    Err(e) => self.ed.error(format!("{}: {e}", tr("Could not make the shape"))),
                 }
             }
             Action::ChooseOmsi => {
-                if let Some(d) = crate::dialogs::FileDialog::new().set_title(tr("Choose the OMSI 2 folder", "Выберите папку OMSI 2")).pick_folder() {
+                if let Some(d) = crate::dialogs::FileDialog::new().set_title(tr("Choose the OMSI 2 folder")).pick_folder() {
                     let ok = omsi_cfg::install_search::root_guesses(&d).into_iter().find(|g| install::is_omsi_root(g));
                     match ok {
                         Some(r) => {
@@ -1452,7 +1449,7 @@ impl App {
                             self.prefs.save();
                             self.setup_roots();
                         }
-                        None => self.ed.error(tr("That is not an OMSI 2 folder (Omsi.exe, maps and Vehicles must be in it)", "Это не папка OMSI 2 (в ней должны быть Omsi.exe, maps и Vehicles)")),
+                        None => self.ed.error(tr("That is not an OMSI 2 folder (Omsi.exe, maps and Vehicles must be in it)")),
                     }
                 }
             }
@@ -1488,7 +1485,7 @@ impl App {
                 if let (Some(a), Some(r)) = (self.assets.as_mut(), &self.roots) {
                     let textures = object_textures(a, &rel);
                     if textures.is_empty() {
-                        self.ed.toast(tr("This object has no textures to make PBR maps of", "У этого объекта нет текстур для PBR-карт"));
+                        self.ed.toast(tr("This object has no textures to make PBR maps of"));
                     } else {
                         self.pbr.open_for(textures, r);
                     }
@@ -1496,7 +1493,7 @@ impl App {
             }
             Action::ExportBuilding { rel, uv } => {
                 let stem = rel.rsplit('\\').next().unwrap_or("Building").trim_end_matches(".sco").to_string();
-                let (ext, name, title) = if uv { ("png", format!("{stem}_uv.png"), tr("UV layout of the building", "UV-развёртка здания")) } else { ("obj", format!("{stem}.obj"), tr("Export the building", "Экспорт здания")) };
+                let (ext, name, title) = if uv { ("png", format!("{stem}_uv.png"), tr("UV layout of the building")) } else { ("obj", format!("{stem}.obj"), tr("Export the building")) };
                 let path = self.roots.is_some().then(|| crate::dialogs::FileDialog::new().add_filter(ext, &[ext]).set_file_name(name).set_title(title).save_file()).flatten();
                 // (the UV layout: the selected building becomes a copy of its own to paint, the
                 // others of its kind stay as they are)
@@ -1513,13 +1510,13 @@ impl App {
                     Some(Ok((files, own))) => {
                         if let Some(own) = own.filter(|o| *o != rel) {
                             self.ed.replace_selected_objects(&own);
-                            self.ed.toast(format!("{} {} · {}", tr("Files written:", "Записано файлов:"), files.len(), tr("the selected building is now a copy of its own to paint (Textures and looks puts the painted picture on)", "выделенное здание теперь своя копия для раскраски (нарисованное надевается в «Текстуры и облики»)")));
+                            self.ed.toast(format!("{} {} · {}", tr("Files written:"), files.len(), tr("the selected building is now a copy of its own to paint (Textures and looks puts the painted picture on)")));
                         } else {
                             self.forget_object(&rel);
-                            self.ed.toast(format!("{} {}", tr("Files written:", "Записано файлов:"), files.len()));
+                            self.ed.toast(format!("{} {}", tr("Files written:"), files.len()));
                         }
                     }
-                    Some(Err(e)) => self.ed.error(format!("{}: {e}", tr("The building could not be exported", "Здание не удалось экспортировать"))),
+                    Some(Err(e)) => self.ed.error(format!("{}: {e}", tr("The building could not be exported"))),
                     None => {}
                 }
             }
@@ -1533,7 +1530,7 @@ impl App {
                 });
                 match rel {
                     Some(rel) => self.open_retexture(&rel),
-                    None => self.ed.toast(tr("Select an object to change its textures", "Выделите объект, чтобы поменять его текстуры")),
+                    None => self.ed.toast(tr("Select an object to change its textures")),
                 }
             }
             Action::PutLook { rel, all } => {
@@ -1551,11 +1548,11 @@ impl App {
                         }
                     }
                     let n: usize = kinds.iter().map(|from| self.ed.replace_everywhere(from, &rel, false)).sum();
-                    self.ed.toast(format!("{} {n}", tr("Look put on:", "Образ надет на:")));
+                    self.ed.toast(format!("{} {n}", tr("Look put on:")));
                 } else {
                     let n = self.ed.selection().iter().filter(|s| !matches!(s, Sel::Spline(..))).count();
                     self.ed.replace_selected_objects(&rel);
-                    self.ed.toast(format!("{} {n}", tr("Look put on:", "Образ надет на:")));
+                    self.ed.toast(format!("{} {n}", tr("Look put on:")));
                 }
             }
             Action::LookWritten { rel, files, toast } => {
@@ -1575,9 +1572,9 @@ impl App {
                     match crate::retexture::delete_variant(&sco) {
                         Ok(()) => {
                             self.reload_changed(Some(&[(sco, false)]));
-                            self.ed.toast(format!("{} {n}", tr("Look deleted; back to the original:", "Образ удалён; возвращено к оригиналу:")));
+                            self.ed.toast(format!("{} {n}", tr("Look deleted; back to the original:")));
                         }
-                        Err(e) => self.ed.toast(format!("{}: {e}", tr("The look could not be deleted", "Не удалось удалить образ"))),
+                        Err(e) => self.ed.toast(format!("{}: {e}", tr("The look could not be deleted"))),
                     }
                 }
             }
@@ -1596,7 +1593,7 @@ impl App {
                 // (a road type of the content folder: its rows of objects follow it, and what
                 // was made from its old shape is said)
                 let more = self.roots.clone().and_then(|roots| crate::road_type_rows::after_save(&mut self.ed, &self.lib, &roots, &path)).map(|m| format!(". {m}")).unwrap_or_default();
-                self.ed.toast(format!("{}: {name}{more}", tr("Spline saved and reloaded", "Сплайн сохранён и перезагружен")));
+                self.ed.toast(format!("{}: {name}{more}", tr("Spline saved and reloaded")));
             }
             Action::SplineUseOnMap(path) => {
                 self.reload_content();
@@ -1611,9 +1608,9 @@ impl App {
                     self.ed.set_tool(Tool::Roads);
                     self.ed.road_type = Some(rel.clone());
                     self.spline_ed.open = false;
-                    self.ed.toast(format!("{}: {rel}", tr("Ready to lay on the map", "Готово к укладке на карте")));
+                    self.ed.toast(format!("{}: {rel}", tr("Ready to lay on the map")));
                 } else {
-                    self.ed.toast(tr("Save the .sli inside your OMSI Splines folder to place it on the map", "Сохраните .sli в папку Splines OMSI, чтобы уложить его на карте"));
+                    self.ed.toast(tr("Save the .sli inside your OMSI Splines folder to place it on the map"));
                 }
             }
             Action::ComplexJunctions => {
@@ -1631,7 +1628,7 @@ impl App {
                 let made = match self.assets.as_mut() {
                     Some(a) => self.ed.ai_paths_object(a).is_some(),
                     None => {
-                        self.ed.toast(tr("The models are not loaded yet", "Модели ещё не загружены"));
+                        self.ed.toast(tr("The models are not loaded yet"));
                         false
                     }
                 };
@@ -1643,7 +1640,7 @@ impl App {
                 let lights = matches!(a, Action::CrossingLights);
                 // (its copy of the object would be on this disk only, and the map's others would get a path they lack)
                 if self.collab.is_guest() {
-                    self.ed.error(tr("In multiplayer the host saves the map. Leave the session to save this as a copy of your own.", "В совместной правке карту сохраняет хост. Выйдите из сессии, чтобы сохранить копию для себя."));
+                    self.ed.error(tr("In multiplayer the host saves the map. Leave the session to save this as a copy of your own."));
                 } else if let Some(roots) = self.roots.clone() {
                     self.crossing.request(&mut self.ed, &roots, &self.lib);
                     if lights {
@@ -1655,7 +1652,7 @@ impl App {
                         self.ed.select(None);
                     }
                 } else {
-                    self.ed.toast(tr("Choose the OMSI installation first", "Сначала укажите установку OMSI"));
+                    self.ed.toast(tr("Choose the OMSI installation first"));
                 }
             }
             Action::EditComplexJunction(k, id) => {
@@ -1691,7 +1688,7 @@ impl App {
                             self.ui.maps = install::list_maps(r);
                             self.ui.welcome_pick = Some(to);
                         }
-                        Err(e) => self.ed.error(format!("{}: {e:#}", tr("Could not copy the map", "Не удалось скопировать карту"))),
+                        Err(e) => self.ed.error(format!("{}: {e:#}", tr("Could not copy the map"))),
                     }
                 }
             }
@@ -1702,7 +1699,7 @@ impl App {
                             self.ui.maps = install::list_maps(r);
                             self.ui.welcome_pick = None;
                         }
-                        Err(e) => self.ed.error(format!("{}: {e:#}", tr("Could not move the map", "Не удалось перенести карту"))),
+                        Err(e) => self.ed.error(format!("{}: {e:#}", tr("Could not move the map"))),
                     }
                 }
             }
@@ -1722,14 +1719,14 @@ impl App {
             Action::LeanToSurface => {
                 if let Some(assets) = self.assets.as_mut() {
                     if self.ed.lean_objects_to_surface(assets) == 0 {
-                        self.ed.toast(tr("No object or spline surface underneath", "Под объектом нет поверхности объекта или сплайна"));
+                        self.ed.toast(tr("No object or spline surface underneath"));
                     }
                 }
             }
             Action::ObjectsToGround => {
                 if let Some(assets) = self.assets.as_mut() {
                     match self.ed.objects_to_ground(assets) {
-                        Ok((n, _)) => self.ed.toast(format!("{} {n}", tr("Objects turned into ground:", "Объектов превращено в землю:"))),
+                        Ok((n, _)) => self.ed.toast(format!("{} {n}", tr("Objects turned into ground:"))),
                         Err(e) if !e.is_empty() => self.ed.toast(e),
                         Err(_) => {}
                     }
@@ -1737,7 +1734,7 @@ impl App {
             }
             Action::FlattenTerrain => {
                 let n = self.ed.flatten_terrain();
-                self.ed.toast(format!("{} {n}", tr("Terrain flattened; splines laid on it:", "Рельеф убран; сплайнов уложено:")));
+                self.ed.toast(format!("{} {n}", tr("Terrain flattened; splines laid on it:")));
             }
             Action::DetachLanes => {
                 if let (Some(a), Some(r)) = (self.assets.as_mut(), &self.roots) {
@@ -1759,14 +1756,14 @@ impl App {
                 if let (Some(a), Some(r)) = (self.assets.as_mut(), &self.roots) {
                     let textures = spline_textures(a, &rel);
                     if textures.is_empty() {
-                        self.ed.toast(tr("This road type has no textures to make PBR maps of", "У этого типа дороги нет текстур для PBR-карт"));
+                        self.ed.toast(tr("This road type has no textures to make PBR maps of"));
                     } else {
                         self.pbr.open_for(textures, r);
                     }
                 }
             }
             Action::PbrMaker => {
-                if let (Some(f), Some(r)) = (crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "dds"]).pick_file(), &self.roots) {
+                if let (Some(f), Some(r)) = (crate::dialogs::FileDialog::new().add_filter(tr("Pictures"), &["png", "jpg", "jpeg", "bmp", "tga", "dds"]).pick_file(), &self.roots) {
                     self.pbr.open_for(vec![f], r);
                 }
             }
@@ -1796,35 +1793,35 @@ impl App {
                 self.prefs.save();
                 self.stream_at = None;
                 self.stream_set = None;
-                self.ed.toast(format!("{} {}", stream_count(n), tr("tiles round the camera are loaded; more load as you go there", "тайлов вокруг камеры загружено; остальные подгружаются, когда вы туда доходите")));
+                self.ed.toast(format!("{} {}", stream_count(n), tr("tiles round the camera are loaded; more load as you go there")));
             }
             Action::SetMapWatch(on) => {
                 self.prefs.map_watch_off = !on;
                 self.prefs.save();
                 // (switched back on, what changed meanwhile is read in, asked first where the
                 // map has changes not saved: nothing on disk is written over unseen)
-                self.ed.toast(if on { tr("The map is reloaded when its files change on disk", "Карта перезагружается при изменении её файлов на диске") } else { tr("The map is no longer reloaded by itself: File > Reload from disk reads it in", "Карта больше не перезагружается сама: Файл > Загрузить с диска подгрузит её") }.to_string());
+                self.ed.toast(if on { tr("The map is reloaded when its files change on disk") } else { tr("The map is no longer reloaded by itself: File > Reload from disk reads it in") }.to_string());
             }
             Action::SetContentWatch(on) => {
                 self.prefs.content_watch_off = !on;
                 self.prefs.save();
-                self.ed.toast(if on { tr("Objects and textures are reloaded when their files change", "Объекты и текстуры перезагружаются при изменении их файлов") } else { tr("Objects and textures are no longer reloaded by themselves", "Объекты и текстуры больше не перезагружаются сами") }.to_string());
+                self.ed.toast(if on { tr("Objects and textures are reloaded when their files change") } else { tr("Objects and textures are no longer reloaded by themselves") }.to_string());
             }
             Action::SetTileStreaming(on) => {
                 self.prefs.tile_streaming = Some(on);
                 self.prefs.save();
                 self.stream_at = None;
                 self.stream_set = None;
-                self.ed.toast(if on { tr("Only the tiles round the camera are loaded; more load as you go there", "Загружены только тайлы вокруг камеры; остальные подгружаются, когда вы туда доходите") } else { tr("All tiles are loaded", "Загружены все тайлы") }.to_string());
+                self.ed.toast(if on { tr("Only the tiles round the camera are loaded; more load as you go there") } else { tr("All tiles are loaded") }.to_string());
             }
             Action::SetOmsiControls(on) => {
                 self.prefs.omsi_controls = on;
                 self.prefs.keys_set = if on { "omsi" } else { "mapper" }.into();
                 self.prefs.save();
                 self.ed.toast(if on {
-                    tr("OMSI 2's editor: the middle button turns, the right button held and moved zooms, a right click goes there (Shift: menu); G moves the selection, N makes a new object, Enter confirms, the tile grid is on Shift+G", "Редактор OMSI 2: средняя кнопка вращает, правая зажатая с движением приближает, правый клик переходит туда (Shift: меню); G двигает выделенное, N создаёт объект, Enter подтверждает, сетка тайлов на Shift+G").to_string()
+                    tr("OMSI 2's editor: the middle button turns, the right button held and moved zooms, a right click goes there (Shift: menu); G moves the selection, N makes a new object, Enter confirms, the tile grid is on Shift+G").to_string()
                 } else {
-                    tr("Tramo's own controls: the camera as chosen under Camera, the keys as in Help > Controls", "Собственное управление Tramo: камера как выбрано в «Камера», клавиши как в «Справка > Управление»").to_string()
+                    tr("Tramo's own controls: the camera as chosen under Camera, the keys as in Help > Controls").to_string()
                 });
             }
             Action::SetKeySet(p) => {
@@ -1834,8 +1831,8 @@ impl App {
                 self.prefs.omsi_controls = p == Preset::Omsi;
                 self.prefs.save();
                 self.ed.toast(match p {
-                    Preset::Blender => tr("Blender's keys: G moves the selection, Shift+S scales it, X deletes, Tab edits the mesh, Shift+A adds an object, Shift+D duplicates, F3 searches. W A S D and Q E move the camera as they always do", "Клавиши Blender: G двигает выделенное, Shift+S масштабирует, X удаляет, Tab правит меш, Shift+A добавляет объект, Shift+D дублирует, F3 ищет. W A S D и Q E двигают камеру, как всегда"),
-                    _ => tr("The keys as in Help > Controls", "Клавиши как в «Справка > Управление»"),
+                    Preset::Blender => tr("Blender's keys: G moves the selection, Shift+S scales it, X deletes, Tab edits the mesh, Shift+A adds an object, Shift+D duplicates, F3 searches. W A S D and Q E move the camera as they always do"),
+                    _ => tr("The keys as in Help > Controls"),
                 }.to_string());
             }
             Action::SetCamTune(t) => {
@@ -1848,7 +1845,7 @@ impl App {
             Action::SetGraphicsApi(a) => {
                 self.prefs.graphics_api = a.code().to_string();
                 self.prefs.save();
-                self.ed.toast(tr("The graphics API changes the next time Tramo starts", "Графический API сменится при следующем запуске Tramo").to_string());
+                self.ed.toast(tr("The graphics API changes the next time Tramo starts").to_string());
             }
             Action::SetCamera(c) => {
                 self.prefs.camera = c;
@@ -1958,7 +1955,7 @@ impl App {
                 self.ui.recent_assets = self.prefs.recent_assets.clone();
             }
             Action::ImportMapPicture => {
-                let Some(file) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures", "Картинки"), &["png", "jpg", "jpeg", "bmp", "tga", "webp", "gif"]).set_title(tr("Import the map's thumbnail", "Импорт картинки карты")).pick_file() else { return };
+                let Some(file) = crate::dialogs::FileDialog::new().add_filter(tr("Pictures"), &["png", "jpg", "jpeg", "bmp", "tga", "webp", "gif"]).set_title(tr("Import the map's thumbnail")).pick_file() else { return };
                 if let Some(doc) = &self.ed.doc {
                     let done = image::open(&file).map_err(anyhow::Error::from).and_then(|img| {
                         let img = img.to_rgba8();
@@ -1966,8 +1963,8 @@ impl App {
                         save_map_picture(img, crop, &doc.dir.join("picture.jpg"))
                     });
                     match done {
-                        Ok(()) => self.ed.toast(tr("The map's thumbnail is set: openOMSI shows it where maps are chosen.", "Картинка карты задана: openOMSI показывает её при выборе карты.")),
-                        Err(e) => self.ed.error(format!("{}: {e}", tr("Could not use the picture", "Не удалось использовать картинку"))),
+                        Ok(()) => self.ed.toast(tr("The map's thumbnail is set: openOMSI shows it where maps are chosen.")),
+                        Err(e) => self.ed.error(format!("{}: {e}", tr("Could not use the picture"))),
                     }
                 }
             }
@@ -1991,10 +1988,10 @@ impl App {
                     let p = self.cam.target.truncate();
                     let k = crate::doc::tile_of(p);
                     let l = p - tile_origin(k);
-                    self.ed.history.push_snapshot(tr("Map camera", "Камера карты"), crate::history::Snapshot { global: Some((doc.global.clone(), doc.order.clone())), ..Default::default() });
+                    self.ed.history.push_snapshot(tr("Map camera"), crate::history::Snapshot { global: Some((doc.global.clone(), doc.order.clone())), ..Default::default() });
                     doc.global.map_cam = vec![k.0 as f64, k.1 as f64, l.x, self.cam.target.z, l.y, self.cam.yaw, self.cam.pitch, self.cam.distance / 4.0];
                     doc.global_dirty = true;
-                    self.ed.toast(tr("The map opens with this view from now on.", "Теперь карта открывается с этого вида."));
+                    self.ed.toast(tr("The map opens with this view from now on."));
                 }
             }
             Action::LookAt(p) => {
@@ -2005,7 +2002,7 @@ impl App {
             Action::SetGroundTexture(layer, detail, rel) => self.ed.set_ground_texture(layer, detail, &rel),
             Action::AddGroundTexture(rel) => {
                 if let Some(doc) = self.ed.doc.as_mut() {
-                    self.ed.history.begin(tr("Add ground texture", "Добавление текстуры земли"));
+                    self.ed.history.begin(tr("Add ground texture"));
                     self.ed.history.touch_global(doc);
                     let detail = if rel.to_lowercase().contains("gras") { "Texture\\gras_det.bmp" } else { "Texture\\noise_low.bmp" };
                     doc.global.ground_textures.push(omsi_map::GroundTex { texture: rel, detail_texture: detail.into(), params: [8.0, 16.0, 4.0] });

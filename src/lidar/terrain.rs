@@ -232,7 +232,7 @@ pub fn apply(doc: &mut Document, hist: &mut History, c: &Coarse) -> usize {
     if touched.is_empty() {
         return 0;
     }
-    hist.begin(tr("Import LiDAR", "Импорт LiDAR"));
+    hist.begin(tr("Import LiDAR"));
     for k in &touched {
         hist.touch_tile(doc, *k);
         let t = doc.tiles.get_mut(k).unwrap();

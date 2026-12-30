@@ -24,7 +24,7 @@ impl Editor {
     pub fn start_shape_draw(&mut self, hole_in: Option<Sel>) {
         self.set_tool(Tool::Select);
         self.shape_draw = Some(Draw { pts: Vec::new(), hole_in });
-        self.toast(tr("Click the vertices on the ground or the road; the first one again or Enter closes the outline, a right click or Esc takes the last one back", "Кликайте по вершинам на земле или дороге; снова первая или Enter замыкает контур, правый клик или Esc убирает последнюю"));
+        self.toast(tr("Click the vertices on the ground or the road; the first one again or Enter closes the outline, a right click or Esc takes the last one back"));
     }
 
     /// The outline clicked so far closed (Enter, or a click on its first vertex): handed to the
@@ -32,7 +32,7 @@ impl Editor {
     pub fn finish_shape_draw(&mut self) {
         let Some(d) = self.shape_draw.take() else { return };
         if d.pts.len() < 3 {
-            self.toast(tr("A shape needs three vertices", "Для формы нужны три вершины"));
+            self.toast(tr("A shape needs three vertices"));
             self.shape_draw = Some(d);
             return;
         }

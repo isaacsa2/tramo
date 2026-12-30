@@ -55,10 +55,10 @@ impl Editor {
         let from: Vec<Origin> = sels.iter().filter_map(|s| selection::origin_of(doc, *s)).collect();
         let moves = spread(&from, onto);
         if moves.is_empty() {
-            self.toast(tr("Select three objects or more (the two farthest apart stay)", "Выберите три объекта или больше (два самых дальних останутся на месте)"));
+            self.toast(tr("Select three objects or more (the two farthest apart stay)"));
             return 0;
         }
-        self.history.begin(if onto { tr("Line up", "Выстроить в линию") } else { tr("Space evenly", "Расставить поровну") });
+        self.history.begin(if onto { tr("Line up") } else { tr("Space evenly") });
         let mut now = Vec::new();
         let mut moved = 0;
         for (s, delta) in moves {

@@ -8,7 +8,7 @@ use glam::DVec2;
 
 use crate::doc::{tile_origin, Document, Sel};
 use crate::editor::Editor;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::Icon;
 use crate::ui::{section, Action};
 use crate::theme::pal;
@@ -107,7 +107,7 @@ pub fn profile_section(ui: &mut egui::Ui, ed: &mut Editor, actions: &mut Vec<Act
         return;
     }
     let js = joints(doc, &chain);
-    section(ui, Icon::Profile, tr("Height profile", "Профиль высот"));
+    section(ui, Icon::Profile, tr("Height profile"));
     let mut set = None;
     egui::Frame::new().inner_margin(egui::Margin::same(8)).show(ui, |ui| {
         set = chart(ui, &pts, &js, actions);
@@ -191,13 +191,13 @@ fn chart(ui: &mut egui::Ui, pts: &[Sample], joints: &[Joint], actions: &mut Vec<
         p.line_segment([Pos2::new(x, rect.top()), Pos2::new(x, rect.bottom())], Stroke::new(1.0, pal().ink_dim));
         p.circle_filled(to(s.at, s.road), 3.0, pal().ink);
         let over = s.road - s.ground;
-        let text = format!("{:.0} m · {:.1} m · {:+.1} % · {} {:+.1} m", s.at, s.road, s.grade, tr("over the ground", "над землёй"), over);
+        let text = format!("{:.0} m · {:.1} m · {:+.1} % · {} {:+.1} m", s.at, s.road, s.grade, tr("over the ground"), over);
         p.text(Pos2::new(rect.center().x, rect.top() + 1.0), egui::Align2::CENTER_TOP, text, small, pal().ink);
         if resp.clicked() {
             actions.push(Action::LookAt(s.pos));
         }
     }
-    resp.on_hover_text_at_pointer(tr("Click: go there in the view · drag a dot (a joint) up or down: its height", "Клик: перейти туда в окне · тяните точку (стык) вверх или вниз: её высота"));
+    resp.on_hover_text_at_pointer(tr("Click: go there in the view · drag a dot (a joint) up or down: its height"));
     set
 }
 
@@ -221,20 +221,20 @@ fn facts(ui: &mut egui::Ui, pts: &[Sample]) {
             ui.label(RichText::new(v).small());
             ui.end_row();
         };
-        row(ui, tr("Length", "Длина"), format!("{length:.1} m"));
-        row(ui, tr("Climbs, falls", "Подъём, спуск"), format!("{up:.1} m, {down:.1} m"));
-        ui.label(RichText::new(tr("Steepest", "Самый крутой")).small().color(pal().text_dim));
-        ui.label(RichText::new(format!("{:+.1} % {} {:.0} m", steep.grade, tr("at", "на"), steep.at)).small().color(theme::readable(grade_color(steep.grade))));
+        row(ui, tr("Length"), format!("{length:.1} m"));
+        row(ui, tr("Climbs, falls"), format!("{up:.1} m, {down:.1} m"));
+        ui.label(RichText::new(trc("the steepest place of a road", "Steepest")).small().color(pal().text_dim));
+        ui.label(RichText::new(format!("{:+.1} % {} {:.0} m", steep.grade, tr("at"), steep.at)).small().color(theme::readable(grade_color(steep.grade))));
         ui.end_row();
         if over > 0.5 {
-            row(ui, tr("Highest over the ground", "Выше всего над землёй"), format!("{over:.1} m"));
+            row(ui, tr("Highest over the ground"), format!("{over:.1} m"));
         }
         if under > 0.5 {
-            row(ui, tr("Deepest under it", "Глубже всего под ней"), format!("{under:.1} m"));
+            row(ui, tr("Deepest under it"), format!("{under:.1} m"));
         }
     });
     if steep.grade.abs() >= 8.0 {
-        ui.label(RichText::new(tr("Over 8 % is steep for a bus; over 12 % few streets go", "Больше 8 % круто для автобуса; больше 12 % бывает редко")).small().color(pal().text_dim));
+        ui.label(RichText::new(tr("Over 8 % is steep for a bus; over 12 % few streets go")).small().color(pal().text_dim));
     }
 }
 

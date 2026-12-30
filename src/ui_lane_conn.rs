@@ -47,7 +47,7 @@ pub fn section(ui: &mut egui::Ui, ed: &mut Editor, k: TileKey, id: i64, new: &mu
         return;
     }
     ui.add_space(4.0);
-    ui.label(RichText::new(tr("Lanes through the junction", "Полосы через перекрёсток")).strong());
+    ui.label(RichText::new(tr("Lanes through the junction")).strong());
     let ways = view.ways(new.lanes.as_deref());
     let nowhere = view.stopping(&ways);
     // the lane picked, by its arm's heading (the plate is made again under a new IDCode with
@@ -149,15 +149,15 @@ pub fn section(ui: &mut egui::Ui, ed: &mut Editor, k: TileKey, id: i64, new: &mu
         }
     }
     ui.data_mut(|d| d.insert_temp(key, pick));
-    ui.label(RichText::new(tr("Click a lane coming in (a dot), then a lane going out (a ring) to join them, or to take the way between them away. The lanes coming in get painted arrows to match.", "Щёлкните полосу въезда (точка), затем полосу выезда (кольцо), чтобы соединить их или убрать путь между ними. На полосах въезда появятся стрелки по этим путям.")).small().color(pal().text_dim));
+    ui.label(RichText::new(tr("Click a lane coming in (a dot), then a lane going out (a ring) to join them, or to take the way between them away. The lanes coming in get painted arrows to match.")).small().color(pal().text_dim));
     if new.lanes.is_none() {
-        ui.label(RichText::new(tr("Automatic: each lane leads on as the junction matches them", "Автоматически: полосы продолжаются так, как их сопоставляет перекрёсток")).small().color(pal().text_dim));
+        ui.label(RichText::new(tr("Automatic: each lane leads on as the junction matches them")).small().color(pal().text_dim));
         return;
     }
     if !nowhere.is_empty() {
-        ui.label(RichText::new(format!("{} {}", tr("Lanes coming in that lead nowhere:", "Полосы въезда, которые никуда не ведут:"), nowhere.len())).small().color(pal().warn));
+        ui.label(RichText::new(format!("{} {}", tr("Lanes coming in that lead nowhere:"), nowhere.len())).small().color(pal().warn));
     }
-    if ui.button(icons::labelled(Icon::Junction, tr("Reset to automatic", "Сбросить на автоматически"))).clicked() {
+    if ui.button(icons::labelled(Icon::Junction, tr("Reset to automatic"))).clicked() {
         new.lanes = None;
         new.stopping.clear();
         *apply = true;

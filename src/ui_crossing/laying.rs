@@ -904,8 +904,8 @@ pub(super) fn road_lane_ends(lanes: &[crate::lanes::Lane], linked: &[crate::lane
         let h0 = crate::roads::heading_of((l.pts[1] - l.pts[0]).truncate());
         let h1 = crate::roads::heading_of((l.pts[n - 1] - l.pts[n - 2]).truncate());
         let who = match (l.spline, l.object) {
-            (Some((_, id, _)), _) => format!("{} {id} #{}", tr("spline", "сплайн"), l.index),
-            (None, Some((_, id))) => format!("{} {id} #{}", tr("object", "объект"), l.index),
+            (Some((_, id, _)), _) => format!("{} {id} #{}", tr("spline"), l.index),
+            (None, Some((_, id))) => format!("{} {id} #{}", tr("object"), l.index),
             _ => format!("#{}", l.index),
         };
         let joined = |at: DVec3| linked.iter().any(|e| e.linked && e.kind == l.kind && (e.pos - at).truncate().length() < 0.1);
@@ -1036,7 +1036,7 @@ pub(super) fn link_crossing(crossing: &mut Crossing, roads: &[RoadLaneEnd], tris
             if !ends.iter().any(|e| (e.at.truncate() - r.at.truncate()).length() <= LINK_CONNECT) {
                 continue;
             }
-            notes.push(LinkNote { who: r.who.clone(), ok: false, why: tr("no end of the crossing is near it", "ни один конец перекрёстка не рядом").to_string(), at: None, away: 0.0, file: None });
+            notes.push(LinkNote { who: r.who.clone(), ok: false, why: tr("no end of the crossing is near it").to_string(), at: None, away: 0.0, file: None });
             continue;
         };
         // (the way the road leaves the crossing there: a helper on the link points out along
@@ -1056,7 +1056,7 @@ pub(super) fn link_crossing(crossing: &mut Crossing, roads: &[RoadLaneEnd], tris
             };
             let segs = connect_segs(start, h_a, end, h_b, side);
             if segs.is_empty() {
-                notes.push(LinkNote { who: r.who.clone(), ok: false, why: tr("the gap has no way through", "промежуток нечем заполнить").to_string(), at: None, away: 0.0, file: None });
+                notes.push(LinkNote { who: r.who.clone(), ok: false, why: tr("the gap has no way through").to_string(), at: None, away: 0.0, file: None });
                 continue;
             }
             let template = crossing.paths[e.path].clone();
@@ -1068,7 +1068,7 @@ pub(super) fn link_crossing(crossing: &mut Crossing, roads: &[RoadLaneEnd], tris
                 q.v[10] = if template.direction() == 2 { 2.0 } else { 0.0 };
                 crossing.paths.push(q);
             }
-            notes.push(LinkNote { who: r.who.clone(), ok: true, why: tr("a piece added", "добавлен отрезок").to_string(), at: Some(r.at), away, file: r.file.clone() });
+            notes.push(LinkNote { who: r.who.clone(), ok: true, why: tr("a piece added").to_string(), at: Some(r.at), away, file: r.file.clone() });
             continue;
         }
         // (put the crossing end on the road end: the geometry there has to be the road's
@@ -1087,7 +1087,7 @@ pub(super) fn link_crossing(crossing: &mut Crossing, roads: &[RoadLaneEnd], tris
             }
             notes.push(LinkNote { who: r.who.clone(), ok: true, why: format!("{d:.2} m"), at: Some(r.at), away, file: r.file.clone() });
         } else {
-            notes.push(LinkNote { who: r.who.clone(), ok: false, why: tr("the other end would have moved", "другой конец сдвинулся бы").to_string(), at: None, away: 0.0, file: None });
+            notes.push(LinkNote { who: r.who.clone(), ok: false, why: tr("the other end would have moved").to_string(), at: None, away: 0.0, file: None });
         }
     }
     notes

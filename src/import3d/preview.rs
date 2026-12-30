@@ -199,7 +199,7 @@ impl Preview {
         let foot = to_ui(Vec3::new(c.x, c.y, gz));
         let tip = to_ui(Vec3::new(c.x, c.y - reach, gz));
         painter.arrow(foot, tip - foot, Stroke::new(2.0, pal().accent));
-        painter.text(tip, egui::Align2::CENTER_CENTER, tr("front", "перед"), egui::FontId::proportional(11.0), pal().accent);
+        painter.text(tip, egui::Align2::CENTER_CENTER, tr("front"), egui::FontId::proportional(11.0), pal().accent);
         // the object, drawn again when it or the view changed
         let key = (Arc::as_ptr(b) as usize, [self.yaw.to_bits(), self.pitch.to_bits(), self.zoom.to_bits()], [px.0, px.1]);
         if self.shown_for != Some(key) || self.shown.is_none() {

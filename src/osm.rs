@@ -56,22 +56,22 @@ impl Class {
     pub fn label(self) -> &'static str {
         use crate::i18n::tr;
         match self {
-            Class::Main => tr("Main roads", "Главные дороги"),
-            Class::Street => tr("Streets", "Улицы"),
-            Class::Service => tr("Service roads", "Служебные проезды"),
-            Class::Tram => tr("Tram tracks", "Трамвайные пути"),
-            Class::Rail => tr("Railway tracks", "Железнодорожные пути"),
+            Class::Main => tr("Main roads"),
+            Class::Street => tr("Streets"),
+            Class::Service => tr("Service roads"),
+            Class::Tram => tr("Tram tracks"),
+            Class::Rail => tr("Railway tracks"),
         }
     }
 
     pub fn hint(self) -> &'static str {
         use crate::i18n::tr;
         match self {
-            Class::Main => tr("motorway, trunk, primary, secondary", "магистрали, главные и второстепенные"),
-            Class::Street => tr("tertiary, residential, unclassified", "местные и жилые улицы"),
-            Class::Service => tr("yards, car parks, depots", "дворы, стоянки, депо"),
-            Class::Tram => tr("each track on its own; branches are joined with switches by hand", "каждый путь отдельно; ответвления соединяются стрелками вручную"),
-            Class::Rail => tr("main lines without sidings; branches are joined with switches by hand", "магистрали без подъездных; ответвления соединяются стрелками вручную"),
+            Class::Main => tr("motorway, trunk, primary, secondary"),
+            Class::Street => tr("tertiary, residential, unclassified"),
+            Class::Service => tr("yards, car parks, depots"),
+            Class::Tram => tr("each track on its own; branches are joined with switches by hand"),
+            Class::Rail => tr("main lines without sidings; branches are joined with switches by hand"),
         }
     }
 

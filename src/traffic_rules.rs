@@ -18,7 +18,7 @@ use omsi_map::MapRule;
 use crate::assets::Assets;
 use crate::doc::{tile_origin, Document, Sel, TileKey};
 use crate::editor::{is_own_junction, Editor};
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::library::Library;
 use crate::path_rules::{Change, Pick, Rule, Which};
 use crate::roads;
@@ -62,18 +62,18 @@ impl ArmSign {
 
     pub fn label(self) -> &'static str {
         match self {
-            ArmSign::Priority => tr("Priority road", "Главная дорога"),
-            ArmSign::GiveWay => tr("Give way", "Уступите дорогу"),
-            ArmSign::Plain => tr("No sign", "Без знака"),
+            ArmSign::Priority => tr("Priority road"),
+            ArmSign::GiveWay => tr("Give way"),
+            ArmSign::Plain => tr("No sign"),
         }
     }
 
     /// As short as the panel's tiles say it.
     pub fn short(self) -> &'static str {
         match self {
-            ArmSign::Priority => tr("Main", "Главная"),
-            ArmSign::GiveWay => tr("Give way", "Уступи"),
-            ArmSign::Plain => tr("None", "Нет"),
+            ArmSign::Priority => tr("Main"),
+            ArmSign::GiveWay => trc("short, on a button", "Give way"),
+            ArmSign::Plain => tr("None"),
         }
     }
 }
@@ -631,9 +631,9 @@ impl Editor {
     pub fn road_rule(&mut self, lib: &Library, pieces: &[Sel], kind: &str, value: f64, erase: bool) -> (usize, usize) {
         let change = if erase { Change::Remove(Some(kind.into())) } else { Change::Set(vec![Rule { kind: kind.into(), value, extra: 0.0 }]) };
         let label = match kind {
-            "speedlimit" => tr("Speed limit", "Ограничение скорости"),
-            "trafficdensity" => tr("Traffic density", "Плотность трафика"),
-            _ => tr("Overtaking ban", "Запрет обгона"),
+            "speedlimit" => tr("Speed limit"),
+            "trafficdensity" => tr("Traffic density"),
+            _ => tr("Overtaking ban"),
         };
         let pick = Pick { which: Which::All, kinds: [true, false, false] };
         self.rules_to_roads(lib, pieces, &pick, &change, label)
@@ -652,7 +652,7 @@ impl Editor {
             Tab::RightOfWay => self.traffic_sign_at(assets, c, t.sign),
             Tab::Speed | Tab::Overtaking | Tab::Density => {
                 let Some((k, id, _)) = self.road_at(c) else {
-                    self.toast(tr("No road under the cursor", "Под курсором нет дороги"));
+                    self.toast(tr("No road under the cursor"));
                     return;
                 };
                 // (a double click: the whole road, as the Select tool's)
@@ -665,11 +665,11 @@ impl Editor {
                     _ => self.road_rule(lib, &pieces, OVERTAKING, 0.0, t.erase),
                 };
                 if lanes == 0 {
-                    self.toast(tr("This road has no lanes for cars", "У этой дороги нет полос для машин"));
+                    self.toast(tr("This road has no lanes for cars"));
                 } else if changed == 0 {
-                    self.toast(tr("The road has that already", "У дороги это уже есть"));
+                    self.toast(tr("The road has that already"));
                 } else {
-                    self.toast(format!("{} {changed}", tr("Road pieces changed:", "Изменено кусков дороги:")));
+                    self.toast(format!("{} {changed}", tr("Road pieces changed:")));
                 }
             }
         }
@@ -680,10 +680,10 @@ impl Editor {
         match self.arm_at(assets, p) {
             Some((k, id, out)) => {
                 if !self.set_arm_sign(k, id, out, sign) {
-                    self.toast(tr("The arm has that sign already", "У этого въезда уже этот знак"));
+                    self.toast(tr("The arm has that sign already"));
                 }
             }
-            None => self.toast(tr("Click a road where it comes into a junction made by Tramo, or drag a sign onto it", "Кликните дорогу там, где она входит в перекрёсток, построенный Tramo, или перетащите на неё знак")),
+            None => self.toast(tr("Click a road where it comes into a junction made by Tramo, or drag a sign onto it")),
         }
     }
 }

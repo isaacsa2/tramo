@@ -7,7 +7,7 @@ use glam::{DVec2, DVec3};
 
 use crate::assets::Assets;
 use crate::editor::Editor;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::theme::pal;
 use crate::traffic_rules::{sign_pos, ArmSign, Colour, Item, RuledLane, Sign, SignedArm, Tab, TrafficTool, DENSITIES, OVERTAKING, SPEEDS};
@@ -196,27 +196,27 @@ fn paint_item(p: &egui::Painter, c: Pos2, size: f32, item: Item) {
 fn item_name(item: Item) -> String {
     match item {
         Item::Arm(Some(s)) => s.label().to_string(),
-        Item::Arm(None) => tr("Automatic", "Автоматически").to_string(),
-        Item::Speed(v) => format!("{} {}", num(v), tr("km/h", "км/ч")),
+        Item::Arm(None) => tr("Automatic").to_string(),
+        Item::Speed(v) => format!("{} {}", num(v), tr("km/h")),
         Item::Overtaking => rule_name(OVERTAKING).to_string(),
-        Item::Density(v) => format!("{} ×{}", tr("Density", "Плотность"), num(v)),
-        Item::Erase(Tab::Speed) => tr("End of the speed limit", "Конец ограничения скорости").to_string(),
-        Item::Erase(Tab::Overtaking) => tr("End of the overtaking ban", "Конец запрета обгона").to_string(),
-        Item::Erase(_) => tr("Density as the map's own", "Плотность как у карты").to_string(),
+        Item::Density(v) => format!("{} ×{}", tr("Density"), num(v)),
+        Item::Erase(Tab::Speed) => tr("End of the speed limit").to_string(),
+        Item::Erase(Tab::Overtaking) => tr("End of the overtaking ban").to_string(),
+        Item::Erase(_) => tr("Density as the map's own").to_string(),
     }
 }
 
 /// What an item does, for its tile's help.
 fn item_help(item: Item) -> &'static str {
     match item {
-        Item::Arm(Some(ArmSign::Priority)) => tr("Its traffic straight on and round the kerb goes first", "Его движение прямо и в сторону бордюра едет первым"),
-        Item::Arm(Some(ArmSign::GiveWay)) => tr("Its traffic waits for the others", "Его движение ждёт остальных"),
-        Item::Arm(Some(ArmSign::Plain)) => tr("No rule: who comes first goes first", "Без правила: кто первым подъехал, тот и едет"),
-        Item::Arm(None) => tr("As the junction's main road gives it: the road through goes first, the others give way", "Как задаёт главная дорога перекрёстка: сквозная дорога едет первой, остальные уступают"),
-        Item::Speed(_) => tr("The AI drives no faster on the road's lanes for cars; the player's bus shows the limit", "ИИ едет по полосам дороги для машин не быстрее; автобус игрока показывает ограничение"),
-        Item::Overtaking => tr("The AI does not overtake on the road's lanes for cars", "ИИ не обгоняет на полосах дороги для машин"),
-        Item::Density(_) => tr("How much AI traffic the lanes get, times the map's own: 0 none, 2 twice as much", "Сколько трафика ИИ получают полосы, во сколько раз больше обычного для карты: 0 нет, 2 вдвое больше"),
-        Item::Erase(_) => tr("A click takes the rule off the road", "Клик убирает правило с дороги"),
+        Item::Arm(Some(ArmSign::Priority)) => tr("Its traffic straight on and round the kerb goes first"),
+        Item::Arm(Some(ArmSign::GiveWay)) => tr("Its traffic waits for the others"),
+        Item::Arm(Some(ArmSign::Plain)) => tr("No rule: who comes first goes first"),
+        Item::Arm(None) => tr("As the junction's main road gives it: the road through goes first, the others give way"),
+        Item::Speed(_) => tr("The AI drives no faster on the road's lanes for cars; the player's bus shows the limit"),
+        Item::Overtaking => tr("The AI does not overtake on the road's lanes for cars"),
+        Item::Density(_) => tr("How much AI traffic the lanes get, times the map's own: 0 none, 2 twice as much"),
+        Item::Erase(_) => tr("A click takes the rule off the road"),
     }
 }
 
@@ -259,10 +259,10 @@ pub fn panel(ui: &mut egui::Ui, ed: &mut Editor, lib: &crate::library::Library, 
         ui.spacing_mut().item_spacing = Vec2::new(4.0, 4.0);
         for tab in Tab::ALL {
             let text = match tab {
-                Tab::RightOfWay => tr("Right of way", "Право проезда"),
-                Tab::Speed => tr("Speed", "Скорость"),
-                Tab::Overtaking => tr("Overtaking", "Обгон"),
-                Tab::Density => tr("Density", "Плотность"),
+                Tab::RightOfWay => tr("Right of way"),
+                Tab::Speed => tr("Speed"),
+                Tab::Overtaking => tr("Overtaking"),
+                Tab::Density => tr("Density"),
             };
             if ui.add(egui::Button::new(text).selected(t.tab == tab).min_size(Vec2::new(0.0, 26.0))).clicked() && t.tab != tab {
                 t.tab = tab;
@@ -272,10 +272,10 @@ pub fn panel(ui: &mut egui::Ui, ed: &mut Editor, lib: &crate::library::Library, 
     });
     ui.add_space(2.0);
     let hint = match t.tab {
-        Tab::RightOfWay => tr("Click a road where it comes into a junction made by Tramo, or drag a sign onto it", "Кликните дорогу там, где она входит в перекрёсток, построенный Tramo, или перетащите на неё знак"),
-        Tab::Speed => tr("Click a road to put the limit on its lanes for cars, or drag the sign onto it", "Кликните дорогу, чтобы поставить ограничение на её полосы для машин, или перетащите знак на неё"),
-        Tab::Overtaking => tr("A click bans overtaking on the road's lanes for cars", "Клик запрещает обгон на полосах дороги для машин"),
-        Tab::Density => tr("Click a road to set how much AI traffic its lanes get", "Кликните дорогу, чтобы задать, сколько трафика ИИ получают её полосы"),
+        Tab::RightOfWay => tr("Click a road where it comes into a junction made by Tramo, or drag a sign onto it"),
+        Tab::Speed => tr("Click a road to put the limit on its lanes for cars, or drag the sign onto it"),
+        Tab::Overtaking => tr("A click bans overtaking on the road's lanes for cars"),
+        Tab::Density => tr("Click a road to set how much AI traffic its lanes get"),
     };
     ui.label(RichText::new(hint).small().color(pal().text_dim));
     ui.add_space(4.0);
@@ -286,23 +286,23 @@ pub fn panel(ui: &mut egui::Ui, ed: &mut Editor, lib: &crate::library::Library, 
                 for s in [ArmSign::Priority, ArmSign::GiveWay, ArmSign::Plain] {
                     tile(ui, &mut t, Item::Arm(Some(s)), s.short(), seen.is_some_and(|(x, _)| x == s));
                 }
-                tile(ui, &mut t, Item::Arm(None), tr("Auto", "Авто"), seen.is_some_and(|(_, by_hand)| !by_hand));
+                tile(ui, &mut t, Item::Arm(None), tr("Auto"), seen.is_some_and(|(_, by_hand)| !by_hand));
             }
             Tab::Speed => {
                 for v in SPEEDS {
-                    tile(ui, &mut t, Item::Speed(v), &format!("{} {}", num(v), tr("km/h", "км/ч")), false);
+                    tile(ui, &mut t, Item::Speed(v), &format!("{} {}", num(v), tr("km/h")), false);
                 }
-                tile(ui, &mut t, Item::Erase(Tab::Speed), tr("Remove", "Убрать"), false);
+                tile(ui, &mut t, Item::Erase(Tab::Speed), tr("Remove"), false);
             }
             Tab::Overtaking => {
-                tile(ui, &mut t, Item::Overtaking, tr("Ban", "Запрет"), false);
-                tile(ui, &mut t, Item::Erase(Tab::Overtaking), tr("Remove", "Убрать"), false);
+                tile(ui, &mut t, Item::Overtaking, tr("Ban"), false);
+                tile(ui, &mut t, Item::Erase(Tab::Overtaking), tr("Remove"), false);
             }
             Tab::Density => {
                 for v in DENSITIES {
                     tile(ui, &mut t, Item::Density(v), &format!("×{}", num(v)), false);
                 }
-                tile(ui, &mut t, Item::Erase(Tab::Density), tr("Remove", "Убрать"), false);
+                tile(ui, &mut t, Item::Erase(Tab::Density), tr("Remove"), false);
             }
         }
     });
@@ -310,15 +310,15 @@ pub fn panel(ui: &mut egui::Ui, ed: &mut Editor, lib: &crate::library::Library, 
     match t.tab {
         Tab::Speed => {
             ui.horizontal(|ui| {
-                ui.label(tr("Own speed", "Своя скорость"));
-                if ui.add(egui::DragValue::new(&mut t.speed).range(5.0..=250.0).clamp_existing_to_range(false).speed(1.0).max_decimals(0).suffix(tr(" km/h", " км/ч"))).changed() {
+                ui.label(tr("Own speed"));
+                if ui.add(egui::DragValue::new(&mut t.speed).range(5.0..=250.0).clamp_existing_to_range(false).speed(1.0).max_decimals(0).suffix(tr(" km/h"))).changed() {
                     t.erase = false;
                 }
             });
         }
         Tab::Density => {
             ui.horizontal(|ui| {
-                ui.label(tr("Own factor", "Свой множитель"));
+                ui.label(tr("Own factor"));
                 if ui.add(egui::DragValue::new(&mut t.density).range(0.0..=10.0).clamp_existing_to_range(false).speed(0.05).max_decimals(2).prefix("×")).changed() {
                     t.erase = false;
                 }
@@ -330,64 +330,64 @@ pub fn panel(ui: &mut egui::Ui, ed: &mut Editor, lib: &crate::library::Library, 
     if t.tab == Tab::RightOfWay {
         // (what the arm last under the cursor has: its tile is ticked above)
         let now = match seen {
-            Some((s, true)) => format!("{} {} ({})", tr("The arm under the cursor:", "Въезд под курсором:"), s.label(), tr("set by hand", "задан вручную")),
-            Some((s, false)) => format!("{} {} ({})", tr("The arm under the cursor:", "Въезд под курсором:"), s.label(), tr("automatic, from the main road", "автоматически, по главной дороге")),
-            None => tr("Point at a junction's arm: the tile of what it has now gets a tick", "Наведите на въезд перекрёстка: плитка того, что на нём сейчас, получит галочку").to_string(),
+            Some((s, true)) => format!("{} {} ({})", tr("The arm under the cursor:"), s.label(), tr("set by hand")),
+            Some((s, false)) => format!("{} {} ({})", tr("The arm under the cursor:"), s.label(), tr("automatic, from the main road")),
+            None => tr("Point at a junction's arm: the tile of what it has now gets a tick").to_string(),
         };
         ui.label(RichText::new(now).small().color(if seen.is_some() { pal().text } else { pal().text_dim }));
         ui.add_space(2.0);
-        ui.label(RichText::new(tr("Junctions made before have no right of way written until they are made again", "У перекрёстков, построенных раньше, право проезда не записано, пока их не перестроят")).small().color(pal().text_dim));
-        if ui.button(icons::labelled(Icon::Junction, tr("Make the junctions again", "Перестроить перекрёстки"))).clicked() {
+        ui.label(RichText::new(tr("Junctions made before have no right of way written until they are made again")).small().color(pal().text_dim));
+        if ui.button(icons::labelled(Icon::Junction, tr("Make the junctions again"))).clicked() {
             remake = true;
         }
     } else {
         ui.horizontal(|ui| {
-            ui.label(RichText::new(tr("Put on", "Ставить на")).color(pal().text_dim));
-            if ui.selectable_label(!t.whole_road, tr("This piece", "Этот кусок")).on_hover_text(tr("Only the road piece clicked (between two of its points)", "Только кликнутый кусок дороги (между двумя её точками)")).clicked() {
+            ui.label(RichText::new(tr("Put on")).color(pal().text_dim));
+            if ui.selectable_label(!t.whole_road, tr("This piece")).on_hover_text(tr("Only the road piece clicked (between two of its points)")).clicked() {
                 t.whole_road = false;
             }
-            if ui.selectable_label(t.whole_road, tr("The whole road", "Всю дорогу")).on_hover_text(tr("Every piece of the road of that type, up to its junctions", "Все куски дороги этого типа до перекрёстков")).clicked() {
+            if ui.selectable_label(t.whole_road, tr("The whole road")).on_hover_text(tr("Every piece of the road of that type, up to its junctions")).clicked() {
                 t.whole_road = true;
             }
         });
-        ui.label(RichText::new(tr("Shift+click or a double-click: the whole road", "Shift+клик или двойной клик: вся дорога")).small().color(pal().text_dim));
+        ui.label(RichText::new(tr("Shift+click or a double-click: the whole road")).small().color(pal().text_dim));
     }
     ui.add_space(6.0);
-    egui::CollapsingHeader::new(icons::heading(Icon::Visible, tr("In the view", "На виде"))).id_salt("traffic view").default_open(true).show(ui, |ui| {
+    egui::CollapsingHeader::new(icons::heading(Icon::Visible, tr("In the view"))).id_salt("traffic view").default_open(true).show(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(tr("Lanes coloured by", "Цвет полос по")).color(pal().text_dim));
-            ui.selectable_value(&mut t.colour, Colour::Speed, tr("speed", "скорости"));
-            ui.selectable_value(&mut t.colour, Colour::Density, tr("density", "плотности"));
-            ui.selectable_value(&mut t.colour, Colour::Off, tr("none", "нет"));
+            ui.label(RichText::new(tr("Lanes coloured by")).color(pal().text_dim));
+            ui.selectable_value(&mut t.colour, Colour::Speed, tr("speed"));
+            ui.selectable_value(&mut t.colour, Colour::Density, trc("after a number", "density"));
+            ui.selectable_value(&mut t.colour, Colour::Off, tr("none"));
         });
-        check(ui, &mut t.show_signs, tr("Signs of the roads' rules, a row on each piece", "Знаки правил дорог, по ряду на каждый кусок"));
-        check(ui, &mut t.show_card, tr("Beside the cursor: the rules of the road under it", "У курсора: правила дороги под ним"));
+        check(ui, &mut t.show_signs, tr("Signs of the roads' rules, a row on each piece"));
+        check(ui, &mut t.show_card, tr("Beside the cursor: the rules of the road under it"));
     });
     ui.add_space(4.0);
-    egui::CollapsingHeader::new(icons::heading(Icon::Route, tr("Rules by lane", "Правила по полосам"))).id_salt("traffic by lane").default_open(false).show(ui, |ui| {
+    egui::CollapsingHeader::new(icons::heading(Icon::Route, tr("Rules by lane"))).id_salt("traffic by lane").default_open(false).show(ui, |ui| {
         if ed.selection().iter().any(|s| matches!(s, crate::doc::Sel::Spline(..))) {
             crate::ui_path_rules::section(ui, ed, lib, presets, actions);
         } else {
-            ui.label(RichText::new(tr("Select roads with the Select tool (Shift+click adds more) to set a rule on one lane of them, copy a lane's rules to the others or keep them as a preset", "Выделите дороги инструментом «Выбор» (Shift+клик добавляет ещё), чтобы поставить правило на одну их полосу, скопировать правила полосы на другие или сохранить их как пресет")).small().color(pal().text_dim));
+            ui.label(RichText::new(tr("Select roads with the Select tool (Shift+click adds more) to set a rule on one lane of them, copy a lane's rules to the others or keep them as a preset")).small().color(pal().text_dim));
         }
     });
     ui.add_space(4.0);
-    egui::CollapsingHeader::new(icons::heading(Icon::Traffic, tr("More for traffic", "Ещё для движения"))).id_salt("traffic more").default_open(false).show(ui, |ui| {
+    egui::CollapsingHeader::new(icons::heading(Icon::Traffic, tr("More for traffic"))).id_salt("traffic more").default_open(false).show(ui, |ui| {
         let w = ui.available_width();
         let button = |ui: &mut egui::Ui, icon: Icon, text: &str, help: &str| ui.add(egui::Button::new(icons::labelled(icon, text)).min_size(Vec2::new(w, 24.0))).on_hover_text(help).clicked();
-        if button(ui, Icon::Road, tr("Rules of road types…", "Правила типов дорог…"), tr("A speed limit, a density and lanes for buses kept with a road type, for every road of it", "Ограничение скорости, плотность и полосы для автобусов в типе дороги, для всех дорог этого типа")) {
+        if button(ui, Icon::Road, tr("Rules of road types…"), tr("A speed limit, a density and lanes for buses kept with a road type, for every road of it")) {
             actions.push(crate::ui::Action::RoadTypes);
         }
-        if button(ui, Icon::Crossing, tr("Crossing editor: traffic lights…", "Редактор перекрёстка: светофоры…"), tr("The phases of a crossing's lights are edited in the crossing editor, on its Traffic lights page: which way goes when, the conflicts of a plan, the lamps for pedestrians. Select the crossing first, or pick it from the list there", "Фазы светофоров перекрёстка правятся в редакторе перекрёстка, на его странице «Светофоры»: кто когда едет, конфликты плана, пешеходные секции. Сначала выделите перекрёсток или выберите его там из списка")) {
+        if button(ui, Icon::Crossing, tr("Crossing editor: traffic lights…"), tr("The phases of a crossing's lights are edited in the crossing editor, on its Traffic lights page: which way goes when, the conflicts of a plan, the lamps for pedestrians. Select the crossing first, or pick it from the list there")) {
             actions.push(crate::ui::Action::CrossingLights);
         }
-        if button(ui, Icon::Junction, tr("Complex junction editor…", "Редактор сложных перекрёстков…"), tr("Lanes joined across a junction, turn lanes, signs and lights of a junction made to measure", "Соединения полос через перекрёсток, полосы поворота, знаки и светофоры перекрёстка по мерке")) {
+        if button(ui, Icon::Junction, tr("Complex junction editor…"), tr("Lanes joined across a junction, turn lanes, signs and lights of a junction made to measure")) {
             actions.push(crate::ui::Action::ComplexJunctions);
         }
-        if button(ui, Icon::Car, tr("Traffic and AI…", "Трафик и ИИ…"), tr("The map's vehicles and how many of them drive, by the hour", "Машины карты и сколько их ездит по часам")) {
+        if button(ui, Icon::Car, tr("Traffic and AI…"), tr("The map's vehicles and how many of them drive, by the hour")) {
             actions.push(crate::ui::Action::Traffic);
         }
-        if button(ui, Icon::FactCheck, tr("Check map…", "Проверить карту…"), tr("Among the rest: lanes leading nowhere, lights in conflict, car parks the game cannot use", "Среди прочего: полосы в никуда, конфликтующие светофоры, стоянки, которыми игра не сможет пользоваться")) {
+        if button(ui, Icon::FactCheck, tr("Check map…"), tr("Among the rest: lanes leading nowhere, lights in conflict, car parks the game cannot use")) {
             check_map = true;
         }
     });
@@ -399,7 +399,7 @@ pub fn panel(ui: &mut egui::Ui, ed: &mut Editor, lib: &crate::library::Library, 
     }
     if remake {
         let n = ed.remake_all_junctions();
-        ed.toast(format!("{} {n}", tr("Junctions made again:", "Перекрёстков перестроено:")));
+        ed.toast(format!("{} {n}", tr("Junctions made again:")));
     }
     check_map
 }
@@ -459,25 +459,25 @@ const GATHER_BUDGET: std::time::Duration = std::time::Duration::from_millis(4);
 /// The rules of a lane in words, for the card beside the cursor.
 fn lane_line(l: &RuledLane) -> String {
     let mut parts = vec![match l.speed {
-        Some(v) => format!("{} {}", num(v), tr("km/h", "км/ч")),
-        None => tr("no speed limit", "без ограничения скорости").to_string(),
+        Some(v) => format!("{} {}", num(v), tr("km/h")),
+        None => tr("no speed limit").to_string(),
     }];
     if let Some(v) = l.density_rule {
-        parts.push(format!("{} ×{}", tr("density", "плотность"), num(v)));
+        parts.push(format!("{} ×{}", tr("density"), num(v)));
     }
     if l.no_overtaking {
-        parts.push(tr("no overtaking", "обгон запрещён").to_string());
+        parts.push(tr("no overtaking").to_string());
     }
     if let Some(v) = l.priority {
-        parts.push(format!("{} {}", tr("priority", "приоритет"), num(v)));
+        parts.push(format!("{} {}", tr("priority"), num(v)));
     }
     if let Some(v) = l.trucks {
-        parts.push(format!("{} {}", tr("trucks", "грузовики"), num(v)));
+        parts.push(format!("{} {}", tr("trucks"), num(v)));
     }
     if l.bus {
-        parts.push(tr("buses only", "только автобусы").to_string());
+        parts.push(tr("buses only").to_string());
     } else if l.no_cars {
-        parts.push(tr("no cars", "без легковых").to_string());
+        parts.push(tr("no cars").to_string());
     }
     format!("#{}  {}", l.index, parts.join(" · "))
 }
@@ -612,7 +612,7 @@ pub fn paint(ctx: &egui::Context, ed: &mut Editor, assets: &mut Assets, cam: &cr
             painter.circle_filled(at + Vec2::new(0.0, 14.0), 3.0, pal().accent);
         }
         if captions.len() < 300 {
-            let text = if a.by_hand { a.sign.short().to_string() } else { format!("{} · {}", tr("Auto", "Авто"), a.sign.short()) };
+            let text = if a.by_hand { a.sign.short().to_string() } else { format!("{} · {}", tr("Auto"), a.sign.short()) };
             let galley = painter.layout_no_wrap(text, egui::FontId::proportional(10.5), Color32::WHITE);
             let rect = egui::Rect::from_min_size(at + Vec2::new(13.0, -galley.size().y * 0.5 - 2.0), galley.size() + Vec2::new(8.0, 4.0));
             if !captions.iter().any(|r| r.intersects(rect)) {
@@ -632,12 +632,12 @@ pub fn paint(ctx: &egui::Context, ed: &mut Editor, assets: &mut Assets, cam: &cr
             let whole = t.tab != Tab::RightOfWay && (t.whole_road || ctx.input(|i| i.modifiers.shift));
             let mut what = item_name(t.armed());
             if whole {
-                what = format!("{what} · {}", tr("whole road", "вся дорога"));
+                what = format!("{what} · {}", tr("whole road"));
             }
             if t.tab == Tab::RightOfWay {
                 what = match hover {
-                    Some((_, _, sign, by_hand)) => format!("{what}   ({}: {}, {})", tr("now", "сейчас"), sign.label(), if by_hand { tr("set by hand", "задан вручную") } else { tr("from the main road", "по главной дороге") }),
-                    None => format!("{what}: {}", tr("no arm of a junction made by Tramo here", "здесь нет въезда перекрёстка, построенного Tramo")),
+                    Some((_, _, sign, by_hand)) => format!("{what}   ({}: {}, {})", tr("now"), sign.label(), if by_hand { tr("set by hand") } else { tr("from the main road") }),
+                    None => format!("{what}: {}", tr("no arm of a junction made by Tramo here")),
                 };
             }
             if t.show_card && road.is_some() {
@@ -659,13 +659,13 @@ fn road_card(ctx: &egui::Context, at: Pos2, name: &str, lanes: &[String], click:
             ui.set_max_width(340.0);
             ui.label(RichText::new(name).small().strong());
             if lanes.is_empty() {
-                ui.label(RichText::new(tr("No lanes for cars", "Нет полос для машин")).small().color(pal().text_dim));
+                ui.label(RichText::new(tr("No lanes for cars")).small().color(pal().text_dim));
             }
             for l in lanes {
                 ui.label(RichText::new(l).small());
             }
             ui.separator();
-            ui.label(RichText::new(format!("{}: {click}", tr("Click", "Клик"))).small().color(pal().text_dim));
+            ui.label(RichText::new(format!("{}: {click}", tr("Click"))).small().color(pal().text_dim));
         });
     });
 }
@@ -690,7 +690,7 @@ fn legend(ctx: &egui::Context, colour: Colour, view: egui::Rect) {
                     for (t, v) in SPEED_BINS {
                         row(ui, speed_colour(v), t, false);
                     }
-                    row(ui, speed_colour(None), tr("None", "Нет"), false);
+                    row(ui, speed_colour(None), tr("None"), false);
                 }
                 Colour::Density => {
                     ui.label(RichText::new(rule_name("trafficdensity")).small().strong());

@@ -5,7 +5,7 @@
 use egui::{RichText, Vec2};
 
 use crate::editor::Editor;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use crate::icons::{self, Icon};
 use crate::junction::{ArmTurning, Options, TurnLane, DEFAULT_STORAGE, DEFAULT_TAPER, STORAGES, TAPERS};
 use crate::roads;
@@ -23,12 +23,12 @@ pub fn section(ui: &mut egui::Ui, ed: &Editor, id: i64, arms: &[f64], new: &mut 
     }
     let left_hand = ed.doc.as_ref().is_some_and(|d| d.global.left_hand_traffic);
     ui.add_space(4.0);
-    ui.label(RichText::new(if left_hand { tr("Right-turn lanes", "Полосы для правого поворота") } else { tr("Left-turn lanes", "Полосы для левого поворота") }).strong());
+    ui.label(RichText::new(if left_hand { tr("Right-turn lanes") } else { tr("Left-turn lanes") }).strong());
     for (i, out) in arms.iter().enumerate() {
         let Some(ArmTurning { lane, median }) = turning(*out) else { continue };
         let at = new.turns.iter().position(|t| apart(t.out, *out) < 20.0);
         let asked = at.map(|n| new.turns[n]);
-        let name = format!("{} {} ({:.0}°)", tr("Road", "Дорога"), i + 1, out);
+        let name = format!("{} {} ({:.0}°)", tr("Road"), i + 1, out);
         let mut on = asked.is_some_and(|t| t.has_lane());
         // (a road that cannot have one: why, on the box greyed out; one asked for before can be
         // given up)
@@ -51,25 +51,25 @@ pub fn section(ui: &mut egui::Ui, ed: &Editor, id: i64, arms: &[f64], new: &mut 
             let mut l: (f64, f64) = ui.data_mut(|d| *d.get_temp_mut_or_insert_with(tid, || (t.taper, t.storage)));
             ui.indent(("turning lane", i), |ui| {
                 egui::Grid::new(("turning lane lengths", id, i)).num_columns(2).spacing(Vec2::new(6.0, 4.0)).show(ui, |ui| {
-                    prop_row(ui, tr("Taper", "Отгон"), |ui| {
+                    prop_row(ui, trc("length over which a turn lane widens", "Taper"), |ui| {
                         ui.add(egui::DragValue::new(&mut l.0).speed(0.5).range(TAPERS).suffix(" m"))
-                            .on_hover_text(tr("How long the road takes to widen for the lane", "На каком протяжении дорога расширяется под полосу"));
+                            .on_hover_text(tr("How long the road takes to widen for the lane"));
                     });
-                    prop_row(ui, tr("Storage", "Накопитель"), |ui| {
+                    prop_row(ui, tr("Storage"), |ui| {
                         ui.add(egui::DragValue::new(&mut l.1).speed(0.5).range(STORAGES).suffix(" m"))
-                            .on_hover_text(tr("How long the lane runs at its full width, for the cars waiting to turn", "Сколько полоса идёт в полную ширину, для машин, ждущих поворота"));
+                            .on_hover_text(tr("How long the lane runs at its full width, for the cars waiting to turn"));
                     });
                 });
                 if (l.0 - t.taper).abs() > 1e-6 || (l.1 - t.storage).abs() > 1e-6 {
                     ui.horizontal(|ui| {
-                        if ui.button(icons::labelled(Icon::Check, tr("Apply", "Применить"))).clicked() {
+                        if ui.button(icons::labelled(Icon::Check, tr("Apply"))).clicked() {
                             if let Some(n) = at {
                                 new.turns[n] = TurnLane { taper: l.0, storage: l.1, ..t };
                                 *apply = true;
                             }
                         }
                         if (l.0 - DEFAULT_TAPER).abs() > 1e-6 || (l.1 - DEFAULT_STORAGE).abs() > 1e-6 {
-                            if ui.small_button(tr("Usual lengths", "Обычные длины")).clicked() {
+                            if ui.small_button(tr("Usual lengths")).clicked() {
                                 l = (DEFAULT_TAPER, DEFAULT_STORAGE);
                             }
                         }
@@ -81,7 +81,7 @@ pub fn section(ui: &mut egui::Ui, ed: &Editor, id: i64, arms: &[f64], new: &mut 
             // (without a lane, a raised median can still end before the junction as a kerbed island)
             let mut island = asked.is_some();
             ui.indent(("median island", i), |ui| {
-                if check(ui, &mut island, tr("Median ends as an island", "Разделительная полоса кончается островком")).on_hover_text(tr("The median stops short of the junction with a rounded, kerbed nose", "Разделительная полоса обрывается перед перекрёстком скруглённым носом с бордюром")).changed() {
+                if check(ui, &mut island, tr("Median ends as an island")).on_hover_text(tr("The median stops short of the junction with a rounded, kerbed nose")).changed() {
                     new.turns.retain(|t| apart(t.out, *out) >= 20.0);
                     if island {
                         new.turns.push(TurnLane::island(*out));
@@ -91,7 +91,7 @@ pub fn section(ui: &mut egui::Ui, ed: &Editor, id: i64, arms: &[f64], new: &mut 
             });
         }
     }
-    ui.label(RichText::new(tr("The road is cut back by the taper and storage, and the junction takes its place: wider, the lane marked, its arrows set by the lanes through the junction", "Дорога укорачивается на отгон и накопитель, их место занимает перекрёсток: шире, с разметкой полосы и стрелками по полосам через перекрёсток")).small().color(pal().text_dim));
+    ui.label(RichText::new(tr("The road is cut back by the taper and storage, and the junction takes its place: wider, the lane marked, its arrows set by the lanes through the junction")).small().color(pal().text_dim));
 }
 
 fn apart(a: f64, b: f64) -> f64 {

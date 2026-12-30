@@ -61,15 +61,15 @@ impl GeoUi {
 
     pub(super) fn precise_ui(&mut self, ui: &mut egui::Ui, ed: &mut Editor, prefs: &Prefs) {
         let Some(anchor) = self.file.anchor else { return };
-        egui::CollapsingHeader::new(icons::labelled(Icon::Tune, tr("Precise placement", "Точное размещение"))).id_salt("geo precise").show(ui, |ui| {
+        egui::CollapsingHeader::new(icons::labelled(Icon::Tune, tr("Precise placement"))).id_salt("geo precise").show(ui, |ui| {
             let p = &mut self.precise;
             // a point of the map and where it lies on the Earth
             ui.horizontal_wrapped(|ui| {
-                ui.label(tr("Map point", "Точка карты"));
+                ui.label(tr("Map point"));
                 ui.add(egui::DragValue::new(&mut p.point[0]).speed(0.5).prefix("X ").suffix(" m").max_decimals(2));
                 ui.add(egui::DragValue::new(&mut p.point[1]).speed(0.5).prefix("Y ").suffix(" m").max_decimals(2));
                 let sel = ed.doc.as_ref().and_then(|d| crate::selection::centre(d, &ed.selection()));
-                if ui.add_enabled(sel.is_some(), egui::Button::new(icons::labelled(Icon::Focus, tr("The selection", "Выделение")))).on_hover_text(tr("The middle of what is selected in the view", "Середина выделенного в окне вида")).clicked() {
+                if ui.add_enabled(sel.is_some(), egui::Button::new(icons::labelled(Icon::Focus, tr("The selection")))).on_hover_text(tr("The middle of what is selected in the view")).clicked() {
                     if let Some(s) = sel {
                         p.point = [s.x, s.y];
                     }
@@ -77,9 +77,9 @@ impl GeoUi {
             });
             let parsed = parse_lat_lon(&p.coords);
             ui.horizontal(|ui| {
-                ui.label(tr("lies at", "лежит в"));
+                ui.label(tr("lies at"));
                 let bad = !p.coords.trim().is_empty() && parsed.is_none();
-                let mut edit = egui::TextEdit::singleline(&mut p.coords).hint_text(tr("latitude, longitude (paste from a web map)", "широта, долгота (вставьте с веб-карты)")).desired_width(ui.available_width() - 8.0);
+                let mut edit = egui::TextEdit::singleline(&mut p.coords).hint_text(tr("latitude, longitude (paste from a web map)")).desired_width(ui.available_width() - 8.0);
                 if bad {
                     edit = edit.text_color(pal().error);
                 }
@@ -88,13 +88,13 @@ impl GeoUi {
             let point = DVec2::new(p.point[0], p.point[1]);
             let mut put = None;
             ui.horizontal_wrapped(|ui| {
-                if ui.add_enabled(parsed.is_some(), egui::Button::new(icons::labelled(Icon::Flag, tr("Put it there", "Поставить туда")))).on_hover_text(tr("The map moves so that this point lies at these coordinates; its turn and scale stay", "Карта сдвигается так, чтобы эта точка легла в эти координаты; поворот и масштаб не меняются")).clicked() {
+                if ui.add_enabled(parsed.is_some(), egui::Button::new(icons::labelled(Icon::Flag, tr("Put it there")))).on_hover_text(tr("The map moves so that this point lies at these coordinates; its turn and scale stay")).clicked() {
                     if let Some((la, lo)) = parsed {
                         put = Some(anchor.pinned(ts(), point, la, lo));
                         p.note = None;
                     }
                 }
-                for (i, label) in [(0, tr("Keep as point 1", "Запомнить как точку 1")), (1, tr("Keep as point 2", "Запомнить как точку 2"))] {
+                for (i, label) in [(0, tr("Keep as point 1")), (1, tr("Keep as point 2"))] {
                     if ui.add_enabled(parsed.is_some(), egui::Button::new(label)).clicked() {
                         p.pins[i] = parsed.map(|(la, lo)| (point, la, lo));
                     }
@@ -105,8 +105,8 @@ impl GeoUi {
             for (i, pin) in p.pins.iter().enumerate() {
                 if let Some((q, la, lo)) = pin {
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new(format!("{} {}: {:.1}, {:.1} m → {la:.6}°, {lo:.6}°", tr("Point", "Точка"), i + 1, q.x, q.y)).color(pal().text_dim));
-                        if ui.small_button(Icon::Close.text(12.0)).on_hover_text(tr("Forget it", "Забыть")).clicked() {
+                        ui.label(RichText::new(format!("{} {}: {:.1}, {:.1} m → {la:.6}°, {lo:.6}°", tr("Point"), i + 1, q.x, q.y)).color(pal().text_dim));
+                        if ui.small_button(Icon::Close.text(12.0)).on_hover_text(tr("Forget it")).clicked() {
                             clear = Some(i);
                         }
                     });
@@ -116,13 +116,13 @@ impl GeoUi {
                 p.pins[i] = None;
             }
             if let [Some(a), Some(b)] = p.pins {
-                if ui.button(icons::labelled(Icon::Build, tr("Fit turn and scale to the two points", "Подогнать поворот и масштаб по двум точкам"))).clicked() {
+                if ui.button(icons::labelled(Icon::Build, tr("Fit turn and scale to the two points"))).clicked() {
                     match anchor.fitted(ts(), a, b) {
                         Some(f) => {
-                            p.note = Some(format!("{} {:.3}°, {} {:.5}", tr("North turned", "Поворот севера"), f.rotation, tr("scale", "масштаб"), f.scale));
+                            p.note = Some(format!("{} {:.3}°, {} {:.5}", tr("North turned"), f.rotation, tr("scale"), f.scale));
                             put = Some(f);
                         }
-                        None => p.note = Some(tr("The two points lie on one another", "Две точки совпадают").to_string()),
+                        None => p.note = Some(tr("The two points lie on one another").to_string()),
                     }
                 }
             }
@@ -132,23 +132,23 @@ impl GeoUi {
             ui.separator();
             // moved by metres, and the scale
             ui.horizontal_wrapped(|ui| {
-                ui.label(tr("Move the map by", "Сдвинуть карту на"));
+                ui.label(tr("Move the map by"));
                 ui.add(egui::DragValue::new(&mut p.step).speed(0.1).range(0.01..=1000.0).suffix(" m"));
-                for (label, n, e) in [(tr("North", "Север"), 1.0, 0.0), (tr("South", "Юг"), -1.0, 0.0), (tr("West", "Запад"), 0.0, -1.0), (tr("East", "Восток"), 0.0, 1.0)] {
+                for (label, n, e) in [(tr("North"), 1.0, 0.0), (tr("South"), -1.0, 0.0), (tr("West"), 0.0, -1.0), (tr("East"), 0.0, 1.0)] {
                     if ui.small_button(label).clicked() {
                         put = Some(anchor.nudged(n * p.step, e * p.step));
                     }
                 }
             });
             ui.horizontal(|ui| {
-                ui.label(tr("Scale", "Масштаб"));
+                ui.label(tr("Scale"));
                 let mut s = anchor.scale;
                 let r = ui.add(egui::DragValue::new(&mut s).speed(0.0001).range(0.5..=2.0).fixed_decimals(5));
-                let r = r.on_hover_text(tr("Metres on the ground to a metre of the map (1: true size)", "Метров на земле в метре карты (1: истинный размер)"));
+                let r = r.on_hover_text(tr("Metres on the ground to a metre of the map (1: true size)"));
                 if r.changed() {
                     put = Some(Anchor { scale: s, ..anchor });
                 }
-                if anchor.scale != 1.0 && ui.small_button(tr("True size", "Истинный размер")).clicked() {
+                if anchor.scale != 1.0 && ui.small_button(tr("True size")).clicked() {
                     put = Some(Anchor { scale: 1.0, ..anchor });
                 }
             });
@@ -161,8 +161,8 @@ impl GeoUi {
         let stale = self.stale(&keys);
         if !stale.is_empty() {
             ui.horizontal_wrapped(|ui| {
-                ui.colored_label(pal().warn, format!("{} {}", stale.len(), tr("tiles show imagery made for an earlier placement.", "тайлов показывают снимки для прежнего размещения.")));
-                if ui.add_enabled(self.job.is_none(), egui::Button::new(icons::labelled(Icon::Refresh, tr("Make it again", "Сделать заново")))).clicked() {
+                ui.colored_label(pal().warn, format!("{} {}", stale.len(), tr("tiles show imagery made for an earlier placement.")));
+                if ui.add_enabled(self.job.is_none(), egui::Button::new(icons::labelled(Icon::Refresh, tr("Make it again")))).clicked() {
                     self.load(ed, &prefs.geo, stale, true, false);
                 }
             });
