@@ -6,7 +6,7 @@ use std::io::{self, Read, Write};
 use serde::{Deserialize, Serialize};
 
 /// The protocol's version: host and peer must have the same.
-pub const PROTOCOL: u32 = 1;
+pub const PROTOCOL: u32 = 2;
 
 const MAGIC: &[u8; 4] = b"OMMP";
 /// The largest header read (the parts' bytes come after it).
@@ -45,6 +45,18 @@ mod present {
     }
 }
 
+/// What somebody may do in the session. The host gives it, and it is the host that holds
+/// everybody to it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum Role {
+    /// The one whose map it is.
+    Host,
+    #[default]
+    Editor,
+    /// Sees everything and talks, changes nothing.
+    Viewer,
+}
+
 /// Somebody editing the map.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Peer {
@@ -52,6 +64,7 @@ pub struct Peer {
     pub name: String,
     /// The colour their cursor and selection are drawn in.
     pub color: [u8; 3],
+    pub role: Role,
 }
 
 /// The map a host shares.
@@ -83,6 +96,8 @@ pub enum Why {
     TooMuch,
     /// A tile far outside the map, or a part the host does not keep.
     NotThere,
+    /// They may look, not edit.
+    ViewOnly,
 }
 
 /// Why a host turned somebody away.
@@ -94,6 +109,8 @@ pub enum Refusal {
     Full,
     /// The name is empty or too long.
     Name,
+    /// The host took them out of the session (and turns the name away until it ends).
+    Removed,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -107,8 +124,9 @@ pub enum Msg {
     /// An edit taken: the parts with their new versions (`seq`: the author's, for the author).
     Applied { author: u32, seq: Option<u64>, states: Vec<State> },
     /// An edit turned down (one of its parts changed meanwhile): each part it changed, as it
-    /// is now.
-    Rejected { seq: u64, why: Why, states: Vec<State> },
+    /// is now. `bases`: of a stale edit, the parts as they were at the version it was made
+    /// from, where the host still has them (with them the sender can join the two edits).
+    Rejected { seq: u64, why: Why, states: Vec<State>, bases: Vec<State> },
     Peers(Vec<Peer>),
     Seen { peer: u32, presence: Presence },
     Said { peer: u32, text: String },
@@ -129,18 +147,26 @@ pub enum Msg {
 }
 
 impl Msg {
-    fn states(&self) -> Option<&Vec<State>> {
+    /// The parts it carries, in the order their bytes follow the header.
+    fn states(&self) -> Vec<&State> {
         match self {
-            Msg::Welcome { states, .. } | Msg::Applied { states, .. } | Msg::Rejected { states, .. } | Msg::Edit { states, .. } => Some(states),
-            _ => None,
+            Msg::Welcome { states, .. } | Msg::Applied { states, .. } | Msg::Edit { states, .. } => states.iter().collect(),
+            Msg::Rejected { states, bases, .. } => states.iter().chain(bases).collect(),
+            _ => Vec::new(),
         }
     }
 
-    fn states_mut(&mut self) -> Option<&mut Vec<State>> {
+    fn states_mut(&mut self) -> Vec<&mut State> {
         match self {
-            Msg::Welcome { states, .. } | Msg::Applied { states, .. } | Msg::Rejected { states, .. } | Msg::Edit { states, .. } => Some(states),
-            _ => None,
+            Msg::Welcome { states, .. } | Msg::Applied { states, .. } | Msg::Edit { states, .. } => states.iter_mut().collect(),
+            Msg::Rejected { states, bases, .. } => states.iter_mut().chain(bases).collect(),
+            _ => Vec::new(),
         }
+    }
+
+    /// The bytes of the parts it carries.
+    pub fn part_bytes(&self) -> u64 {
+        self.states().iter().filter_map(|s| s.data.as_ref()).map(|d| d.len() as u64).sum()
     }
 }
 
@@ -151,7 +177,7 @@ pub fn encode(m: &Msg) -> Vec<u8> {
     out.extend_from_slice(MAGIC);
     out.extend_from_slice(&(head.len() as u32).to_le_bytes());
     out.extend_from_slice(&head);
-    for d in m.states().into_iter().flatten().filter_map(|s| s.data.as_ref()) {
+    for d in m.states().into_iter().filter_map(|s| s.data.as_ref()) {
         let mut z = flate2::write::DeflateEncoder::new(Vec::new(), flate2::Compression::fast());
         z.write_all(d).expect("writing to memory");
         let z = z.finish().expect("writing to memory");
@@ -177,7 +203,7 @@ pub fn read(r: &mut impl Read, limit: u64) -> io::Result<Msg> {
     r.read_exact(&mut head)?;
     let mut m: Msg = serde_json::from_slice(&head).map_err(|e| bad(&format!("unreadable message: {e}")))?;
     let mut left = limit;
-    for s in m.states_mut().into_iter().flatten() {
+    for s in m.states_mut() {
         let Some(d) = &mut s.data else { continue };
         let z = read_u32(r)? as u64;
         // (unpacked no further than what is left: a small packed part cannot blow up)
@@ -215,6 +241,10 @@ mod tests {
         assert!(bytes.len() < 2_000);
         let back = read(&mut bytes.as_slice(), 1 << 20).unwrap();
         assert_eq!(back, m);
+        let part = |x, v, d: &[u8]| State { part: Part::Tile(x, 0), version: v, data: Some(d.to_vec()) };
+        let m = Msg::Rejected { seq: 1, why: Why::Stale, states: vec![part(0, 9, b"now"), part(1, 8, b"too")], bases: vec![part(0, 4, b"before")] };
+        assert_eq!(read(&mut encode(&m).as_slice(), 1 << 20).unwrap(), m);
+        assert_eq!(m.part_bytes(), 12);
     }
 
     #[test]

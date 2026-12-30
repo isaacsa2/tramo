@@ -3,7 +3,7 @@
 use std::time::{Duration, Instant};
 
 use openmapper_collab::client::Event;
-use openmapper_collab::{Client, Host, HostConfig, JoinError, MapInfo, Msg, Part, Presence, Refusal, State, Why, ID_BLOCK};
+use openmapper_collab::{Client, Host, HostConfig, JoinError, MapInfo, Msg, Part, Presence, Refusal, Role, State, Why, ID_BLOCK};
 
 fn host(password: &str, max_peers: usize) -> Host {
     // (an empty password: opened on purpose; little work, for the tests' speed)
@@ -73,7 +73,7 @@ fn an_edit_on_a_part_changed_meanwhile_is_turned_down() {
     // Bruno edited the tile as it was before Ana's edit came to him
     b.send(edit(7, Part::Tile(0, 0), 1, b"Bruno's"));
     let Msg::Applied { seq: None, .. } = next(&b) else { panic!() };
-    let Msg::Rejected { seq: 7, why: Why::Stale, states } = next(&b) else { panic!() };
+    let Msg::Rejected { seq: 7, why: Why::Stale, states, .. } = next(&b) else { panic!() };
     assert_eq!(states[0].data.as_deref(), Some(&b"Ana's"[..]));
     // and Ana never sees Bruno's
     std::thread::sleep(Duration::from_millis(100));
@@ -87,7 +87,7 @@ fn an_edit_is_taken_whole_or_not_at_all() {
     // a road over two tiles: one of them is new (never there: version 0), the other stale
     let m = Msg::Edit { seq: 2, base: vec![(Part::Tile(1, 0), 0), (Part::Tile(0, 0), 99)], states: vec![State { part: Part::Tile(1, 0), version: 0, data: Some(b"new".to_vec()) }, State { part: Part::Tile(0, 0), version: 0, data: Some(b"x".to_vec()) }] };
     a.send(m);
-    let Msg::Rejected { seq: 2, why: Why::Stale, states } = next(&a) else { panic!() };
+    let Msg::Rejected { seq: 2, why: Why::Stale, states, .. } = next(&a) else { panic!() };
     // (both parts as they are: the stale one, and the new one as never there)
     assert_eq!(states.len(), 2);
     assert_eq!((states[0].part, states[0].data.as_deref()), (Part::Tile(0, 0), Some(&b"tile 0 0"[..])));
@@ -283,4 +283,89 @@ fn a_flood_of_presence_never_closes_the_connection_and_the_latest_one_arrives() 
         std::thread::sleep(Duration::from_millis(5));
     }
     assert!(a.poll().iter().all(|e| !matches!(e, Event::Closed(_))));
+}
+
+#[test]
+fn a_stale_edit_comes_back_with_what_it_was_made_from() {
+    let h = host("", 8);
+    let (a, _) = join(&h, "Ana", "").unwrap();
+    let (b, _) = join(&h, "Bruno", "").unwrap();
+    a.send(edit(1, Part::Tile(0, 0), 1, b"Ana's"));
+    let Msg::Applied { .. } = next(&a) else { panic!() };
+    let Msg::Applied { seq: None, .. } = next(&b) else { panic!() };
+    b.send(edit(5, Part::Tile(0, 0), 1, b"Bruno's"));
+    let Msg::Rejected { seq: 5, why: Why::Stale, states, bases } = next(&b) else { panic!() };
+    assert_eq!(states[0].data.as_deref(), Some(&b"Ana's"[..]));
+    assert_eq!((bases.len(), bases[0].version, bases[0].data.as_deref()), (1, 1, Some(&b"tile 0 0"[..])));
+    // the same as the host has it is no change, however old the version it names
+    b.send(edit(6, Part::Tile(0, 0), 1, b"Ana's"));
+    let Msg::Applied { seq: Some(6), states: now, .. } = next(&b) else { panic!() };
+    assert_eq!(now[0].version, states[0].version);
+}
+
+#[test]
+fn who_only_looks_on_changes_nothing() {
+    let h = host("", 8);
+    let (a, wa) = join(&h, "Ana", "").unwrap();
+    let (b, wb) = join(&h, "Bruno", "").unwrap();
+    assert_eq!(wb.you.role, Role::Editor);
+    h.set_role(wa.you.id, Role::Host);
+    h.set_role(wb.you.id, Role::Viewer);
+    let until = Instant::now() + Duration::from_secs(5);
+    'told: loop {
+        for e in b.poll() {
+            if let Event::Msg(Msg::Peers(p)) = e {
+                if p.iter().any(|p| p.id == wb.you.id && p.role == Role::Viewer) {
+                    break 'told;
+                }
+            }
+        }
+        assert!(Instant::now() < until);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    b.send(edit(1, Part::Tile(0, 0), 1, b"Bruno's"));
+    let Msg::Rejected { why: Why::ViewOnly, states, .. } = next(&b) else { panic!() };
+    assert_eq!(states[0].data.as_deref(), Some(&b"tile 0 0"[..]));
+    // talking is not editing
+    b.send(Msg::Say("nice".into()));
+    let Msg::Said { text, .. } = next(&a) else { panic!() };
+    assert_eq!(text, "nice");
+    h.set_role(wb.you.id, Role::Editor);
+    std::thread::sleep(Duration::from_millis(200));
+    b.poll();
+    b.send(edit(2, Part::Tile(0, 0), 1, b"Bruno's"));
+    let Msg::Applied { seq: Some(2), .. } = next(&b) else { panic!() };
+}
+
+#[test]
+fn somebody_taken_out_is_told_and_does_not_come_back() {
+    let h = host("first password", 8);
+    let (a, wa) = join(&h, "Ana", "first password").unwrap();
+    let (b, wb) = join(&h, "Bruno", "first password").unwrap();
+    h.set_role(wa.you.id, Role::Host);
+    h.remove(wb.you.id);
+    let until = Instant::now() + Duration::from_secs(5);
+    let (mut told, mut closed) = (false, false);
+    while !closed {
+        for e in b.poll() {
+            match e {
+                Event::Msg(Msg::Refused(Refusal::Removed)) => told = true,
+                Event::Closed(_) => closed = true,
+                _ => {}
+            }
+        }
+        assert!(Instant::now() < until, "never closed");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(told);
+    assert!(matches!(join(&h, "BRUNO", "first password"), Err(JoinError::Refused(Refusal::Removed))));
+    // under another name only with the password there is now
+    assert!(!h.set_password(""));
+    assert!(h.set_password("second password"));
+    assert!(matches!(join(&h, "Somebody", "first password"), Err(JoinError::Refused(Refusal::Password))));
+    assert!(join(&h, "Carla", "second password").is_ok());
+    // the host itself cannot be taken out
+    h.remove(wa.you.id);
+    a.send(Msg::Say("still here".into()));
+    let Msg::Said { .. } = next(&a) else { panic!() };
 }

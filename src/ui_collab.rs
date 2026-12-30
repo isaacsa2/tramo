@@ -2,6 +2,7 @@
 //! out, a chat.
 
 use egui::{Color32, RichText};
+use openmapper_collab::Role;
 
 use crate::collab::{Collab, TunnelState, MIN_PASSWORD};
 use crate::editor::Editor;
@@ -66,6 +67,7 @@ fn start(ui: &mut egui::Ui, c: &mut Collab, ed: &mut Editor) {
     ui.heading(tr("Host this map", "Открыть доступ к этой карте"));
     ui.checkbox(&mut c.lan, tr("Others on this network can join", "Могут подключиться из этой сети"));
     ui.checkbox(&mut c.internet, tr("Others anywhere can join (a free Cloudflare tunnel, nothing to set up on the router)", "Могут подключиться откуда угодно (бесплатный туннель Cloudflare, без настройки роутера)"));
+    ui.checkbox(&mut c.look_first, tr("Those who join only look on until I let them edit", "Подключившиеся только смотрят, пока я не разрешу править"));
     ui.horizontal(|ui| {
         ui.label(tr("Port", "Порт"));
         ui.add(egui::DragValue::new(&mut c.port).range(1024..=65535));
@@ -123,6 +125,7 @@ fn start(ui: &mut egui::Ui, c: &mut Collab, ed: &mut Editor) {
 fn live(ui: &mut egui::Ui, c: &mut Collab, ed: &mut Editor) {
     let settled = c.settled() && !ed.history.is_open();
     let mut leave = false;
+    let (mut role, mut asked, mut go) = (None, None, None);
     {
         let Some(l) = c.live() else { return };
         ui.label(RichText::new(&l.map.name).strong());
@@ -135,7 +138,7 @@ fn live(ui: &mut egui::Ui, c: &mut Collab, ed: &mut Editor) {
                 if !h.addrs.is_empty() {
                     ui.label(RichText::new(tr("On this network the connection is not encrypted: somebody listening in can see the map, and from what they catch try passwords on their own computer. Use a long password, or the internet tunnel (encrypted).", "В локальной сети соединение не шифруется: тот, кто подслушивает, видит карту и по перехваченному может подбирать пароль на своём компьютере. Используйте длинный пароль или туннель через интернет (он шифруется).")).small().color(pal().warn));
                 }
-                ui.label(RichText::new(tr("Everybody who joins can change the whole map.", "Каждый подключившийся может изменить всю карту.")).small().color(pal().text_dim));
+                ui.label(RichText::new(tr("Those who edit can change the whole map. Beside each name you say who edits and who only looks on.", "Кто правит, может изменить всю карту. Рядом с именем вы решаете, кто правит, а кто только смотрит.")).small().color(pal().text_dim));
                 match &*h.tunnel.lock().unwrap_or_else(|e| e.into_inner()) {
                     TunnelState::Off => {}
                     TunnelState::Starting => {
@@ -166,7 +169,7 @@ fn live(ui: &mut egui::Ui, c: &mut Collab, ed: &mut Editor) {
         ui.separator();
         ui.label(format!("{} ({})", tr("In the session", "В сессии"), l.peers.len()));
         for p in &l.peers {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 let (r, _) = ui.allocate_exact_size(egui::vec2(10.0, 10.0), egui::Sense::hover());
                 ui.painter().circle_filled(r.center(), 5.0, Color32::from_rgb(p.color[0], p.color[1], p.color[2]));
                 // (names and chat are shown as plain text)
@@ -175,6 +178,34 @@ fn live(ui: &mut egui::Ui, c: &mut Collab, ed: &mut Editor) {
                     t = t.strong();
                 }
                 ui.label(t);
+                let says = |r: Role| match r {
+                    Role::Host => tr("host", "хост"),
+                    Role::Editor => tr("edits", "правит"),
+                    Role::Viewer => tr("looks on", "смотрит"),
+                };
+                if l.hosting.is_some() && p.role != Role::Host {
+                    egui::ComboBox::from_id_salt(("role", p.id)).selected_text(says(p.role)).width(90.0).show_ui(ui, |ui| {
+                        for r in [Role::Editor, Role::Viewer] {
+                            if ui.selectable_label(p.role == r, says(r)).clicked() && p.role != r {
+                                role = Some((p.id, r));
+                            }
+                        }
+                    });
+                } else {
+                    ui.label(RichText::new(says(p.role)).small().color(pal().text_dim));
+                }
+                if p.id != l.you.id {
+                    let at = l.seen.get(&p.id).and_then(|(s, _)| s.cursor);
+                    if ui.add_enabled_ui(at.is_some(), |ui| icons::small(ui, Icon::Search, tr("Look at where they work", "Показать, где он(а) работает"))).inner.clicked() {
+                        go = at;
+                    }
+                    if let Some((s, _)) = l.seen.get(&p.id) {
+                        ui.label(RichText::new(&s.tool).small().color(pal().text_dim));
+                    }
+                    if l.hosting.is_some() && icons::small(ui, Icon::Close, tr("Take out of the session…", "Исключить из сессии…")).clicked() {
+                        asked = Some(p.id);
+                    }
+                }
             });
         }
         ui.separator();
@@ -188,6 +219,39 @@ fn live(ui: &mut egui::Ui, c: &mut Collab, ed: &mut Editor) {
                 });
             }
         });
+    }
+    if let Some((id, r)) = role {
+        c.set_role(id, r);
+    }
+    if let Some([x, y, z]) = go {
+        c.go_to = Some(glam::DVec3::new(x, y, z));
+    }
+    if asked.is_some() {
+        c.removing = asked;
+    }
+    let who = c.removing.and_then(|id| c.live()?.peers.iter().find(|p| p.id == id).map(|p| (id, p.name.clone())));
+    if let Some((id, name)) = who {
+        ui.group(|ui| {
+            ui.label(format!("{} {name}?", tr("Take out of the session:", "Исключить из сессии:")));
+            ui.label(RichText::new(tr("That name cannot join again. A new password keeps them from coming back under another one (optional).", "С этим именем больше не подключиться. Новый пароль не даст вернуться под другим (необязательно).")).small().color(pal().text_dim));
+            ui.add(egui::TextEdit::singleline(&mut c.new_password).password(true).hint_text(tr("New password", "Новый пароль")).desired_width(200.0));
+            // (as when hosting: over the internet a short one is no protection)
+            let short = c.internet && !c.new_password.is_empty() && c.new_password.chars().count() < MIN_PASSWORD;
+            if short {
+                ui.colored_label(pal().warn, format!("{} {MIN_PASSWORD}", tr("Over the internet the password must have at least this many letters:", "Для интернета пароль должен быть не короче, букв:")));
+            }
+            ui.horizontal(|ui| {
+                if ui.add_enabled(!short, egui::Button::new(tr("Take out", "Исключить"))).clicked() {
+                    c.remove(id);
+                }
+                if ui.button(tr("Cancel", "Отмена")).clicked() {
+                    c.removing = None;
+                    c.new_password.clear();
+                }
+            });
+        });
+    } else {
+        c.removing = None;
     }
     let r = ui.add(egui::TextEdit::singleline(&mut c.say).char_limit(500).hint_text(tr("Say something…", "Написать…")).desired_width(f32::INFINITY));
     if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {

@@ -5,7 +5,11 @@
 //! the parts an edit changed together with the versions it changed them from; the host takes
 //! the edit only when none of them changed in the meantime, gives the parts new versions and
 //! passes them on to everybody. An edit made on a part somebody else changed first is turned
-//! down, and its sender gets the parts as they are now: nobody's work is written over unseen.
+//! down, and its sender gets the parts as they are now and as they were before both edits:
+//! nobody's work is written over unseen, and the sender can join the two and send that.
+//!
+//! The host says who may edit and who only looks on, and can take somebody out; the hub holds
+//! everybody to it, whatever their editor sends.
 //!
 //! What the bytes of a part are is the editor's business (this crate never reads them). The
 //! host's own editor joins its host like any other, over the loopback.
@@ -18,7 +22,7 @@ pub mod wire;
 
 pub use client::{Client, Event, JoinError, Welcome};
 pub use host::{Host, HostConfig};
-pub use wire::{MapInfo, Msg, Part, Peer, Presence, Refusal, State, Why, PROTOCOL};
+pub use wire::{MapInfo, Msg, Part, Peer, Presence, Refusal, Role, State, Why, PROTOCOL};
 
 /// The port a host listens on when none is given.
 pub const DEFAULT_PORT: u16 = 27_560;

@@ -56,6 +56,9 @@ impl App {
         // alone, so a press there only picks, as it does in those editors)
         self.ed.press_drags = Preset::of(&self.prefs.keys_set, self.prefs.omsi_controls) == Preset::Mapper;
         self.collab.tick(&mut self.ed, self.roots.as_ref());
+        if let Some(at) = self.collab.go_to.take() {
+            self.cam.jump_to(at, 120.0);
+        }
         if let Some(doc) = self.collab.take_joined() {
             self.after_open(doc);
             self.collab.joined_open(&mut self.ed);

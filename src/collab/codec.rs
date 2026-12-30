@@ -67,18 +67,17 @@ pub fn tile_from(bytes: &[u8], chrono: Vec<Tile>) -> Option<TileDoc> {
     Some(TileDoc { tile, terrain, masks, chrono, water, terrain_rev: next_rev(), mask_rev: next_rev(), content_rev: next_rev(), dirty: true })
 }
 
-/// The global settings and the tile list, as `global.cfg` has them.
+/// The global settings and the tile list, as `global.cfg` has them, but for the next IDCode:
+/// that is each editor's own, and sent it would make the same settings look changed.
 pub fn global_bytes(doc: &Document) -> Vec<u8> {
-    crate::doc::global_text(doc).into_bytes()
+    let own = format!("[NextIDCode]\n{}\n", doc.global.next_id_code);
+    crate::doc::global_text(doc).replacen(&own, "[NextIDCode]\n0\n", 1).into_bytes()
 }
 
-/// Put global settings sent by another editor into the document. The IDCode it hands out
-/// next stays the editor's own (each has a block of its own).
-pub fn apply_global(doc: &mut Document, bytes: &[u8]) -> bool {
-    let Ok(text) = std::str::from_utf8(bytes) else { return false };
+/// Global settings from their bytes.
+pub fn global_from(bytes: &[u8]) -> Option<GlobalCfg> {
+    let text = std::str::from_utf8(bytes).ok()?;
     let mut g = GlobalCfg::parse(&omsi_cfg::CfgFile::from_str("global.cfg", text));
-    g.path = doc.global.path.clone();
-    g.next_id_code = doc.global.next_id_code;
     // (the tiles' files are written under these names: one that would leave the map's folder
     // gets the plain name)
     for t in &mut g.tiles {
@@ -86,6 +85,20 @@ pub fn apply_global(doc: &mut Document, bytes: &[u8]) -> bool {
             t.file = crate::doc::save::tile_file((t.x, t.y));
         }
     }
+    Some(g)
+}
+
+/// Put global settings sent by another editor into the document. The IDCode it hands out
+/// next stays the editor's own (each has a block of its own).
+pub fn apply_global(doc: &mut Document, bytes: &[u8]) -> bool {
+    let Some(g) = global_from(bytes) else { return false };
+    set_global(doc, g);
+    true
+}
+
+pub fn set_global(doc: &mut Document, mut g: GlobalCfg) {
+    g.path = doc.global.path.clone();
+    g.next_id_code = doc.global.next_id_code;
     doc.order = g.raw_tiles.clone();
     doc.global = g;
     doc.global_rev = next_rev();
@@ -95,13 +108,12 @@ pub fn apply_global(doc: &mut Document, bytes: &[u8]) -> bool {
     for k in keys {
         fit_masks(doc, k);
     }
-    true
 }
 
 /// A tile's painting masks made to fit the map's ground layers: one slot per layer, each of
 /// its layer's size (resampled when it is square, else dropped). Whatever draws or saves the
 /// masks reads them at that size.
-fn fit_masks(doc: &mut Document, k: TileKey) {
+pub(super) fn fit_masks(doc: &mut Document, k: TileKey) {
     let sizes: Vec<usize> = doc.global.ground_textures.iter().map(crate::doc::mask_size).collect();
     let Some(t) = doc.tiles.get_mut(&k) else { return };
     let mut changed = t.masks.len() != sizes.len();
@@ -234,7 +246,10 @@ mod tests {
         a.order.push((7, 7));
         let mut b = flat_map(1);
         b.global.next_id_code = 1_000_123;
-        assert!(apply_global(&mut b, &global_bytes(&a)));
+        let sent = global_bytes(&a);
+        a.global.next_id_code += 7;
+        assert_eq!(sent, global_bytes(&a));
+        assert!(apply_global(&mut b, &sent));
         assert_eq!(b.global.friendly_name, "Grundorf together");
         assert_eq!(b.global.next_id_code, 1_000_123);
         // (the tile list: the ones there, and the one listed without a tile is not written)

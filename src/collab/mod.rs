@@ -8,6 +8,7 @@
 //! and the host is the one who saves the map.
 
 pub mod codec;
+pub(crate) mod merge;
 pub mod presence;
 pub(crate) mod recovery;
 pub mod sync;
@@ -21,7 +22,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use openmapper_collab::gateway::{self, Gateway};
-use openmapper_collab::{Client, Event, Host, HostConfig, JoinError, MapInfo, Msg, Part, Peer, Presence, Refusal, Welcome, Why, DEFAULT_PORT};
+use openmapper_collab::{Client, Event, Host, HostConfig, JoinError, MapInfo, Msg, Part, Peer, Presence, Refusal, Role, Welcome, Why, DEFAULT_PORT};
 
 use crate::doc::{next_rev, Document};
 use crate::editor::Editor;
@@ -56,6 +57,14 @@ pub struct Collab {
     /// The window asks whether to host without a password.
     pub asking_no_password: bool,
     pub error: Option<String>,
+    /// Those who join only look on until the host lets them edit.
+    pub look_first: bool,
+    /// Somebody the host is asked about before they are taken out, and the password typed
+    /// for those who join after it.
+    pub removing: Option<u32>,
+    pub new_password: String,
+    /// Where to look at (somebody's cursor), for the app's camera.
+    pub go_to: Option<glam::DVec3>,
     pub say: String,
     phase: Phase,
     /// A map joined, for the app to open (`take_joined`).
@@ -68,7 +77,7 @@ pub struct Collab {
 impl Default for Collab {
     fn default() -> Collab {
         let name = std::env::var("USERNAME").or_else(|_| std::env::var("USER")).unwrap_or_default();
-        Collab { open: false, name: name.chars().take(32).collect(), address: String::new(), password: String::new(), port: DEFAULT_PORT, lan: true, internet: false, no_password: false, asking_no_password: false, error: None, say: String::new(), phase: Phase::Off, joined: None, joined_groups: None }
+        Collab { open: false, name: name.chars().take(32).collect(), address: String::new(), password: String::new(), port: DEFAULT_PORT, lan: true, internet: false, no_password: false, asking_no_password: false, error: None, look_first: false, removing: None, new_password: String::new(), go_to: None, say: String::new(), phase: Phase::Off, joined: None, joined_groups: None }
     }
 }
 
@@ -94,12 +103,14 @@ pub struct Live {
     held: std::collections::VecDeque<Msg>,
     held_bytes: u64,
     pub hosting: Option<Hosting>,
+    /// The thing last said to be in somebody else's hands too.
+    warned: Option<(i32, i32, i64)>,
     /// The folder of the map the session is about (another map opened ends it).
     dir: PathBuf,
 }
 
 pub struct Hosting {
-    _host: Host,
+    host: Host,
     _gateway: Option<Gateway>,
     /// The addresses on this network to give out, and what each is (read once).
     pub addrs: Vec<(String, &'static str)>,
@@ -163,7 +174,7 @@ impl Collab {
         let ip: std::net::IpAddr = if self.lan { std::net::Ipv4Addr::UNSPECIFIED.into() } else { std::net::Ipv4Addr::LOCALHOST.into() };
         let folder = doc.dir.file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default();
         let map = MapInfo { folder, name: doc.global.friendly_name.clone() };
-        let cfg = HostConfig { bind: (ip, self.port).into(), password: self.password.clone(), open, map, next_id: doc.global.next_id_code.max(doc.highest_id() + 1), max_peers: MAX_PEERS, ..Default::default() };
+        let cfg = HostConfig { bind: (ip, self.port).into(), password: self.password.clone(), open, map, next_id: doc.global.next_id_code.max(doc.highest_id() + 1), max_peers: MAX_PEERS, newcomers: if self.look_first { Role::Viewer } else { Role::Editor }, ..Default::default() };
         let host = match Host::start(cfg, sync::all_states(doc)) {
             Ok(h) => h,
             Err(e) => {
@@ -179,6 +190,7 @@ impl Collab {
                 return;
             }
         };
+        host.set_role(w.you.id, Role::Host);
         let tunnel = Arc::new(Mutex::new(TunnelState::Off));
         let mut gw = None;
         if self.internet {
@@ -201,8 +213,8 @@ impl Collab {
         }
         let sync = Sync::new(&w.states, w.ids, true, doc);
         let addrs = if self.lan { omsi_net::addrs::joinable_addresses().iter().map(|a| (format!("{}:{port}", a.ip), a.label())).collect() } else { Vec::new() };
-        let hosting = Hosting { _host: host, _gateway: gw, addrs, tunnel };
-        self.phase = Phase::Live(Box::new(Live { client, sync, you: w.you, peers: w.peers, map: w.map, seen: HashMap::new(), chat: Vec::new(), presence: Default::default(), held: Default::default(), held_bytes: 0, hosting: Some(hosting), dir: doc.dir.clone() }));
+        let hosting = Hosting { host, _gateway: gw, addrs, tunnel };
+        self.phase = Phase::Live(Box::new(Live { client, sync, you: w.you, peers: w.peers, map: w.map, seen: HashMap::new(), chat: Vec::new(), presence: Default::default(), held: Default::default(), held_bytes: 0, hosting: Some(hosting), warned: None, dir: doc.dir.clone() }));
         ed.toast(tr("Hosting this map: others can join it now", "Карта открыта для совместной правки"));
     }
 
@@ -241,6 +253,8 @@ impl Collab {
             doc.global_dirty = true;
         }
         self.phase = Phase::Off;
+        self.removing = None;
+        self.new_password.clear();
         self.joined = None;
         self.joined_groups = None;
     }
@@ -258,6 +272,26 @@ impl Collab {
                 l.dir = doc.dir.clone();
             }
         }
+    }
+
+    /// The host lets somebody edit, or only look on.
+    pub fn set_role(&self, peer: u32, role: Role) {
+        if let Some(h) = self.live().and_then(|l| l.hosting.as_ref()) {
+            h.host.set_role(peer, role);
+        }
+    }
+
+    /// The host takes somebody out; `new_password`, when one was typed, is what the others
+    /// need from then on (their name is turned away anyway, another one would not be).
+    pub fn remove(&mut self, peer: u32) {
+        if let Some(h) = self.live().and_then(|l| l.hosting.as_ref()) {
+            h.host.remove(peer);
+            if h.host.set_password(&self.new_password) {
+                self.password = std::mem::take(&mut self.new_password);
+            }
+        }
+        self.removing = None;
+        self.new_password.clear();
     }
 
     pub fn say(&mut self) {
@@ -298,14 +332,24 @@ impl Collab {
         }
         // (everything that came is read now, whatever the editor is doing: a reader left
         // waiting would fill the host's queue for this editor, and the host would let it go)
-        let mut gone = None;
+        let (mut gone, mut removed) = (None, false);
         for e in l.client.poll() {
             match e {
                 Event::Closed(why) => gone = Some(why),
                 Event::Msg(Msg::Peers(p)) => {
                     l.seen.retain(|id, _| p.iter().any(|q| q.id == *id));
+                    if let Some(me) = p.iter().find(|q| q.id == l.you.id) {
+                        if me.role != l.you.role && l.hosting.is_none() {
+                            ed.toast(match me.role {
+                                Role::Viewer => tr("The host lets you look on, not edit", "Хост разрешает вам смотреть, но не править"),
+                                _ => tr("The host lets you edit now", "Хост разрешил вам править"),
+                            });
+                        }
+                        l.you = me.clone();
+                    }
                     l.peers = p;
                 }
+                Event::Msg(Msg::Refused(Refusal::Removed)) => removed = true,
                 Event::Msg(Msg::Seen { peer, presence }) => {
                     l.seen.insert(peer, (presence, Instant::now()));
                 }
@@ -325,6 +369,18 @@ impl Collab {
         if overflow {
             gone = Some("too much came in while an edit was held open".into());
         }
+        let mine = presence::mine(ed);
+        // (said once for each thing taken in hand: two people pulling at one house end with
+        // one of them losing the move)
+        let first = mine.selected.first().copied();
+        if first != l.warned {
+            l.warned = first;
+            let other = first.and_then(|f| l.seen.iter().find(|(id, (p, _))| **id != l.you.id && p.selected.contains(&f))).and_then(|(id, _)| l.peers.iter().find(|p| p.id == *id));
+            if let Some(p) = other {
+                ed.toast(format!("{} {}", p.name, tr("has this selected too", "тоже выбрал(а) это")));
+            }
+        }
+        let Some(doc) = ed.doc.as_mut() else { return };
         let mut notes = Vec::new();
         let mut put = false;
         // A drag, a brush stroke or a road being drawn is one history step, open until it
@@ -358,23 +414,24 @@ impl Collab {
         if let Some(m) = l.sync.keep_ids(doc) {
             l.client.send(m);
         }
-        if let Some(p) = l.presence.next(Instant::now(), presence::mine(ed)) {
+        if let Some(p) = l.presence.next(Instant::now(), mine) {
             l.client.send_presence(p);
         }
         // (somebody silent this long has stopped sending: not drawn)
         l.seen.retain(|_, (_, heard)| heard.elapsed() < presence::SEEN_FOR);
         for n in notes {
-            let name = |id: u32| l.peers.iter().find(|p| p.id == id).map(|p| p.name.clone()).unwrap_or_else(|| "?".into());
             match n {
                 Note::TurnedDown { tiles, why } => {
                     let what = match why {
-                        Why::Stale => tr("Somebody changed this first: your edit was put back", "Кто-то изменил это раньше: ваша правка отменена"),
+                        Why::Stale => tr("Somebody changed the same thing first: your edit was put back", "Кто-то раньше изменил то же самое: ваша правка отменена"),
                         Why::TooMuch => tr("The host takes no more: the edit is too big, or the session holds as much as it may. Your edit was put back", "Хост больше не принимает: правка слишком большая или сессия заполнена. Ваша правка отменена"),
                         Why::NotThere => tr("That lies too far from the map for this session: your edit was put back", "Это слишком далеко от карты для этой сессии: ваша правка отменена"),
+                        Why::ViewOnly => tr("The host lets you look on, not edit: your edit was put back", "Хост разрешает вам только смотреть: ваша правка отменена"),
                     };
                     ed.error(format!("{what} ({tiles} {})", tr("tiles", "тайлов")));
                 }
-                Note::Replaced { by, parts } => ed.toast(format!("{} {} ({parts})", name(by), tr("changed what you were editing: it is as they left it", "изменил(а) то, что вы правили: оставлено как у него/неё"))),
+                Note::Joined { points: 0 } => {}
+                Note::Joined { points } => ed.toast(format!("{} ({points})", tr("Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in", "Где кто-то менял ту же землю, осталось его; остальная ваша правка принята"))),
                 Note::HostOnly => ed.error(tr("The timetable, the traffic and the descriptions are the host's in multiplayer: your change was put back", "Расписание, трафик и описания в совместной правке: у хоста: ваша правка отменена")),
                 Note::Unreadable(p) => log::warn!("multiplayer: {p:?} could not be read, left as it was"),
                 Note::Recovered(path) => ed.toast(format!("{}: {}", tr("Your conflicting edit was kept", "Ваша конфликтующая правка сохранена"), path.display())),
@@ -391,7 +448,9 @@ impl Collab {
             log::info!("multiplayer: connection closed: {why}");
             let host = l.hosting.is_some();
             self.leave(ed);
-            if !host && !overflow {
+            if removed {
+                ed.error(tr("The host took you out of the session. The map stays open; it can be saved as a copy.", "Хост исключил вас из сессии. Карта остаётся открытой, её можно сохранить как копию."));
+            } else if !host && !overflow {
                 ed.error(tr("The connection to the host was lost. The map stays open; it can be saved as a copy.", "Связь с хостом потеряна. Карта остаётся открытой, её можно сохранить как копию."));
             }
         }
@@ -416,7 +475,7 @@ impl Collab {
         let dir = doc.dir.clone();
         self.joined = Some(doc);
         self.joined_groups = Some(groups);
-        self.phase = Phase::Live(Box::new(Live { client, sync, you: w.you, peers: w.peers, map: w.map, seen: HashMap::new(), chat: Vec::new(), presence: Default::default(), held: Default::default(), held_bytes: 0, hosting: None, dir }));
+        self.phase = Phase::Live(Box::new(Live { client, sync, you: w.you, peers: w.peers, map: w.map, seen: HashMap::new(), chat: Vec::new(), presence: Default::default(), held: Default::default(), held_bytes: 0, hosting: None, warned: None, dir }));
     }
 }
 
@@ -488,6 +547,7 @@ pub fn join_error(e: &JoinError) -> String {
         JoinError::NotAHost => tr("That address is not an Tramo host", "По этому адресу нет хоста Tramo").into(),
         JoinError::Refused(Refusal::Password) => tr("Wrong password", "Неверный пароль").into(),
         JoinError::Refused(Refusal::Full) => tr("The session is full", "Сессия заполнена").into(),
+        JoinError::Refused(Refusal::Removed) => tr("The host took you out of this session", "Хост исключил вас из этой сессии").into(),
         JoinError::Refused(Refusal::Name) => tr("Type a name (up to 32 letters)", "Введите имя (до 32 букв)").into(),
         JoinError::Refused(Refusal::Protocol(v)) => format!("{} ({v})", tr("The host has another version of Tramo", "У хоста другая версия Tramo")),
     }
@@ -496,7 +556,7 @@ pub fn join_error(e: &JoinError) -> String {
 /// The bytes of the parts a message carries.
 fn msg_bytes(m: &Msg) -> u64 {
     match m {
-        Msg::Applied { states, .. } | Msg::Rejected { states, .. } => states.iter().map(|s| s.data.as_ref().map(|d| d.len() as u64).unwrap_or(0)).sum(),
+        Msg::Applied { .. } | Msg::Rejected { .. } => m.part_bytes(),
         _ => 0,
     }
 }

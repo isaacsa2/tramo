@@ -232,7 +232,7 @@ fn a_guest_map_lands_in_a_folder_of_its_own() {
     let doc = flat_map(1);
     let mut states = all_states(&doc);
     states.iter_mut().for_each(|s| s.version = 1);
-    let w = openmapper_collab::Welcome { you: openmapper_collab::Peer { id: 2, name: "B".into(), color: [0; 3] }, map: MapInfo { folder: "../Grundorf".into(), name: "G".into() }, ids: (1, 2), peers: vec![], states };
+    let w = openmapper_collab::Welcome { you: openmapper_collab::Peer { id: 2, name: "B".into(), color: [0; 3], role: Default::default() }, map: MapInfo { folder: "../Grundorf".into(), name: "G".into() }, ids: (1, 2), peers: vec![], states };
     let g = super::guest_doc(&roots, &w).unwrap();
     // (the folder name sent cannot lead out of the maps; the one there already is left alone)
     assert_eq!(g.dir, content.join("maps").join("Grundorf_multiplayer2"));
@@ -257,7 +257,7 @@ fn two_editors_through_the_session() {
     assert!(ana.error.is_none(), "{:?}", ana.error);
     assert!(ana.live().unwrap().hosting.is_some() && !ana.is_guest());
     // (the port the system gave)
-    let port = ana.live().unwrap().hosting.as_ref().map(|h| h._host.addr().port()).unwrap();
+    let port = ana.live().unwrap().hosting.as_ref().map(|h| h.host.addr().port()).unwrap();
 
     let mut bruno_ed = crate::editor::Editor::default();
     let mut bruno = super::Collab { name: "Bruno".into(), address: format!("127.0.0.1:{port}"), password: "long enough".into(), ..Default::default() };
@@ -339,7 +339,30 @@ fn two_editors_through_the_session() {
         std::thread::sleep(Duration::from_millis(5));
     }
     same(ana_ed.doc.as_ref().unwrap(), bruno_ed.doc.as_ref().unwrap());
-    let conflicts = bruno_ed.doc.as_ref().unwrap().dir.join("openMapper/conflicts");
+    // (two different points of one tile: both are there, for both)
+    assert_eq!(ana_ed.doc.as_ref().unwrap().tiles[&(0, 0)].terrain.heights[1..3], [11.0, 22.0]);
+    assert!(!bruno_ed.doc.as_ref().unwrap().dir.join("openMapper/conflicts").exists());
+    // the same point: the one that came second is put back, and kept beside the map
+    for (ed, h) in [(&mut ana_ed, 31.0), (&mut bruno_ed, 32.0)] {
+        ed.history.begin("same point");
+        ed.history.touch_tile(ed.doc.as_ref().unwrap(), (0, 0));
+        ed.doc.as_mut().unwrap().tiles.get_mut(&(0, 0)).unwrap().terrain.heights[1] = h;
+        ed.history.commit();
+    }
+    let until = Instant::now() + Duration::from_secs(10);
+    let mut quiet = 0;
+    while quiet < 20 {
+        ana.tick(&mut ana_ed, Some(&roots));
+        bruno.tick(&mut bruno_ed, Some(&roots));
+        quiet = if ana.settled() && bruno.settled() { quiet + 1 } else { 0 };
+        assert!(Instant::now() < until);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    same(ana_ed.doc.as_ref().unwrap(), bruno_ed.doc.as_ref().unwrap());
+    // (whichever reached the host first)
+    let (loser, h) = if ana_ed.doc.as_ref().unwrap().tiles[&(0, 0)].terrain.heights[1] == 31.0 { (&bruno_ed, 31.0) } else { (&ana_ed, 32.0) };
+    assert_eq!(bruno_ed.doc.as_ref().unwrap().tiles[&(0, 0)].terrain.heights[1], h);
+    let conflicts = loser.doc.as_ref().unwrap().dir.join("openMapper/conflicts");
     assert!(std::fs::read_dir(conflicts).unwrap().next().is_some());
     // a guest does not save; leaving lifts the next IDCode past every one in the map
     assert_eq!(ana.live().unwrap().peers.len(), 2);
@@ -378,7 +401,7 @@ fn an_edit_held_open_keeps_reading_and_puts_the_others_work_in_once_it_is_closed
     ana_ed.open(doc);
     let mut ana = super::Collab { name: "Ana".into(), port: 0, password: "long enough".into(), lan: false, ..Default::default() };
     ana.host(&mut ana_ed);
-    let port = ana.live().unwrap().hosting.as_ref().map(|h| h._host.addr().port()).unwrap();
+    let port = ana.live().unwrap().hosting.as_ref().map(|h| h.host.addr().port()).unwrap();
     let mut bruno_ed = crate::editor::Editor::default();
     let mut bruno = super::Collab { name: "Bruno".into(), address: format!("127.0.0.1:{port}"), password: "long enough".into(), ..Default::default() };
     bruno.join();
@@ -442,4 +465,105 @@ fn an_edit_held_open_keeps_reading_and_puts_the_others_work_in_once_it_is_closed
     assert_eq!(ana_ed.doc.as_ref().unwrap().tiles[&(1, 0)].terrain.heights[0], 5.0);
     assert_eq!(bruno_ed.doc.as_ref().unwrap().tiles[&(0, 0)].terrain.heights[0], 9.0);
     let _ = std::fs::remove_dir_all(&content);
+}
+
+/// Two people building on one tile at the same time: nobody loses anything, and each undoes
+/// their own work only.
+#[test]
+fn two_people_build_on_one_tile_at_once() {
+    let (_h, mut ana, mut bruno) = session();
+    ana.edit((0, 0), |d| {
+        let id = d.new_id();
+        add_object(d, (0, 0), id, 10.0, 10.0);
+        d.tiles.get_mut(&(0, 0)).unwrap().terrain.heights[3] = 3.0;
+    });
+    bruno.edit((0, 0), |d| {
+        let id = d.new_id();
+        crate::selection::tests::add_spline(d, (0, 0), id, 30.0, 40.0, 0.0, 50.0, 0, 0);
+        d.tiles.get_mut(&(0, 0)).unwrap().terrain.heights[4] = 4.0;
+    });
+    settle(&mut ana, &mut bruno);
+    same(&ana.doc, &bruno.doc);
+    let t = &ana.doc.tiles[&(0, 0)];
+    assert_eq!((t.tile.objects.len(), t.tile.splines.len(), t.terrain.heights[3], t.terrain.heights[4]), (1, 1, 3.0, 4.0));
+    assert!(!ana.notes.iter().chain(&bruno.notes).any(|n| matches!(n, Note::TurnedDown { .. } | Note::Recovered(_))), "{:?} {:?}", ana.notes, bruno.notes);
+    // Ana undoes hers: Bruno's road stays
+    ana.history.undo(&mut ana.doc);
+    settle(&mut ana, &mut bruno);
+    same(&ana.doc, &bruno.doc);
+    let t = &bruno.doc.tiles[&(0, 0)];
+    assert_eq!((t.tile.objects.len(), t.tile.splines.len(), t.terrain.heights[3], t.terrain.heights[4]), (0, 1, 0.0, 4.0));
+    // and hers comes again beside it
+    ana.history.redo(&mut ana.doc);
+    bruno.history.undo(&mut bruno.doc);
+    settle(&mut ana, &mut bruno);
+    same(&ana.doc, &bruno.doc);
+    let t = &bruno.doc.tiles[&(0, 0)];
+    assert_eq!((t.tile.objects.len(), t.tile.splines.len(), t.terrain.heights[3], t.terrain.heights[4]), (1, 0, 3.0, 0.0));
+}
+
+#[test]
+fn two_new_tiles_at_once_are_both_there() {
+    let (_h, mut ana, mut bruno) = session();
+    for (s, k) in [(&mut ana, (5, 5)), (&mut bruno, (6, 6))] {
+        s.history.begin("add tile");
+        s.history.touch_tile(&s.doc, k);
+        s.history.touch_global(&s.doc);
+        s.doc.add_tile(k);
+        s.history.commit();
+    }
+    settle(&mut ana, &mut bruno);
+    same(&ana.doc, &bruno.doc);
+    for d in [&ana.doc, &bruno.doc] {
+        assert!(d.tiles.contains_key(&(5, 5)) && d.tiles.contains_key(&(6, 6)));
+        assert!(d.order.contains(&(5, 5)) && d.order.contains(&(6, 6)), "{:?}", d.order);
+    }
+}
+
+/// A long session of small edits by two people at random, on the same two tiles: both maps
+/// are the same at the end, and nothing either added is lost.
+#[test]
+fn many_edits_at_once_end_the_same_and_lose_nothing() {
+    let (_h, mut ana, mut bruno) = session();
+    let mut placed = Vec::new();
+    let mut n = 0u32;
+    for round in 0..60 {
+        for s in [&mut ana, &mut bruno] {
+            n = n.wrapping_mul(1_103_515_245).wrapping_add(12_345 + round);
+            let k = ((n >> 16 & 1) as i32, 0);
+            s.edit(k, |d| {
+                // (two editors on one thread: the note of whose IDCode is next is one a thread)
+                d.own_next_id();
+                let id = d.new_id();
+                add_object(d, k, id, (n >> 8 & 255) as f64, 7.5);
+                placed.push(id);
+            });
+            s.frame();
+        }
+        if round % 7 == 0 {
+            std::thread::sleep(Duration::from_millis(3));
+        }
+    }
+    settle(&mut ana, &mut bruno);
+    same(&ana.doc, &bruno.doc);
+    let mut there: Vec<i64> = ana.doc.tiles.values().flat_map(|t| t.tile.objects.iter().map(|o| o.id)).collect();
+    there.sort_unstable();
+    placed.sort_unstable();
+    assert_eq!(there, placed);
+}
+
+#[test]
+fn a_guest_who_only_looks_on_has_every_edit_put_back() {
+    let (h, mut ana, mut bruno) = session();
+    // (Bruno is the second in)
+    h.set_role(2, openmapper_collab::Role::Viewer);
+    std::thread::sleep(Duration::from_millis(100));
+    bruno.edit((0, 0), |d| d.tiles.get_mut(&(0, 0)).unwrap().terrain.heights[0] = 2.0);
+    bruno.edit((1, 0), |d| d.tiles.get_mut(&(1, 0)).unwrap().terrain.heights[0] = 2.0);
+    settle(&mut ana, &mut bruno);
+    same(&ana.doc, &bruno.doc);
+    assert_eq!(bruno.doc.tiles[&(0, 0)].terrain.heights[0], 0.0);
+    assert!(bruno.notes.iter().any(|n| matches!(n, Note::TurnedDown { why: openmapper_collab::Why::ViewOnly, .. })));
+    // (nothing to keep of an edit that was never theirs to make)
+    assert!(!bruno.notes.iter().any(|n| matches!(n, Note::Recovered(_))));
 }

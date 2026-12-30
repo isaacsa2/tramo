@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use omsi_map::GlobalCfg;
 
+use crate::collab::merge::{self, Sides};
 use crate::doc::{next_rev, Document, TileDoc, TileKey};
 
 #[derive(Clone)]
@@ -308,6 +309,49 @@ impl History {
     pub fn take_changed(&mut self, doc: &Document) -> Changed {
         self.settle(doc);
         std::mem::take(&mut self.changed)
+    }
+
+    /// Somebody else changed a tile from `old` to `new`: the steps that keep it take their
+    /// change too, so undoing one puts back this editor's own work only. A step on the very
+    /// thing they changed cannot, and every step on that tile is forgotten then. `sent`: `old`
+    /// as it reads after going over the network (`new` is compared with that).
+    pub fn rebase_tile(&mut self, k: TileKey, old: Option<&TileDoc>, sent: Option<&TileDoc>, new: Option<&TileDoc>) {
+        let mut ok = true;
+        for kept in self.undo.iter_mut().chain(&mut self.redo).filter_map(|s| s.tiles.get_mut(&k)) {
+            let joined = match (old, sent, new, kept.as_ref()) {
+                (Some(old), Some(sent), Some(new), Some(kept)) => merge::tile(Sides { my_base: old, mine: kept, their_base: sent, theirs: new }).filter(|j| j.1 == 0),
+                _ => None,
+            };
+            match joined {
+                Some((t, _)) => *kept = Some(t),
+                None => {
+                    ok = false;
+                    break;
+                }
+            }
+        }
+        if !ok {
+            self.forget(&Changed { tiles: [k].into(), ..Default::default() });
+        }
+    }
+
+    /// The same for the global settings and the tile list.
+    pub fn rebase_global(&mut self, old: (&GlobalCfg, &Vec<TileKey>), sent: &GlobalCfg, new: &GlobalCfg) {
+        let mut ok = true;
+        for (g, order) in self.undo.iter_mut().chain(&mut self.redo).filter_map(|s| s.global.as_mut()) {
+            let joined = merge::global(Sides { my_base: old.0, mine: g, their_base: sent, theirs: new });
+            let listed = merge::order(Sides { my_base: old.1, mine: order, their_base: &sent.raw_tiles, theirs: &new.raw_tiles });
+            match (joined, listed) {
+                (Some(j), Some(l)) => (*g, *order) = (j, l),
+                _ => {
+                    ok = false;
+                    break;
+                }
+            }
+        }
+        if !ok {
+            self.forget(&Changed { global: true, ..Default::default() });
+        }
     }
 
     /// Forget every step that changed any of these (somebody else changed them: undoing such a

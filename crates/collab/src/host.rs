@@ -12,16 +12,16 @@
 //! loopback), and what an edit may add is bounded in bytes, in parts and in where its tiles
 //! lie.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender, SyncSender, TrySendError};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, RwLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use crate::wire::{self, MapInfo, Msg, Part, Peer, Refusal, State, Why, PROTOCOL};
+use crate::wire::{self, MapInfo, Msg, Part, Peer, Refusal, Role, State, Why, PROTOCOL};
 use crate::{auth, ID_BLOCK};
 
 /// The most a peer's message may carry (its parts unpacked).
@@ -40,6 +40,8 @@ pub const MAX_HANDSHAKES: usize = 8;
 const FIRST_WAIT: Duration = Duration::from_millis(250);
 const MAX_WAIT: Duration = Duration::from_secs(4);
 const FORGIVE: Duration = Duration::from_secs(60);
+/// The most bytes of replaced parts kept, for those whose edits were made from them.
+const MAX_OLD: u64 = 64 << 20;
 /// The longest name taken.
 const MAX_NAME: usize = 32;
 /// The longest chat line passed on.
@@ -62,6 +64,8 @@ pub struct HostConfig {
     /// The first IDCode not used yet (the map's `next_id_code`).
     pub next_id: i64,
     pub max_peers: usize,
+    /// What somebody who joins may do until the host says otherwise.
+    pub newcomers: Role,
     /// How long a connection has for its handshake, all of it.
     pub handshake: Duration,
     /// What the host holds at most beyond the map it started with: bytes, parts.
@@ -81,6 +85,7 @@ impl Default for HostConfig {
             map: MapInfo { folder: String::new(), name: String::new() },
             next_id: 1,
             max_peers: 16,
+            newcomers: Role::Editor,
             handshake: Duration::from_secs(10),
             room_bytes: 512 << 20,
             room_parts: 4096,
@@ -94,6 +99,9 @@ pub struct Host {
     addr: SocketAddr,
     stop: Arc<AtomicBool>,
     open: Arc<AtomicUsize>,
+    gate: Arc<Gate>,
+    /// To the hub, for what only the host's own program may ask of it.
+    hub: Sender<Event>,
     threads: Vec<JoinHandle<()>>,
 }
 
@@ -111,12 +119,13 @@ impl Host {
         let (tx, rx) = mpsc::channel();
         let salt = auth::nonce();
         // (derived once: an answer costs the host one HMAC to check)
-        let key = auth::derive(&cfg.password, &salt, cfg.work);
+        let key = RwLock::new(auth::derive(&cfg.password, &salt, cfg.work));
         let throttle = Mutex::new(Throttle { wrong: 0, until: Instant::now(), last: Instant::now() });
         let gate = Arc::new(Gate { salt, work: cfg.work, key, throttle, handshake: cfg.handshake, handshaking: AtomicUsize::new(0), max_open: cfg.max_peers + MAX_HANDSHAKES });
         let hub = Hub::new(cfg, states);
+        let asks = tx.clone();
         let accept = {
-            let (stop, open) = (stop.clone(), open.clone());
+            let (stop, open, gate) = (stop.clone(), open.clone(), gate.clone());
             std::thread::Builder::new().name("collab accept".into()).spawn(move || accept_loop(listener, tx, gate, open, stop))?
         };
         let hub = {
@@ -124,11 +133,32 @@ impl Host {
             std::thread::Builder::new().name("collab hub".into()).spawn(move || hub.run(rx, stop))?
         };
         log::info!("multiplayer: hosting on {addr}");
-        Ok(Host { addr, stop, open, threads: vec![accept, hub] })
+        Ok(Host { addr, stop, open, gate, hub: asks, threads: vec![accept, hub] })
     }
 
     pub fn addr(&self) -> SocketAddr {
         self.addr
+    }
+
+    /// Say what somebody in the session may do. The host's own editor, which joins like any
+    /// other, is made `Role::Host` this way: nothing sent over the network can ask for it.
+    pub fn set_role(&self, peer: u32, role: Role) {
+        let _ = self.hub.send(Event::Role { peer, role });
+    }
+
+    /// Take somebody out of the session. Their name is turned away until it ends.
+    pub fn remove(&self, peer: u32) {
+        let _ = self.hub.send(Event::Remove { peer });
+    }
+
+    /// Another password for those who join from now on (those in stay in). An empty one is
+    /// not taken.
+    pub fn set_password(&self, password: &str) -> bool {
+        if password.is_empty() {
+            return false;
+        }
+        *self.gate.key.write().unwrap_or_else(|e| e.into_inner()) = auth::derive(password, &self.gate.salt, self.gate.work);
+        true
     }
 
     /// Connections open now (in their handshake or joined).
@@ -151,7 +181,7 @@ impl Drop for Host {
 struct Gate {
     salt: String,
     work: u32,
-    key: auth::Key,
+    key: RwLock<auth::Key>,
     throttle: Mutex<Throttle>,
     handshake: Duration,
     handshaking: AtomicUsize,
@@ -176,7 +206,7 @@ impl Gate {
         if t.until > now {
             std::thread::sleep(t.until - now);
         }
-        let ok = auth::check(&self.key, nonce, answer);
+        let ok = auth::check(&self.key.read().unwrap_or_else(|e| e.into_inner()), nonce, answer);
         if ok {
             t.wrong = 0;
         } else {
@@ -192,6 +222,8 @@ enum Event {
     Joined { conn: u64, name: String, fresh: bool, stream: TcpStream },
     Got { conn: u64, msg: Msg },
     Left { conn: u64 },
+    Role { peer: u32, role: Role },
+    Remove { peer: u32 },
 }
 
 fn accept_loop(listener: TcpListener, tx: Sender<Event>, gate: Arc<Gate>, open: Arc<AtomicUsize>, stop: Arc<AtomicBool>) {
@@ -254,6 +286,8 @@ fn serve(stream: TcpStream, conn: u64, tx: &Sender<Event>, gate: &Gate) -> io::R
     gate.handshaking.fetch_sub(1, Ordering::Relaxed);
     let (name, fresh) = shake?;
     stream.set_read_timeout(Some(SILENCE))?;
+    // (somebody who stopped reading does not hold their writer for ever)
+    stream.set_write_timeout(Some(SILENCE))?;
     if tx.send(Event::Joined { conn, name, fresh, stream: stream.try_clone()? }).is_err() {
         return Ok(());
     }
@@ -305,6 +339,13 @@ struct Member {
 struct Hub {
     cfg: HostConfig,
     parts: BTreeMap<Part, (u64, Option<Vec<u8>>)>,
+    /// Parts as they were before the last edits, by version (the oldest first in `aged`), and
+    /// the bytes they come to.
+    old: HashMap<(Part, u64), Option<Vec<u8>>>,
+    aged: VecDeque<(Part, u64)>,
+    old_bytes: u64,
+    /// Names taken out of the session (in small letters).
+    removed: HashSet<String>,
     /// The last version given out (every new state gets the next).
     clock: u64,
     members: HashMap<u64, Member>,
@@ -335,7 +376,7 @@ impl Hub {
         let m = cfg.margin.max(0);
         let tiles = (x0.saturating_sub(m), x1.saturating_add(m), y0.saturating_sub(m), y1.saturating_add(m));
         let (max_bytes, max_parts) = (held + cfg.room_bytes, parts.len() + cfg.room_parts);
-        Hub { cfg, parts, clock: 1, members: HashMap::new(), next_peer: 1, held, max_bytes, max_parts, tiles }
+        Hub { cfg, parts, old: HashMap::new(), aged: VecDeque::new(), old_bytes: 0, removed: HashSet::new(), clock: 1, members: HashMap::new(), next_peer: 1, held, max_bytes, max_parts, tiles }
     }
 
     fn run(mut self, rx: Receiver<Event>, stop: Arc<AtomicBool>) {
@@ -367,29 +408,47 @@ impl Hub {
                 }
             }
             Event::Got { conn, msg } => self.got(conn, msg),
+            Event::Role { peer, role } => {
+                if let Some(m) = self.members.values_mut().find(|m| m.peer.id == peer) {
+                    m.peer.role = role;
+                    self.send_peers();
+                }
+            }
+            Event::Remove { peer } => {
+                let Some(conn) = self.members.iter().find(|(_, m)| m.peer.id == peer && m.peer.role != Role::Host).map(|(c, _)| *c) else { return };
+                self.send(conn, &Msg::Refused(Refusal::Removed));
+                // (dropping the queue ends the writer once the message is out; it closes the
+                // connection then)
+                if let Some(m) = self.members.remove(&conn) {
+                    log::info!("multiplayer: {} was taken out", m.peer.name);
+                    self.removed.insert(m.peer.name.to_lowercase());
+                }
+                self.send_peers();
+            }
         }
     }
 
     fn join(&mut self, conn: u64, name: String, fresh: bool, stream: TcpStream) {
-        if self.members.len() >= self.cfg.max_peers {
+        let barred = self.removed.contains(&name.to_lowercase());
+        if barred || self.members.len() >= self.cfg.max_peers {
             let mut s = &stream;
-            let _ = s.write_all(&wire::encode(&Msg::Refused(Refusal::Full)));
+            let _ = s.write_all(&wire::encode(&Msg::Refused(if barred { Refusal::Removed } else { Refusal::Full })));
             let _ = stream.shutdown(Shutdown::Both);
             return;
         }
         let id = self.next_peer;
         self.next_peer += 1;
-        let peer = Peer { id, name, color: COLORS[(id as usize - 1) % COLORS.len()] };
+        let peer = Peer { id, name, color: COLORS[(id as usize - 1) % COLORS.len()], role: self.cfg.newcomers };
         let (out, queue) = mpsc::sync_channel::<Arc<Vec<u8>>>(QUEUE);
         let Ok(w) = stream.try_clone() else { return };
         let _ = std::thread::Builder::new().name("collab write".into()).spawn(move || {
             let mut w = BufWriter::new(w);
             for bytes in queue {
                 if w.write_all(&bytes).and_then(|_| w.flush()).is_err() {
-                    let _ = w.get_ref().shutdown(Shutdown::Both);
                     break;
                 }
             }
+            let _ = w.get_ref().shutdown(Shutdown::Both);
         });
         let states = self.parts.iter().map(|(&part, (version, data))| State { part, version: *version, data: if fresh { data.clone() } else { None } }).collect();
         let ids = self.grant_ids();
@@ -404,9 +463,9 @@ impl Hub {
     }
 
     fn got(&mut self, conn: u64, msg: Msg) {
-        let Some(author) = self.members.get(&conn).map(|m| m.peer.id) else { return };
+        let Some((author, role)) = self.members.get(&conn).map(|m| (m.peer.id, m.peer.role)) else { return };
         match msg {
-            Msg::Edit { seq, base, states } => self.edit(conn, author, seq, base, states),
+            Msg::Edit { seq, base, states } => self.edit(conn, author, role, seq, base, states),
             Msg::Presence(mut presence) => {
                 presence.selected.truncate(MAX_SELECTED);
                 presence.tool = presence.tool.chars().filter(|c| !c.is_control()).take(MAX_TOOL).collect();
@@ -431,7 +490,7 @@ impl Hub {
     /// Take the edit if every part it changes is still at the version it was changed from, is
     /// one the host keeps (a tile within reach of the map) and what the host holds stays within
     /// its bounds; else none of it.
-    fn edit(&mut self, conn: u64, author: u32, seq: u64, base: Vec<(Part, u64)>, states: Vec<State>) {
+    fn edit(&mut self, conn: u64, author: u32, role: Role, seq: u64, base: Vec<(Part, u64)>, states: Vec<State>) {
         let base: HashMap<Part, u64> = base.into_iter().collect();
         // (a part twice: the last one counts)
         let mut by_part: BTreeMap<Part, Option<Vec<u8>>> = BTreeMap::new();
@@ -439,11 +498,16 @@ impl Hub {
             by_part.insert(s.part, s.data);
         }
         let now = |p: &Part| self.parts.get(p).map(|v| v.0).unwrap_or(0);
-        let why = if by_part.len() > MAX_EDIT_PARTS {
+        // (what the edit names but leaves as the host has it is no change of it: nothing to be
+        // stale, and nobody else need hear of it)
+        let same: Vec<Part> = by_part.iter().filter(|(p, d)| self.parts.get(p).is_some_and(|now| now.1 == **d)).map(|(p, _)| *p).collect();
+        let why = if role == Role::Viewer {
+            Some(Why::ViewOnly)
+        } else if by_part.len() > MAX_EDIT_PARTS {
             Some(Why::TooMuch)
         } else if by_part.keys().any(|p| !self.keeps(p)) {
             Some(Why::NotThere)
-        } else if by_part.keys().any(|p| base.get(p) != Some(&now(p))) {
+        } else if by_part.keys().any(|p| !same.contains(p) && base.get(p) != Some(&now(p))) {
             Some(Why::Stale)
         } else {
             let gone: u64 = by_part.keys().map(|p| self.parts.get(p).map(|v| size(&v.1)).unwrap_or(0)).sum();
@@ -456,22 +520,46 @@ impl Hub {
             // (every part the edit changed, as it is now: the sender puts back all of them, the
             // ones that were fine too, since none of the edit was taken)
             let states = by_part.keys().map(|&part| State { part, version: now(&part), data: self.parts.get(&part).and_then(|p| p.1.clone()) }).collect();
-            self.send(conn, &Msg::Rejected { seq, why, states });
+            let bases = match why {
+                Why::Stale => base.iter().filter_map(|(&part, &version)| self.old.get(&(part, version)).map(|d| State { part, version, data: d.clone() })).collect(),
+                _ => Vec::new(),
+            };
+            self.send(conn, &Msg::Rejected { seq, why, states, bases });
             return;
         }
         let mut taken = Vec::with_capacity(by_part.len());
+        let mut versions: Vec<State> = same.iter().map(|&part| State { part, version: now(&part), data: None }).collect();
         for (part, data) in by_part {
+            if same.contains(&part) {
+                continue;
+            }
             self.clock += 1;
             self.held += size(&data);
             if let Some(old) = self.parts.insert(part, (self.clock, data.clone())) {
                 self.held -= size(&old.1);
+                self.keep_old(part, old.0, old.1);
             }
             taken.push(State { part, version: self.clock, data });
         }
         // (the author has the bytes: only the new versions go back)
-        let versions = taken.iter().map(|s| State { part: s.part, version: s.version, data: None }).collect();
+        versions.extend(taken.iter().map(|s| State { part: s.part, version: s.version, data: None }));
         self.send(conn, &Msg::Applied { author, seq: Some(seq), states: versions });
-        self.broadcast(&Msg::Applied { author, seq: None, states: taken }, Some(conn));
+        if !taken.is_empty() {
+            self.broadcast(&Msg::Applied { author, seq: None, states: taken }, Some(conn));
+        }
+    }
+
+    /// Keep a part as it was before an edit, the oldest ones let go past `MAX_OLD`.
+    fn keep_old(&mut self, part: Part, version: u64, data: Option<Vec<u8>>) {
+        self.old_bytes += size(&data);
+        self.old.insert((part, version), data);
+        self.aged.push_back((part, version));
+        while self.old_bytes > MAX_OLD {
+            let Some(k) = self.aged.pop_front() else { break };
+            if let Some(d) = self.old.remove(&k) {
+                self.old_bytes -= size(&d);
+            }
+        }
     }
 
     /// Whether the host keeps this part: a tile within reach of the map, or one of the parts
