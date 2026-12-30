@@ -17,6 +17,10 @@ impl Editor {
             self.place_preset(lib);
             return;
         }
+        if self.bulldozer {
+            self.bulldoze();
+            return;
+        }
         if let Some(snap) = &self.vertex_snap {
             let stage = snap.stage;
             let hover = snap.hover.or_else(|| {
@@ -250,6 +254,7 @@ impl Editor {
             Tool::Roads if self.multi.on && !self.drawing_paths() => self.multi_click(assets),
             Tool::Roads if self.bus_pocket && !self.drawing_paths() => self.bay_click(assets, lib),
             Tool::Roads if self.fork_tool && !self.drawing_paths() => self.fork_click(assets),
+            Tool::Roads if self.street_grid.on && !self.drawing_paths() => self.grid_click(assets),
             Tool::Roads if self.roundabout && !self.drawing_paths() => self.ring_click(assets),
             Tool::Roads => self.road_click(assets, lib),
             Tool::Objects if self.tool == Tool::Logic && self.logic == LogicMode::Parking && self.parking_row => self.parking_click(assets, lib),
@@ -449,6 +454,10 @@ impl Editor {
             self.cutting = false;
             return false;
         }
+        if self.bulldozer {
+            self.bulldozer = false;
+            return false;
+        }
         if self.tool == Tool::Traffic {
             self.set_tool(Tool::Select);
             return false;
@@ -463,6 +472,9 @@ impl Editor {
             return false;
         }
         match self.acts_as() {
+            Tool::Roads if !self.street_grid.corners.is_empty() => {
+                self.street_grid.corners.pop();
+            }
             Tool::Roads if self.ring_centre.is_some() => {
                 self.ring_centre = None;
             }

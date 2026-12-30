@@ -17,9 +17,8 @@ pub struct EditorUi<'a> {
     pub status: Status,
 }
 
-/// The editor's interface; returns the 3D view's rectangle and whether the mouse is over
-/// it (and not over a window on top of it).
-pub fn editor(root: &mut egui::Ui, st: &mut UiState, u: EditorUi, actions: &mut Vec<Action>) -> (egui::Rect, bool) {
+/// The Advanced mode's screen: the menus, the toolbar and every panel round the view.
+fn advanced(root: &mut egui::Ui, st: &mut UiState, u: EditorUi, actions: &mut Vec<Action>) -> (egui::Rect, bool) {
     let EditorUi { ed, lib, thumbs, wanted, swatches, wanted_swatches, can_undo, can_redo, game_found, texture_files, prefs, status } = u;
     menu_bar(root, st, ed, can_undo, can_redo, game_found, prefs, actions);
     toolbar(root, st, ed, can_undo, can_redo, game_found, actions);
@@ -66,6 +65,21 @@ pub fn editor(root: &mut egui::Ui, st: &mut UiState, u: EditorUi, actions: &mut 
             }
         });
     }
+    view
+}
+
+/// The editor's interface; returns the 3D view's rectangle and whether the mouse is over
+/// it (and not over a window on top of it).
+pub fn editor(root: &mut egui::Ui, st: &mut UiState, u: EditorUi, actions: &mut Vec<Action>) -> (egui::Rect, bool) {
+    let EditorUi { ed, lib, thumbs, wanted, swatches, wanted_swatches, can_undo, can_redo, game_found, texture_files, prefs, status } = u;
+    let facts = super::quick_bar::BarFacts { can_undo, can_redo, game_found };
+    let view = if prefs.easy() {
+        let shelf = super::easy::Shelf { lib, thumbs, wanted: &mut *wanted, swatches, wanted_swatches: &mut *wanted_swatches };
+        super::easy::screen(root, st, ed, facts, prefs, &status, shelf, actions)
+    } else {
+        advanced(root, st, EditorUi { ed: &mut *ed, lib, thumbs, wanted: &mut *wanted, swatches, wanted_swatches: &mut *wanted_swatches, can_undo, can_redo, game_found, texture_files, prefs, status: status.clone() }, actions)
+    };
+    let ctx = root.ctx().clone();
     texture_picker(&ctx, st, texture_files, swatches, wanted_swatches, actions);
     controls(&ctx, st, prefs, actions);
     about(&ctx, st);
@@ -533,6 +547,7 @@ pub(super) fn menu_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, c
                     st.about_open = true;
                 }
             });
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| super::easy::mode_switch(ui, false, actions));
         });
     });
 }

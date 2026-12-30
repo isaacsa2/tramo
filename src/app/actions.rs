@@ -1854,6 +1854,11 @@ impl App {
                     g.egui_ctx.set_zoom_factor(z);
                 }
             }
+            Action::SetEasy(easy) => {
+                self.prefs.mode = if easy { String::new() } else { "advanced".into() };
+                self.prefs.save();
+                self.ed.bulldozer = false;
+            }
             Action::SetTheme(c) => {
                 self.prefs.theme = c.code().to_string();
                 self.prefs.save();

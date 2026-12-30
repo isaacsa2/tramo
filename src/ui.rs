@@ -164,6 +164,8 @@ pub enum Action {
     SetRotDrag(f64),
     /// The interface's zoom (1 = as the system has it).
     SetScale(f32),
+    /// The Easy mode (true) or the Advanced one.
+    SetEasy(bool),
     /// The interface's colours.
     SetTheme(theme::Choice),
     FocusSelection,
@@ -261,6 +263,8 @@ pub enum Action {
 
 /// State of the interface that lives between frames.
 pub struct UiState {
+    /// The Easy mode's screen.
+    pub easy: easy::Easy,
     pub search: String,
     /// The plan view: looking straight down, north up, the tilt and the turn held.
     pub view_2d: bool,
@@ -402,6 +406,7 @@ impl Default for UiState {
             welcome_pick: None,
             minimap: crate::ui_minimap::Minimap::new(),
             assets: Default::default(),
+            easy: Default::default(),
             check: Default::default(),
             find: Default::default(),
             groups: Default::default(),
@@ -468,7 +473,7 @@ pub struct ObjInfo {
 }
 
 /// Facts for the status bar.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct Status {
     pub cursor: Option<glam::DVec3>,
     pub loading: usize,
@@ -481,12 +486,12 @@ pub fn style(ctx: &egui::Context) {
     for (t, p) in [(egui::Theme::Dark, &theme::DARK), (egui::Theme::Light, &theme::LIGHT)] {
         ctx.set_visuals_of(t, visuals(p));
         ctx.style_mut_of(t, |s| {
-            s.spacing.item_spacing = Vec2::new(6.0, 4.0);
-            s.spacing.button_padding = Vec2::new(8.0, 3.0);
-            s.spacing.interact_size = Vec2::new(36.0, 22.0);
+            s.spacing.item_spacing = Vec2::new(7.0, 5.0);
+            s.spacing.button_padding = Vec2::new(10.0, 4.0);
+            s.spacing.interact_size = Vec2::new(36.0, 24.0);
             s.spacing.slider_width = 150.0;
-            s.spacing.menu_margin = Margin::same(4);
-            s.spacing.window_margin = Margin::same(10);
+            s.spacing.menu_margin = Margin::same(6);
+            s.spacing.window_margin = Margin::same(14);
             use egui::{FontId, TextStyle};
             s.text_styles.insert(TextStyle::Body, FontId::proportional(13.0));
             s.text_styles.insert(TextStyle::Button, FontId::proportional(13.0));
@@ -507,8 +512,8 @@ fn visuals(p: &theme::Palette) -> egui::Visuals {
     v.text_edit_bg_color = Some(p.field);
     v.code_bg_color = p.bar;
     v.window_stroke = Stroke::new(1.0, p.border);
-    v.window_corner_radius = CornerRadius::same(6);
-    v.menu_corner_radius = CornerRadius::same(5);
+    v.window_corner_radius = CornerRadius::same(12);
+    v.menu_corner_radius = CornerRadius::same(10);
     // (a light window needs a wider, fainter shadow to lift off the panels)
     v.window_shadow = egui::Shadow { offset: [0, 4], blur: if p.light { 16 } else { 12 }, spread: 0, color: p.shadow };
     v.popup_shadow = egui::Shadow { offset: [0, 2], blur: if p.light { 8 } else { 6 }, spread: 0, color: p.shadow };
@@ -537,7 +542,7 @@ fn visuals(p: &theme::Palette) -> egui::Visuals {
         v.widgets.active.bg_stroke = Stroke::new(1.0, p.widget_stroke_hover);
     }
     for w in [&mut v.widgets.noninteractive, &mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
-        w.corner_radius = CornerRadius::same(4);
+        w.corner_radius = CornerRadius::same(7);
     }
     v
 }
@@ -559,15 +564,11 @@ fn tool_button(ui: &mut egui::Ui, icon: Icon, on: bool, enabled: bool) -> egui::
     } else {
         Color32::TRANSPARENT
     };
-    ui.painter().rect_filled(rect, CornerRadius::same(3), fill);
-    if on {
-        ui.painter().rect_stroke(rect, CornerRadius::same(3), Stroke::new(1.0, pal().pressed_stroke), egui::StrokeKind::Inside);
-        ui.painter().line_segment([rect.left_bottom() + Vec2::new(4.0, -1.5), rect.right_bottom() + Vec2::new(-4.0, -1.5)], Stroke::new(2.0, pal().accent));
-    }
+    ui.painter().rect_filled(rect, CornerRadius::same(7), fill);
     let fg = if !enabled {
         pal().text_off
     } else if on {
-        pal().text_strong
+        pal().accent
     } else {
         pal().text
     };
@@ -708,6 +709,7 @@ fn theme_choice(ui: &mut egui::Ui, actions: &mut Vec<Action>) {
 
 // (the interface's parts)
 mod dialogs;
+mod easy;
 mod editor_view;
 mod left_panel;
 mod quick_bar;

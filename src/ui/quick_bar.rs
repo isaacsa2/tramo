@@ -212,7 +212,7 @@ pub(super) fn quick_bar(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, f:
     let bar_hovered = ui.rect_contains_pointer(ui.max_rect());
     let (rect, r) = ui.allocate_exact_size(Vec2::new(22.0, 28.0), Sense::click());
     if r.hovered() {
-        ui.painter().rect_filled(rect, CornerRadius::same(3), pal().hover);
+        ui.painter().rect_filled(rect, CornerRadius::same(7), pal().hover);
     }
     if bar_hovered {
         icons::paint(ui.painter(), Icon::Add, rect.center(), 18.0, if r.hovered() { pal().text } else { pal().text_off });
@@ -265,7 +265,7 @@ fn place(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, item: &Item, at: 
             let menu_id = r.id.with("group menu");
             let open = egui::Popup::is_id_open(ui.ctx(), menu_id);
             let fill = if open || r.is_pointer_button_down_on() { pal().pressed } else if r.hovered() { pal().hover } else { Color32::TRANSPARENT };
-            ui.painter().rect_filled(rect, CornerRadius::same(3), fill);
+            ui.painter().rect_filled(rect, CornerRadius::same(7), fill);
             // (on when one of its commands is: a tool chosen from the group still shows)
             if items.iter().any(|id| is_on(id, st, ed) == Some(true)) {
                 ui.painter().line_segment([rect.left_bottom() + Vec2::new(4.0, -1.5), rect.right_bottom() + Vec2::new(-4.0, -1.5)], Stroke::new(2.0, pal().accent));

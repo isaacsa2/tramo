@@ -645,6 +645,9 @@ pub struct Editor {
     bay_types: std::collections::HashMap<String, Result<bay_tool::BayTypes, String>>,
     bay_mark: Option<String>,
     ring_centre: Option<DVec3>,
+    pub street_grid: city::StreetGrid,
+    /// Each click takes away what is under the cursor.
+    pub bulldozer: bool,
     /// Roads keep their height (bridges, embankments): an even gradient from end to end,
     /// the ground left as it is.
     pub keep_height: bool,
@@ -973,6 +976,8 @@ impl Default for Editor {
             bay_types: std::collections::HashMap::new(),
             bay_mark: None,
             ring_centre: None,
+            street_grid: Default::default(),
+            bulldozer: false,
             keep_height: false,
             snap_grid: false,
             grid_step: 1.0,
@@ -1713,6 +1718,8 @@ impl Editor {
         self.reshape = None;
         self.select_box = None;
         self.ring_centre = None;
+        self.street_grid.corners.clear();
+        self.bulldozer = false;
         self.plant_outline.clear();
         self.poly_draw = false;
         self.poly_pts.clear();
@@ -1967,6 +1974,7 @@ mod tests;
 
 // (Editor's methods, by what they do)
 mod bay_tool;
+pub mod city;
 mod clicks;
 mod custom_shape;
 mod multi_grips;

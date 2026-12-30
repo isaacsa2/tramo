@@ -219,6 +219,12 @@ icons! {
     ChevronRight = "chevron_right" 0xe5cc,
     ExpandMore = "expand_more" 0xe5cf,
     Star = "star" 0xf09a,
+    // the Easy mode's
+    Menu = "menu" 0xe5d2,
+    Bulldozer = "front_loader" 0xf869,
+    House = "cottage" 0xe587,
+    Forest = "forest" 0xea99,
+    Drop = "water_drop" 0xe798,
 }
 
 impl Icon {

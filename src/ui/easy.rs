@@ -1,0 +1,904 @@
+//! The Easy mode: the map over the whole window, what to build in a bar at the bottom and its
+//! pictures in a tray above it, as city builders have it. The tools are the same ones the
+//! Advanced mode has, on the same map; one can change between the two at any moment.
+
+use super::*;
+
+/// What the bottom bar offers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum Tab {
+    #[default]
+    Select,
+    Roads,
+    Buildings,
+    Nature,
+    Stops,
+    Ground,
+    Water,
+    Paint,
+    Land,
+    Bulldozer,
+}
+
+impl Tab {
+    pub const ALL: [Tab; 10] = [Tab::Select, Tab::Roads, Tab::Buildings, Tab::Nature, Tab::Stops, Tab::Ground, Tab::Water, Tab::Paint, Tab::Land, Tab::Bulldozer];
+
+    fn label(self) -> &'static str {
+        match self {
+            Tab::Select => tr("Select", "Выбор"),
+            Tab::Roads => tr("Roads", "Дороги"),
+            Tab::Buildings => tr("Buildings", "Здания"),
+            Tab::Nature => tr("Nature", "Природа"),
+            Tab::Stops => tr("Stops", "Остановки"),
+            Tab::Ground => tr("Ground", "Земля"),
+            Tab::Water => tr("Water", "Вода"),
+            Tab::Paint => tr("Paint", "Покраска"),
+            Tab::Land => tr("Land", "Участки"),
+            Tab::Bulldozer => tr("Bulldozer", "Бульдозер"),
+        }
+    }
+
+    fn icon(self) -> Icon {
+        match self {
+            Tab::Select => Icon::Select,
+            Tab::Roads => Icon::Road,
+            Tab::Buildings => Icon::House,
+            Tab::Nature => Icon::Forest,
+            Tab::Stops => Icon::Bus,
+            Tab::Ground => Icon::Terrain,
+            Tab::Water => Icon::Drop,
+            Tab::Paint => Icon::Paint,
+            Tab::Land => Icon::Tiles,
+            Tab::Bulldozer => Icon::Bulldozer,
+        }
+    }
+
+    fn tool(self) -> Tool {
+        match self {
+            Tab::Select | Tab::Bulldozer => Tool::Select,
+            Tab::Roads => Tool::Roads,
+            Tab::Buildings | Tab::Nature => Tool::Objects,
+            Tab::Stops => Tool::Logic,
+            Tab::Ground | Tab::Water => Tool::Terrain,
+            Tab::Paint => Tool::Paint,
+            Tab::Land => Tool::Tiles,
+        }
+    }
+
+    /// The tab a tool chosen by its key belongs to (None: the Easy mode has none for it).
+    fn of(ed: &Editor) -> Option<Tab> {
+        Some(match ed.tool {
+            Tool::Select if ed.bulldozer => Tab::Bulldozer,
+            Tool::Select => Tab::Select,
+            Tool::Roads => Tab::Roads,
+            Tool::Objects => Tab::Buildings,
+            Tool::Logic => Tab::Stops,
+            Tool::Terrain if ed.terrain_mode == TerrainMode::Water => Tab::Water,
+            Tool::Terrain => Tab::Ground,
+            Tool::Paint => Tab::Paint,
+            Tool::Tiles => Tab::Land,
+            Tool::Traffic => return None,
+        })
+    }
+}
+
+/// How a street is drawn.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Lay {
+    Road,
+    Grid,
+    Ring,
+    Bay,
+}
+
+#[derive(Default)]
+pub struct Easy {
+    pub tab: Tab,
+    /// The narrower choice under a tab (the chips), a number for each.
+    chip: HashMap<Tab, usize>,
+    search: String,
+    /// What was chosen last under each tab.
+    picked: HashMap<Tab, String>,
+    /// The tray's pictures: what they were listed for, and which assets they are.
+    listed: Option<(Tab, usize, String, usize, usize)>,
+    list: Vec<usize>,
+}
+
+/// The words of a building's folder or name: content has no kinds of its own for them.
+const BUILDING: [&str; 26] = [
+    "build", "haus", "haeus", "häus", "house", "geb", "wohn", "church", "kirche", "school", "schule", "hotel", "office", "shop", "laden", "villa", "tower", "turm", "halle", "garage", "station", "bahnhof", "predio", "casa", "block",
+    "home",
+];
+const STREET: [&str; 24] = [
+    "lamp", "latern", "light", "schild", "sign", "strass", "street", "poller", "bank", "bench", "ampel", "traffic", "fence", "zaun", "muell", "trash", "shelter", "mast", "pole", "kiosk", "barrier", "briefk", "hydrant", "deco",
+];
+
+fn has(a: &crate::library::Asset, words: &[&str]) -> bool {
+    words.iter().any(|w| a.haystack.contains(w))
+}
+
+/// The chips under a tab.
+fn chips(tab: Tab) -> Vec<&'static str> {
+    match tab {
+        Tab::Roads => vec![tr("Roads", "Дороги"), tr("Tracks", "Рельсы"), tr("Footpaths", "Тротуары"), tr("Fences and walls", "Заборы и стены")],
+        Tab::Buildings => vec![tr("Buildings", "Здания"), tr("Street furniture", "Уличные объекты"), tr("Everything", "Всё")],
+        Tab::Stops => vec![tr("Bus stops", "Остановки"), tr("Start points", "Точки старта"), tr("Car parks", "Парковки")],
+        _ => Vec::new(),
+    }
+}
+
+fn belongs(a: &crate::library::Asset, tab: Tab, chip: usize) -> bool {
+    match (tab, chip) {
+        (Tab::Roads, 0) => a.category == Category::Roads,
+        (Tab::Roads, 1) => a.category == Category::Tracks,
+        (Tab::Roads, 2) => a.category == Category::Paths,
+        (Tab::Roads, _) => a.category == Category::Decoration,
+        (Tab::Buildings, 0) => a.category == Category::Objects && !a.lamp && has(a, &BUILDING) && !has(a, &STREET),
+        (Tab::Buildings, 1) => a.category == Category::Objects && (a.lamp || has(a, &STREET)),
+        (Tab::Buildings, _) => a.category == Category::Objects,
+        (Tab::Nature, _) => a.category == Category::Trees,
+        (Tab::Stops, 0) => a.is_bus_stop,
+        (Tab::Stops, 1) => a.is_entry_point,
+        (Tab::Stops, _) => a.is_car_park,
+        _ => false,
+    }
+}
+
+impl Easy {
+    fn chip(&self) -> usize {
+        self.chip.get(&self.tab).copied().unwrap_or(0)
+    }
+
+    /// A tab pressed: its tool taken up as it was left.
+    fn go(&mut self, tab: Tab, ed: &mut Editor) {
+        self.tab = tab;
+        ed.cancel();
+        ed.set_tool(tab.tool());
+        ed.bulldozer = tab == Tab::Bulldozer;
+        if tab == Tab::Bulldozer {
+            ed.select(None);
+        }
+        self.take_up(ed);
+    }
+
+    fn take_up(&mut self, ed: &mut Editor) {
+        match self.tab {
+            Tab::Buildings | Tab::Nature => {
+                ed.object_type = self.picked.get(&self.tab).cloned();
+                ed.plant_brush = self.tab == Tab::Nature;
+                ed.plant_erase = false;
+                ed.plant_area = false;
+                ed.plant_line = false;
+                ed.plant_mix.clear();
+            }
+            Tab::Stops => {
+                ed.set_logic([LogicMode::Stops, LogicMode::Start, LogicMode::Parking][self.chip().min(2)]);
+                ed.object_type = None;
+            }
+            Tab::Water => {
+                ed.terrain_mode = TerrainMode::Water;
+            }
+            Tab::Ground if ed.terrain_mode == TerrainMode::Water => ed.terrain_mode = TerrainMode::Raise,
+            _ => {}
+        }
+    }
+
+    fn list(&mut self, lib: &Library, st_fav: &[String]) {
+        let key = (self.tab, self.chip(), self.search.trim().to_lowercase(), lib.assets.len(), st_fav.len());
+        if self.listed.as_ref() == Some(&key) {
+            return;
+        }
+        let words: Vec<&str> = key.2.split_whitespace().collect();
+        let mut v: Vec<usize> = lib.assets.iter().enumerate().filter(|(_, a)| belongs(a, key.0, key.1) && words.iter().all(|w| a.haystack.contains(w))).map(|(i, _)| i).collect();
+        // (the starred first, else as the catalogue has them: by folder and name)
+        v.sort_by_key(|i| !st_fav.iter().any(|f| f.eq_ignore_ascii_case(&lib.assets[*i].rel)));
+        self.list = v;
+        self.listed = Some(key);
+    }
+}
+
+/// The room a round corner takes, a floating card's frame.
+fn card_frame() -> Frame {
+    let p = pal();
+    Frame::new()
+        .fill(p.panel)
+        .stroke(Stroke::new(1.0, p.border))
+        .corner_radius(CornerRadius::same(12))
+        .inner_margin(Margin::same(8))
+        .shadow(egui::Shadow { offset: [0, 4], blur: 16, spread: 0, color: p.shadow })
+}
+
+/// Two or more choices side by side, one of them on.
+fn segmented<T: PartialEq + Copy>(ui: &mut egui::Ui, now: T, all: &[(T, Option<Icon>, &str)]) -> Option<T> {
+    let mut chosen = None;
+    Frame::new().fill(pal().field).corner_radius(CornerRadius::same(8)).inner_margin(Margin::same(3)).show(ui, |ui| {
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 2.0;
+            // (at the right end of a bar things are laid from right to left)
+            let backwards = ui.layout().prefer_right_to_left();
+            for i in 0..all.len() {
+                let (v, icon, text) = &all[if backwards { all.len() - 1 - i } else { i }];
+                if pill(ui, *icon, text, *v == now).clicked() && *v != now {
+                    chosen = Some(*v);
+                }
+            }
+        });
+    });
+    chosen
+}
+
+fn pill(ui: &mut egui::Ui, icon: Option<Icon>, text: &str, on: bool) -> egui::Response {
+    let p = pal();
+    let color = if on { p.accent } else { p.text };
+    let galley = ui.painter().layout_no_wrap(text.to_string(), egui::FontId::proportional(13.0), color);
+    let left = if icon.is_some() { 24.0 } else { 0.0 };
+    let (rect, resp) = ui.allocate_exact_size(Vec2::new(galley.size().x + left + 20.0, 28.0), Sense::click());
+    let fill = if on { p.pressed } else if resp.hovered() { p.hover } else { Color32::TRANSPARENT };
+    ui.painter().rect_filled(rect, CornerRadius::same(6), fill);
+    if let Some(i) = icon {
+        icons::paint(ui.painter(), i, egui::pos2(rect.left() + 19.0, rect.center().y), 18.0, color);
+    }
+    let y = rect.center().y - galley.size().y * 0.5;
+    ui.painter().galley(egui::pos2(rect.left() + 10.0 + left, y), galley, color);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::RadioButton, true, on, text));
+    resp
+}
+
+/// The Easy | Advanced switch, the same in both modes' top bars.
+pub(super) fn mode_switch(ui: &mut egui::Ui, easy: bool, actions: &mut Vec<Action>) {
+    if let Some(e) = segmented(ui, easy, &[(true, None, tr("Easy", "Просто")), (false, None, tr("Advanced", "Полный"))]) {
+        actions.push(Action::SetEasy(e));
+    }
+}
+
+fn round_button(ui: &mut egui::Ui, icon: Icon, tip: String, enabled: bool) -> bool {
+    let (rect, resp) = ui.allocate_exact_size(Vec2::splat(34.0), if enabled { Sense::click() } else { Sense::hover() });
+    let p = pal();
+    if enabled && resp.hovered() {
+        ui.painter().rect_filled(rect, CornerRadius::same(8), p.hover);
+    }
+    icons::paint(ui.painter(), icon, rect.center(), 21.0, if enabled { p.text } else { p.text_off });
+    resp.on_hover_text(tip).clicked()
+}
+
+fn top_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, f: super::quick_bar::BarFacts, prefs: &Prefs, actions: &mut Vec<Action>) {
+    use crate::controls::{key_hint, Cmd};
+    let p = pal();
+    egui::Panel::top("easy top").exact_size(48.0).frame(Frame::new().fill(p.bar).inner_margin(Margin::symmetric(10, 0)).stroke(Stroke::new(1.0, p.border))).show(root, |ui| {
+        ui.horizontal_centered(|ui| {
+            ui.spacing_mut().item_spacing.x = 4.0;
+            ui.menu_button(Icon::Menu.text(21.0), |ui| {
+                if menu_item(ui, Icon::NewFile, tr("New map…", "Новая карта…"), "", true) {
+                    st.new_map = Some(Default::default());
+                }
+                if menu_item(ui, Icon::Open, tr("Open map…", "Открыть карту…"), "", true) {
+                    actions.push(Action::OpenDialog);
+                }
+                if menu_item(ui, Icon::Import, tr("Import assets…", "Импорт ассетов…"), "", true) {
+                    actions.push(Action::Import);
+                }
+                if menu_item(ui, Icon::Share, tr("Export map for sharing…", "Экспорт карты для обмена…"), "", true) {
+                    actions.push(Action::Export);
+                }
+                if menu_item(ui, Icon::People, tr("Multiplayer…", "Совместная правка…"), "", true) {
+                    actions.push(Action::Multiplayer);
+                }
+                ui.separator();
+                if menu_item(ui, Icon::Public, tr("Generate the map from OpenStreetMap…", "Сгенерировать карту по OpenStreetMap…"), "", true) {
+                    actions.push(Action::MapGen);
+                }
+                if menu_item(ui, Icon::Route, tr("Lines and timetable…", "Линии и расписание…"), "", true) {
+                    actions.push(Action::OpenLines);
+                }
+                if menu_item(ui, Icon::Check, tr("Check map…", "Проверить карту…"), "", true) {
+                    st.check.open = true;
+                    st.check.issues = None;
+                }
+                ui.separator();
+                lang_menu(ui, actions);
+                ui.menu_button(icons::labelled(Icon::Contrast, tr("Theme", "Тема")), |ui| theme_choice(ui, actions));
+                if menu_item(ui, Icon::Settings, tr("Settings…", "Настройки…"), "", true) {
+                    st.help_open = true;
+                }
+                ui.separator();
+                if menu_item(ui, Icon::Close, tr("Close map", "Закрыть карту"), "", true) {
+                    actions.push(Action::Close);
+                }
+                if menu_item(ui, Icon::Logout, tr("Quit", "Выход"), "", true) {
+                    actions.push(Action::Quit);
+                }
+            });
+            let dirty = ed.doc.as_ref().is_some_and(|d| d.is_dirty());
+            if round_button(ui, Icon::Save, format!("{}{}", tr("Save", "Сохранить"), key_hint(Cmd::Save)), dirty) {
+                actions.push(Action::Save);
+            }
+            let undo = ed.history.undo_label().map(|l| format!(": {l}")).unwrap_or_default();
+            if round_button(ui, Icon::Undo, format!("{}{}{undo}", tr("Undo", "Отменить"), key_hint(Cmd::Undo)), f.can_undo) {
+                actions.push(Action::Undo);
+            }
+            if round_button(ui, Icon::Redo, format!("{}{}", tr("Redo", "Повторить"), key_hint(Cmd::Redo)), f.can_redo) {
+                actions.push(Action::Redo);
+            }
+            if ui.available_width() > 520.0 {
+                ui.add_space(8.0);
+                if let Some(d) = &ed.doc {
+                    ui.label(RichText::new(d.display_name()).strong().color(p.text_strong));
+                    if dirty {
+                        ui.label(RichText::new(tr("not saved", "не сохранено")).small().color(p.text_dim));
+                    }
+                }
+            }
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                let running = crate::drive::running();
+                let (icon, text) = if running { (Icon::Stop, tr("Close test drive", "Закрыть тест-драйв")) } else { (Icon::Play, tr("Test drive", "Тест-драйв")) };
+                let r = ui.scope(|ui| {
+                    if f.game_found {
+                        ui.visuals_mut().override_text_color = Some(theme::ink_on(p.accent));
+                    }
+                    let b = egui::Button::new(icons::labelled(icon, text)).min_size(Vec2::new(0.0, 32.0));
+                    ui.add_enabled(f.game_found || running, if f.game_found { b.fill(p.accent) } else { b })
+                });
+                if r.inner.on_disabled_hover_text(tr("openOMSI was not found: install it to test maps", "openOMSI не найден: установите его, чтобы проверять карты")).clicked() {
+                    actions.push(Action::Play);
+                }
+                ui.add_space(6.0);
+                mode_switch(ui, prefs.easy(), actions);
+            });
+        });
+    });
+}
+
+/// The bottom bar.
+fn dock(ctx: &egui::Context, view: egui::Rect, st: &mut UiState, ed: &mut Editor) -> f32 {
+    // (the buttons, the line before the bulldozer and the gaps; a narrow window scrolls them)
+    let side = (view.width() - 40.0).max(100.0).min(Tab::ALL.len() as f32 * 74.0 + 13.0);
+    let r = egui::Area::new(Id::new("easy dock")).order(egui::Order::Middle).pivot(egui::Align2::CENTER_BOTTOM).fixed_pos(egui::pos2(view.center().x, view.bottom() - 12.0)).show(ctx, |ui| {
+        card_frame().show(ui, |ui| {
+            ui.set_width(side);
+            egui::ScrollArea::horizontal().id_salt("easy tabs").show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 2.0;
+                    for t in Tab::ALL {
+                        if t == Tab::Bulldozer {
+                            ui.add_space(3.0);
+                            let (line, _) = ui.allocate_exact_size(Vec2::new(1.0, 52.0), Sense::hover());
+                            ui.painter().rect_filled(line.shrink2(Vec2::new(0.0, 8.0)), 0, pal().border);
+                            ui.add_space(3.0);
+                        }
+                        if tab_button(ui, t, st.easy.tab == t).clicked() {
+                            st.easy.go(t, ed);
+                        }
+                    }
+                });
+            });
+        });
+    });
+    r.response.rect.top()
+}
+
+fn tab_button(ui: &mut egui::Ui, t: Tab, on: bool) -> egui::Response {
+    let p = pal();
+    let (rect, resp) = ui.allocate_exact_size(Vec2::new(72.0, 54.0), Sense::click());
+    let fill = if on { p.pressed } else if resp.hovered() { p.hover } else { Color32::TRANSPARENT };
+    ui.painter().rect_filled(rect, CornerRadius::same(8), fill);
+    let color = if on { p.accent } else { p.text };
+    icons::paint(ui.painter(), t.icon(), egui::pos2(rect.center().x, rect.top() + 20.0), 25.0, color);
+    ui.painter().text(egui::pos2(rect.center().x, rect.bottom() - 12.0), egui::Align2::CENTER_CENTER, t.label(), egui::FontId::proportional(11.0), if on { p.accent } else { p.text_dim });
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::RadioButton, true, on, t.label()));
+    resp
+}
+
+/// What a tray needs besides the state: the catalogue and its pictures.
+pub(super) struct Shelf<'a> {
+    pub lib: &'a Library,
+    pub thumbs: &'a HashMap<String, Option<Thumb>>,
+    pub wanted: &'a mut Vec<(String, bool)>,
+    pub swatches: &'a HashMap<String, egui::TextureHandle>,
+    pub wanted_swatches: &'a mut Vec<String>,
+}
+
+fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed: &mut Editor, shelf: &mut Shelf, actions: &mut Vec<Action>) {
+    let tab = st.easy.tab;
+    if matches!(tab, Tab::Select | Tab::Bulldozer) {
+        return;
+    }
+    let width = (view.width() - 24.0).min(1080.0) - 16.0;
+    egui::Area::new(Id::new("easy tray")).order(egui::Order::Middle).pivot(egui::Align2::CENTER_BOTTOM).fixed_pos(egui::pos2(view.center().x, above - 8.0)).show(ctx, |ui| {
+        card_frame().show(ui, |ui| {
+            match tab {
+                Tab::Ground | Tab::Water | Tab::Land => {}
+                _ => ui.set_width(width),
+            }
+            match tab {
+                Tab::Roads => {
+                    ui.horizontal_wrapped(|ui| {
+                        road_ways(ui, st, ed, shelf.lib);
+                        chip_row(ui, st, ed);
+                        search(ui, st);
+                    });
+                    pictures(ui, st, ed, shelf, actions);
+                }
+                Tab::Buildings | Tab::Nature | Tab::Stops => {
+                    ui.horizontal_wrapped(|ui| {
+                        chip_row(ui, st, ed);
+                        match tab {
+                            Tab::Nature => brush_choice(ui, ed),
+                            Tab::Stops if st.easy.chip() == 0 => {
+                                check(ui, &mut ed.stop_both_sides, tr("On both sides of the road", "С обеих сторон дороги"));
+                            }
+                            _ => {}
+                        }
+                        search(ui, st);
+                    });
+                    pictures(ui, st, ed, shelf, actions);
+                }
+                Tab::Ground => {
+                    let all: Vec<_> = [TerrainMode::Raise, TerrainMode::Lower, TerrainMode::Smooth, TerrainMode::Flatten, TerrainMode::Ramp].map(|m| (m, Some(m.icon()), m.label())).to_vec();
+                    ui.horizontal_wrapped(|ui| {
+                        if let Some(m) = segmented(ui, ed.terrain_mode, &all) {
+                            ed.terrain_mode = m;
+                        }
+                    });
+                    sliders(ui, ed, true);
+                }
+                Tab::Water => {
+                    ui.horizontal_wrapped(|ui| {
+                        let all = [(WaterShape::Lake, Some(Icon::Drop), tr("Lake", "Озеро")), (WaterShape::River, Some(Icon::Water), tr("River", "Река")), (WaterShape::Brush, Some(Icon::Brush), tr("Brush", "Кисть"))];
+                        if let Some(s) = segmented(ui, ed.water_shape, &all) {
+                            ed.water_shape = s;
+                            ed.water_pts.clear();
+                        }
+                        ui.label(tr("Depth", "Глубина"));
+                        ui.add(egui::Slider::new(&mut ed.water_depth, 0.5..=10.0).fixed_decimals(1).suffix(" m"));
+                        if ed.water_shape == WaterShape::River {
+                            ui.label(tr("Width", "Ширина"));
+                            ui.add(egui::Slider::new(&mut ed.river_width, 3.0..=120.0).fixed_decimals(0).suffix(" m"));
+                        }
+                    });
+                }
+                Tab::Paint => {
+                    paints(ui, st, ed, shelf);
+                    sliders(ui, ed, true);
+                }
+                Tab::Land => {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(tr("Click beside the map to add a piece of land, 300 × 300 m.", "Щёлкните рядом с картой, чтобы добавить участок 300 × 300 м."));
+                        if ui.button(icons::labelled(Icon::Add, tr("Land all round the map", "Участки вокруг всей карты"))).clicked() {
+                            let added = ed.grow_map();
+                            ed.toast(format!("{} {added}", tr("Tiles added:", "Тайлов добавлено:")));
+                        }
+                    });
+                }
+                Tab::Select | Tab::Bulldozer => {}
+            }
+        });
+    });
+}
+
+fn chip_row(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor) {
+    let names = chips(st.easy.tab);
+    if names.is_empty() {
+        return;
+    }
+    let all: Vec<_> = names.iter().enumerate().map(|(i, n)| (i, None, *n)).collect();
+    if let Some(i) = segmented(ui, st.easy.chip(), &all) {
+        let tab = st.easy.tab;
+        st.easy.chip.insert(tab, i);
+        if tab == Tab::Stops {
+            st.easy.take_up(ed);
+        }
+    }
+}
+
+fn search(ui: &mut egui::Ui, st: &mut UiState) {
+    ui.add(egui::TextEdit::singleline(&mut st.easy.search).desired_width(150.0).margin(Margin::symmetric(8, 6)).hint_text(tr("Search", "Поиск")));
+}
+
+fn sliders(ui: &mut egui::Ui, ed: &mut Editor, strength: bool) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label(tr("Size", "Размер"));
+        ui.add(egui::Slider::new(&mut ed.brush_radius, 3.0..=150.0).suffix(" m").fixed_decimals(0).logarithmic(true));
+        if strength && ed.terrain_mode != TerrainMode::Ramp {
+            ui.label(tr("Strength", "Сила"));
+            ui.add(egui::Slider::new(&mut ed.brush_strength, 0.05..=1.0).fixed_decimals(2));
+        }
+    });
+}
+
+fn brush_choice(ui: &mut egui::Ui, ed: &mut Editor) {
+    let all = [(true, Some(Icon::Brush), tr("Brush", "Кисть")), (false, Some(Icon::Tree), tr("One by one", "По одному"))];
+    if let Some(b) = segmented(ui, ed.plant_brush, &all) {
+        ed.plant_brush = b;
+    }
+    if ed.plant_brush {
+        ui.label(tr("Size", "Размер"));
+        ui.add(egui::Slider::new(&mut ed.brush_radius, 3.0..=150.0).suffix(" m").fixed_decimals(0).logarithmic(true));
+    }
+}
+
+/// Along the cursor, a grid of blocks, a roundabout, a bus bay.
+fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
+    if st.easy.chip() != 0 {
+        ed.street_grid.on = false;
+        ed.roundabout = false;
+        ed.bus_pocket = false;
+        return;
+    }
+    let now = if ed.street_grid.on {
+        Lay::Grid
+    } else if ed.roundabout {
+        Lay::Ring
+    } else if ed.bus_pocket {
+        Lay::Bay
+    } else {
+        Lay::Road
+    };
+    let all = [
+        (Lay::Road, Some(Icon::Route), tr("Road", "Дорога")),
+        (Lay::Grid, Some(Icon::Grid), tr("Blocks", "Кварталы")),
+        (Lay::Ring, Some(Icon::Roundabout), tr("Roundabout", "Кольцо")),
+        (Lay::Bay, Some(Icon::Bus), tr("Bus bay", "Карман")),
+    ];
+    if let Some(l) = segmented(ui, now, &all) {
+        ed.cancel();
+        ed.street_grid.on = l == Lay::Grid;
+        ed.roundabout = l == Lay::Ring;
+        ed.bus_pocket = l == Lay::Bay;
+        ed.fork_tool = false;
+        ed.multi.on = false;
+        // (a ring goes one way round: a road type that does, when there is one)
+        if l == Lay::Ring && !ed.road_type.as_deref().and_then(|r| lib.find(r)).is_some_and(one_way) {
+            if let Some(a) = lib.assets.iter().find(|a| a.category == Category::Roads && one_way(a)) {
+                ed.road_type = Some(a.rel.clone());
+            }
+        }
+    }
+    if ed.street_grid.on {
+        let (w, d) = &mut ed.street_grid.block;
+        ui.label(tr("Block", "Квартал"));
+        ui.add(egui::DragValue::new(w).range(30.0..=300.0).speed(1.0).fixed_decimals(0).suffix(" m"));
+        ui.label("×");
+        ui.add(egui::DragValue::new(d).range(30.0..=300.0).speed(1.0).fixed_decimals(0).suffix(" m"));
+    }
+}
+
+/// Whether every car lane of a road runs the same way.
+fn one_way(a: &crate::library::Asset) -> bool {
+    let mut ways = a.spline_paths.iter().filter(|p| p.0 == 0).map(|p| p.1);
+    match ways.next() {
+        Some(first) if first != 2 => ways.all(|w| w == first),
+        _ => false,
+    }
+}
+
+const CARD: Vec2 = Vec2::new(96.0, 96.0);
+
+/// A picture to pick with its name under it.
+fn picture_card(ui: &mut egui::Ui, rect: egui::Rect, id: Id, on: bool, name: &str, paint: impl FnOnce(&mut egui::Ui, egui::Rect)) -> egui::Response {
+    let p = pal();
+    let resp = ui.interact(rect, id, Sense::click());
+    let fill = if on { p.pressed } else if resp.hovered() { p.hover } else { p.field };
+    ui.painter().rect_filled(rect, CornerRadius::same(8), fill);
+    let side = 62.0;
+    paint(ui, egui::Rect::from_center_size(egui::pos2(rect.center().x, rect.top() + 6.0 + side * 0.5), Vec2::splat(side)));
+    let mut job = egui::text::LayoutJob::simple(name.to_string(), egui::FontId::proportional(11.0), if on { p.text_strong } else { p.text }, rect.width() - 8.0);
+    job.wrap.max_rows = 2;
+    job.halign = Align::Center;
+    let g = ui.painter().layout_job(job);
+    let y = rect.bottom() - 4.0 - g.size().y.min(24.0);
+    ui.painter().with_clip_rect(rect).galley(egui::pos2(rect.center().x, y), g, p.text);
+    if on {
+        ui.painter().rect_stroke(rect, CornerRadius::same(8), Stroke::new(2.0, p.accent), egui::StrokeKind::Inside);
+    }
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::RadioButton, true, on, name));
+    resp
+}
+
+/// The tray's row of pictures: only those in sight are laid out, however long the catalogue.
+fn pictures(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, shelf: &mut Shelf, actions: &mut Vec<Action>) {
+    let lib = shelf.lib;
+    st.easy.list(lib, &st.favourites);
+    if st.easy.list.is_empty() {
+        let why = if lib.scanning {
+            tr("Reading the content of OMSI 2…", "Читается контент OMSI 2…")
+        } else if st.easy.search.trim().is_empty() {
+            tr("Nothing of this kind in the content yet: try another group, or import some", "Такого в контенте пока нет: выберите другую группу или импортируйте")
+        } else {
+            tr("Nothing found: try fewer letters", "Ничего не найдено: попробуйте меньше букв")
+        };
+        ui.add_space(6.0);
+        ui.label(RichText::new(why).color(pal().text_dim));
+        ui.add_space(6.0);
+        return;
+    }
+    let spline = st.easy.tab == Tab::Roads;
+    let chosen = if spline { ed.road_type.clone() } else { ed.object_type.clone() };
+    let list = std::mem::take(&mut st.easy.list);
+    let gap = 6.0;
+    let total = list.len() as f32 * (CARD.x + gap) - gap;
+    let mut picked: Option<String> = None;
+    egui::ScrollArea::horizontal().id_salt(("easy pictures", st.easy.tab.label(), st.easy.chip())).auto_shrink([false, true]).show_viewport(ui, |ui, seen| {
+        let (whole, _) = ui.allocate_exact_size(Vec2::new(total, CARD.y), Sense::hover());
+        let first = (seen.min.x / (CARD.x + gap)).floor().max(0.0) as usize;
+        let last = ((seen.max.x / (CARD.x + gap)).ceil().max(0.0) as usize).min(list.len());
+        for (n, i) in list.iter().enumerate().take(last).skip(first) {
+            let Some(a) = lib.assets.get(*i) else { continue };
+            let at = whole.min + Vec2::new(n as f32 * (CARD.x + gap), 0.0);
+            let on = chosen.as_deref().is_some_and(|c| c.eq_ignore_ascii_case(&a.rel));
+            let r = picture_card(ui, egui::Rect::from_min_size(at, CARD), Id::new(("easy", &a.rel)), on, &a.name, |ui, img| match shelf.thumbs.get(&a.rel.to_lowercase()) {
+                Some(Some(t)) => {
+                    egui::Image::new((t.id, img.size())).corner_radius(CornerRadius::same(5)).paint_at(ui, img);
+                }
+                Some(None) => icons::paint(ui.painter(), a.category.icon(), img.center(), 28.0, pal().text_off),
+                None => {
+                    shelf.wanted.push((a.rel.clone(), spline));
+                    ui.painter().rect_filled(img.shrink(14.0), CornerRadius::same(6), pal().thumb);
+                }
+            });
+            if r.on_hover_text(&a.rel).clicked() {
+                picked = Some(a.rel.clone());
+            }
+        }
+    });
+    st.easy.list = list;
+    if let Some(rel) = picked {
+        actions.push(Action::UsedAsset(rel.clone()));
+        st.easy.picked.insert(st.easy.tab, rel.clone());
+        if spline {
+            ed.road_type = Some(rel);
+        } else {
+            ed.object_type = Some(rel);
+            ed.place_heading = 0.0;
+        }
+    }
+}
+
+/// The map's ground layers as pictures to paint with.
+fn paints(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, shelf: &mut Shelf) {
+    let layers: Vec<String> = ed.doc.as_ref().map(|d| d.global.ground_textures.iter().map(|g| g.texture.clone()).collect()).unwrap_or_default();
+    egui::ScrollArea::horizontal().id_salt("easy paints").auto_shrink([false, true]).show(ui, |ui| {
+        ui.horizontal(|ui| {
+            for (i, t) in layers.iter().enumerate() {
+                let name = t.rsplit(['\\', '/']).next().unwrap_or(t);
+                let name = name.rsplit_once('.').map(|n| n.0).unwrap_or(name);
+                let (rect, _) = ui.allocate_exact_size(CARD, Sense::hover());
+                let r = picture_card(ui, rect, Id::new(("easy paint", i)), ed.paint_layer == i, name, |ui, img| match shelf.swatches.get(&t.to_lowercase()) {
+                    Some(h) => {
+                        egui::Image::new((h.id(), img.size())).corner_radius(CornerRadius::same(5)).paint_at(ui, img);
+                    }
+                    None => shelf.wanted_swatches.push(t.clone()),
+                });
+                if r.clicked() {
+                    ed.paint_layer = i;
+                }
+            }
+            let (rect, _) = ui.allocate_exact_size(CARD, Sense::hover());
+            if picture_card(ui, rect, Id::new("easy paint more"), false, tr("Another…", "Другая…"), |ui, img| icons::paint(ui.painter(), Icon::Add, img.center(), 30.0, pal().text_dim)).clicked() {
+                st.texture_picker = Some(String::new());
+                st.texture_pick_for = None;
+            }
+        });
+    });
+}
+
+/// What the mouse does now, in one line at the top of the view; a message takes its place.
+fn hint(ctx: &egui::Context, view: egui::Rect, st: &UiState, ed: &mut Editor) {
+    ed.toasts.retain(|t| t.at.elapsed().as_secs_f32() < 6.0);
+    let (text, color) = match ed.toasts.last() {
+        Some(t) => (t.text.clone(), if t.error { pal().error } else { pal().text_strong }),
+        None => (what_now(st, ed).to_string(), pal().text_dim),
+    };
+    if text.is_empty() {
+        return;
+    }
+    egui::Area::new(Id::new("easy hint")).order(egui::Order::Middle).interactable(false).pivot(egui::Align2::CENTER_TOP).fixed_pos(egui::pos2(view.center().x, view.top() + 12.0)).show(ctx, |ui| {
+        ui.set_max_width((view.width() - 140.0).clamp(120.0, 640.0));
+        card_frame().inner_margin(Margin::symmetric(14, 7)).show(ui, |ui| ui.label(RichText::new(text).color(color)));
+    });
+}
+
+fn what_now(st: &UiState, ed: &Editor) -> &'static str {
+    let pick = ed.object_type.is_none();
+    match st.easy.tab {
+        Tab::Select if ed.selected.is_some() => "",
+        Tab::Select => tr("Choose below what to build, or click something on the map to change it", "Выберите внизу, что строить, или щёлкните что-нибудь на карте, чтобы изменить"),
+        Tab::Roads if ed.road_type.is_none() => tr("Choose a road below", "Выберите дорогу внизу"),
+        Tab::Roads if ed.street_grid.on => match ed.street_grid.corners.len() {
+            0 => tr("Click the first corner of the blocks", "Щёлкните первый угол кварталов"),
+            1 => tr("Click where their front street ends", "Щёлкните, где кончается их передняя улица"),
+            _ => tr("Click how deep they go: the streets and junctions are built", "Щёлкните, как глубоко они идут: улицы и перекрёстки построятся"),
+        },
+        Tab::Roads if ed.roundabout => tr("Click the middle of the roundabout, then how big it is", "Щёлкните центр кольца, затем его размер"),
+        Tab::Roads if ed.bus_pocket => tr("Click the side of a road: the bay and its stop are built there", "Щёлкните край дороги: там построятся карман и остановка"),
+        Tab::Roads if ed.road_start_active() => tr("Click where it ends. Shift: straight. Right-click: stop", "Щёлкните, где она кончается. Shift: прямо. Правый клик: стоп"),
+        Tab::Roads => tr("Click where the road starts", "Щёлкните, где начинается дорога"),
+        Tab::Buildings if pick => tr("Choose a building below", "Выберите здание внизу"),
+        Tab::Nature if pick => tr("Choose a tree below", "Выберите дерево внизу"),
+        Tab::Stops if pick => tr("Choose what to place below", "Выберите внизу, что поставить"),
+        Tab::Nature if ed.plant_brush => tr("Hold the button and paint the trees", "Держите кнопку и рисуйте деревья"),
+        Tab::Buildings | Tab::Nature | Tab::Stops => tr("Click where it goes: it turns to the road by itself. The wheel with Ctrl turns it", "Щёлкните, куда поставить: повернётся к дороге само. Колесо с Ctrl поворачивает"),
+        Tab::Ground if ed.terrain_mode == TerrainMode::Ramp => tr("Click where the slope starts, then where it ends", "Щёлкните, где уклон начинается, затем где кончается"),
+        Tab::Ground => tr("Hold the button and move over the ground", "Держите кнопку и ведите по земле"),
+        Tab::Water if ed.water_shape == WaterShape::Lake => tr("Click the shore round, and the first point again to fill it", "Обойдите берег щелчками и вернитесь к первой точке, чтобы наполнить"),
+        Tab::Water if ed.water_shape == WaterShape::River => tr("Click along the river, and the last point again to dig it", "Щёлкайте вдоль реки, а последнюю точку ещё раз, чтобы вырыть"),
+        Tab::Water => tr("Hold the button and dig the water's bed", "Держите кнопку и ройте дно"),
+        Tab::Paint => tr("Hold the button and paint the ground", "Держите кнопку и красьте землю"),
+        Tab::Land => tr("Click an empty square beside the map", "Щёлкните пустой квадрат рядом с картой"),
+        Tab::Bulldozer => tr("Click what is to go. A road goes up to the next junction", "Щёлкните, что убрать. Дорога убирается до ближайшего перекрёстка"),
+    }
+}
+
+/// The thing selected: what it is, and the few things one does with it.
+fn selection_card(ctx: &egui::Context, view: egui::Rect, st: &mut UiState, ed: &mut Editor, shelf: &mut Shelf, actions: &mut Vec<Action>) {
+    let Some(sel) = ed.selected.filter(|_| st.easy.tab == Tab::Select) else { return };
+    let file = ed.doc.as_ref().and_then(|d| match sel {
+        Sel::Object(k, id) => crate::selection::any_object(d, k, id).map(|o| o.file.clone()),
+        Sel::Spline(k, id) => d.spline(k, id).map(|s| s.file.clone()),
+        Sel::Attached(k, id) => d.attachment(k, id).map(|a| a.file.clone()),
+    });
+    let Some(file) = file else { return };
+    let many = ed.selection().len();
+    let road = matches!(sel, Sel::Spline(..));
+    egui::Area::new(Id::new("easy selection")).order(egui::Order::Middle).pivot(egui::Align2::RIGHT_CENTER).fixed_pos(egui::pos2(view.right() - 12.0, view.center().y)).show(ctx, |ui| {
+        card_frame().show(ui, |ui| {
+            ui.set_width(190.0);
+            let (img, _) = ui.allocate_exact_size(Vec2::new(190.0, 110.0), Sense::hover());
+            ui.painter().rect_filled(img, CornerRadius::same(8), pal().field);
+            match shelf.thumbs.get(&file.to_lowercase()) {
+                Some(Some(t)) => {
+                    egui::Image::new((t.id, Vec2::splat(104.0))).paint_at(ui, egui::Rect::from_center_size(img.center(), Vec2::splat(104.0)));
+                }
+                Some(None) => {}
+                None => shelf.wanted.push((file.clone(), road)),
+            }
+            let name = shelf.lib.find(&file).map(|a| a.name.clone()).unwrap_or_else(|| file.rsplit('\\').next().unwrap_or(&file).to_string());
+            super::long_label(ui, &name, egui::TextStyle::Body, pal().text_strong);
+            if many > 1 {
+                ui.label(RichText::new(format!("{} {many}", tr("Selected:", "Выбрано:"))).small().color(pal().text_dim));
+            }
+            let wide = Vec2::new(190.0, 32.0);
+            if !road {
+                ui.label(RichText::new(tr("Drag it to move it", "Тяните, чтобы двигать")).small().color(pal().text_dim));
+                let now = ed.xform;
+                let turn = now == crate::editor::Xform::Rotate;
+                if ui.add(egui::Button::new(icons::labelled(Icon::Rotate, tr("Turn", "Повернуть"))).selected(turn).min_size(wide)).clicked() {
+                    ed.xform = if turn { crate::editor::Xform::Select } else { crate::editor::Xform::Rotate };
+                }
+                if ui.add(egui::Button::new(icons::labelled(Icon::Copy, tr("Duplicate", "Дублировать"))).min_size(wide)).clicked() {
+                    actions.push(Action::Duplicate);
+                }
+            } else if let Sel::Spline(k, id) = sel {
+                if ui.add(egui::Button::new(icons::labelled(Icon::Road, tr("The whole road", "Вся дорога"))).min_size(wide)).clicked() {
+                    ed.select_chain(k, id);
+                }
+            }
+            if ui.add(egui::Button::new(icons::labelled(Icon::Tune, tr("All its settings", "Все настройки"))).min_size(wide)).on_hover_text(tr("Goes to the Advanced mode with it selected", "Переходит в полный режим, выделение остаётся")).clicked() {
+                actions.push(Action::SetEasy(false));
+            }
+            if ui.add(egui::Button::new(icons::labelled(Icon::Delete, tr("Delete", "Удалить"))).min_size(wide)).clicked() {
+                ed.delete_selected();
+            }
+        });
+    });
+}
+
+/// The Easy mode's whole screen; gives back the view's rectangle and whether the mouse is on it.
+pub(super) fn screen(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, f: super::quick_bar::BarFacts, prefs: &Prefs, status: &Status, mut shelf: Shelf, actions: &mut Vec<Action>) -> (egui::Rect, bool) {
+    top_bar(root, st, ed, f, prefs, actions);
+    // (a tool taken up with its key, or let go of with Esc)
+    if Tab::of(ed).is_some_and(|t| t.tool() != st.easy.tab.tool() || (t == Tab::Bulldozer) != (st.easy.tab == Tab::Bulldozer)) {
+        st.easy.tab = Tab::of(ed).unwrap_or_default();
+        st.easy.take_up(ed);
+    }
+    let mut view = (egui::Rect::NOTHING, false);
+    egui::CentralPanel::default().frame(Frame::NONE).show(root, |ui| {
+        let rect = ui.max_rect();
+        let resp = ui.interact(rect, Id::new("viewport"), Sense::hover());
+        view = (rect, resp.contains_pointer());
+    });
+    let ctx = root.ctx().clone();
+    if view.0.is_positive() {
+        let above = dock(&ctx, view.0, st, ed);
+        tray(&ctx, view.0, above, st, ed, &mut shelf, actions);
+        hint(&ctx, view.0, st, ed);
+        selection_card(&ctx, view.0, st, ed, &mut shelf, actions);
+        if status.loading > 0 || shelf.lib.scanning {
+            egui::Area::new(Id::new("easy loading")).order(egui::Order::Middle).interactable(false).fixed_pos(view.0.left_top() + Vec2::splat(12.0)).show(&ctx, |ui| {
+                card_frame().inner_margin(Margin::symmetric(10, 6)).show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.spinner();
+                        ui.label(RichText::new(tr("loading", "загрузка")).small().color(pal().text_dim));
+                    });
+                });
+            });
+        }
+    }
+    view
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn asset(name: &str, category: Category) -> crate::library::Asset {
+        crate::library::Asset {
+            kind: Kind::Object,
+            rel: format!("Sceneryobjects\\{name}.sco"),
+            name: name.into(),
+            dir: String::new(),
+            category,
+            haystack: name.to_lowercase(),
+            from_content: false,
+            is_bus_stop: false,
+            is_entry_point: false,
+            is_car_park: false,
+            abs_height: false,
+            lamp: false,
+            light_head: false,
+            light_program: false,
+            helpers: Vec::new(),
+            paths: 0,
+            half_width: 0.0,
+            lanes: (0, 0, 0),
+            spline_paths: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn every_tab_takes_up_its_tool_and_is_found_again_from_it() {
+        let mut ed = Editor::default();
+        ed.open(crate::selection::tests::flat_map(1));
+        let mut e = Easy::default();
+        for t in Tab::ALL {
+            e.go(t, &mut ed);
+            assert_eq!(ed.tool, t.tool(), "{t:?}");
+            assert_eq!(ed.bulldozer, t == Tab::Bulldozer);
+            let back = Tab::of(&ed).unwrap();
+            // (trees are objects too: the tool alone cannot tell them from buildings)
+            assert!(back == t || (t == Tab::Nature && back == Tab::Buildings), "{t:?} came back as {back:?}");
+        }
+    }
+
+    #[test]
+    fn each_tab_keeps_what_was_chosen_in_it() {
+        let mut ed = Editor::default();
+        ed.open(crate::selection::tests::flat_map(1));
+        let mut e = Easy::default();
+        e.picked.insert(Tab::Buildings, "house".into());
+        e.picked.insert(Tab::Nature, "oak".into());
+        e.go(Tab::Nature, &mut ed);
+        assert_eq!((ed.object_type.as_deref(), ed.plant_brush), (Some("oak"), true));
+        e.go(Tab::Buildings, &mut ed);
+        assert_eq!((ed.object_type.as_deref(), ed.plant_brush), (Some("house"), false), "a house is not sprayed");
+    }
+
+    #[test]
+    fn lamps_are_no_buildings_and_nothing_is_lost_from_everything() {
+        let mut lib = Library::default();
+        lib.assets = vec![asset("Wohnhaus 3", Category::Objects), asset("Street lamp", Category::Objects), asset("Rock", Category::Objects), asset("Oak", Category::Trees)];
+        let mut e = Easy { tab: Tab::Buildings, ..Default::default() };
+        e.list(&lib, &[]);
+        assert_eq!(e.list, [0]);
+        e.chip.insert(Tab::Buildings, 1);
+        e.list(&lib, &[]);
+        assert_eq!(e.list, [1]);
+        e.chip.insert(Tab::Buildings, 2);
+        e.list(&lib, &[]);
+        assert_eq!(e.list, [0, 1, 2]);
+        // (a starred one comes first)
+        e.list(&lib, &[lib.assets[2].rel.clone()]);
+        assert_eq!(e.list, [2, 0, 1]);
+        e.search = "lamp".into();
+        e.list(&lib, &[]);
+        assert_eq!(e.list, [1]);
+    }
+
+    #[test]
+    fn a_one_way_road_is_known_by_its_lanes() {
+        let mut a = asset("road", Category::Roads);
+        for (ways, one) in [(vec![(0, 0), (0, 0), (1, 2)], true), (vec![(0, 0), (0, 1)], false), (vec![(0, 2)], false), (vec![(1, 0)], false)] {
+            a.spline_paths = ways;
+            assert_eq!(one_way(&a), one);
+        }
+    }
+}

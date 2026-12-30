@@ -65,6 +65,9 @@ pub struct Prefs {
     /// The interface's colours: "dark", "light" or "system" (empty: dark).
     #[serde(default)]
     pub theme: String,
+    /// "advanced": every panel round the view; else the Easy mode, which a newcomer meets first.
+    #[serde(default)]
+    pub mode: String,
     /// How the mouse moves the camera: "map" (the default, like map editors and city
     /// builders) or "fly" (like Unity / Unreal: right button looks round, W A S D fly).
     #[serde(default)]
@@ -273,6 +276,10 @@ fn restore_ui_memory(ctx: &egui::Context, text: &str) {
 }
 
 impl Prefs {
+    pub fn easy(&self) -> bool {
+        self.mode != "advanced"
+    }
+
     fn path() -> PathBuf {
         openomsi_data_dir().join("openmapper.json")
     }
