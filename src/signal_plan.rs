@@ -512,7 +512,7 @@ impl Plan {
                     _ => merged.push((s, d)),
                 }
             }
-            lights.push(TrafficLight { name: g.name.clone(), phases: merged.into_iter().map(|(state, d)| TrafficLightPhase { state, duration: d as f32 }).collect(), approach_dist: None });
+            lights.push(TrafficLight { name: g.name.clone(), phases: merged.into_iter().map(|(state, d)| TrafficLightPhase { state, duration: d as f32 }).collect(), askers: Default::default(), approach_dist: None });
         }
         let (starts, cycle) = self.stage_starts();
         // (a crossing on request: the clock stops a few seconds before the vehicles' green ends

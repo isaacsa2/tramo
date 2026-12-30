@@ -586,6 +586,7 @@ fn lit(cycle: Option<f32>, phases: &[(i32, f32)]) -> Crossing {
     c.lights.push(omsi_scenery::TrafficLight {
         name: "Main".into(),
         phases: phases.iter().map(|&(state, duration)| omsi_scenery::TrafficLightPhase { state, duration }).collect(),
+        askers: Default::default(),
         approach_dist: None,
     });
     c
@@ -717,6 +718,7 @@ fn the_timeline_lists_every_light_one_after_another() {
             omsi_scenery::TrafficLightPhase { state: 0, duration: 10.0 },
             omsi_scenery::TrafficLightPhase { state: 6, duration: 10.0 },
         ],
+        askers: Default::default(),
         approach_dist: None,
     });
     let t = c.timeline();
@@ -725,4 +727,22 @@ fn the_timeline_lists_every_light_one_after_another() {
     assert_eq!(t.iter().map(|s| s.phase).collect::<Vec<_>>(), vec![0, 1, 0, 1]);
     // each light's run starts again at nought
     assert_eq!((t[2].start, t[2].end), (0.0, 10.0));
+}
+
+/// openOMSI's own keywords come back as they were: who may ask for a light, and the programs by
+/// the time of day, whose lights are not the crossing's.
+#[test]
+fn programs_by_the_time_of_day_are_left_alone() {
+    let timed = "[traffic_light_time]\n730 900\n\n[traffic_lights_group]\n40\n\n[traffic_light]\nrush\n[phase]\n0\n10\n[phase]\n6\n30\n[approachdist]\n70\n[approachdist_for]\nscheduled\n";
+    let own = "[path]\n0\n0\n0\n0\n10\n0\n0\n0\n0\n3\n0\n0\n\n[traffic_lights_group]\n60\n\n[traffic_light]\nday\n[phase]\n0\n30\n[phase]\n6\n30\n[approachdist]\n80\n[approachdist_for]\nbus\n[approach_min_delay]\n60\n\n";
+    let mut sheet = Sheet::parse(&format!("{own}{timed}"));
+    assert_eq!(sheet.crossing.lights.len(), 1);
+    assert_eq!(sheet.crossing.cycle, Some(60.0));
+    sheet.crossing.add_light();
+    let o = omsi_scenery::SceneryObject::parse(&omsi_cfg::CfgFile::from_str("a.sco", &sheet.text()));
+    assert_eq!(o.traffic_lights.iter().map(|l| l.name.as_str()).collect::<Vec<_>>(), ["day", "Light 2"]);
+    assert_eq!((o.traffic_lights[0].askers.who, o.traffic_lights[0].askers.min_delay), (omsi_scenery::AskerKind::Bus, Some(60.0)));
+    assert_eq!(o.traffic_light_times.len(), 1);
+    assert_eq!(o.traffic_light_times[0].lights.iter().map(|l| l.name.as_str()).collect::<Vec<_>>(), ["rush"]);
+    assert_eq!(o.traffic_light_times[0].group, Some(40.0));
 }

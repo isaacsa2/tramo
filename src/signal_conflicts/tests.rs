@@ -92,7 +92,7 @@ fn an_objects_own_paths_are_followed_from_their_lights() {
     c.paths.push(path(DVec2::new(-20.0, -1.5), DVec2::new(0.0, -1.5), 0, Some(1)));
     c.paths.push(path(DVec2::new(0.0, -1.5), DVec2::new(20.0, -1.5), 0, None));
     c.paths.push(path(DVec2::new(-5.0, 12.0), DVec2::new(5.0, 12.0), 1, Some(2)));
-    let light = |name: &str, phases: &[(i32, f32)]| TrafficLight { name: name.into(), phases: phases.iter().map(|(s, d)| TrafficLightPhase { state: *s, duration: *d }).collect(), approach_dist: None };
+    let light = |name: &str, phases: &[(i32, f32)]| TrafficLight { name: name.into(), phases: phases.iter().map(|(s, d)| TrafficLightPhase { state: *s, duration: *d }).collect(), askers: Default::default(), approach_dist: None };
     // both roads green from 0 to 20: a clash; the pedestrians green when north-south is not
     c.lights = vec![light("NS", &[(6, 20.0), (9, 3.0), (0, 17.0)]), light("EW", &[(6, 20.0), (9, 3.0), (0, 17.0)]), light("Walk", &[(0, 26.0), (6, 10.0), (0, 4.0)])];
     c.cycle = Some(40.0);

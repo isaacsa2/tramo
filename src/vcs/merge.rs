@@ -68,7 +68,7 @@ pub fn merge(repo: &Repo, base: &Files, mine: &Files, theirs: &Files, choice: &B
     }
 
     // both sides took the same new IDCodes (each from the same next one): theirs are numbered on
-    let next_of = |f: &Files| -> i64 { f.get("global.cfg").and_then(|h| repo.get(h).ok()).map(|b| omsi_map::GlobalCfg::parse(&omsi_cfg::CfgFile::from_bytes("global.cfg", &b)).next_id_code).unwrap_or(0) };
+    let next_of = |f: &Files| -> i64 { f.get("global.cfg").and_then(|h| repo.get(h).ok()).map(|b| crate::doc::global::parse(&omsi_cfg::CfgFile::from_bytes("global.cfg", &b)).next_id_code).unwrap_or(0) };
     let ids_of = |i: usize| -> BTreeMap<i64, Element> { tiles.values().filter_map(|v| v[i].as_ref()).flat_map(diff::elements).map(|((_, id), e)| (id, e)).collect() };
     let (in_base, in_mine, in_theirs) = (ids_of(0), ids_of(1), ids_of(2));
     let mut next = next_of(mine).max(next_of(theirs)).max(in_mine.keys().chain(in_theirs.keys()).max().map(|m| m + 1).unwrap_or(0));

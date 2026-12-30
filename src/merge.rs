@@ -24,7 +24,7 @@ pub struct Source {
 }
 
 pub fn open(cfg: &Path) -> Result<Source, String> {
-    let global = GlobalCfg::load(cfg).map_err(|e| e.to_string())?;
+    let global = crate::doc::global::load(cfg).map_err(|e| e.to_string())?;
     if global.world_coordinates {
         return Err(tr("This map lies on the world's grid ([worldcoordinates]): its tiles cannot be taken yet", "Эта карта лежит на мировой сетке ([worldcoordinates]): её тайлы пока нельзя взять").into());
     }

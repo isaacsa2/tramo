@@ -63,7 +63,7 @@ impl Renderer {
                         if !e.cuts || outside(b) {
                             continue;
                         }
-                        input.splines.push(build::CutSpline { mesh: m.clone(), org, drivable: e.drivable, outlines: e.outlines.clone(), rims: e.rims.clone(), trough: e.trough.clone() });
+                        input.splines.push(build::CutSpline { mesh: m.clone(), org, drivable: e.drivable, rims: e.rims.clone(), trough: e.trough.clone() });
                     }
                     // surface objects (junction plates, car parks) and [terrainhole] cutters
                     for o in &t.objects {
@@ -101,7 +101,6 @@ impl Renderer {
                 let ib = crate::gpu::buffer_with(&gpu.device, &gpu.queue, label, bytemuck::cast_slice(&m.indices), wgpu::BufferUsages::INDEX);
                 (vb, ib, m.indices.len() as u32)
             };
-            g.walls = cut.walls.map(|m| upload(m, "walls"));
             g.fitted = cut.fitted.filter(|m| !m.indices.is_empty()).map(|m| upload(m, "fitted ground"));
             g.cut_key = h;
             // (nothing cut: the shared uncut ground; a texture of its own only where roads

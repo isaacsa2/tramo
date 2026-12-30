@@ -268,6 +268,9 @@ pub fn ailists_text(groups: &[AiGroup]) -> String {
                     o.push('\n');
                 }
                 o.push_str("[end]\n\n");
+                if let Some(hof) = &tg.hof {
+                    o.push_str(&format!("[openomsi_typgroup_hof]\n{hof}\n\n"));
+                }
             }
         } else {
             o.push_str(&format!("[aigroup_2]\n{}\n{}\n", g.name, g.hof.as_deref().unwrap_or("")));
@@ -494,7 +497,7 @@ pub fn depot(name: &str, hof: &str, bus: &str) -> AiGroup {
         name: name.to_string(),
         hof: Some(hof.to_string()),
         is_depot: true,
-        typgroups: vec![AiTypGroup { file: bus.to_string(), entries: vec![DepotEntry { number: "1".into(), ..Default::default() }] }],
+        typgroups: vec![AiTypGroup { file: bus.to_string(), entries: vec![DepotEntry { number: "1".into(), ..Default::default() }], hof: None }],
         ..Default::default()
     }
 }

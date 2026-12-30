@@ -450,13 +450,13 @@ fn circle(out: &mut Vec<OverlayPoint>, eye: DVec3, c: DVec3, r: DVec3, up: DVec3
 /// The world rotation of a map object's heading, pitch and bank (as openOMSI draws it).
 pub fn object_quat(rot: [f64; 3]) -> DQuat {
     let r = omsi_geometry::map_rotation(rot);
-    DQuat::from_rotation_z((-r[0]).to_radians()) * DQuat::from_rotation_y(r[2].to_radians()) * DQuat::from_rotation_x(r[1].to_radians())
+    DQuat::from_rotation_z((-r[0]).to_radians()) * DQuat::from_rotation_x(r[1].to_radians()) * DQuat::from_rotation_y(r[2].to_radians())
 }
 
 /// A map object's heading, pitch and bank for a world rotation (the inverse of
 /// [`object_quat`]); the heading in 0..360.
 pub fn object_rot(q: DQuat) -> [f64; 3] {
-    let (z, y, x) = q.to_euler(glam::EulerRot::ZYX);
+    let (z, x, y) = q.to_euler(glam::EulerRot::ZXY);
     let heading = (-z.to_degrees()).rem_euclid(360.0);
     // map_rotation turns pitch and bank round: undo it
     let clean = |v: f64| if v.abs() < 1e-9 { 0.0 } else { v };

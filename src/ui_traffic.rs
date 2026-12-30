@@ -410,7 +410,7 @@ impl TrafficUi {
         if let Some(c) = &self.catalogue {
             let buses: Vec<Item> = c.vehicles.iter().filter(|v| v.rel.to_lowercase().ends_with(".bus")).cloned().collect();
             if let Some(it) = pick(ui, "add bus type", tr("Add a type of bus…", "Добавить тип автобуса…"), &buses, &mut self.filter) {
-                g.typgroups.push(omsi_map::ailists::AiTypGroup { file: it.rel.clone(), entries: vec![omsi_map::DepotEntry { number: "1".into(), ..Default::default() }] });
+                g.typgroups.push(omsi_map::ailists::AiTypGroup { file: it.rel.clone(), entries: vec![omsi_map::DepotEntry { number: "1".into(), ..Default::default() }], hof: None });
                 if g.hof.as_deref().unwrap_or("").is_empty() {
                     g.hof = c.hofs_of(&it.rel).into_iter().next();
                 }

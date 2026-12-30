@@ -68,8 +68,7 @@ pub fn row_objects(att: &SplineAttachment, splines: &[MapSpline], origin: DVec2,
 
 /// What the rows need of the whole map, as the game's map index holds it: every spline's
 /// length and links (a chain read without its own offsets is walked through other tiles, and
-/// one that goes on into another tile does not end there), and the first object each repeater
-/// carries (the object between two tiles' copies of a row is placed once). Made again when
+/// one that goes on into another tile does not end there). Made again when
 /// any of that changes (looked over, which is far quicker than making it).
 pub fn row_index(doc: &Document) -> Arc<MapIndex> {
     static LAST: Mutex<Option<(u64, Arc<MapIndex>)>> = Mutex::new(None);
@@ -88,13 +87,10 @@ pub fn row_index(doc: &Document) -> Arc<MapIndex> {
 }
 
 /// What of a tile the rows read beyond their own tile: its splines' lengths, links and chain
-/// distances, and its repeaters' counts.
+/// distances.
 fn chain_data(t: &omsi_map::Tile, h: &mut impl Hasher) {
     for s in t.splines.iter().filter(|s| !s.deleted) {
         (s.id, s.prev_id, s.next_id, s.length.to_bits(), s.map_chain_offset.map(f64::to_bits)).hash(h);
-    }
-    for a in t.spline_attachments.iter().filter(|a| a.repeater.is_some()) {
-        (a.id, a.spline_index, a.repeater, a.offset[2].to_bits(), a.interval.to_bits()).hash(h);
     }
 }
 
@@ -122,19 +118,6 @@ fn build_row_index(doc: &Document) -> MapIndex {
             ix.splines.insert(s.id, IndexedSpline { length: s.length, map_chain_offset: s.map_chain_offset, prev: s.prev_id, next: s.next_id });
         }
     }
-    // (the map's count of the first object, or the record's own copy of the row where that
-    // says an earlier one: `MapIndex::build`)
-    for t in doc.tiles.values() {
-        for a in &t.tile.spline_attachments {
-            let Some((_, first)) = a.repeater else { continue };
-            let Some(s) = t.tile.splines.get(a.spline_index.max(0) as usize) else { continue };
-            ix.repeater_first.insert((a.id, s.id), first);
-            let Some(local) = ix.splines.get(&s.id).copied().filter(|_| a.interval > 0.0) else { continue };
-            let d0 = a.offset[2] - chain_offset(&ix, s.id, local);
-            let ours = ((JOINT_TOLERANCE - d0) / a.interval).ceil().max(0.0) as usize;
-            ix.repeater_first.insert((a.id, s.id), ours.min(first));
-        }
-    }
     ix
 }
 
@@ -149,9 +132,6 @@ pub fn chain_offset_of(doc: &Document, s: &MapSpline) -> f64 {
 pub fn walked_chain_offset(ix: &MapIndex, s: &MapSpline) -> f64 {
     chain_offset(ix, s.id, IndexedSpline { length: s.length, map_chain_offset: None, prev: s.prev_id, next: s.next_id })
 }
-
-/// One object standing on a joint belongs to the spline before (`omsi-world`'s).
-const JOINT_TOLERANCE: f64 = 0.01;
 
 /// How far spline `id` starts from the start of its chain: its own number, else the lengths
 /// before it along the links (`omsi-world`'s `chain_offset_from`).
@@ -217,17 +197,17 @@ mod tests {
         doc
     }
 
-    /// The row's object at a tile border stands there once, whichever side of the joint the
-    /// map's rounding of the chain puts it, and also when neither tile's copy of the row reaches
-    /// it by itself (the next copy starts with the object after it), as openOMSI places it.
+    /// The row's object at a tile border stands where the two copies of the row put it, as
+    /// Omsi.exe and openOMSI lay them: each copy by itself, so what the map's own count of the
+    /// first object leaves out is not there, and what both reach stands twice.
     #[test]
-    fn a_row_object_on_a_tile_border_is_placed_once() {
+    fn a_row_goes_on_over_a_tile_border_as_the_map_counts_it() {
         let ts = tile_size();
-        for (chain, master_d, repeater_d, first) in [(ts + 0.0004, 0.0, 0.0, 4), (ts - 0.0004, 0.0, 0.0, 3), (ts, 0.5, 0.0, 4)] {
+        for (chain, master_d, repeater_d, first, there, all) in [(ts + 0.0004, 0.0, 0.0, 4, 1, 6), (ts - 0.0004, 0.0, 0.0, 3, 2, 7), (ts, 0.5, 0.0, 4, 0, 5)] {
             let got = placed(&border_row(chain, master_d, repeater_d, first));
             let at_border = got.iter().filter(|p| (p.x - ts).abs() < 0.6).count();
-            assert_eq!(at_border, 1, "chain {chain}, rows from {master_d} and {repeater_d}: {got:?}");
-            assert_eq!(got.len(), 6, "every 100 m from 0 to 500: {got:?}");
+            assert_eq!(at_border, there, "chain {chain}, rows from {master_d} and {repeater_d}: {got:?}");
+            assert_eq!(got.len(), all, "{got:?}");
         }
     }
 

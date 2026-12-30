@@ -360,7 +360,7 @@ pub fn restore(roots: &crate::install::Roots, meta: &Meta) -> anyhow::Result<Doc
         // (a map never saved: all of it is in the autosave)
         None => Document::load(roots, &saved.join("global.cfg"), |_| {})?,
     };
-    let global = omsi_map::GlobalCfg::load(&saved.join("global.cfg")).map_err(|e| anyhow::anyhow!("{e}"))?;
+    let global = crate::doc::global::load(&saved.join("global.cfg")).map_err(|e| anyhow::anyhow!("{e}"))?;
     omsi_map::configure_grid(&global);
     let listed: std::collections::HashSet<TileKey> = global.tiles.iter().map(|t| (t.x, t.y)).collect();
     for t in global.tiles.iter().filter(|t| meta.tiles.contains(&(t.x, t.y))) {

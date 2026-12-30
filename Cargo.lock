@@ -622,6 +622,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "core-foundation"
+version = "0.10.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b2a6cd9ae233e7f62ba4e9353e81a88df7fc8a5987b8d445b4d90c879bd156f6"
+dependencies = [
+ "core-foundation-sys",
+ "libc",
+]
+
+[[package]]
 name = "core-foundation-sys"
 version = "0.8.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -634,7 +644,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c07782be35f9e1140080c6b96f0d44b739e2278479f64e02fdab4e32dfd8b081"
 dependencies = [
  "bitflags 1.3.2",
- "core-foundation",
+ "core-foundation 0.9.4",
  "core-graphics-types",
  "foreign-types",
  "libc",
@@ -647,7 +657,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "45390e6114f68f718cc7a830514a96f903cccd70d02a8f6d9f643ac4ba45afaf"
 dependencies = [
  "bitflags 1.3.2",
- "core-foundation",
+ "core-foundation 0.9.4",
  "libc",
 ]
 
@@ -2285,7 +2295,7 @@ checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 [[package]]
 name = "naga"
 version = "29.0.4"
-source = "git+https://github.com/openOMSI-Project/wgpu-openomsi?rev=4eb06e5bf8062be2978d93e95556a4dd83f1d3b8#4eb06e5bf8062be2978d93e95556a4dd83f1d3b8"
+source = "git+https://github.com/openOMSI-org/wgpu-openomsi?rev=c51cb30377e3e033106a49fd960c3532bd7c0fd4#c51cb30377e3e033106a49fd960c3532bd7c0fd4"
 dependencies = [
  "arrayvec",
  "bit-set",
@@ -2709,13 +2719,17 @@ dependencies = [
 [[package]]
 name = "omsi-cfg"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=a2828c998a059afabee706729935992b2f7fc031#a2828c998a059afabee706729935992b2f7fc031"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
 dependencies = [
  "encoding_rs",
  "flate2",
+ "libc",
  "log",
+ "omsi-pack",
  "rayon",
  "ring",
+ "serde",
+ "serde_json",
  "thiserror 2.0.21",
  "unicode-normalization",
  "windows",
@@ -2724,7 +2738,7 @@ dependencies = [
 [[package]]
 name = "omsi-content"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=a2828c998a059afabee706729935992b2f7fc031#a2828c998a059afabee706729935992b2f7fc031"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
 dependencies = [
  "log",
  "omsi-cfg",
@@ -2733,7 +2747,7 @@ dependencies = [
 [[package]]
 name = "omsi-geometry"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=a2828c998a059afabee706729935992b2f7fc031#a2828c998a059afabee706729935992b2f7fc031"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
 dependencies = [
  "glam",
  "log",
@@ -2747,7 +2761,7 @@ dependencies = [
 [[package]]
 name = "omsi-map"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=a2828c998a059afabee706729935992b2f7fc031#a2828c998a059afabee706729935992b2f7fc031"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
 dependencies = [
  "bytemuck",
  "glam",
@@ -2761,7 +2775,7 @@ dependencies = [
 [[package]]
 name = "omsi-model"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=a2828c998a059afabee706729935992b2f7fc031#a2828c998a059afabee706729935992b2f7fc031"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
 dependencies = [
  "log",
  "omsi-cfg",
@@ -2770,12 +2784,13 @@ dependencies = [
 [[package]]
 name = "omsi-net"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=a2828c998a059afabee706729935992b2f7fc031#a2828c998a059afabee706729935992b2f7fc031"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
 dependencies = [
  "flate2",
  "libc",
  "log",
  "omsi-cfg",
+ "omsi-relay",
  "ring",
  "serde",
  "serde_json",
@@ -2788,7 +2803,7 @@ dependencies = [
 [[package]]
 name = "omsi-o3d"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=a2828c998a059afabee706729935992b2f7fc031#a2828c998a059afabee706729935992b2f7fc031"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
 dependencies = [
  "encoding_rs",
  "glam",
@@ -2802,11 +2817,38 @@ dependencies = [
 ]
 
 [[package]]
+name = "omsi-pack"
+version = "0.1.0"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+dependencies = [
+ "core-foundation 0.10.1",
+ "libc",
+ "rayon",
+ "ring",
+ "security-framework",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "unicode-normalization",
+ "ureq 2.12.1",
+ "windows",
+ "zeroize",
+]
+
+[[package]]
+name = "omsi-relay"
+version = "0.1.0"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+dependencies = [
+ "getrandom 0.3.4",
+ "ring",
+]
+
+[[package]]
 name = "omsi-scenery"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=a2828c998a059afabee706729935992b2f7fc031#a2828c998a059afabee706729935992b2f7fc031"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
 dependencies = [
- "log",
  "omsi-cfg",
  "omsi-model",
 ]
@@ -2814,18 +2856,17 @@ dependencies = [
 [[package]]
 name = "omsi-script"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=a2828c998a059afabee706729935992b2f7fc031#a2828c998a059afabee706729935992b2f7fc031"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
 dependencies = [
  "hashbrown 0.17.1",
  "log",
  "omsi-cfg",
- "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "omsi-texture"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=a2828c998a059afabee706729935992b2f7fc031#a2828c998a059afabee706729935992b2f7fc031"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
 dependencies = [
  "hashbrown 0.17.1",
  "image",
@@ -2840,26 +2881,26 @@ dependencies = [
 [[package]]
 name = "omsi-timetable"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=a2828c998a059afabee706729935992b2f7fc031#a2828c998a059afabee706729935992b2f7fc031"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
 dependencies = [
  "log",
  "omsi-cfg",
  "omsi-transit",
+ "rayon",
 ]
 
 [[package]]
 name = "omsi-transit"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=a2828c998a059afabee706729935992b2f7fc031#a2828c998a059afabee706729935992b2f7fc031"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
 dependencies = [
- "log",
  "omsi-cfg",
 ]
 
 [[package]]
 name = "omsi-world"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=a2828c998a059afabee706729935992b2f7fc031#a2828c998a059afabee706729935992b2f7fc031"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
 dependencies = [
  "glam",
  "hashbrown 0.17.1",
@@ -3601,6 +3642,29 @@ dependencies = [
  "memmap2",
  "smithay-client-toolkit 0.19.2",
  "tiny-skia 0.11.4",
+]
+
+[[package]]
+name = "security-framework"
+version = "3.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b7f4bc775c73d9a02cde8bf7b2ec4c9d12743edf609006c7facc23998404cd1d"
+dependencies = [
+ "bitflags 2.13.2",
+ "core-foundation 0.10.1",
+ "core-foundation-sys",
+ "libc",
+ "security-framework-sys",
+]
+
+[[package]]
+name = "security-framework-sys"
+version = "2.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6ce2691df843ecc5d231c0b14ece2acc3efb62c0a398c7e1d875f3983ce020e3"
+dependencies = [
+ "core-foundation-sys",
+ "libc",
 ]
 
 [[package]]
@@ -4833,7 +4897,7 @@ checksum = "a28ac98ddc8b9274cb41bb4d9d4d5c425b6020c50c46f25559911905610b4a88"
 [[package]]
 name = "wgpu"
 version = "29.0.4"
-source = "git+https://github.com/openOMSI-Project/wgpu-openomsi?rev=4eb06e5bf8062be2978d93e95556a4dd83f1d3b8#4eb06e5bf8062be2978d93e95556a4dd83f1d3b8"
+source = "git+https://github.com/openOMSI-org/wgpu-openomsi?rev=c51cb30377e3e033106a49fd960c3532bd7c0fd4#c51cb30377e3e033106a49fd960c3532bd7c0fd4"
 dependencies = [
  "arrayvec",
  "bitflags 2.13.2",
@@ -4861,7 +4925,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core"
 version = "29.0.4"
-source = "git+https://github.com/openOMSI-Project/wgpu-openomsi?rev=4eb06e5bf8062be2978d93e95556a4dd83f1d3b8#4eb06e5bf8062be2978d93e95556a4dd83f1d3b8"
+source = "git+https://github.com/openOMSI-org/wgpu-openomsi?rev=c51cb30377e3e033106a49fd960c3532bd7c0fd4#c51cb30377e3e033106a49fd960c3532bd7c0fd4"
 dependencies = [
  "arrayvec",
  "bit-set",
@@ -4893,7 +4957,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-apple"
 version = "29.0.4"
-source = "git+https://github.com/openOMSI-Project/wgpu-openomsi?rev=4eb06e5bf8062be2978d93e95556a4dd83f1d3b8#4eb06e5bf8062be2978d93e95556a4dd83f1d3b8"
+source = "git+https://github.com/openOMSI-org/wgpu-openomsi?rev=c51cb30377e3e033106a49fd960c3532bd7c0fd4#c51cb30377e3e033106a49fd960c3532bd7c0fd4"
 dependencies = [
  "wgpu-hal",
 ]
@@ -4901,7 +4965,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-emscripten"
 version = "29.0.4"
-source = "git+https://github.com/openOMSI-Project/wgpu-openomsi?rev=4eb06e5bf8062be2978d93e95556a4dd83f1d3b8#4eb06e5bf8062be2978d93e95556a4dd83f1d3b8"
+source = "git+https://github.com/openOMSI-org/wgpu-openomsi?rev=c51cb30377e3e033106a49fd960c3532bd7c0fd4#c51cb30377e3e033106a49fd960c3532bd7c0fd4"
 dependencies = [
  "wgpu-hal",
 ]
@@ -4909,7 +4973,7 @@ dependencies = [
 [[package]]
 name = "wgpu-core-deps-windows-linux-android"
 version = "29.0.4"
-source = "git+https://github.com/openOMSI-Project/wgpu-openomsi?rev=4eb06e5bf8062be2978d93e95556a4dd83f1d3b8#4eb06e5bf8062be2978d93e95556a4dd83f1d3b8"
+source = "git+https://github.com/openOMSI-org/wgpu-openomsi?rev=c51cb30377e3e033106a49fd960c3532bd7c0fd4#c51cb30377e3e033106a49fd960c3532bd7c0fd4"
 dependencies = [
  "wgpu-hal",
 ]
@@ -4917,7 +4981,7 @@ dependencies = [
 [[package]]
 name = "wgpu-hal"
 version = "29.0.4"
-source = "git+https://github.com/openOMSI-Project/wgpu-openomsi?rev=4eb06e5bf8062be2978d93e95556a4dd83f1d3b8#4eb06e5bf8062be2978d93e95556a4dd83f1d3b8"
+source = "git+https://github.com/openOMSI-org/wgpu-openomsi?rev=c51cb30377e3e033106a49fd960c3532bd7c0fd4#c51cb30377e3e033106a49fd960c3532bd7c0fd4"
 dependencies = [
  "android_system_properties",
  "arrayvec",
@@ -4970,7 +5034,7 @@ dependencies = [
 [[package]]
 name = "wgpu-naga-bridge"
 version = "29.0.4"
-source = "git+https://github.com/openOMSI-Project/wgpu-openomsi?rev=4eb06e5bf8062be2978d93e95556a4dd83f1d3b8#4eb06e5bf8062be2978d93e95556a4dd83f1d3b8"
+source = "git+https://github.com/openOMSI-org/wgpu-openomsi?rev=c51cb30377e3e033106a49fd960c3532bd7c0fd4#c51cb30377e3e033106a49fd960c3532bd7c0fd4"
 dependencies = [
  "naga",
  "wgpu-types",
@@ -4979,7 +5043,7 @@ dependencies = [
 [[package]]
 name = "wgpu-types"
 version = "29.0.4"
-source = "git+https://github.com/openOMSI-Project/wgpu-openomsi?rev=4eb06e5bf8062be2978d93e95556a4dd83f1d3b8#4eb06e5bf8062be2978d93e95556a4dd83f1d3b8"
+source = "git+https://github.com/openOMSI-org/wgpu-openomsi?rev=c51cb30377e3e033106a49fd960c3532bd7c0fd4#c51cb30377e3e033106a49fd960c3532bd7c0fd4"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -5297,7 +5361,7 @@ dependencies = [
  "calloop 0.13.0",
  "cfg_aliases",
  "concurrent-queue",
- "core-foundation",
+ "core-foundation 0.9.4",
  "core-graphics",
  "cursor-icon",
  "dpi",

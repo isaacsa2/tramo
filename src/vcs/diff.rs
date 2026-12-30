@@ -91,7 +91,7 @@ pub fn tile_keys(repo: &Repo, versions: &[&Files]) -> BTreeMap<String, TileKey> 
     let mut out = BTreeMap::new();
     for f in versions {
         let Some(bytes) = f.get("global.cfg").and_then(|h| repo.get(h).ok()) else { continue };
-        let g = omsi_map::GlobalCfg::parse(&omsi_cfg::CfgFile::from_bytes("global.cfg", &bytes));
+        let g = crate::doc::global::parse(&omsi_cfg::CfgFile::from_bytes("global.cfg", &bytes));
         out.extend(g.tiles.iter().map(|t| (t.file.replace('\\', "/").to_lowercase(), (t.x, t.y))));
     }
     out

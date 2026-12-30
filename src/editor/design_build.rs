@@ -862,7 +862,7 @@ fn dead_end_cap(roots: &crate::install::Roots, map: &str, spec: &RoadSpec, x_sig
         let t = k as f64 / n as f64;
         b * (1.0 - t) + a * t
     };
-    let mut quad = |m: &mut openmapper_mesh::Mesh, p: [Vec3; 4], uv: [Vec2; 4], material: u32| {
+    let quad = |m: &mut openmapper_mesh::Mesh, p: [Vec3; 4], uv: [Vec2; 4], material: u32| {
         // (counter-clockwise seen from above, whichever way x runs)
         let v: Vec<u32> = p.iter().map(|q| m.add_vertex(*q)).collect();
         let up = (p[1] - p[0]).cross(p[2] - p[0]).z >= 0.0;

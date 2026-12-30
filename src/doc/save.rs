@@ -339,13 +339,15 @@ pub(crate) fn global_text_known(doc: &Document, has_tile: &dyn Fn(&TileKey) -> b
     // (the blocks the editor does not write itself go back after the block they followed)
     let extra = &doc.global_extra;
     let mut used = vec![false; extra.len()];
+    // (the flat ground around a map goes after every tile: the game leaves out those behind it)
+    let flat = |b: &ForeignBlock| b.lines.first().is_some_and(|l| super::global::is_flat(l));
     let foreign = |s: &mut String, b: &ForeignBlock| {
         for l in &b.lines {
             let _ = writeln!(s, "{l}");
         }
         s.push('\n');
     };
-    for (b, u) in extra.iter().zip(used.iter_mut()).filter(|(b, _)| b.after.is_none()) {
+    for (b, u) in extra.iter().zip(used.iter_mut()).filter(|(b, _)| b.after.is_none() && !flat(b)) {
         foreign(&mut s, b);
         *u = true;
     }
@@ -359,7 +361,7 @@ pub(crate) fn global_text_known(doc: &Document, has_tile: &dyn Fn(&TileKey) -> b
         let key = k.to_ascii_lowercase();
         let n = seen.entry(key.clone()).or_insert(0);
         for (b, u) in extra.iter().zip(used.iter_mut()) {
-            if !*u && b.after.as_ref().is_some_and(|a| a.0 == key && a.1 == *n) {
+            if !*u && !flat(b) && b.after.as_ref().is_some_and(|a| a.0 == key && a.1 == *n) {
                 foreign(s, b);
                 *u = true;
             }

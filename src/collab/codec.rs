@@ -77,7 +77,7 @@ pub fn global_bytes(doc: &Document) -> Vec<u8> {
 /// Global settings from their bytes.
 pub fn global_from(bytes: &[u8]) -> Option<GlobalCfg> {
     let text = std::str::from_utf8(bytes).ok()?;
-    let mut g = GlobalCfg::parse(&omsi_cfg::CfgFile::from_str("global.cfg", text));
+    let mut g = crate::doc::global::parse(&omsi_cfg::CfgFile::from_str("global.cfg", text));
     // (the tiles' files are written under these names: one that would leave the map's folder
     // gets the plain name)
     for t in &mut g.tiles {

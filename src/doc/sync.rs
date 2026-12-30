@@ -167,7 +167,7 @@ pub fn reload(doc: &mut Document, dir: &Path, changes: &Changes, force: bool) ->
     let chrono_dirs = omsi_map::active_chrono_dirs(dir, super::today_code());
     let mut tiles = changes.tiles.clone();
     if changes.global {
-        if let Ok(global) = omsi_map::GlobalCfg::load(&dir.join("global.cfg")) {
+        if let Ok(global) = crate::doc::global::load(&dir.join("global.cfg")) {
             omsi_map::configure_grid(&global);
             let listed: BTreeSet<TileKey> = global.tiles.iter().map(|t| (t.x, t.y)).collect();
             // tiles that came: read; tiles that went: gone, but not one with changes here

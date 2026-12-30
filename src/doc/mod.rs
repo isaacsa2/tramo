@@ -1,6 +1,7 @@
 //! The map being edited: `global.cfg`, its tiles (objects, splines, ground) and their
 //! painting masks, read with openOMSI's own readers and written back in OMSI's format.
 
+pub mod global;
 pub mod autosave;
 pub mod safe;
 pub mod sync;
@@ -228,7 +229,7 @@ impl Document {
     /// × `size` tiles of flat ground around tile 0, 0.
     pub fn new_map(roots: &crate::install::Roots, folder: &str, friendly: &str, size: i32) -> Document {
         let template = roots.omsi.join("template").join("NewMap");
-        let mut global = GlobalCfg::load(&template.join("global.cfg")).unwrap_or_default();
+        let mut global = crate::doc::global::load(&template.join("global.cfg")).unwrap_or_default();
         global.name = folder.to_string();
         global.friendly_name = friendly.to_string();
         global.description = String::new();
@@ -279,7 +280,7 @@ impl Document {
     pub fn load(roots: &crate::install::Roots, cfg: &Path, mut progress: impl FnMut(f32)) -> anyhow::Result<Document> {
         let started = std::time::Instant::now();
         let file = omsi_cfg::CfgFile::read(cfg).map_err(|e| anyhow::anyhow!("{e}"))?;
-        let mut global = GlobalCfg::parse(&file);
+        let mut global = crate::doc::global::parse(&file);
         let global_extra = save::foreign_blocks(&file.lines);
         omsi_map::configure_grid(&global);
         // (a map from OMSI 1 lists no [entrypoints]: Omsi.exe takes its tiles' entry point

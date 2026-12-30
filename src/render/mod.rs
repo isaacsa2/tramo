@@ -251,9 +251,6 @@ struct GpuTile {
     /// waits until brushing pauses while `vb` renders smoothly at 60 FPS.
     terrain_edited_at: Option<std::time::Instant>,
     mask_rev: u64,
-    /// The ground's walls down from the rims of its holes to the roads' edges (vertices,
-    /// indices, index count; openOMSI's `terrain_hole_walls`).
-    walls: Option<(wgpu::Buffer, wgpu::Buffer, u32)>,
     /// Its ground fitted to the aligned splines lying in troughs, drawn instead of the grid
     /// (the same).
     fitted: Option<(wgpu::Buffer, wgpu::Buffer, u32)>,
@@ -380,9 +377,7 @@ struct SplineEntry {
     technical: bool,
     /// Left out of the view this frame (what the game does not show, hidden).
     hidden: bool,
-    /// Its `[spline_terrain_align]` outlines (world x, y).
-    outlines: Vec<Vec<DVec2>>,
-    /// The same with the heights of the road's edge (world), for the ground's walls.
+    /// Its `[spline_terrain_align]` rims: the road's edge with its heights (world).
     rims: Vec<Vec<DVec3>>,
     /// The ground fitted under it where it lies in a trough (openOMSI's), instead of its hole.
     trough: Option<Arc<build::Trough>>,

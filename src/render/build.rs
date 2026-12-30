@@ -37,11 +37,6 @@ pub fn make_entry(model: &SplineModel, s: &MapSpline, org: DVec2, corner: Vec3, 
         None => (Vec::new(), 0),
     };
     let rims: Vec<Vec<DVec3>> = all_rims.iter().filter(|r| !omsi_geometry::outline_crosses_itself(&r.iter().map(|v| v.truncate()).collect::<Vec<_>>())).cloned().collect();
-    let outlines = match mode {
-        // (an outline crossing itself cuts no hole, as in Omsi.exe and openOMSI)
-        Some(m) => omsi_geometry::spline_hole_outlines(def, &curve, s.mirror, m).into_iter().filter(|r| !omsi_geometry::outline_crosses_itself(r)).collect(),
-        None => Vec::new(),
-    };
     // (the ground openOMSI fits under it instead of a hole, where it lies in a trough)
     let trough = mode.filter(|_| cuts && !rims.is_empty()).map(|m| {
         Arc::new(Trough {
@@ -65,7 +60,6 @@ pub fn make_entry(model: &SplineModel, s: &MapSpline, org: DVec2, corner: Vec3, 
         drivable,
         technical: def.only_editor || !def.profiles.iter().any(|p| p.points.len() >= 2),
         hidden: false,
-        outlines,
         rims,
         trough,
         materials: model.materials.clone(),
@@ -90,8 +84,7 @@ pub struct CutSpline {
     pub org: DVec2,
     /// It carries traffic.
     pub drivable: bool,
-    /// Its `[spline_terrain_align]` outlines and rims (world), and what is fitted instead.
-    pub outlines: Vec<Vec<DVec2>>,
+    /// Its `[spline_terrain_align]` rims (world), and what is fitted instead.
     pub rims: Vec<Vec<DVec3>>,
     pub trough: Option<Arc<Trough>>,
 }
@@ -109,11 +102,11 @@ pub struct CutInput {
     pub neighbours: Vec<(omsi_map::Terrain, DVec2)>,
 }
 
-/// What a cut is: the ground's mask (rgba, `CUT` texels a side), the walls down from the
-/// holes' rims, and the ground fitted to the aligned splines lying in troughs (tile-local).
+/// What a cut is: the ground's mask (rgba, `CUT` texels a side) and, where the tile has holes
+/// or troughs, the ground itself: cut along the holes' rims and laid down on them, and fitted
+/// to the aligned splines lying in troughs (tile-local).
 pub struct CutDone {
     pub rgba: Vec<u8>,
-    pub walls: Option<MeshData>,
     pub fitted: Option<MeshData>,
 }
 
@@ -124,10 +117,12 @@ pub fn make_cut(c: &CutInput) -> CutDone {
     let neighbours: Vec<(&omsi_map::Terrain, DVec2)> = c.neighbours.iter().map(|(t, o)| (t, *o)).collect();
     let mut surf = omsi_geometry::TileSurface::new(super::CUT);
     let mut any = false;
+    // (the rims the ground is cut along and comes down to, as in openOMSI: no
+    // raster and no walls of soil between the two)
     let mut rims: Vec<Vec<DVec3>> = Vec::new();
     // (the aligned splines the ground is fitted to instead of cut, as openOMSI does since
     // 0.3.42: one in a trough; one in a cutting - the hill more than a metre over its rim -
-    // or whose `.sli` gives its own hole keeps Omsi.exe's hole and soil walls)
+    // or whose `.sli` gives its own hole keeps Omsi.exe's hole)
     let mut troughs: Vec<(&omsi_geometry::SplineTerrainProfile, DVec3)> = Vec::new();
     let mut fitted: Vec<&CutSpline> = Vec::new();
     for sp in &c.splines {
@@ -141,22 +136,26 @@ pub fn make_cut(c: &CutInput) -> CutDone {
                 continue;
             }
         }
-        any |= !sp.outlines.is_empty();
-        for ring in &sp.outlines {
-            surf.add_outline(ring, key.0, key.1);
-        }
         rims.extend(sp.rims.iter().map(|r| r.iter().map(|v| *v - corner).collect()));
     }
+    let ground_at = |x: f64, y: f64| {
+        let p = DVec2::new(x, y) - corner.truncate();
+        let on = |p: DVec2| p.x >= 0.0 && p.y >= 0.0 && p.x <= ts && p.y <= ts;
+        let near = neighbours.iter().map(|(t, o)| (*t, p - *o));
+        c.terrain.iter().map(|t| (t, p)).chain(near).find(|(_, p)| on(*p)).map(|(t, p)| t.sample(p.x as f32, p.y as f32) as f64)
+    };
     for (model, pose, buried) in &c.objects {
         for (hm, _) in model.holes.iter().zip(buried).filter(|(_, b)| !**b) {
-            surf.rasterize_hole(hm, &pose.rot, pose.pos, key.0, key.1);
-            for rim in omsi_geometry::hole_mesh_rims(hm, &pose.rot, pose.pos) {
-                let ring: Vec<DVec2> = rim.iter().map(|v| v.truncate()).collect();
-                if !omsi_geometry::outline_crosses_itself(&ring) {
-                    surf.add_outline(&ring, key.0, key.1);
-                    rims.push(rim.iter().map(|v| *v - corner).collect());
-                }
+            let own: Vec<Vec<DVec3>> = omsi_geometry::hole_mesh_rims(hm, &pose.rot, pose.pos).iter().map(|r| omsi_geometry::inset_rim(r)).collect();
+            if !own.is_empty() && omsi_geometry::rims_above_ground(&own, &ground_at) {
+                continue;
             }
+            let clean = |r: &Vec<DVec3>| !omsi_geometry::outline_crosses_itself(&r.iter().map(|v| v.truncate()).collect::<Vec<_>>());
+            if !own.is_empty() && own.iter().all(clean) {
+                rims.extend(own.iter().map(|r| r.iter().map(|v| *v - corner).collect::<Vec<_>>()));
+                continue;
+            }
+            surf.rasterize_hole(hm, &pose.rot, pose.pos, key.0, key.1);
             any = true;
         }
         if model.surface {
@@ -166,21 +165,8 @@ pub fn make_cut(c: &CutInput) -> CutDone {
             any |= omsi_geometry::road_cut();
         }
     }
-    // (the walls stay open where a road goes on across a hole's rim, as in openOMSI: a
-    // tunnel's cutter ending at road height under a hill put a curtain of grass across the
-    // carriageway. What the wheels stand on tells where the roads are)
-    if !rims.is_empty() || !fitted.is_empty() {
-        for sp in &c.splines {
-            surf.add_spline_drive(&sp.mesh, None, DVec3::new(sp.org.x, sp.org.y, 0.0), key.0, key.1);
-        }
-        for (model, pose, _) in c.objects.iter().filter(|o| o.0.surface) {
-            for p in &model.parts {
-                surf.add_drive_mesh(&p.mesh, &pose.rot, pose.pos, key.0, key.1);
-            }
-        }
-    }
     surf.finish();
-    let fitted_ground = match &c.terrain {
+    let mut fitted_ground = match &c.terrain {
         Some(terrain) if !troughs.is_empty() => {
             // (the road surfaces bound the fitted ground; the troughs' own backing does not)
             let roads: Vec<(&MeshData, DVec3)> = c.splines.iter().filter(|s| s.drivable || s.trough.is_none()).map(|s| (&*s.mesh, DVec3::new(s.org.x, s.org.y, 0.0) - corner)).collect();
@@ -198,9 +184,7 @@ pub fn make_cut(c: &CutInput) -> CutDone {
                         })
                         .collect();
                     for rim in covered {
-                        surf.add_outline(&rim.iter().map(|v| v.truncate()).collect::<Vec<_>>(), key.0, key.1);
                         rims.push(rim.iter().map(|v| *v - corner).collect());
-                        any = true;
                     }
                     None
                 }
@@ -208,10 +192,14 @@ pub fn make_cut(c: &CutInput) -> CutDone {
         }
         _ => None,
     };
-    let walls = c.terrain.as_ref().map(|t| omsi_geometry::terrain_hole_walls_with_roads(&rims, t, &surf.drive)).filter(|m| !m.indices.is_empty());
+    if let Some(terrain) = c.terrain.as_ref().filter(|_| !rims.is_empty()) {
+        let mesh = fitted_ground.get_or_insert_with(|| omsi_geometry::build_terrain_mesh(terrain));
+        omsi_geometry::merge_flat_ground(mesh, &rims);
+        omsi_geometry::lay_ground_on_rims(mesh, &rims);
+    }
     let terrain_at = |x: f32, y: f32| c.terrain.as_ref().map(|t| t.sample(x, y)).unwrap_or(0.0);
     let rgba = if any && surf.cuts_anything(&terrain_at, super::FLUSH) { surf.mask_image(&terrain_at, super::FLUSH) } else { vec![255u8; super::CUT * super::CUT * 4] };
-    CutDone { rgba, walls, fitted: fitted_ground }
+    CutDone { rgba, fitted: fitted_ground }
 }
 
 /// How far (m) the ground may stand over an aligned spline before its hole is cut after all
@@ -433,20 +421,33 @@ mod tests {
         assert!(e.trough.is_some() && !e.rims.is_empty());
         let mut terrain = omsi_map::Terrain::flat();
         terrain.heights.iter_mut().for_each(|h| *h = ground);
-        let spline = CutSpline { mesh: e.cpu.clone().unwrap(), org: DVec2::ZERO, drivable: e.drivable, outlines: e.outlines.clone(), rims: e.rims.clone(), trough: e.trough.clone() };
+        let spline = CutSpline { mesh: e.cpu.clone().unwrap(), org: DVec2::ZERO, drivable: e.drivable, rims: e.rims.clone(), trough: e.trough.clone() };
         make_cut(&CutInput { key: (0, 0), hash: 0, splines: vec![spline], objects: Vec::new(), terrain: Some(terrain), neighbours: Vec::new() })
     }
 
     /// An aligned road lying on the ground gets the ground fitted under it and cuts no hole,
-    /// as in openOMSI; one in a cutting (the hill 5 m over it) keeps Omsi.exe's hole and walls.
+    /// as in openOMSI; one in a cutting (the hill 5 m over it) keeps Omsi.exe's hole.
     #[test]
     fn an_aligned_road_in_a_trough_has_ground_fitted_and_one_in_a_cutting_a_hole() {
         let _map = crate::doc::one_map();
         let trough = aligned_road_cut(0.0);
         assert!(trough.fitted.is_some_and(|m| !m.indices.is_empty()));
-        assert!(trough.rgba.iter().all(|&b| b == 255) && trough.walls.is_none());
+        assert!(trough.rgba.iter().all(|&b| b == 255));
         let cutting = aligned_road_cut(5.0);
-        assert!(cutting.fitted.is_none());
-        assert!(cutting.rgba.chunks_exact(4).any(|p| p[3] == 0) && cutting.walls.is_some());
+        assert!(cutting.rgba.iter().all(|&b| b == 255));
+        // (the ground is open over the road, which runs north at x 150, and comes down to its
+        // edges: nothing of it is left across, and its lowest lies at the road's height, 10 cm under it)
+        let ground = cutting.fitted.unwrap();
+        let over = |x: f32, y: f32| {
+            ground.indices.chunks_exact(3).any(|t| {
+                let p = [0, 1, 2].map(|i| ground.positions[t[i] as usize].truncate());
+                let side = |a: glam::Vec2, b: glam::Vec2| (b - a).perp_dot(glam::Vec2::new(x, y) - a);
+                let s = [side(p[0], p[1]), side(p[1], p[2]), side(p[2], p[0])];
+                s.iter().all(|v| *v > 0.0) || s.iter().all(|v| *v < 0.0)
+            })
+        };
+        assert!(!over(150.3, 150.7) && over(120.3, 150.7) && over(180.3, 150.7));
+        let low = ground.indices.iter().map(|i| ground.positions[*i as usize].z).fold(f32::MAX, f32::min);
+        assert!((-0.11..=0.0).contains(&low), "{low}");
     }
 }

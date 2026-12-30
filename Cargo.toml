@@ -10,18 +10,18 @@ default-run = "tramo"
 
 [dependencies]
 # openOMSI's own readers and geometry: the editor reads and builds exactly what the game does
-omsi-cfg = { git = "https://github.com/openOMSI-org/openOMSI", rev = "a2828c998a059afabee706729935992b2f7fc031" }
-omsi-map = { git = "https://github.com/openOMSI-org/openOMSI", rev = "a2828c998a059afabee706729935992b2f7fc031" }
-omsi-scenery = { git = "https://github.com/openOMSI-org/openOMSI", rev = "a2828c998a059afabee706729935992b2f7fc031" }
-omsi-model = { git = "https://github.com/openOMSI-org/openOMSI", rev = "a2828c998a059afabee706729935992b2f7fc031" }
-omsi-o3d = { git = "https://github.com/openOMSI-org/openOMSI", rev = "a2828c998a059afabee706729935992b2f7fc031" }
-omsi-geometry = { git = "https://github.com/openOMSI-org/openOMSI", rev = "a2828c998a059afabee706729935992b2f7fc031" }
-omsi-texture = { git = "https://github.com/openOMSI-org/openOMSI", rev = "a2828c998a059afabee706729935992b2f7fc031" }
-omsi-timetable = { git = "https://github.com/openOMSI-org/openOMSI", rev = "a2828c998a059afabee706729935992b2f7fc031" }
-omsi-content = { git = "https://github.com/openOMSI-org/openOMSI", rev = "a2828c998a059afabee706729935992b2f7fc031" }
-omsi-script = { git = "https://github.com/openOMSI-org/openOMSI", rev = "a2828c998a059afabee706729935992b2f7fc031" }
+omsi-cfg = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
+omsi-map = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
+omsi-scenery = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
+omsi-model = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
+omsi-o3d = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
+omsi-geometry = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
+omsi-texture = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
+omsi-timetable = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
+omsi-content = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
+omsi-script = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
 # where the game lays the objects of spline rows (its map index and placement)
-omsi-world = { git = "https://github.com/openOMSI-org/openOMSI", rev = "a2828c998a059afabee706729935992b2f7fc031" }
+omsi-world = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
 
 wgpu = { version = "29", default-features = false, features = ["std", "parking_lot", "metal", "vulkan", "dx12", "gles", "wgsl"] }
 winit = "0.30"
@@ -41,7 +41,7 @@ openmapper-mesh = { path = "crates/mesh" }
 openmapper-roadnet = { path = "crates/roadnet" }
 # editing one map together (src/collab): the connection, and openOMSI's own Cloudflare tunnel
 openmapper-collab = { path = "crates/collab" }
-omsi-net = { git = "https://github.com/openOMSI-org/openOMSI", rev = "a2828c998a059afabee706729935992b2f7fc031" }
+omsi-net = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
 bytemuck = { version = "1", features = ["derive"] }
 pollster = "1.0"
 anyhow = "1"
@@ -103,15 +103,15 @@ codegen-units = 4
 # Cargo.lock lists is patched, or the fork's and crates.io's halves would not match
 [patch.crates-io]
 gpu-allocator = { git = "https://github.com/openOMSI-Project/gpu-allocator", rev = "6ad8a7eeb9c3e1dcd65656f718c593a0a1a3915d" }
-wgpu = { git = "https://github.com/openOMSI-Project/wgpu-openomsi", rev = "4eb06e5bf8062be2978d93e95556a4dd83f1d3b8" }
-wgpu-core = { git = "https://github.com/openOMSI-Project/wgpu-openomsi", rev = "4eb06e5bf8062be2978d93e95556a4dd83f1d3b8" }
-wgpu-core-deps-apple = { git = "https://github.com/openOMSI-Project/wgpu-openomsi", rev = "4eb06e5bf8062be2978d93e95556a4dd83f1d3b8" }
-wgpu-core-deps-emscripten = { git = "https://github.com/openOMSI-Project/wgpu-openomsi", rev = "4eb06e5bf8062be2978d93e95556a4dd83f1d3b8" }
-wgpu-core-deps-windows-linux-android = { git = "https://github.com/openOMSI-Project/wgpu-openomsi", rev = "4eb06e5bf8062be2978d93e95556a4dd83f1d3b8" }
-wgpu-hal = { git = "https://github.com/openOMSI-Project/wgpu-openomsi", rev = "4eb06e5bf8062be2978d93e95556a4dd83f1d3b8" }
-wgpu-types = { git = "https://github.com/openOMSI-Project/wgpu-openomsi", rev = "4eb06e5bf8062be2978d93e95556a4dd83f1d3b8" }
-wgpu-naga-bridge = { git = "https://github.com/openOMSI-Project/wgpu-openomsi", rev = "4eb06e5bf8062be2978d93e95556a4dd83f1d3b8" }
-naga = { git = "https://github.com/openOMSI-Project/wgpu-openomsi", rev = "4eb06e5bf8062be2978d93e95556a4dd83f1d3b8" }
+wgpu = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
+wgpu-core = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
+wgpu-core-deps-apple = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
+wgpu-core-deps-emscripten = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
+wgpu-core-deps-windows-linux-android = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
+wgpu-hal = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
+wgpu-types = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
+wgpu-naga-bridge = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
+naga = { git = "https://github.com/openOMSI-org/wgpu-openomsi", rev = "c51cb30377e3e033106a49fd960c3532bd7c0fd4" }
 
 [dev-dependencies]
 base64 = "0.23"

@@ -14,7 +14,7 @@
 use std::path::{Path as FsPath, PathBuf};
 
 use glam::{DVec2, DVec3};
-use omsi_scenery::{TrafficLight, TrafficLightPhase};
+use omsi_scenery::{AskerKind, TrafficLight, TrafficLightPhase};
 
 /// No turn signal.
 pub const TURN_NONE: i32 = 0;
@@ -25,7 +25,7 @@ pub const TURN_RIGHT: i32 = 3;
 
 /// The keywords this editor reads and writes. Every one of them is taken out of the text and
 /// put back at the place of the first of them; the rest of the file is untouched.
-const OWNED: [&str; 13] = [
+const OWNED: [&str; 15] = [
     "path",
     "path_2",
     "switchdir",
@@ -36,10 +36,17 @@ const OWNED: [&str; 13] = [
     "traffic_light",
     "phase",
     "approachdist",
+    "approachdist_for",
+    "approach_min_delay",
     "traffic_light_stop",
     "traffic_light_jump",
     "splinehelper",
 ];
+
+/// The keywords of a crossing's light program, which `[traffic_light_time]` takes for its own.
+fn of_lights(keyword: &str) -> bool {
+    keyword.starts_with("traffic_light") || keyword.starts_with("approach") || keyword == "phase"
+}
 
 fn owned(keyword: &str) -> bool {
     OWNED.contains(&keyword)
@@ -704,6 +711,18 @@ impl Crossing {
                 out.push_str(&num(d));
                 out.push('\n');
             }
+            let who = match l.askers.who {
+                AskerKind::Any => None,
+                AskerKind::Bus => Some("bus"),
+                AskerKind::Scheduled => Some("scheduled"),
+                AskerKind::Player => Some("player"),
+            };
+            if let Some(who) = who {
+                out.push_str(&format!("[approachdist_for]\n{who}\n"));
+            }
+            if let Some(d) = l.askers.min_delay {
+                out.push_str(&format!("[approach_min_delay]\n{}\n", num(d)));
+            }
         }
         for s in &self.stops {
             out.push_str("[traffic_light_stop]\n");
@@ -804,6 +823,7 @@ impl Crossing {
         self.lights.push(TrafficLight {
             name: format!("Light {}", self.lights.len() + 1),
             phases: vec![TrafficLightPhase { state: 0, duration: 20.0 }, TrafficLightPhase { state: 6, duration: 20.0 }],
+            askers: Default::default(),
             approach_dist: None,
         });
         self.lights.len() - 1
@@ -860,6 +880,7 @@ impl Sheet {
         let keys: Vec<Option<String>> = lines.iter().map(|l| omsi_cfg::keyword_of(l).map(str::to_lowercase)).collect();
         let mut sheet = Sheet { rest: Vec::new(), at: 0, crlf: text.contains("\r\n"), crossing: Crossing::default() };
         let mut at: Option<usize> = None;
+        let mut timed = false;
         let mut i = 0;
         while i < lines.len() {
             let Some(key) = keys[i].as_deref() else {
@@ -872,7 +893,13 @@ impl Sheet {
             while j < lines.len() && keys[j].is_none() {
                 j += 1;
             }
-            if !owned(key) {
+            // (openOMSI's programs by the time of day: everything of the lights after one is
+            // that program's, stays in the file as it is, and the crossing's own are ahead)
+            if key == "traffic_light_time" {
+                timed = true;
+                at.get_or_insert(sheet.rest.len());
+            }
+            if !owned(key) || (timed && of_lights(key)) {
                 sheet.rest.extend(lines[i..j].iter().cloned());
                 i = j;
                 continue;
@@ -945,6 +972,19 @@ impl Sheet {
             "approachdist" => {
                 let Some(l) = self.crossing.lights.last_mut() else { return false };
                 l.approach_dist = Some(f(0));
+            }
+            "approachdist_for" => {
+                let Some(l) = self.crossing.lights.last_mut() else { return false };
+                l.askers.who = match v.first().map(|s| s.to_ascii_lowercase()).as_deref() {
+                    Some("bus") => AskerKind::Bus,
+                    Some("scheduled") => AskerKind::Scheduled,
+                    Some("player") => AskerKind::Player,
+                    _ => AskerKind::Any,
+                };
+            }
+            "approach_min_delay" => {
+                let Some(l) = self.crossing.lights.last_mut() else { return false };
+                l.askers.min_delay = v.first().and_then(|s| s.replace(',', ".").parse().ok());
             }
             "traffic_light_stop" => self.crossing.stops.push([f(0), f(1), f(2)]),
             "traffic_light_jump" => self.crossing.jumps.push([f(0), f(1), f(2), f(3)]),

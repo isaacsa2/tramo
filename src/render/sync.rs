@@ -66,7 +66,7 @@ impl Renderer {
                 let views = [self.zero_mask.clone(), self.uncut.clone()];
                 let bind = tile_bind(device, &self.tile_layout, &uniform, &views, &self.mask_sampler, &self.imagery, k);
                 let imagery_rev = self.imagery.view(k).1;
-                self.tiles.insert(k, GpuTile { vb, uniform, masks: None, cut: None, cut_key: 0, want_cut_key: 0, bind, terrain_rev: 0, terrain_edited_at: None, mask_rev: 0, walls: None, fitted: None, uniform_now: [f32::NAN; 8], views, imagery_rev, bbox: Aabb::ALL });
+                self.tiles.insert(k, GpuTile { vb, uniform, masks: None, cut: None, cut_key: 0, want_cut_key: 0, bind, terrain_rev: 0, terrain_edited_at: None, mask_rev: 0, fitted: None, uniform_now: [f32::NAN; 8], views, imagery_rev, bbox: Aabb::ALL });
             }
             let gt = self.tiles.get_mut(&k).unwrap();
             if gt.imagery_rev != self.imagery.view(k).1 {
@@ -93,7 +93,6 @@ impl Renderer {
                     // Render the live heightfield (`vb`) immediately at 60 FPS while sculpting
                     // instead of freezing on the stale background-built `fitted` mesh.
                     gt.fitted = None;
-                    gt.walls = None;
                     gt.terrain_edited_at = Some(std::time::Instant::now());
                     self.cut_quiet = None;
                     self.cut_looked = None;
@@ -462,7 +461,7 @@ impl Renderer {
                     m.positions.iter().for_each(|p| bbox.add_sphere(*p + corner, 0.0));
                     let material = Material { texture: water_tex.clone(), color: [0.22, 0.38, 0.45, 0.72], alpha: Alpha::Blend, glow: None };
                     let mesh = Some(upload_mesh(device, &self.queue, &m));
-                    self.splines.insert(key, SplineEntry { hash: h, mesh, cpu: None, bounds: [0.0, 0.0, t, t], bbox, cuts: false, drivable: false, technical: true, hidden: false, outlines: Vec::new(), rims: Vec::new(), trough: None, materials: vec![material], instance: 0, in_chunk: false });
+                    self.splines.insert(key, SplineEntry { hash: h, mesh, cpu: None, bounds: [0.0, 0.0, t, t], bbox, cuts: false, drivable: false, technical: true, hidden: false, rims: Vec::new(), trough: None, materials: vec![material], instance: 0, in_chunk: false });
                     self.warm_pending = true;
                 }
                 if let Some(e) = self.splines.get_mut(&key) {

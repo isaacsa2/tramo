@@ -175,9 +175,9 @@ impl Editor {
                             let cur_world_q = DQuat::from_mat4(&pose.rot.as_dmat4()).normalize();
                             if let Some(target_world_q) = aligned_world_quat(cur_world_q, normal) {
                                 // `Pose::attached`: `world = ypr(own) * (attach_rot * parent_rot)`
-                                let parent_attach_q = ypr_quat(own_rot).inverse() * cur_world_q;
+                                let parent_attach_q = crate::gizmo::object_quat(own_rot).inverse() * cur_world_q;
                                 let own_q_new = (target_world_q * parent_attach_q.inverse()).normalize();
-                                updates.push(Target::AttachObj(k, id, ypr_rot(own_q_new)));
+                                updates.push(Target::AttachObj(k, id, crate::gizmo::object_rot(own_q_new)));
                             }
                         }
                     }
@@ -194,9 +194,9 @@ impl Editor {
                         let cur_world_q = DQuat::from_mat4(&pose.rot.as_dmat4()).normalize();
                         if let Some(target_world_q) = aligned_world_quat(cur_world_q, normal) {
                             // `tile_row_objects`: `world = spline_frame * ypr(own)`
-                            let spline_frame_q = cur_world_q * ypr_quat(own_rot).inverse();
+                            let spline_frame_q = cur_world_q * crate::gizmo::object_quat(own_rot).inverse();
                             let own_q_new = (spline_frame_q.inverse() * target_world_q).normalize();
-                            updates.push(Target::SplineAtt(k, id, ypr_rot(own_q_new)));
+                            updates.push(Target::SplineAtt(k, id, crate::gizmo::object_rot(own_q_new)));
                         }
                     }
                 }
@@ -262,20 +262,6 @@ fn aligned_world_quat(cur_world_q: DQuat, normal: DVec3) -> Option<DQuat> {
     let fwd = DVec3::new(horiz.x, horiz.y, fz).normalize();
     let right = fwd.cross(up).normalize();
     Some(DQuat::from_mat3(&DMat3::from_cols(right, fwd, up)))
-}
-
-/// Exact inverse pair of `omsi_geometry::object_rotation_ypr(map_rotation(rot))` used by
-/// `[splineAttachement]` and `[attachObj]`.
-fn ypr_quat(rot: [f64; 3]) -> DQuat {
-    let r = omsi_geometry::map_rotation(rot);
-    DQuat::from_rotation_z((-r[0]).to_radians()) * DQuat::from_rotation_x(r[1].to_radians()) * DQuat::from_rotation_y(r[2].to_radians())
-}
-
-fn ypr_rot(q: DQuat) -> [f64; 3] {
-    let (z, x, y) = q.to_euler(glam::EulerRot::ZXY);
-    let clean = |v: f64| if v.abs() < 1e-9 { 0.0 } else { v };
-    let heading = (-z.to_degrees()).rem_euclid(360.0);
-    [clean(heading), clean(-x.to_degrees()), clean(-y.to_degrees())]
 }
 
 /// Exact OMSI `[heading, pitch, roll]` rotation that aligns the object's local `+Z` (up) with

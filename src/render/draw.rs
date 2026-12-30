@@ -159,15 +159,6 @@ impl Renderer {
                 }
                 calls += 1;
             }
-            for t in self.tiles.values().filter(|t| f.sees(&t.bbox) && in_reach(&t.bbox)) {
-                if let Some((vb, ib, n)) = &t.walls {
-                    pass.set_bind_group(1, &t.bind, &[]);
-                    pass.set_vertex_buffer(0, vb.slice(..));
-                    pass.set_index_buffer(ib.slice(..), wgpu::IndexFormat::Uint32);
-                    pass.draw_indexed(0..*n, 0, 0..1);
-                    calls += 1;
-                }
-            }
         }
         let (Some(dynamic), Some(scene)) = (&self.instances, &self.scene_buf) else { return };
         // what is in view, the same for both layers
