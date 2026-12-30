@@ -161,7 +161,9 @@ jobs:
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           awk -v v="$version" '$0 ~ "^## " v " " {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
           [ -s notes.md ] || { echo "::error::no notes for $version in CHANGELOG.md"; exit 1; }
-          cd packages
+          # (an artifact keeps the folders its files came from)
+          mkdir files && find packages -type f -exec mv -t files {} +
+          cd files
           # (Windows and Linux are the least a beta has)
           for f in windows-x64.zip windows-x64-setup.exe linux-x64.tar.gz; do
             [ -f "Tramo-$version-$f" ] || { echo "::error::no Tramo-$version-$f"; exit 1; }
