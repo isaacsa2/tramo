@@ -124,7 +124,7 @@ A host takes nothing unbounded from whoever reaches its port:
 | What the host holds | 512 MiB and 4096 parts more than the map it started with |
 | Where new tiles may lie | within 32 tiles of the map's tiles at the start |
 | A guest that stops reading | let go once 256 messages wait for it |
-| Files made for the map | 24 MiB each, 256 MiB and 20,000 in all; plain names and picture, mesh and object files only, below the two `openMapper` folders |
+| Files made for the map | 24 MiB each, 256 MiB and 20,000 in all; plain names and picture, mesh and object files only, below the two `Tramo` folders |
 | Replaced versions kept for joining edits | 64 MiB (an edit made from an older one is put back) |
 | A guest not heard from | gone after 45 seconds |
 

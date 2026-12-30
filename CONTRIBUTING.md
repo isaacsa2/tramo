@@ -19,7 +19,7 @@ Thank you for helping. A few rules keep the project easy to work on.
   interface texts come in English and Russian (`tr("English", "Русский")`) and, with every change
   that adds or rewords one, in every other language of the interface: see [Translations](#translations).
 * New code goes into new files where it can: shared files (`src/ui.rs`, `src/editor.rs`,
-  `src/app.rs`, `src/main.rs`) only get small hooks. See [docs/ROADMAP.md](docs/ROADMAP.md).
+  `src/app.rs`, `src/main.rs`) only get small hooks.
 * Commit messages say what changed for the user, in plain words.
 
 ## Building

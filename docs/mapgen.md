@@ -94,7 +94,7 @@ crossings and `crossing:markings=no` suppress nearby inferred markings.
   zebras and path mouths; both sides of a divided or wide (≥ 12 m) street, out of step, or a row
   on a wide grass median; OSM's own `highway=street_lamp` nodes replace them where mapped. The
   arm is turned over the road whatever axis the lamp model has it on (read from its bounds).
-  The installation's lamp model, else openMapper's own lamp (`crate::signal_maker::street_lamp`).
+  The installation's lamp model, else Tramo's own lamp (`crate::signal_maker::street_lamp`).
 * **Street trees** only in grass verges (≥ 1.5 m) and grass medians, in even steps between the
   lamps, clear of junctions, zebras and driveways.
 * **Benches, bins, hydrants, bollards, post boxes, bicycle stands** where OSM has them, each turned

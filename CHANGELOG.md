@@ -1,10 +1,38 @@
 # Changelog
 
 Releases are tagged `v<version>`; the downloads are on the
-[Releases](https://github.com/turbo-devv/openMapper/releases) page, each with the notes of its
-version from this file.
+[Releases](https://github.com/isaacsa2/tramo/releases) page, each with the notes of its
+version from this file. Up to 0.3.15 the program was
+[openMapper](https://github.com/turbo-devv/openMapper), and those notes are its own.
 
-## Unreleased
+## 0.4.0 - 2026-12-30
+
+The first version as Tramo, made from openMapper 0.3.15. Maps, presets and road types made with
+openMapper open as they are, and its settings are taken over.
+
+### Added
+- **Easy mode**: a map is built as in a city builder, from a bar of pictures, with a line that
+  says what the next click does. Roads, grids of streets, roundabouts, buildings, trees, stops
+  with their bays, slopes, lakes, rivers, paint, land and a bulldozer. The Advanced mode has every
+  panel, with the keys of OMSI's editor or of Blender. Both work on the same map.
+- **Fingers**: one finger builds or moves the map, two zoom, turn and tilt it. The interface
+  fits a phone.
+- **Android** (arm64, Android 8 or later): the same editor as an app, on openOMSI's own folder.
+- **Group editing**: the host says who edits and who only looks on, and can take somebody out.
+  You see where the others work and what they have selected. Two people's edits of one tile are
+  joined, and a broken connection is taken up again. Junctions and road types made in the editor
+  reach the others; what somebody has not installed is listed for them.
+
+### Changed
+- An editor left alone draws nothing: on a test map without a graphics card it used 28 % of one
+  processor core where 0.3.15 used 351 %.
+- Edits on big maps no longer cut the ground again in every frame.
+- openOMSI's readers are those of December 2026. `[openomsi_flat]` ground, traffic light
+  programs with their times, and the `[openomsi_typgroup_hof]` of the AI lists are kept.
+
+### Fixed
+- An object leaning on two axes was drawn askew, not as the game does.
+- A road could begin beside the place clicked when the pointer came from a panel.
 
 ## 0.3.15 - 2026-12-19
 

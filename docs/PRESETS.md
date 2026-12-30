@@ -14,7 +14,7 @@ as it is. `toolbox.json` beside the folders holds the favourites and the recentl
 
 A deleted preset goes to `<content>/openMapper/bin/presets/`, from where it can be moved back.
 
-Presets kept as "Groups for other maps" by openMapper 0.3 and earlier
+Presets kept as "Groups for other maps" by Tramo 0.3 and earlier
 (`<content>/openMapper/groups/*.map`) become presets of the category "Groups" the first time the
 toolbox runs; their files go to `<content>/openMapper/bin/groups/`.
 
@@ -57,7 +57,7 @@ Bus stop with shelter/
 ### content.map
 
 An OMSI 2 tile file (`[object]`, `[spline]`, `[splineAttachement]`, `[attachObj]` and the rest,
-written as openMapper writes a map's tiles), in UTF-8 with its byte order mark, laid round the
+written as Tramo writes a map's tiles), in UTF-8 with its byte order mark, laid round the
 point (0, 0): the middle of the selection it was made from, on the ground there.
 
 * An object's height is above the ground under it, unless its type stands at an absolute height

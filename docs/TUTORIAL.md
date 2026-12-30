@@ -1,12 +1,35 @@
-# Your first map with openMapper
+# Your first map with Tramo
 
 This walks you from an empty window to a map you can drive in service in openOMSI. It
 takes about half an hour. Everything here can be undone with `Ctrl+Z`, and `Ctrl+K`
 finds any command by name if you lose your way.
 
+There are two ways to build, on the same map, and the switch at the top changes between them
+at any time:
+
+* **Easy**: a bar of pictures at the bottom, as in a city builder. Pick what to build, click on
+  the map. The line at the bottom says what the next click does. This is also how it works on a
+  phone.
+* **Advanced**: every panel and setting, with the keys of OMSI's editor or of Blender.
+
+## The Easy way, in five steps
+
+1. **New map…**, a name and a size. To add ground later choose **Land** and click beside the map.
+2. **Roads**: pick a road, click where it starts and where it ends. Cross another road and the
+   junction is built. **Grid of streets** lays whole blocks with three clicks, **Roundabout**
+   takes its middle and its size.
+3. **Buildings** and **Trees**: pick a picture and click. A building turns to its road by itself.
+4. **Stops**: click the side of a road for a bus stop, then place a start point for the bus.
+5. Save, and **Test drive**.
+
+The **Bulldozer** takes away what you click, and `Ctrl+Z` brings it back. For the timetable,
+traffic and everything else below, switch to Advanced.
+
+# The whole tour, in the Advanced mode
+
 ## 1. Start a map
 
-1. Open openMapper. The first time it asks for your OMSI 2 folder (the one with
+1. Open Tramo. The first time it asks for your OMSI 2 folder (the one with
    `Omsi.exe`). Nothing in it is ever changed: your maps go into openOMSI's content folder.
 2. **New map…** Give it a name, choose its size (3 × 3 tiles is plenty to start) and
    whether traffic keeps right or left.
@@ -106,7 +129,7 @@ A **roundabout** is a Roads tool option: click its centre, then its ring.
 ## 9. Share it
 
 * **File > Export map for sharing…** packs the map and every file it uses from your content
-  folder into a zip, with a readme of what else it needs. Dropping such a zip on openMapper
+  folder into a zip, with a readme of what else it needs. Dropping such a zip on Tramo
   installs it.
 * **File > Export a plan of the map…** makes an SVG plan with the roads, the stops and every
   line in its colour, to show players where things are.

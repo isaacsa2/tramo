@@ -122,9 +122,12 @@ impl Renderer {
             let left = Vec3::Z.cross(toward_eye).normalize_or(Vec3::X);
             let light = (toward_eye + Vec3::Z * 0.8 + left * 0.5).normalize();
             gl.sun_dir = [light.x, light.y, light.z, 1.0];
-            gl.sun_color = [1.5, 1.47, 1.4, 1.0];
-            gl.light_b = [0.45, 0.47, 0.52, 0.0];
-            gl.light_c = [0.95, 0.95, 0.98, 0.0];
+            // (asphalt and grass lit as walls are were nearly black in so small a picture)
+            let flat = *is_spline || hi.z - lo.z < 0.15 * (hi.x - lo.x).max(hi.y - lo.y);
+            let k = if flat { 2.4 } else { 1.0 };
+            gl.sun_color = [1.5 * k, 1.47 * k, 1.4 * k, 1.0];
+            gl.light_b = [0.45 * k, 0.47 * k, 0.52 * k, 0.0];
+            gl.light_c = [0.95 * k, 0.95 * k, 0.98 * k, 0.0];
             queue.write_buffer(&self.thumb_globals, 0, bytemuck::bytes_of(&gl));
             let inst = crate::gpu::buffer_with(device, queue, "thumb inst", bytemuck::bytes_of(&Instance::new(Mat4::IDENTITY, [0.0; 4])), wgpu::BufferUsages::VERTEX);
             let mut enc = device.create_command_encoder(&Default::default());
