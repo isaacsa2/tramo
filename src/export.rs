@@ -1,9 +1,12 @@
-//! Export a map for sharing: one `.zip` laid out like OMSI 2 (`maps\<folder>\…` and every
-//! object, road, texture, vehicle and person file the map uses that is not part of the
-//! installation: openMapper's junctions, imported models with their textures and PBR maps,
-//! mods' assets), with a `readme.txt` saying what it is and what it needs. Files of the
-//! installation are never packed: the readme lists them as requirements. Dropped onto
-//! openMapper (or unpacked into an OMSI 2 folder) it is the map again.
+//! Export a map for sharing: one `.zip` laid out like OMSI 2 (`maps\<folder>\…` and the
+//! files of the content folder the map uses, and no others: [`used`]), with a `readme.txt` saying
+//! what it is and what it needs and a list for whoever approves it ([`approval`]). Files of the
+//! installation are never packed, nor a mod whose author has not allowed it: the readme lists
+//! them as requirements. Dropped onto the window (or unpacked into an OMSI 2 folder) it is the
+//! map again.
+
+pub mod approval;
+mod used;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write as _;
@@ -24,6 +27,14 @@ pub struct Plan {
     pub packed: BTreeSet<String>,
     /// Files the map names that are nowhere.
     pub missing: BTreeSet<String>,
+    /// The installation's files the map uses that belong to a paid add-on, by their folder.
+    pub paid: BTreeSet<String>,
+    /// Files of packs, and of the map's own folder, that nothing uses: not packed.
+    pub unused: usize,
+    /// The map's folder (`maps\<folder>`).
+    pub map: String,
+    /// The folders packed and those kept back, once [`for_sharing`] has judged them.
+    pub folders: BTreeMap<String, approval::Folder>,
 }
 
 /// Where a referenced file is.
@@ -61,6 +72,14 @@ struct Collector<'a> {
     roots: &'a Roots,
     plan: Plan,
     seen: BTreeSet<String>,
+    used: used::Used,
+    known: Option<&'a approval::Known>,
+}
+
+impl<'a> Collector<'a> {
+    fn new(roots: &'a Roots) -> Self {
+        Collector { roots, plan: Plan::default(), seen: BTreeSet::new(), used: Default::default(), known: None }
+    }
 }
 
 impl Collector<'_> {
@@ -104,8 +123,30 @@ impl Collector<'_> {
         }
     }
 
-    /// A file the map uses (relative to the game's folder); `folder`: its whole folder comes
-    /// along (an object's or a vehicle's model, textures, scripts and sounds lie beside it).
+    /// What an object or a road of a pack uses, of its pack and beyond.
+    fn pack_used(&mut self, p: &Path, r: &str) {
+        let parts: Vec<&str> = r.split('\\').collect();
+        let pack_dir = parts[..2].iter().fold(self.roots.content.clone(), |d, x| d.join(x));
+        let (own, beyond) = self.used.of(p, &pack_dir);
+        self.plan.packed.insert(parts[..2].join("\\"));
+        for f in own {
+            if let Some(r) = rel_of(&f, &self.roots.content) {
+                self.pack(&f, &r);
+            }
+        }
+        for f in beyond {
+            if let Some(r) = rel_of(&f, &self.roots.content) {
+                // (a model or script it shares with another pack brings what that uses)
+                self.file(&r, true);
+            } else if let Some(r) = rel_of(&f, &self.roots.omsi) {
+                self.file(&r, false);
+            }
+        }
+    }
+
+    /// A file the map uses (relative to the game's folder); `folder`: what it needs of its pack
+    /// comes along (of an object or a road the files it leads to, of a vehicle or a person the
+    /// whole folder: their scripts put names together in too many ways).
     fn file(&mut self, rel: &str, folder: bool) {
         let rel = rel.trim();
         if rel.is_empty() || !self.seen.insert(rel.to_lowercase()) {
@@ -116,14 +157,22 @@ impl Collector<'_> {
                 let parent = p.parent().map(Path::to_path_buf);
                 // (never a category's whole folder: `Sceneryobjects`, `Texture`…)
                 let deep = parent.as_ref().and_then(|d| rel_of(d, &self.roots.content)).map(|r| r.contains('\\')).unwrap_or(false);
-                if folder && deep {
+                let top = r.split('\\').next().unwrap_or("").to_lowercase();
+                if folder && deep && ["sceneryobjects", "splines"].contains(&top.as_str()) {
+                    self.pack_used(&p, &r);
+                } else if folder && deep {
                     self.pack_dir(parent.as_ref().unwrap());
                 } else {
                     self.pack(&p, &r);
                 }
                 self.dependencies(&p, rel);
             }
-            Found::Stock(r) => *self.plan.stock.entry(stock_folder(&r)).or_default() += 1,
+            Found::Stock(r) => {
+                if self.known.is_some_and(|k| k.is_paid(&r)) {
+                    self.plan.paid.insert(stock_folder(&r));
+                }
+                *self.plan.stock.entry(stock_folder(&r)).or_default() += 1;
+            }
             Found::Missing => {
                 self.plan.missing.insert(rel.to_string());
             }
@@ -214,17 +263,39 @@ impl Collector<'_> {
 /// An object's or a road's own files in the content folder: itself, its meshes and textures,
 /// each with its path there (nothing when it is not there).
 pub fn files_of(rel: &str, roots: &Roots) -> Vec<(String, PathBuf)> {
-    let mut c = Collector { roots, plan: Plan::default(), seen: BTreeSet::new() };
+    let mut c = Collector::new(roots);
     c.file(rel, false);
     c.plan.files.into_iter().map(|(rel, p)| (rel.replace('/', "\\"), p)).collect()
 }
 
-/// What exporting the (saved) map packs.
+/// Take out of the map's folder what is no part of the map ([`used::of_the_map`]). How many files.
+fn only_the_map(doc: &Document, files: &mut BTreeMap<String, PathBuf>) -> usize {
+    let mut tiles: std::collections::HashSet<String> = doc.global.tiles.iter().map(|t| t.file.to_lowercase()).collect();
+    tiles.extend(doc.tiles.keys().map(|k| crate::doc::save::tile_file(*k).to_lowercase()));
+    // (`[openomsi_flat]` names one, and what else the editor does not write itself may)
+    tiles.extend(doc.global_extra.iter().flat_map(|b| &b.lines).map(|l| l.trim().to_lowercase()));
+    let before = files.len();
+    files.retain(|_, p| {
+        let Ok(rel) = p.strip_prefix(&doc.dir) else { return true };
+        let parts: Vec<String> = rel.iter().map(|x| x.to_string_lossy().to_lowercase()).collect();
+        let Some((name, dirs)) = parts.split_last() else { return true };
+        !dirs.iter().any(|d| d.starts_with('.')) && used::of_the_map(name, dirs.is_empty() || *dirs == ["texture", "map"], &tiles)
+    });
+    before - files.len()
+}
+
+/// The files the (saved) map uses that are not the installation's.
 pub fn plan(doc: &Document, roots: &Roots) -> Plan {
-    let mut c = Collector { roots, plan: Plan::default(), seen: BTreeSet::new() };
-    // the map's own folder, all of it
+    collect(doc, roots, None)
+}
+
+fn collect(doc: &Document, roots: &Roots, known: Option<&approval::Known>) -> Plan {
+    let mut c = Collector::new(roots);
+    c.known = known;
+    c.plan.map = rel_of(&doc.dir, &roots.content).unwrap_or_default();
     c.pack_dir(&doc.dir);
     crate::geo::export_filter(&doc.dir, &mut c.plan.files);
+    c.plan.unused = only_the_map(doc, &mut c.plan.files);
     // its scripts for openOMSI, if it has them: the project, and its Rust plugin built
     if let Some(folder) = doc.dir.file_name() {
         let p = crate::script::project::Project::of(&roots.content, &folder.to_string_lossy());
@@ -263,7 +334,41 @@ pub fn plan(doc: &Document, roots: &Roots) -> Plan {
     for f in tr.parked.iter().chain(&tr.humans).chain(&tr.drivers) {
         c.file(f, true);
     }
+    c.plan.unused += c.used.unused();
+    for (rel, p) in approval::papers(&c.plan.files) {
+        c.plan.files.entry(rel).or_insert(p);
+    }
     c.plan
+}
+
+/// What exporting the (saved) map for others packs: the files it uses, each folder judged. The
+/// ones that may not be passed on are still in `files` until [`leave_out`]; `mine`: the folders
+/// the author says are theirs.
+pub fn for_sharing(doc: &Document, roots: &Roots, mine: &BTreeSet<String>, known: &approval::Known) -> Plan {
+    let mut p = collect(doc, roots, Some(known));
+    p.folders = approval::judge_files(&p.files, mine, known);
+    p
+}
+
+impl Plan {
+    /// Whether the map itself may be passed on.
+    pub fn map_kept(&self) -> Option<&approval::Why> {
+        self.folders.get(&approval::group_of(&format!("{}\\global.cfg", self.map)))?.kept.as_ref()
+    }
+
+    /// Take the folders out that may not be passed on; the map itself stays, whoever made it.
+    pub fn leave_out(&mut self) {
+        let map = approval::group_of(&format!("{}\\global.cfg", self.map));
+        let kept: BTreeSet<&String> = self.folders.iter().filter(|(g, f)| f.kept.is_some() && **g != map).map(|(g, _)| g).collect();
+        self.files.retain(|rel, _| !kept.contains(&approval::group_of(rel)));
+        self.packed.retain(|p| !kept.contains(&approval::group_of(&format!("{p}\\x"))));
+    }
+
+    /// The folders that stay out, with why.
+    pub fn left_out(&self) -> impl Iterator<Item = &approval::Folder> {
+        let map = approval::group_of(&format!("{}\\global.cfg", self.map));
+        self.folders.iter().filter(move |(g, f)| f.kept.is_some() && **g != map).map(|(_, f)| f)
+    }
 }
 
 /// The readme of the zip.
@@ -282,6 +387,18 @@ pub fn readme(doc: &Document, plan: &Plan) -> String {
     o.push_str("Needs\n-----\nOMSI 2 with these folders of its own (not included):\n");
     for (f, n) in &plan.stock {
         o.push_str(&format!("  {f}  ({n} file{})\n", if *n == 1 { "" } else { "s" }));
+    }
+    if !plan.paid.is_empty() {
+        o.push_str("\nPaid add-ons from Steam it uses files of (each player needs them):\n");
+        for f in &plan.paid {
+            o.push_str(&format!("  {f}\n"));
+        }
+    }
+    if plan.left_out().next().is_some() {
+        o.push_str("\nMods it uses that are not included, because their authors have not allowed it.\nInstall them yourself:\n");
+        for f in plan.left_out() {
+            o.push_str(&format!("  {}{}\n", f.name, if f.link.is_empty() { String::new() } else { format!("  {}", f.link) }));
+        }
     }
     if !plan.packed.is_empty() {
         o.push_str("\nIncluded besides the map (made for it, imported or from mods):\n");
@@ -302,21 +419,61 @@ pub fn readme(doc: &Document, plan: &Plan) -> String {
     o.replace('\n', "\r\n")
 }
 
-/// Write the zip: the planned files and the readme.
-pub fn write_zip(plan: &Plan, readme: &str, out: &Path) -> anyhow::Result<u64> {
-    let tmp = out.with_extension("zip.openmapper-new");
-    let f = std::fs::File::create(&tmp)?;
-    let mut z = zip::ZipWriter::new(f);
-    let opts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
-    z.start_file("readme.txt", opts)?;
-    z.write_all(readme.as_bytes())?;
-    for (rel, p) in &plan.files {
-        z.start_file(rel.as_str(), opts)?;
-        z.write_all(&std::fs::read(p)?)?;
+/// The package's list of itself, but for its files.
+fn list(doc: &Document, plan: &Plan) -> approval::List {
+    let map = plan.folders.get(&approval::group_of(&format!("{}\\global.cfg", plan.map)));
+    approval::List {
+        format: 1,
+        made_with: format!("Tramo {}", env!("CARGO_PKG_VERSION")),
+        map: plan.map.replace('\\', "/"),
+        name: doc.display_name().to_string(),
+        author: map.map(|f| f.author.clone()).unwrap_or_default(),
+        link: map.map(|f| f.link.clone()).unwrap_or_default(),
+        folders: plan.folders.values().filter(|f| f.kept.is_none() || map == Some(f)).map(Into::into).collect(),
+        left_out: plan.left_out().map(Into::into).collect(),
+        needs: plan.stock.clone(),
+        paid_addons: plan.paid.iter().cloned().collect(),
+        missing: plan.missing.iter().cloned().collect(),
+        files: BTreeMap::new(),
     }
-    z.finish()?;
-    std::fs::rename(&tmp, out)?;
-    Ok(std::fs::metadata(out).map(|m| m.len()).unwrap_or(0))
+}
+
+/// Everything a package is written from: the map can be edited on meanwhile.
+pub struct Job {
+    pub plan: Plan,
+    readme: String,
+    list: approval::List,
+}
+
+impl Job {
+    /// `plan`: from [`for_sharing`].
+    pub fn new(doc: &Document, mut plan: Plan) -> Job {
+        plan.leave_out();
+        Job { readme: readme(doc, &plan), list: list(doc, &plan), plan }
+    }
+
+    /// Write the zip: the readme, the planned files and the list of them. Its size.
+    pub fn write(mut self, out: &Path) -> anyhow::Result<(Plan, u64)> {
+        let tmp = out.with_extension("zip.openmapper-new");
+        let mut z = zip::ZipWriter::new(std::io::BufWriter::new(std::fs::File::create(&tmp)?));
+        let opts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
+        z.start_file("readme.txt", opts)?;
+        z.write_all(self.readme.as_bytes())?;
+        for (rel, p) in &self.plan.files {
+            let data = std::fs::read(p).map_err(|e| anyhow::anyhow!("{}: {e}", p.display()))?;
+            z.start_file(rel.as_str(), opts.large_file(data.len() > u32::MAX as usize))?;
+            z.write_all(&data)?;
+            self.list.files.insert(rel.clone(), approval::ListFile { bytes: data.len() as u64, sha256: crate::vcs::hash(&data) });
+        }
+        z.start_file(approval::LIST, opts)?;
+        z.write_all(&serde_json::to_vec_pretty(&self.list)?)?;
+        z.finish()?.flush()?;
+        std::fs::rename(&tmp, out)?;
+        let bytes = std::fs::metadata(out).map(|m| m.len()).unwrap_or(0);
+        let p = &self.plan;
+        log::info!("export: {} files ({:.1} MB) to {}; {} unused left behind, {} mods kept back, {} installation folders needed, {} missing", p.files.len(), bytes as f64 / 1e6, out.display(), p.unused, p.left_out().count(), p.stock.len(), p.missing.len());
+        Ok((self.plan, bytes))
+    }
 }
 
 /// Put the planned files into an OMSI 2 folder (`maps\<folder>`, the objects, roads and
@@ -349,12 +506,37 @@ pub fn install_into(plan: &Plan, omsi: &Path) -> anyhow::Result<(usize, usize)> 
     Ok((copied, same))
 }
 
-/// Export the saved map to `out`.
+/// Export the saved map to `out`, with what may be passed on.
 pub fn export(doc: &Document, roots: &Roots, out: &Path) -> anyhow::Result<(Plan, u64)> {
-    let plan = plan(doc, roots);
-    let bytes = write_zip(&plan, &readme(doc, &plan), out)?;
-    log::info!("export: {} files ({:.1} MB) to {}; {} installation folders needed, {} missing", plan.files.len(), bytes as f64 / 1e6, out.display(), plan.stock.len(), plan.missing.len());
-    Ok((plan, bytes))
+    Job::new(doc, for_sharing(doc, roots, &BTreeSet::new(), &approval::Known::here())).write(out)
+}
+
+/// `tramo --check-package map.zip`: may this package be passed on? 0 when it may, 1 when not.
+pub fn cli_check(path: &Path) -> i32 {
+    // (the paid add-ons this computer knows of are among the rules)
+    if let Some(omsi) = crate::install::find_omsi_root(&crate::install::Prefs::load()) {
+        let _ = Roots::new(omsi);
+    }
+    let c = match approval::check_package(path, &approval::Known::here()) {
+        Ok(c) => c,
+        Err(e) => {
+            eprintln!("{}: {e}", path.display());
+            return 2;
+        }
+    };
+    println!("{} ({}): {} files, {:.1} MB", c.name, c.map, c.files, c.bytes as f64 / 1e6);
+    println!("SHA-256 {}", c.sha256);
+    for f in &c.folders {
+        println!("  {} {}{}", if f.kept.is_some() { "NO " } else { "yes" }, f.name, f.kept.as_ref().map(|w| format!(": {}", w.text())).unwrap_or_default());
+    }
+    for p in &c.problems {
+        println!("  !! {}", p.text());
+    }
+    for f in &c.code {
+        println!("  code to read: {f}");
+    }
+    println!("{}", if c.approved() { "READY: it may be passed on" } else { "NOT READY" });
+    i32::from(!c.approved())
 }
 
 /// `openmapper --export path/to/global.cfg out.zip`: export a map without a window.
@@ -377,6 +559,9 @@ pub fn cli_export(cfg: &Path, out: &Path) -> i32 {
     }
     match export(&doc, &roots, out) {
         Ok((plan, bytes)) => {
+            for f in plan.left_out() {
+                println!("left out: {} ({})", f.name, f.kept.as_ref().map(|w| w.text()).unwrap_or_default());
+            }
             println!("{}: {} files, {:.1} MB; needs {} installation folders; {} missing", out.display(), plan.files.len(), bytes as f64 / 1e6, plan.stock.len(), plan.missing.len());
             0
         }

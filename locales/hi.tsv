@@ -6125,3 +6125,76 @@ Copy the list	सूची कॉपी करें
 Take out of the session:	सेशन से हटाएँ:
 That name cannot join again. A new password keeps them from coming back under another one (optional).	वह नाम फिर नहीं जुड़ सकता। नया पासवर्ड दूसरे नाम से लौटने से रोकता है (वैकल्पिक)।
 New password	नया पासवर्ड
+a protected model (paid mod)	सुरक्षित मॉडल (सशुल्क मॉड)
+part of a paid add-on from Steam	Steam के सशुल्क ऐड-ऑन का हिस्सा
+part of OMSI 2 itself	स्वयं OMSI 2 का हिस्सा
+its author marked it as not to be shared	लेखक ने इसे साझा न करने योग्य चिह्नित किया है
+its publisher keeps it	प्रकाशक अनुमति नहीं देता
+its author has not allowed it	लेखक ने अनुमति नहीं दी है
+no word from its author	लेखक की अनुमति नहीं है
+There must be exactly one map in the package	पैकेज में ठीक एक मानचित्र होना चाहिए
+A file in a place where none belongs	ऐसी जगह फ़ाइल जहाँ नहीं होनी चाहिए
+A program in the package	पैकेज में एक प्रोग्राम है
+The same file twice	वही फ़ाइल दो बार
+Changed after the export	निर्यात के बाद बदली गई
+Added after the export	निर्यात के बाद जोड़ी गई
+Taken out after the export	निर्यात के बाद निकाली गई
+The package is too large	पैकेज बहुत बड़ा है
+For openOMSI…	openOMSI के लिए…
+Check a map package…	मानचित्र पैकेज जाँचें…
+The package could not be read	पैकेज पढ़ा नहीं जा सका
+Reading every file…	सभी फ़ाइलें पढ़ी जा रही हैं…
+Ready to be passed on	साझा करने के लिए तैयार
+Servers and players that go by openOMSI's rules accept it.	openOMSI के नियम मानने वाले सर्वर और खिलाड़ी इसे स्वीकार करते हैं।
+Not ready yet	अभी तैयार नहीं
+Say below that the map is yours. Without that no server passes it on.	नीचे बताएँ कि मानचित्र आपका है। इसके बिना कोई सर्वर इसे आगे नहीं देगा।
+May not be passed on	साझा नहीं किया जा सकता
+I made this map, and others may pass it on	यह मानचित्र मैंने बनाया है और दूसरे इसे साझा कर सकते हैं
+Author	लेखक
+Web page	वेब पेज
+In the package	पैकेज में
+I made this	यह मैंने बनाया है
+files the map does not use are left behind	फ़ाइलें मानचित्र उपयोग नहीं करता, वे छोड़ दी जाती हैं
+Left out: players install these themselves	शामिल नहीं: खिलाड़ी इन्हें स्वयं इंस्टॉल करते हैं
+Tick only what you made yourself. For the rest, ask the author to put an openomsi-share.txt into the folder.	केवल वही चुनें जो आपने स्वयं बनाया है। बाकी के लिए लेखक से फ़ोल्डर में openomsi-share.txt रखने को कहें।
+Paid add-ons from Steam each player needs	Steam के सशुल्क ऐड-ऑन जो हर खिलाड़ी को चाहिए
+Not exported with Tramo: whether it was changed since cannot be told.	Tramo से निर्यात नहीं हुआ: बाद में बदला गया या नहीं, यह नहीं कहा जा सकता।
+Scripts: read them before you approve the map	स्क्रिप्ट: मानचित्र को मंज़ूरी देने से पहले पढ़ें
+The authors' files are statements, not proofs. Paid add-ons are only recognised if this computer has them.	लेखकों की फ़ाइलें कथन हैं, प्रमाण नहीं। सशुल्क ऐड-ऑन तभी पहचाने जाते हैं जब वे इस कंप्यूटर पर हों।
+The files for openOMSI could not be written	openOMSI की फ़ाइलें लिखी नहीं जा सकीं
+Radio	रेडियो
+Climate	जलवायु
+Live weather	वास्तविक मौसम
+Career	करियर
+could not be read; it is replaced only if you change this page	पढ़ी नहीं जा सकी; इस पेज को बदलने पर ही बदली जाएगी
+With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.	पार्किंग स्थानों के साथ मानचित्र डिपो बन जाता है: openOMSI में खिलाड़ी के डिपो की बसें वहाँ खड़ी होती हैं।
+bus up to	बस अधिकतम
+Add in the middle of the view	दृश्य के बीच में जोड़ें
+workshop	वर्कशॉप
+The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.	इस मानचित्र पर चलाते समय बस रेडियो में ये स्टेशन पहले आते हैं। पते के बाद आवृत्तियाँ: | 94.6 हर जगह, | 94.6 @ 1200, -300 मानचित्र के किसी स्थान के पास।
+The natural weather of openOMSI follows these monthly means.	openOMSI का प्राकृतिक मौसम इन मासिक औसतों पर चलता है।
+The map has a climate of its own	मानचित्र की अपनी जलवायु है
+The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.	उस क्षेत्र का वास्तविक मौसम जिसका प्रारंभ बिंदु सबसे निकट है (Tomorrow.io; हर खिलाड़ी को अपनी कुंजी चाहिए)। यहाँ कोई कुंजी न लिखें।
+An area without a start point is not saved.	बिना प्रारंभ बिंदु वाला क्षेत्र सहेजा नहीं जाता।
+People and events for careers on this map, in the map's own language. What is left empty the game makes up.	इस मानचित्र पर करियर के लिए लोग और घटनाएँ, मानचित्र की अपनी भाषा में। खाली छोड़ा हुआ गेम स्वयं गढ़ता है।
+Tutor	प्रशिक्षक
+Dispatcher	डिस्पैचर
+Trainee	प्रशिक्षु
+Rival	प्रतिद्वंद्वी
+Regular passengers, one per line	नियमित यात्री, प्रति पंक्ति एक
+Event	घटना
+Who	कौन
+Line (empty: any)	लाइन (खाली: कोई भी)
+What they say	वे क्या कहते हैं
+Answer	उत्तर
+What happens then	फिर क्या होता है
+Reputation	प्रतिष्ठा
+Trust	विश्वास
+The game passes over an event without words or without an answer.	बिना शब्दों या बिना उत्तर वाली घटना को गेम छोड़ देता है।
+Brazil	ब्राज़ील
+United States: right turn on red, all-way stops	संयुक्त राज्य: लाल बत्ती पर दाएँ मुड़ना, सभी ओर स्टॉप
+Germany: cars let buses pull out	जर्मनी: कारें बसों को स्टॉप से निकलने देती हैं
+Great Britain: cars let buses pull out	ग्रेट ब्रिटेन: कारें बसों को स्टॉप से निकलने देती हैं
+As in OMSI 2	OMSI 2 जैसा
+Traffic laws	यातायात नियम
+The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them	openOMSI में AI यातायात जिन नियमों का पालन करता है; OMSI 2 इन्हें छोड़ देता है

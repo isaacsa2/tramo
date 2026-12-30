@@ -1,6 +1,6 @@
 [package]
 name = "tramo"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.93"
 license = "AGPL-3.0-only"
@@ -10,18 +10,18 @@ default-run = "tramo"
 
 [dependencies]
 # openOMSI's own readers and geometry: the editor reads and builds exactly what the game does
-omsi-cfg = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
-omsi-map = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
-omsi-scenery = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
-omsi-model = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
-omsi-o3d = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
-omsi-geometry = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
-omsi-texture = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
-omsi-timetable = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
-omsi-content = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
-omsi-script = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
+omsi-cfg = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
+omsi-map = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
+omsi-scenery = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
+omsi-model = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
+omsi-o3d = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
+omsi-geometry = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
+omsi-texture = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
+omsi-timetable = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
+omsi-content = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
+omsi-script = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
 # where the game lays the objects of spline rows (its map index and placement)
-omsi-world = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
+omsi-world = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
 
 wgpu = { version = "29", default-features = false, features = ["std", "parking_lot", "metal", "vulkan", "dx12", "gles", "wgsl"] }
 winit = "0.30"
@@ -41,7 +41,7 @@ openmapper-mesh = { path = "crates/mesh" }
 openmapper-roadnet = { path = "crates/roadnet" }
 # editing one map together (src/collab): the connection, and openOMSI's own Cloudflare tunnel
 openmapper-collab = { path = "crates/collab" }
-omsi-net = { git = "https://github.com/openOMSI-org/openOMSI", rev = "d8b69ca88a1a71f28f3db313a066ab6a7c488cd9" }
+omsi-net = { git = "https://github.com/openOMSI-org/openOMSI", rev = "52f7b42f0f242c361445d469907b35a8f88488da" }
 bytemuck = { version = "1", features = ["derive"] }
 pollster = "1.0"
 anyhow = "1"

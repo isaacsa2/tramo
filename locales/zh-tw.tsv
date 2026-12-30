@@ -6118,3 +6118,76 @@ Copy the list	複製清單
 Take out of the session:	移出工作階段：
 That name cannot join again. A new password keeps them from coming back under another one (optional).	該名字無法再次加入。設定新密碼可防止其換名回來（選填）。
 New password	新密碼
+a protected model (paid mod)	受保護的模型（付費模組）
+part of a paid add-on from Steam	Steam 付費附加內容的一部分
+part of OMSI 2 itself	OMSI 2 本身的一部分
+its author marked it as not to be shared	作者標明不可分享
+its publisher keeps it	發行商不允許
+its author has not allowed it	作者未有允許
+no word from its author	沒有作者的許可
+There must be exactly one map in the package	套件內必須剛好有一張地圖
+A file in a place where none belongs	檔案放在不應有檔案的位置
+A program in the package	套件內有程式
+The same file twice	同一檔案出現兩次
+Changed after the export	匯出後被更改
+Added after the export	匯出後被加入
+Taken out after the export	匯出後被移除
+The package is too large	套件太大
+For openOMSI…	openOMSI 專用…
+Check a map package…	檢查地圖套件…
+The package could not be read	無法讀取套件
+Reading every file…	正在讀取所有檔案…
+Ready to be passed on	可以分享
+Servers and players that go by openOMSI's rules accept it.	遵守 openOMSI 規則的伺服器和玩家會接受。
+Not ready yet	尚未就緒
+Say below that the map is yours. Without that no server passes it on.	請在下方表明地圖是你的，否則沒有伺服器會轉發。
+May not be passed on	不可分享
+I made this map, and others may pass it on	這張地圖由我製作，其他人可以轉發
+Author	作者
+Web page	網頁
+In the package	套件內容
+I made this	這是我製作的
+files the map does not use are left behind	個地圖沒有使用的檔案不會包括
+Left out: players install these themselves	不包括：由玩家自行安裝
+Tick only what you made yourself. For the rest, ask the author to put an openomsi-share.txt into the folder.	只剔選你自己製作的內容。其餘的請作者在資料夾內放入 openomsi-share.txt。
+Paid add-ons from Steam each player needs	每位玩家都需要的 Steam 付費附加內容
+Not exported with Tramo: whether it was changed since cannot be told.	並非以 Tramo 匯出：無法得知其後有否更改。
+Scripts: read them before you approve the map	指令碼：批准地圖前請先閱讀
+The authors' files are statements, not proofs. Paid add-ons are only recognised if this computer has them.	作者的檔案只是聲明，不是證明。只有這部電腦擁有的付費附加內容才能識別。
+The files for openOMSI could not be written	無法寫入 openOMSI 的檔案
+Radio	電台
+Climate	氣候
+Live weather	真實天氣
+Career	職業生涯
+could not be read; it is replaced only if you change this page	無法讀取；只有更改此頁時才會取代
+With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.	有了泊位，地圖就是車廠：在 openOMSI 中，玩家車廠的巴士會停泊在這裏。
+bus up to	巴士最長
+Add in the middle of the view	加到畫面中央
+workshop	維修工場
+The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.	在這張地圖上駕駛時，這些電台排在巴士收音機的最前。網址之後是頻率：| 94.6 代表全圖，| 94.6 @ 1200, -300 代表地圖上某處附近。
+The natural weather of openOMSI follows these monthly means.	openOMSI 的自然天氣依照這些每月平均值。
+The map has a climate of its own	地圖有自己的氣候
+The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.	起點最近的地區的真實天氣（Tomorrow.io；每位玩家需要自己的金鑰）。請勿在此填寫金鑰。
+An area without a start point is not saved.	沒有起點的地區不會儲存。
+People and events for careers on this map, in the map's own language. What is left empty the game makes up.	這張地圖上職業生涯的人物和事件，使用地圖本身的語言。留空的由遊戲編寫。
+Tutor	導師
+Dispatcher	調度員
+Trainee	學員
+Rival	對手
+Regular passengers, one per line	常客，每行一位
+Event	事件
+Who	人物
+Line (empty: any)	路線（留空：任何）
+What they say	說的話
+Answer	回答
+What happens then	之後發生的事
+Reputation	聲譽
+Trust	信任
+The game passes over an event without words or without an answer.	沒有內容或沒有回答的事件會被遊戲略過。
+Brazil	巴西
+United States: right turn on red, all-way stops	美國：紅燈可右轉，全方向停車
+Germany: cars let buses pull out	德國：汽車讓巴士離站
+Great Britain: cars let buses pull out	英國：汽車讓巴士離站
+As in OMSI 2	與 OMSI 2 相同
+Traffic laws	交通規則
+The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them	AI 車輛在 openOMSI 中遵守的規則；OMSI 2 會略過

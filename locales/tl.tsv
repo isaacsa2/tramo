@@ -6125,3 +6125,76 @@ Copy the list	Kopyahin ang listahan
 Take out of the session:	Alisin sa session:
 That name cannot join again. A new password keeps them from coming back under another one (optional).	Hindi na makakasali ang pangalang iyon. Pinipigilan ng bagong password ang pagbalik gamit ang iba (opsyonal).
 New password	Bagong password
+a protected model (paid mod)	protektadong modelo (bayad na mod)
+part of a paid add-on from Steam	bahagi ng bayad na add-on mula sa Steam
+part of OMSI 2 itself	bahagi ng OMSI 2 mismo
+its author marked it as not to be shared	minarkahan ng gumawa na hindi dapat ibahagi
+its publisher keeps it	hindi pinapayagan ng publisher
+its author has not allowed it	hindi pinayagan ng gumawa
+no word from its author	walang pahintulot ng gumawa
+There must be exactly one map in the package	Dapat ay eksaktong isang mapa ang nasa package
+A file in a place where none belongs	File sa lugar na hindi dapat
+A program in the package	May programa sa package
+The same file twice	Dalawang beses ang parehong file
+Changed after the export	Binago pagkatapos ng export
+Added after the export	Idinagdag pagkatapos ng export
+Taken out after the export	Inalis pagkatapos ng export
+The package is too large	Masyadong malaki ang package
+For openOMSI…	Para sa openOMSI…
+Check a map package…	Suriin ang package ng mapa…
+The package could not be read	Hindi mabasa ang package
+Reading every file…	Binabasa ang lahat ng file…
+Ready to be passed on	Handa nang ibahagi
+Servers and players that go by openOMSI's rules accept it.	Tinatanggap ito ng mga server at manlalarong sumusunod sa mga tuntunin ng openOMSI.
+Not ready yet	Hindi pa handa
+Say below that the map is yours. Without that no server passes it on.	Sabihin sa ibaba na sa iyo ang mapa. Kung wala iyon, walang server na magpapasa nito.
+May not be passed on	Hindi maaaring ibahagi
+I made this map, and others may pass it on	Ako ang gumawa ng mapang ito at maaari itong ibahagi ng iba
+Author	Gumawa
+Web page	Web page
+In the package	Nasa package
+I made this	Ako ang gumawa nito
+files the map does not use are left behind	file na hindi ginagamit ng mapa ang naiiwan
+Left out: players install these themselves	Hindi kasama: ang mga manlalaro mismo ang mag-i-install
+Tick only what you made yourself. For the rest, ask the author to put an openomsi-share.txt into the folder.	Lagyan lang ng tsek ang ikaw mismo ang gumawa. Sa iba, hilingin sa gumawa na maglagay ng openomsi-share.txt sa folder.
+Paid add-ons from Steam each player needs	Mga bayad na Steam add-on na kailangan ng bawat manlalaro
+Not exported with Tramo: whether it was changed since cannot be told.	Hindi na-export gamit ang Tramo: hindi masasabi kung binago ito pagkatapos.
+Scripts: read them before you approve the map	Mga script: basahin muna bago aprubahan ang mapa
+The authors' files are statements, not proofs. Paid add-ons are only recognised if this computer has them.	Pahayag ang mga file ng gumawa, hindi patunay. Nakikilala lang ang mga bayad na add-on kung mayroon nito ang computer na ito.
+The files for openOMSI could not be written	Hindi maisulat ang mga file para sa openOMSI
+Radio	Radyo
+Climate	Klima
+Live weather	Totoong panahon
+Career	Karera
+could not be read; it is replaced only if you change this page	hindi mabasa; papalitan lang kung babaguhin mo ang pahinang ito
+With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.	Kapag may mga paradahan, garahe ang mapa: sa openOMSI, doon nakaparada ang mga bus ng garahe ng manlalaro.
+bus up to	bus hanggang
+Add in the middle of the view	Idagdag sa gitna ng view
+workshop	talyer
+The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.	Una ang mga istasyong ito sa radyo ng bus habang nagmamaneho sa mapang ito. Pagkatapos ng address, mga frequency: | 94.6 para sa lahat ng lugar, | 94.6 @ 1200, -300 malapit sa isang lugar sa mapa.
+The natural weather of openOMSI follows these monthly means.	Sinusunod ng natural na panahon ng openOMSI ang mga buwanang average na ito.
+The map has a climate of its own	May sariling klima ang mapa
+The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.	Ang totoong panahon sa lugar na may pinakamalapit na panimulang punto (Tomorrow.io; kailangan ng bawat manlalaro ng sariling key). Walang key na dapat isulat dito.
+An area without a start point is not saved.	Hindi nase-save ang lugar na walang panimulang punto.
+People and events for careers on this map, in the map's own language. What is left empty the game makes up.	Mga tao at pangyayari para sa karera sa mapang ito, sa wika mismo ng mapa. Ang laro ang bahala sa iiwang blangko.
+Tutor	Tagapagsanay
+Dispatcher	Dispatcher
+Trainee	Nagsasanay
+Rival	Karibal
+Regular passengers, one per line	Mga suking pasahero, isa bawat linya
+Event	Pangyayari
+Who	Sino
+Line (empty: any)	Linya (blangko: kahit alin)
+What they say	Ang sinasabi
+Answer	Sagot
+What happens then	Ang susunod na mangyayari
+Reputation	Reputasyon
+Trust	Tiwala
+The game passes over an event without words or without an answer.	Nilalaktawan ng laro ang pangyayaring walang teksto o walang sagot.
+Brazil	Brazil
+United States: right turn on red, all-way stops	Estados Unidos: kanan kahit pula, hinto sa lahat ng direksiyon
+Germany: cars let buses pull out	Alemanya: pinalalabas ng mga kotse ang mga bus
+Great Britain: cars let buses pull out	Gran Britanya: pinalalabas ng mga kotse ang mga bus
+As in OMSI 2	Gaya sa OMSI 2
+Traffic laws	Batas-trapiko
+The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them	Mga tuntuning sinusunod ng AI traffic sa openOMSI; nilalaktawan ito ng OMSI 2

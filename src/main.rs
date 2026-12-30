@@ -171,6 +171,9 @@ mod ui_calendar;
 mod ui_collab;
 mod ui_chrono;
 mod ui_mapsettings;
+mod extras;
+mod ui_export;
+mod ui_extras;
 mod ui_signals;
 mod ui_signal_finder;
 mod ui_contours;
@@ -252,6 +255,7 @@ fn main() {
     // `tramo --export path/to/global.cfg out.zip` / `--import file` (no window)
     match (args.get(1).and_then(|a| a.to_str()), args.get(2), args.get(3)) {
         (Some("--export"), Some(cfg), Some(out)) => std::process::exit(export::cli_export(std::path::Path::new(cfg), std::path::Path::new(out))),
+        (Some("--check-package"), Some(f), _) => std::process::exit(export::cli_check(std::path::Path::new(f))),
         (Some("--import"), Some(f), _) => std::process::exit(export::cli_import(std::path::Path::new(f))),
         // `tramo --plan path/to/global.cfg out.svg`: a plan of the map
         (Some("--plan"), Some(cfg), Some(out)) => std::process::exit(plan::cli(std::path::Path::new(cfg), std::path::Path::new(out))),

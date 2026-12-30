@@ -181,6 +181,8 @@ pub enum Action {
     ViewPicture,
     /// The map settings window (money, tickets, years, depot, seasons).
     MapSettings,
+    /// What openOMSI reads beside a map (depot, radio, climate, weather, careers).
+    MapExtras,
     /// The calendar and place window (holidays, time zone, summer time, number plates).
     Calendar,
     /// The signal routes window (railway signals and the track they protect).
@@ -252,6 +254,8 @@ pub enum Action {
     GameCheck,
     /// Save the map and pack it into a .zip to share.
     Export,
+    /// Look through a finished package.
+    CheckPackage,
     /// A plan of the map as an SVG picture.
     ExportPlan,
     /// Do it without asking about unsaved changes.

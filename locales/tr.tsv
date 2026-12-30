@@ -6125,3 +6125,76 @@ Copy the list	Listeyi kopyala
 Take out of the session:	Oturumdan çıkar:
 That name cannot join again. A new password keeps them from coming back under another one (optional).	Bu ad yeniden katılamaz. Yeni bir parola başka adla dönmesini önler (isteğe bağlı).
 New password	Yeni parola
+a protected model (paid mod)	korumalı bir model (ücretli mod)
+part of a paid add-on from Steam	ücretli bir Steam eklentisinin parçası
+part of OMSI 2 itself	OMSI 2'nin kendi parçası
+its author marked it as not to be shared	yapımcısı paylaşılmaz olarak işaretlemiş
+its publisher keeps it	yayıncısı izin vermiyor
+its author has not allowed it	yapımcısı izin vermemiş
+no word from its author	yapımcısından izin yok
+There must be exactly one map in the package	Pakette tam olarak bir harita olmalı
+A file in a place where none belongs	Olmaması gereken yerde bir dosya
+A program in the package	Pakette bir program
+The same file twice	Aynı dosya iki kez
+Changed after the export	Dışa aktarmadan sonra değiştirilmiş
+Added after the export	Dışa aktarmadan sonra eklenmiş
+Taken out after the export	Dışa aktarmadan sonra çıkarılmış
+The package is too large	Paket çok büyük
+For openOMSI…	openOMSI için…
+Check a map package…	Harita paketini denetle…
+The package could not be read	Paket okunamadı
+Reading every file…	Tüm dosyalar okunuyor…
+Ready to be passed on	Paylaşıma hazır
+Servers and players that go by openOMSI's rules accept it.	openOMSI kurallarına uyan sunucular ve oyuncular bunu kabul eder.
+Not ready yet	Henüz hazır değil
+Say below that the map is yours. Without that no server passes it on.	Haritanın size ait olduğunu aşağıda belirtin. Aksi halde hiçbir sunucu onu dağıtmaz.
+May not be passed on	Paylaşılamaz
+I made this map, and others may pass it on	Bu haritayı ben yaptım ve başkaları paylaşabilir
+Author	Yapımcı
+Web page	Web sayfası
+In the package	Pakette
+I made this	Bunu ben yaptım
+files the map does not use are left behind	dosya harita kullanmadığı için dışarıda kalıyor
+Left out: players install these themselves	Dışarıda kalanlar: oyuncular bunları kendileri kurar
+Tick only what you made yourself. For the rest, ask the author to put an openomsi-share.txt into the folder.	Yalnızca kendi yaptığınızı işaretleyin. Diğerleri için yapımcısından klasöre bir openomsi-share.txt koymasını isteyin.
+Paid add-ons from Steam each player needs	Her oyuncunun ihtiyaç duyduğu ücretli Steam eklentileri
+Not exported with Tramo: whether it was changed since cannot be told.	Tramo ile dışa aktarılmamış: sonradan değiştirilip değiştirilmediği bilinemez.
+Scripts: read them before you approve the map	Betikler: haritayı onaylamadan önce okuyun
+The authors' files are statements, not proofs. Paid add-ons are only recognised if this computer has them.	Yapımcıların dosyaları beyandır, kanıt değil. Ücretli eklentiler yalnızca bu bilgisayarda varsa tanınır.
+The files for openOMSI could not be written	openOMSI dosyaları yazılamadı
+Radio	Radyo
+Climate	İklim
+Live weather	Gerçek hava durumu
+Career	Kariyer
+could not be read; it is replaced only if you change this page	okunamadı; yalnızca bu sayfayı değiştirirseniz yenisi yazılır
+With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.	Park yerleri olan harita bir garajdır: openOMSI'de oyuncunun garajındaki otobüsler burada durur.
+bus up to	en fazla otobüs boyu
+Add in the middle of the view	Görünümün ortasına ekle
+workshop	atölye
+The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.	Bu haritada sürerken otobüs radyosunda önce bu istasyonlar gelir. Adresten sonra frekanslar: | 94.6 her yerde, | 94.6 @ 1200, -300 haritadaki bir yerin yakınında.
+The natural weather of openOMSI follows these monthly means.	openOMSI'nin doğal havası bu aylık ortalamaları izler.
+The map has a climate of its own	Haritanın kendi iklimi var
+The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.	Başlangıç noktası en yakın olan bölgenin gerçek hava durumu (Tomorrow.io; her oyuncunun kendi anahtarı gerekir). Buraya anahtar yazılmaz.
+An area without a start point is not saved.	Başlangıç noktası olmayan bölge kaydedilmez.
+People and events for careers on this map, in the map's own language. What is left empty the game makes up.	Bu haritadaki kariyerler için kişiler ve olaylar, haritanın kendi dilinde. Boş bırakılanı oyun uydurur.
+Tutor	Eğitmen
+Dispatcher	Hareket amiri
+Trainee	Stajyer
+Rival	Rakip
+Regular passengers, one per line	Düzenli yolcular, her satırda bir kişi
+Event	Olay
+Who	Kim
+Line (empty: any)	Hat (boş: herhangi biri)
+What they say	Ne diyor
+Answer	Yanıt
+What happens then	Sonra ne oluyor
+Reputation	İtibar
+Trust	Güven
+The game passes over an event without words or without an answer.	Oyun, metni veya yanıtı olmayan olayı atlar.
+Brazil	Brezilya
+United States: right turn on red, all-way stops	ABD: kırmızıda sağa dönüş, her yönden dur
+Germany: cars let buses pull out	Almanya: arabalar duraktan çıkan otobüse yol verir
+Great Britain: cars let buses pull out	Birleşik Krallık: arabalar duraktan çıkan otobüse yol verir
+As in OMSI 2	OMSI 2'deki gibi
+Traffic laws	Trafik kuralları
+The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them	Yapay zekâ trafiğinin openOMSI'de uyduğu kurallar; OMSI 2 bunları atlar

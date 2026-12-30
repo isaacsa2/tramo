@@ -6125,3 +6125,76 @@ Copy the list	คัดลอกรายการ
 Take out of the session:	นำออกจากเซสชัน:
 That name cannot join again. A new password keeps them from coming back under another one (optional).	ชื่อนั้นเข้าร่วมอีกไม่ได้ รหัสผ่านใหม่ช่วยไม่ให้กลับมาด้วยชื่ออื่น (ไม่บังคับ)
 New password	รหัสผ่านใหม่
+a protected model (paid mod)	โมเดลที่ได้รับการป้องกัน (ม็อดเสียเงิน)
+part of a paid add-on from Steam	ส่วนหนึ่งของส่วนเสริมเสียเงินจาก Steam
+part of OMSI 2 itself	ส่วนหนึ่งของ OMSI 2 เอง
+its author marked it as not to be shared	ผู้สร้างระบุว่าห้ามแบ่งปัน
+its publisher keeps it	ผู้จัดจำหน่ายไม่อนุญาต
+its author has not allowed it	ผู้สร้างไม่อนุญาต
+no word from its author	ยังไม่มีคำอนุญาตจากผู้สร้าง
+There must be exactly one map in the package	แพ็กเกจต้องมีแผนที่เพียงหนึ่งแผนที่เท่านั้น
+A file in a place where none belongs	มีไฟล์อยู่ในที่ที่ไม่ควรมี
+A program in the package	มีโปรแกรมอยู่ในแพ็กเกจ
+The same file twice	ไฟล์เดียวกันซ้ำสองครั้ง
+Changed after the export	ถูกแก้ไขหลังส่งออก
+Added after the export	ถูกเพิ่มหลังส่งออก
+Taken out after the export	ถูกนำออกหลังส่งออก
+The package is too large	แพ็กเกจใหญ่เกินไป
+For openOMSI…	สำหรับ openOMSI…
+Check a map package…	ตรวจสอบแพ็กเกจแผนที่…
+The package could not be read	อ่านแพ็กเกจไม่ได้
+Reading every file…	กำลังอ่านทุกไฟล์…
+Ready to be passed on	พร้อมแบ่งปัน
+Servers and players that go by openOMSI's rules accept it.	เซิร์ฟเวอร์และผู้เล่นที่ทำตามกฎของ openOMSI จะยอมรับ
+Not ready yet	ยังไม่พร้อม
+Say below that the map is yours. Without that no server passes it on.	ระบุด้านล่างว่าแผนที่เป็นของคุณ มิฉะนั้นจะไม่มีเซิร์ฟเวอร์ใดส่งต่อ
+May not be passed on	ห้ามแบ่งปัน
+I made this map, and others may pass it on	ฉันสร้างแผนที่นี้ และผู้อื่นแบ่งปันต่อได้
+Author	ผู้สร้าง
+Web page	หน้าเว็บ
+In the package	ในแพ็กเกจ
+I made this	ฉันสร้างสิ่งนี้
+files the map does not use are left behind	ไฟล์ที่แผนที่ไม่ได้ใช้จะไม่ถูกรวม
+Left out: players install these themselves	ไม่รวมไว้: ผู้เล่นติดตั้งเอง
+Tick only what you made yourself. For the rest, ask the author to put an openomsi-share.txt into the folder.	เลือกเฉพาะสิ่งที่คุณสร้างเอง ส่วนที่เหลือให้ขอผู้สร้างใส่ openomsi-share.txt ในโฟลเดอร์
+Paid add-ons from Steam each player needs	ส่วนเสริมเสียเงินจาก Steam ที่ผู้เล่นทุกคนต้องมี
+Not exported with Tramo: whether it was changed since cannot be told.	ไม่ได้ส่งออกด้วย Tramo: บอกไม่ได้ว่าถูกแก้ไขภายหลังหรือไม่
+Scripts: read them before you approve the map	สคริปต์: อ่านก่อนอนุมัติแผนที่
+The authors' files are statements, not proofs. Paid add-ons are only recognised if this computer has them.	ไฟล์ของผู้สร้างเป็นคำแถลง ไม่ใช่หลักฐาน ส่วนเสริมเสียเงินจะถูกจดจำเฉพาะเมื่อคอมพิวเตอร์เครื่องนี้มีอยู่
+The files for openOMSI could not be written	เขียนไฟล์สำหรับ openOMSI ไม่ได้
+Radio	วิทยุ
+Climate	ภูมิอากาศ
+Live weather	สภาพอากาศจริง
+Career	อาชีพ
+could not be read; it is replaced only if you change this page	อ่านไม่ได้ จะถูกแทนที่เมื่อคุณแก้ไขหน้านี้เท่านั้น
+With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.	เมื่อมีช่องจอด แผนที่จะเป็นอู่รถ: ใน openOMSI รถบัสในอู่ของผู้เล่นจะจอดอยู่ที่นั่น
+bus up to	รถบัสยาวไม่เกิน
+Add in the middle of the view	เพิ่มที่กลางมุมมอง
+workshop	อู่ซ่อม
+The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.	สถานีเหล่านี้จะมาก่อนในวิทยุรถบัสขณะขับในแผนที่นี้ หลังที่อยู่คือความถี่: | 94.6 สำหรับทุกที่, | 94.6 @ 1200, -300 ใกล้จุดหนึ่งบนแผนที่
+The natural weather of openOMSI follows these monthly means.	สภาพอากาศธรรมชาติของ openOMSI เป็นไปตามค่าเฉลี่ยรายเดือนเหล่านี้
+The map has a climate of its own	แผนที่มีภูมิอากาศของตัวเอง
+The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.	สภาพอากาศจริงของพื้นที่ที่มีจุดเริ่มต้นใกล้ที่สุด (Tomorrow.io ผู้เล่นแต่ละคนต้องมีคีย์ของตัวเอง) ห้ามใส่คีย์ที่นี่
+An area without a start point is not saved.	พื้นที่ที่ไม่มีจุดเริ่มต้นจะไม่ถูกบันทึก
+People and events for careers on this map, in the map's own language. What is left empty the game makes up.	ผู้คนและเหตุการณ์สำหรับโหมดอาชีพในแผนที่นี้ เป็นภาษาของแผนที่เอง ส่วนที่เว้นว่างเกมจะแต่งขึ้นเอง
+Tutor	ครูฝึก
+Dispatcher	ผู้ควบคุมการเดินรถ
+Trainee	ผู้ฝึกหัด
+Rival	คู่แข่ง
+Regular passengers, one per line	ผู้โดยสารประจำ บรรทัดละหนึ่งคน
+Event	เหตุการณ์
+Who	ใคร
+Line (empty: any)	สาย (เว้นว่าง: สายใดก็ได้)
+What they say	สิ่งที่พูด
+Answer	คำตอบ
+What happens then	สิ่งที่เกิดขึ้นต่อมา
+Reputation	ชื่อเสียง
+Trust	ความไว้วางใจ
+The game passes over an event without words or without an answer.	เกมจะข้ามเหตุการณ์ที่ไม่มีข้อความหรือไม่มีคำตอบ
+Brazil	บราซิล
+United States: right turn on red, all-way stops	สหรัฐอเมริกา: เลี้ยวขวาเมื่อไฟแดง หยุดทุกทิศทาง
+Germany: cars let buses pull out	เยอรมนี: รถยนต์ให้ทางรถบัสออกจากป้าย
+Great Britain: cars let buses pull out	สหราชอาณาจักร: รถยนต์ให้ทางรถบัสออกจากป้าย
+As in OMSI 2	เหมือนใน OMSI 2
+Traffic laws	กฎจราจร
+The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them	กฎที่การจราจร AI ปฏิบัติตามใน openOMSI ส่วน OMSI 2 จะข้ามไป

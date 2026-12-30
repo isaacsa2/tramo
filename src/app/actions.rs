@@ -684,23 +684,13 @@ impl App {
         self.guide.map_made(&self.prefs);
     }
 
-    /// Save the map and pack it into a .zip (`crate::export`) where the user says.
+    /// Save the map and show what a package of it would hold (`crate::ui_export`).
     pub(super) fn export(&mut self) {
         if !self.save() {
             return;
         }
         let (Some(doc), Some(roots)) = (&self.ed.doc, &self.roots) else { return };
-        let folder = doc.dir.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "map".into());
-        let Some(out) = crate::dialogs::FileDialog::new().add_filter("zip", &["zip"]).set_file_name(format!("{folder}.zip")).set_title(tr("Export the map for sharing", "Экспорт карты для обмена")).save_file() else { return };
-        match crate::export::export(doc, roots, &out) {
-            Ok((plan, bytes)) => {
-                self.ed.toast(format!("{} {} ({} {}, {:.1} MB)", tr("Exported:", "Экспортировано:"), out.display(), plan.files.len(), tr("files", "файлов"), bytes as f64 / 1e6));
-                if !plan.missing.is_empty() {
-                    self.ed.error(format!("{} {}", plan.missing.len(), tr("files the map names were not found: the readme lists them", "файлов, которые называет карта, не найдено: они перечислены в readme")));
-                }
-            }
-            Err(e) => self.ed.error(format!("{}: {e}", tr("Could not export", "Не удалось экспортировать"))),
-        }
+        self.export_window.start(doc, roots, &self.collab.name);
     }
 
     /// The sample on the new map: a ring road with a bus line (`crate::sample`).
@@ -902,6 +892,7 @@ impl App {
     }
 
     pub(super) fn after_saved(&mut self) {
+        self.extras.saved(&mut self.ed);
         let Some(doc) = self.ed.doc.as_ref() else { return };
         omsi_cfg::content_changed();
         if let (Some(r), None) = (&self.roots, &self.recover) {
@@ -1982,6 +1973,12 @@ impl App {
             }
             Action::ViewPicture => self.snapshot = true,
             Action::MapSettings => self.map_settings.open = true,
+            Action::MapExtras => self.extras.open = true,
+            Action::CheckPackage => {
+                if let Some(g) = &self.gfx {
+                    self.export_window.check_file(&g.egui_ctx);
+                }
+            }
             Action::Calendar => self.calendar.open = true,
             Action::SignalRoutes => self.signals.open = true,
             Action::Trolley => self.trolley.open = true,

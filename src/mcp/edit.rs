@@ -1818,6 +1818,6 @@ impl Server {
         let out = std::path::PathBuf::from(a.str("path").ok_or("`path` is needed: where the .zip goes")?);
         self.save()?;
         let (plan, bytes) = crate::export::export(self.doc()?, &self.roots, &out).map_err(|e| e.to_string())?;
-        Ok(json!({ "zip": out, "files": plan.files.len(), "megabytes": number(bytes as f64 / 1e6), "missing": plan.missing }).into())
+        Ok(json!({ "zip": out, "files": plan.files.len(), "megabytes": number(bytes as f64 / 1e6), "missing": plan.missing, "left_out": plan.left_out().map(|f| json!({ "folder": f.name, "why": f.kept.as_ref().map(|w| w.text()), "link": f.link })).collect::<Vec<_>>(), "map_may_be_passed_on": plan.map_kept().is_none() }).into())
     }
 }

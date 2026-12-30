@@ -6125,3 +6125,76 @@ Copy the list	Copia la llista
 Take out of the session:	Treu de la sessió:
 That name cannot join again. A new password keeps them from coming back under another one (optional).	Aquest nom no pot tornar a entrar. Una contrasenya nova evita que torni amb un altre (opcional).
 New password	Contrasenya nova
+a protected model (paid mod)	un model protegit (mod de pagament)
+part of a paid add-on from Steam	part d'un complement de pagament de Steam
+part of OMSI 2 itself	part del mateix OMSI 2
+its author marked it as not to be shared	el seu autor l'ha marcat perquè no es comparteixi
+its publisher keeps it	la seva editora no ho permet
+its author has not allowed it	el seu autor no ho ha autoritzat
+no word from its author	sense autorització del seu autor
+There must be exactly one map in the package	El paquet ha de tenir exactament un mapa
+A file in a place where none belongs	Un fitxer on no n'hi hauria d'haver cap
+A program in the package	Un programa dins del paquet
+The same file twice	El mateix fitxer dues vegades
+Changed after the export	Canviat després de l'exportació
+Added after the export	Afegit després de l'exportació
+Taken out after the export	Tret després de l'exportació
+The package is too large	El paquet és massa gran
+For openOMSI…	Per a openOMSI…
+Check a map package…	Comprova un paquet de mapa…
+The package could not be read	No s'ha pogut llegir el paquet
+Reading every file…	S'estan llegint tots els fitxers…
+Ready to be passed on	A punt per compartir
+Servers and players that go by openOMSI's rules accept it.	Els servidors i jugadors que segueixen les regles d'openOMSI l'accepten.
+Not ready yet	Encara no està a punt
+Say below that the map is yours. Without that no server passes it on.	Indica a sota que el mapa és teu. Sense això cap servidor no el distribueix.
+May not be passed on	No es pot compartir
+I made this map, and others may pass it on	He fet aquest mapa i autoritzo que es comparteixi
+Author	Autor
+Web page	Pàgina web
+In the package	Al paquet
+I made this	Això ho he fet jo
+files the map does not use are left behind	fitxers que el mapa no fa servir es queden fora
+Left out: players install these themselves	Es queden fora: cada jugador se'ls instal·la
+Tick only what you made yourself. For the rest, ask the author to put an openomsi-share.txt into the folder.	Marca només el que hagis fet tu. Per a la resta, demana a l'autor que posi un openomsi-share.txt a la carpeta.
+Paid add-ons from Steam each player needs	Complements de pagament de Steam que necessita cada jugador
+Not exported with Tramo: whether it was changed since cannot be told.	No s'ha exportat amb Tramo: no es pot saber si s'ha canviat després.
+Scripts: read them before you approve the map	Scripts: llegeix-los abans d'aprovar el mapa
+The authors' files are statements, not proofs. Paid add-ons are only recognised if this computer has them.	Els fitxers dels autors són declaracions, no proves. Els complements de pagament només es reconeixen si aquest ordinador els té.
+The files for openOMSI could not be written	No s'han pogut escriure els fitxers per a openOMSI
+Radio	Ràdio
+Climate	Clima
+Live weather	Temps real
+Career	Carrera
+could not be read; it is replaced only if you change this page	no s'ha pogut llegir; només se substitueix si canvies aquesta pàgina
+With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.	Amb places d'aparcament el mapa és una cotxera: a openOMSI els autobusos de la cotxera del jugador hi estan aparcats.
+bus up to	autobús de fins a
+Add in the middle of the view	Afegeix al centre de la vista
+workshop	taller
+The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.	Les emissores surten primer a la ràdio de l'autobús mentre es condueix en aquest mapa. Després de l'adreça, les freqüències: | 94.6 a tot arreu, | 94.6 @ 1200, -300 prop d'un punt del mapa.
+The natural weather of openOMSI follows these monthly means.	El temps natural d'openOMSI segueix aquestes mitjanes mensuals.
+The map has a climate of its own	El mapa té un clima propi
+The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.	El temps real de la zona amb el punt d'inici més proper (Tomorrow.io; cada jugador necessita la seva clau). Aquí no s'hi escriu cap clau.
+An area without a start point is not saved.	Una zona sense punt d'inici no es desa.
+People and events for careers on this map, in the map's own language. What is left empty the game makes up.	Persones i esdeveniments per a les carreres en aquest mapa, en la llengua del mateix mapa. El que quedi buit s'ho inventa el joc.
+Tutor	Instructor
+Dispatcher	Regulador
+Trainee	Aprenent
+Rival	Rival
+Regular passengers, one per line	Passatgers habituals, un per línia
+Event	Esdeveniment
+Who	Qui
+Line (empty: any)	Línia (buit: qualsevol)
+What they say	Què diu
+Answer	Resposta
+What happens then	Què passa després
+Reputation	Reputació
+Trust	Confiança
+The game passes over an event without words or without an answer.	El joc passa per alt un esdeveniment sense text o sense resposta.
+Brazil	Brasil
+United States: right turn on red, all-way stops	Estats Units: gir a la dreta en vermell, stop a totes les vies
+Germany: cars let buses pull out	Alemanya: els cotxes deixen sortir els autobusos de la parada
+Great Britain: cars let buses pull out	Gran Bretanya: els cotxes deixen sortir els autobusos de la parada
+As in OMSI 2	Com a OMSI 2
+Traffic laws	Normes de trànsit
+The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them	Les normes que segueix el trànsit de la IA a openOMSI; OMSI 2 les passa per alt

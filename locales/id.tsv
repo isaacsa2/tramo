@@ -6125,3 +6125,76 @@ Copy the list	Salin daftar
 Take out of the session:	Keluarkan dari sesi:
 That name cannot join again. A new password keeps them from coming back under another one (optional).	Nama itu tidak bisa bergabung lagi. Kata sandi baru mencegahnya kembali dengan nama lain (opsional).
 New password	Kata sandi baru
+a protected model (paid mod)	model yang dilindungi (mod berbayar)
+part of a paid add-on from Steam	bagian dari add-on berbayar Steam
+part of OMSI 2 itself	bagian dari OMSI 2 sendiri
+its author marked it as not to be shared	pembuatnya menandainya tidak untuk dibagikan
+its publisher keeps it	penerbitnya tidak mengizinkan
+its author has not allowed it	pembuatnya tidak mengizinkan
+no word from its author	tanpa izin dari pembuatnya
+There must be exactly one map in the package	Paket harus berisi tepat satu peta
+A file in a place where none belongs	Berkas di tempat yang tidak semestinya
+A program in the package	Program di dalam paket
+The same file twice	Berkas yang sama dua kali
+Changed after the export	Diubah setelah ekspor
+Added after the export	Ditambahkan setelah ekspor
+Taken out after the export	Dihapus setelah ekspor
+The package is too large	Paket terlalu besar
+For openOMSI…	Untuk openOMSI…
+Check a map package…	Periksa paket peta…
+The package could not be read	Paket tidak dapat dibaca
+Reading every file…	Membaca semua berkas…
+Ready to be passed on	Siap dibagikan
+Servers and players that go by openOMSI's rules accept it.	Server dan pemain yang mengikuti aturan openOMSI menerimanya.
+Not ready yet	Belum siap
+Say below that the map is yours. Without that no server passes it on.	Nyatakan di bawah bahwa peta ini milik Anda. Tanpa itu tidak ada server yang meneruskannya.
+May not be passed on	Tidak boleh dibagikan
+I made this map, and others may pass it on	Saya membuat peta ini dan orang lain boleh membagikannya
+Author	Pembuat
+Web page	Halaman web
+In the package	Di dalam paket
+I made this	Ini buatan saya
+files the map does not use are left behind	berkas yang tidak dipakai peta ditinggalkan
+Left out: players install these themselves	Tidak disertakan: pemain memasangnya sendiri
+Tick only what you made yourself. For the rest, ask the author to put an openomsi-share.txt into the folder.	Centang hanya yang Anda buat sendiri. Untuk yang lain, minta pembuatnya menaruh openomsi-share.txt di foldernya.
+Paid add-ons from Steam each player needs	Add-on berbayar Steam yang dibutuhkan setiap pemain
+Not exported with Tramo: whether it was changed since cannot be told.	Tidak diekspor dengan Tramo: tidak bisa diketahui apakah sudah diubah.
+Scripts: read them before you approve the map	Skrip: baca sebelum menyetujui peta
+The authors' files are statements, not proofs. Paid add-ons are only recognised if this computer has them.	Berkas dari pembuat adalah pernyataan, bukan bukti. Add-on berbayar hanya dikenali jika komputer ini memilikinya.
+The files for openOMSI could not be written	Berkas untuk openOMSI tidak dapat ditulis
+Radio	Radio
+Climate	Iklim
+Live weather	Cuaca nyata
+Career	Karier
+could not be read; it is replaced only if you change this page	tidak dapat dibaca; hanya diganti jika Anda mengubah halaman ini
+With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.	Dengan tempat parkir, peta menjadi garasi: di openOMSI bus dari garasi pemain berdiri di sana.
+bus up to	bus hingga
+Add in the middle of the view	Tambahkan di tengah tampilan
+workshop	bengkel
+The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.	Stasiun ini muncul pertama di radio bus saat mengemudi di peta ini. Setelah alamat, frekuensi: | 94.6 untuk di mana saja, | 94.6 @ 1200, -300 di dekat suatu tempat di peta.
+The natural weather of openOMSI follows these monthly means.	Cuaca alami openOMSI mengikuti rata-rata bulanan ini.
+The map has a climate of its own	Peta memiliki iklim sendiri
+The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.	Cuaca nyata di wilayah dengan titik awal terdekat (Tomorrow.io; setiap pemain memerlukan kuncinya sendiri). Jangan tulis kunci di sini.
+An area without a start point is not saved.	Wilayah tanpa titik awal tidak disimpan.
+People and events for careers on this map, in the map's own language. What is left empty the game makes up.	Orang dan peristiwa untuk karier di peta ini, dalam bahasa peta itu sendiri. Yang dibiarkan kosong dikarang oleh permainan.
+Tutor	Pelatih
+Dispatcher	Petugas pengatur
+Trainee	Peserta latihan
+Rival	Saingan
+Regular passengers, one per line	Penumpang tetap, satu per baris
+Event	Peristiwa
+Who	Siapa
+Line (empty: any)	Jalur (kosong: apa saja)
+What they say	Yang dikatakan
+Answer	Jawaban
+What happens then	Yang terjadi kemudian
+Reputation	Reputasi
+Trust	Kepercayaan
+The game passes over an event without words or without an answer.	Permainan melewati peristiwa tanpa teks atau tanpa jawaban.
+Brazil	Brasil
+United States: right turn on red, all-way stops	Amerika Serikat: belok kanan saat merah, berhenti di semua arah
+Germany: cars let buses pull out	Jerman: mobil memberi jalan bus keluar halte
+Great Britain: cars let buses pull out	Britania Raya: mobil memberi jalan bus keluar halte
+As in OMSI 2	Seperti di OMSI 2
+Traffic laws	Aturan lalu lintas
+The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them	Aturan yang diikuti lalu lintas AI di openOMSI; OMSI 2 melewatinya

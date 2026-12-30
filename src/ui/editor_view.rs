@@ -171,6 +171,9 @@ pub(super) fn menu_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, c
                 if menu_item(ui, Icon::Share, tr("Export map for sharing…", "Экспорт карты для обмена…"), "", true) {
                     actions.push(Action::Export);
                 }
+                if menu_item(ui, Icon::Verified, tr("Check a map package…", "Проверить пакет карты…"), "", true) {
+                    actions.push(Action::CheckPackage);
+                }
                 if menu_item(ui, Icon::UploadFile, tr("Export a plan of the map…", "Экспорт плана карты…"), "", true) {
                     actions.push(Action::ExportPlan);
                 }
@@ -470,6 +473,9 @@ pub(super) fn menu_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, c
                 menu_caption(ui, tr("This map", "Эта карта"));
                 if menu_item(ui, Icon::Tune, tr("Map settings…", "Настройки карты…"), "", true) {
                     actions.push(Action::MapSettings);
+                }
+                if menu_item(ui, Icon::Bus, tr("For openOMSI…", "Для openOMSI…"), "", true) {
+                    actions.push(Action::MapExtras);
                 }
                 if menu_item(ui, Icon::Calendar, tr("Calendar and place…", "Календарь и место…"), "", true) {
                     actions.push(Action::Calendar);

@@ -6125,3 +6125,76 @@ Copy the list	Тізімді көшіру
 Take out of the session:	Сеанстан шығару:
 That name cannot join again. A new password keeps them from coming back under another one (optional).	Бұл ат қайта қосыла алмайды. Жаңа құпиясөз басқа атпен оралуға жол бермейді (міндетті емес).
 New password	Жаңа құпиясөз
+a protected model (paid mod)	қорғалған модель (ақылы мод)
+part of a paid add-on from Steam	Steam-нің ақылы қосымшасының бөлігі
+part of OMSI 2 itself	OMSI 2-нің өзінің бөлігі
+its author marked it as not to be shared	авторы бөлісуге болмайды деп белгілеген
+its publisher keeps it	баспагері рұқсат етпейді
+its author has not allowed it	авторы рұқсат бермеген
+no word from its author	авторының рұқсаты жоқ
+There must be exactly one map in the package	Пакетте дәл бір карта болуы керек
+A file in a place where none belongs	Файл болмауы тиіс жерде тұр
+A program in the package	Пакетте бағдарлама бар
+The same file twice	Бір файл екі рет
+Changed after the export	Экспорттан кейін өзгертілген
+Added after the export	Экспорттан кейін қосылған
+Taken out after the export	Экспорттан кейін алынған
+The package is too large	Пакет тым үлкен
+For openOMSI…	openOMSI үшін…
+Check a map package…	Карта пакетін тексеру…
+The package could not be read	Пакетті оқу мүмкін болмады
+Reading every file…	Барлық файл оқылуда…
+Ready to be passed on	Бөлісуге дайын
+Servers and players that go by openOMSI's rules accept it.	openOMSI ережелерін ұстанатын серверлер мен ойыншылар оны қабылдайды.
+Not ready yet	Әлі дайын емес
+Say below that the map is yours. Without that no server passes it on.	Төменде картаның сіздікі екенін көрсетіңіз. Онсыз ешбір сервер оны таратпайды.
+May not be passed on	Бөлісуге болмайды
+I made this map, and others may pass it on	Бұл картаны мен жасадым, басқалар бөлісе алады
+Author	Автор
+Web page	Веб-бет
+In the package	Пакетте
+I made this	Мұны мен жасадым
+files the map does not use are left behind	файлды карта пайдаланбайды, олар қалдырылады
+Left out: players install these themselves	Кірмейді: ойыншылар өздері орнатады
+Tick only what you made yourself. For the rest, ask the author to put an openomsi-share.txt into the folder.	Тек өзіңіз жасағанды белгілеңіз. Қалғаны үшін автордан қалтаға openomsi-share.txt салуын сұраңыз.
+Paid add-ons from Steam each player needs	Әр ойыншыға қажет Steam-нің ақылы қосымшалары
+Not exported with Tramo: whether it was changed since cannot be told.	Tramo-да экспортталмаған: кейін өзгертілген-өзгертілмегенін айту мүмкін емес.
+Scripts: read them before you approve the map	Скрипттер: картаны мақұлдамас бұрын оқып шығыңыз
+The authors' files are statements, not proofs. Paid add-ons are only recognised if this computer has them.	Авторлардың файлдары — мәлімдеме, дәлел емес. Ақылы қосымшалар осы компьютерде болса ғана танылады.
+The files for openOMSI could not be written	openOMSI файлдарын жазу мүмкін болмады
+Radio	Радио
+Climate	Климат
+Live weather	Нақты ауа райы
+Career	Мансап
+could not be read; it is replaced only if you change this page	оқу мүмкін болмады; осы бетті өзгертсеңіз ғана ауыстырылады
+With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.	Тұрақ орындары бар карта — депо: openOMSI-де онда ойыншы депосының автобустары тұрады.
+bus up to	автобус ұзындығы ең көбі
+Add in the middle of the view	Көріністің ортасына қосу
+workshop	шеберхана
+The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.	Бұл станциялар осы картада жүргенде автобус радиосында бірінші тұрады. Мекенжайдан кейін жиіліктер: | 94.6 барлық жерде, | 94.6 @ 1200, -300 картаның бір жеріне жақын.
+The natural weather of openOMSI follows these monthly means.	openOMSI-дің табиғи ауа райы осы айлық орташа мәндерге сүйенеді.
+The map has a climate of its own	Картаның өз климаты бар
+The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.	Бастау нүктесі ең жақын аумақтың нақты ауа райы (Tomorrow.io; әр ойыншыға өз кілті керек). Мұнда кілт жазылмайды.
+An area without a start point is not saved.	Бастау нүктесі жоқ аумақ сақталмайды.
+People and events for careers on this map, in the map's own language. What is left empty the game makes up.	Осы картадағы мансапқа арналған адамдар мен оқиғалар, картаның өз тілінде. Бос қалғанын ойын өзі ойлап табады.
+Tutor	Тәлімгер
+Dispatcher	Диспетчер
+Trainee	Тағылымдамашы
+Rival	Қарсылас
+Regular passengers, one per line	Тұрақты жолаушылар, әр жолда біреуі
+Event	Оқиға
+Who	Кім
+Line (empty: any)	Маршрут (бос: кез келгені)
+What they say	Не дейді
+Answer	Жауап
+What happens then	Содан кейін не болады
+Reputation	Бедел
+Trust	Сенім
+The game passes over an event without words or without an answer.	Мәтінсіз не жауапсыз оқиғаны ойын өткізіп жібереді.
+Brazil	Бразилия
+United States: right turn on red, all-way stops	АҚШ: қызылға оңға бұрылу, барлық жақтан «Стоп»
+Germany: cars let buses pull out	Германия: көліктер автобусты аялдамадан шығарады
+Great Britain: cars let buses pull out	Ұлыбритания: көліктер автобусты аялдамадан шығарады
+As in OMSI 2	OMSI 2-дегідей
+Traffic laws	Жол ережелері
+The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them	openOMSI-де ЖИ трафигі ұстанатын ережелер; OMSI 2 оларды елемейді

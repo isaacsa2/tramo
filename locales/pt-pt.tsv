@@ -6125,3 +6125,76 @@ Copy the list	Copiar a lista
 Take out of the session:	Retirar da sessão:
 That name cannot join again. A new password keeps them from coming back under another one (optional).	Esse nome não pode voltar a entrar. Uma palavra-passe nova impede que a pessoa volte com outro nome (opcional).
 New password	Nova palavra-passe
+a protected model (paid mod)	um modelo protegido (mod pago)
+part of a paid add-on from Steam	parte de um complemento pago do Steam
+part of OMSI 2 itself	parte do próprio OMSI 2
+its author marked it as not to be shared	o autor marcou-o para não ser partilhado
+its publisher keeps it	a editora não o permite
+its author has not allowed it	o autor não autorizou
+no word from its author	sem autorização do autor
+There must be exactly one map in the package	O pacote tem de ter exatamente um mapa
+A file in a place where none belongs	Um ficheiro num sítio onde não devia haver nenhum
+A program in the package	Um programa dentro do pacote
+The same file twice	O mesmo ficheiro duas vezes
+Changed after the export	Alterado depois da exportação
+Added after the export	Adicionado depois da exportação
+Taken out after the export	Retirado depois da exportação
+The package is too large	O pacote é demasiado grande
+For openOMSI…	Para o openOMSI…
+Check a map package…	Verificar um pacote de mapa…
+The package could not be read	Não foi possível ler o pacote
+Reading every file…	A ler todos os ficheiros…
+Ready to be passed on	Pronto a partilhar
+Servers and players that go by openOMSI's rules accept it.	Os servidores e jogadores que seguem as regras do openOMSI aceitam-no.
+Not ready yet	Ainda não está pronto
+Say below that the map is yours. Without that no server passes it on.	Indique abaixo que o mapa é seu. Sem isso nenhum servidor o distribui.
+May not be passed on	Não pode ser partilhado
+I made this map, and others may pass it on	Fiz este mapa e autorizo a sua partilha
+Author	Autor
+Web page	Página web
+In the package	No pacote
+I made this	Fui eu que fiz isto
+files the map does not use are left behind	ficheiros que o mapa não usa ficam de fora
+Left out: players install these themselves	Ficam de fora: cada jogador instala-os por si
+Tick only what you made yourself. For the rest, ask the author to put an openomsi-share.txt into the folder.	Marque apenas o que fez. Para o resto, peça ao autor que coloque um openomsi-share.txt na pasta.
+Paid add-ons from Steam each player needs	Complementos pagos do Steam de que cada jogador precisa
+Not exported with Tramo: whether it was changed since cannot be told.	Não foi exportado com o Tramo: não é possível saber se foi alterado depois.
+Scripts: read them before you approve the map	Scripts: leia-os antes de aprovar o mapa
+The authors' files are statements, not proofs. Paid add-ons are only recognised if this computer has them.	Os ficheiros dos autores são declarações, não provas. Os complementos pagos só são reconhecidos se este computador os tiver.
+The files for openOMSI could not be written	Não foi possível gravar os ficheiros para o openOMSI
+Radio	Rádio
+Climate	Clima
+Live weather	Tempo real
+Career	Carreira
+could not be read; it is replaced only if you change this page	não pôde ser lido; só é substituído se alterar esta página
+With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.	Com lugares de estacionamento, o mapa é uma estação de recolha: no openOMSI os autocarros do jogador ficam neles.
+bus up to	autocarro até
+Add in the middle of the view	Adicionar no centro da vista
+workshop	oficina
+The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.	As estações aparecem primeiro no rádio do autocarro enquanto se conduz neste mapa. Depois do endereço, as frequências: | 94.6 em todo o lado, | 94.6 @ 1200, -300 perto de um ponto do mapa.
+The natural weather of openOMSI follows these monthly means.	O tempo natural do openOMSI segue estas médias mensais.
+The map has a climate of its own	O mapa tem um clima próprio
+The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.	O tempo real da zona cujo ponto inicial estiver mais perto (Tomorrow.io; cada jogador precisa da sua chave). Nenhuma chave deve ser escrita aqui.
+An area without a start point is not saved.	Uma zona sem ponto inicial não é guardada.
+People and events for careers on this map, in the map's own language. What is left empty the game makes up.	Pessoas e eventos para carreiras neste mapa, na língua do próprio mapa. O que ficar vazio é inventado pelo jogo.
+Tutor	Instrutor
+Dispatcher	Regulador
+Trainee	Estagiário
+Rival	Rival
+Regular passengers, one per line	Passageiros habituais, um por linha
+Event	Evento
+Who	Quem
+Line (empty: any)	Linha (vazio: qualquer)
+What they say	O que a pessoa diz
+Answer	Resposta
+What happens then	O que acontece depois
+Reputation	Reputação
+Trust	Confiança
+The game passes over an event without words or without an answer.	O jogo ignora um evento sem texto ou sem resposta.
+Brazil	Brasil
+United States: right turn on red, all-way stops	Estados Unidos: virar à direita com vermelho, stop em todas as vias
+Germany: cars let buses pull out	Alemanha: os carros deixam os autocarros sair da paragem
+Great Britain: cars let buses pull out	Grã-Bretanha: os carros deixam os autocarros sair da paragem
+As in OMSI 2	Como no OMSI 2
+Traffic laws	Regras de trânsito
+The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them	As regras que o trânsito da IA segue no openOMSI; o OMSI 2 ignora-as

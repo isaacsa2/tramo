@@ -447,6 +447,18 @@ pub(crate) fn global_text_known(doc: &Document, has_tile: &dyn Fn(&TileKey) -> b
         }
         kw(&mut s, "entrypoints", &lines);
     }
+    // (openOMSI's: the country whose traffic laws the AI keeps, and a depot's places)
+    if let Some(c) = &g.traffic_rules {
+        kw(&mut s, "openomsi_traffic", &[c.clone()]);
+    }
+    if !g.bays.is_empty() {
+        let mut lines = vec![g.bays.len().to_string()];
+        for b in &g.bays {
+            lines.extend([b.pos[0], b.pos[1], b.pos[2], b.heading, b.length].map(num));
+            lines.push(u8::from(b.workshop).to_string());
+        }
+        kw(&mut s, "openomsi_bays", &lines);
+    }
     if !g.spline_obj_types.is_empty() {
         kw(&mut s, "splineObjTypes", &g.spline_obj_types);
     }
@@ -484,9 +496,9 @@ pub struct ForeignBlock {
 
 /// Whether `global_text` writes this keyword (lower case) itself.
 fn written_keyword(k: &str) -> bool {
-    const OWN: [&str; 25] = [
+    const OWN: [&str; 27] = [
         "name", "friendlyname", "description", "version", "nextidcode", "worldcoordinates", "dynhelperactive", "realrail", "lht", "backgroundimage", "mapcam", "moneysystem", "ticketpack",
-        "repair_time_min", "years", "realyearoffset", "standarddepot", "groundtex", "addseason", "trafficdensity_road", "trafficdensity_passenger", "entrypoints", "splineobjtypes", "scenobjlist", "map",
+        "repair_time_min", "years", "realyearoffset", "standarddepot", "groundtex", "addseason", "trafficdensity_road", "trafficdensity_passenger", "entrypoints", "splineobjtypes", "scenobjlist", "map", "openomsi_traffic", "openomsi_bays",
     ];
     OWN.contains(&k) || omsi_cfg::transport::TransportMode::from_keyword(k).is_some()
 }

@@ -254,6 +254,8 @@ fn menus() -> Vec<Command> {
         cmd!(Icon::Polygon, "Custom shape: draw on the map", "Произвольная форма: нарисовать на карте", "custom shape surface area square platform pavement fill outline vertices uv flip texture nEditor произвольная форма поверхность площадь площадка тротуар заливка контур вершины текстура", "", |_, _, a| a.push(Action::Shape(crate::ui_shape::ShapeAction::New))),
         cmd!(Icon::Shapes, "Custom shape from the selected splines", "Произвольная форма по выделенным сплайнам", "custom shape edges kerbs between road fill произвольная форма края бордюры между дорога заливка", "", |_, _, a| a.push(Action::Shape(crate::ui_shape::ShapeAction::FromEdges))),
         // Map
+        cmd!(Icon::Bus, "For openOMSI…", "Для openOMSI…", "depot parking radio climate weather career events депо радио климат погода карьера", "", |_, _, a| a.push(Action::MapExtras)),
+        cmd!(Icon::Verified, "Check a map package…", "Проверить пакет карты…", "zip approve share moderation пакет одобрить", "", |_, _, a| a.push(Action::CheckPackage)),
         cmd!(Icon::Tune, "Map settings…", "Настройки карты…", "money tickets depot years seasons деньги билеты депо годы", "", |_, _, a| a.push(Action::MapSettings)),
         cmd!(Icon::Code, "Scripts…", "Скрипты…", "lua osc script code plugin скрипт код плагин программа", "", |_, _, a| a.push(Action::Scripts)),
         cmd!(Icon::Calendar, "Calendar and place…", "Календарь и место…", "holidays time zone summer number plates праздники часовой пояс номера", "", |_, _, a| a.push(Action::Calendar)),

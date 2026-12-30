@@ -106,11 +106,20 @@ The complete list. A short overview is in the [README](../README.md).
   are.
 * Timetable and traffic edits are part of undo / redo; trips have times at each stop, spread
   by distance or fixed by hand.
-* **Export map for sharing** (File menu, or `openmapper --export global.cfg out.zip`): a zip
-  laid out like OMSI 2 with the map and every file of the content folder it uses (generated
-  junctions, imported models with their textures and PBR maps, mod assets), never the
-  installation's own files; a `readme.txt` lists what it needs. Dropping the zip on Tramo
-  (or `openmapper --import file`) installs it.
+* **Export map for sharing** (File menu, or `tramo --export global.cfg out.zip`): a zip laid
+  out like OMSI 2 with the map and the files of the content folder it uses, down to the single
+  picture of an object: another object of the same pack stays behind. Vehicles and people go
+  as whole folders. A mod goes along only if openOMSI's rule for sharing lets it: its author
+  allows it (`openomsi-share.txt`), and it is no protected model, paid add-on or part of OMSI 2.
+  The others are named in the `readme.txt`, with their authors' links. Dropping the zip on Tramo
+  (or `tramo --import file`) installs it.
+* **Check a map package** (File menu, or `tramo --check-package map.zip`): whether a package may
+  be passed on, and what speaks against it. [PACKAGES.md](PACKAGES.md) has the rules.
+* **For openOMSI** (Map menu): what openOMSI reads and OMSI 2 passes over: the parking places
+  that make a map a depot (`[openomsi_bays]`), the map's radio stations (`radio.cfg`), its
+  climate (`openomsi_climate.cfg`), where its live weather is taken from
+  (`openomsi_weather.cfg`), and the people and events of careers on it
+  (`openomsi-career.json`). The traffic laws (`[openomsi_traffic]`) are in the map settings.
 * **A plan of the map** (File menu, or `openmapper --plan global.cfg out.svg`): an SVG
   picture from above with the tiles, water, roads at their widths, tracks and footpaths,
   every bus line's way in its own colour with a key, the stops with their names, a scale

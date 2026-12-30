@@ -303,6 +303,9 @@ fn top_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, f: super::qui
                 if menu_item(ui, Icon::Share, tr("Export map for sharing…", "Экспорт карты для обмена…"), "", true) {
                     actions.push(Action::Export);
                 }
+                if menu_item(ui, Icon::Bus, tr("For openOMSI…", "Для openOMSI…"), "", true) {
+                    actions.push(Action::MapExtras);
+                }
                 if menu_item(ui, Icon::People, tr("Multiplayer…", "Совместная правка…"), "", true) {
                     actions.push(Action::Multiplayer);
                 }

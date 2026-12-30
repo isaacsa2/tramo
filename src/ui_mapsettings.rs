@@ -52,18 +52,34 @@ fn season_name(kind: i32) -> &'static str {
     }
 }
 
+/// A month's short name (0: January).
+pub(crate) fn month_name(m: usize) -> &'static str {
+    let months = [tr("Jan", "янв"), tr("Feb", "фев"), tr("Mar", "мар"), tr("Apr", "апр"), tr("May", "мая"), tr("Jun", "июн"), tr("Jul", "июл"), tr("Aug", "авг"), tr("Sep", "сен"), tr("Oct", "окт"), tr("Nov", "ноя"), tr("Dec", "дек")];
+    months[m.min(11)]
+}
+
+/// The countries whose traffic laws openOMSI's AI knows (`ai_traffic/laws.rs`).
+fn law_name(code: Option<&str>) -> &'static str {
+    match code {
+        Some("br") => tr("Brazil", "Бразилия"),
+        Some("us") => tr("United States: right turn on red, all-way stops", "США: направо на красный, перекрёстки со «Стоп» со всех сторон"),
+        Some("de") => tr("Germany: cars let buses pull out", "Германия: машины пропускают автобус с остановки"),
+        Some("gb" | "uk") => tr("Great Britain: cars let buses pull out", "Великобритания: машины пропускают автобус с остановки"),
+        _ => tr("As in OMSI 2", "Как в OMSI 2"),
+    }
+}
+
 /// A day of the year (0 = 1 January) as "15 Mar".
 fn day_name(day: i32) -> String {
     const LEN: [i32; 12] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-    let months = [tr("Jan", "янв"), tr("Feb", "фев"), tr("Mar", "мар"), tr("Apr", "апр"), tr("May", "мая"), tr("Jun", "июн"), tr("Jul", "июл"), tr("Aug", "авг"), tr("Sep", "сен"), tr("Oct", "окт"), tr("Nov", "ноя"), tr("Dec", "дек")];
     let mut d = day.clamp(0, 370);
     for (m, l) in LEN.iter().enumerate() {
         if d < *l {
-            return format!("{} {}", d + 1, months[m]);
+            return format!("{} {}", d + 1, month_name(m));
         }
         d -= l;
     }
-    format!("31 {}", months[11])
+    format!("31 {}", month_name(11))
 }
 
 /// A file chooser of a list (empty: none).
@@ -114,6 +130,13 @@ impl MapSettings {
                     });
                     prop_row(ui, tr("Year offset", "Сдвиг года"), |ui| {
                         ui.add(egui::DragValue::new(&mut g.real_year_offset).range(-200..=200)).on_hover_text(tr("Added to today's year when the game starts at the real date (Berlin-Spandau: -25 for the 1980s)", "Прибавляется к текущему году при старте игры в реальную дату (Berlin-Spandau: -25, чтобы были 80-е)"));
+                    });
+                    prop_row(ui, tr("Traffic laws", "ПДД"), |ui| {
+                        egui::ComboBox::from_id_salt("traffic laws").selected_text(law_name(g.traffic_rules.as_deref())).width(230.0).show_ui(ui, |ui| {
+                            for c in [None, Some("br"), Some("us"), Some("de"), Some("gb")] {
+                                ui.selectable_value(&mut g.traffic_rules, c.map(str::to_string), law_name(c));
+                            }
+                        }).response.on_hover_text(tr("The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them", "Правила для трафика ИИ в openOMSI; OMSI 2 их не читает"));
                     });
                     prop_row(ui, tr("Repair time", "Время ремонта"), |ui| {
                         ui.add(egui::DragValue::new(&mut g.repair_time_min).range(0.0..=240.0).speed(0.5).suffix(tr(" min", " мин")));

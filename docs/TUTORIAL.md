@@ -128,9 +128,12 @@ A **roundabout** is a Roads tool option: click its centre, then its ring.
 
 ## 9. Share it
 
-* **File > Export map for sharing…** packs the map and every file it uses from your content
-  folder into a zip, with a readme of what else it needs. Dropping such a zip on Tramo
+* **File > Export map for sharing…** shows what a package of the map would hold: only the
+  files the map uses, and of other people's mods only those whose author allows it. Say that
+  the map is yours, look through the list and press **Export…**. Dropping such a zip on Tramo
   installs it.
+* **File > Check a map package…** reads a zip somebody sent and says whether it may be passed
+  on, and if not, why ([PACKAGES.md](PACKAGES.md)).
 * **File > Export a plan of the map…** makes an SVG plan with the roads, the stops and every
   line in its colour, to show players where things are.
 * In the map's properties (click empty ground with Select), **Import your thumbnail** takes a

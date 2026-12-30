@@ -28,6 +28,11 @@ const FOLDERS: [&str; 3] = ["ttdata", "car_use", "texture/map"];
 
 /// Whether a file directly in the map folder is one of the map's.
 fn wanted(name: &str) -> bool {
+    // (not part of the map as it is open: `crate::extras` and the export read them for themselves)
+    use crate::extras::{CLIMATE, RADIO, WEATHER};
+    if [RADIO, CLIMATE, WEATHER, "openomsi-share.txt"].contains(&name) {
+        return false;
+    }
     name.ends_with(".map") || name.contains(".map.") || [".cfg", ".txt", ".dsc", ".hof"].iter().any(|x| name.ends_with(x))
 }
 

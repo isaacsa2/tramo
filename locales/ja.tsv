@@ -6125,3 +6125,76 @@ Copy the list	一覧をコピー
 Take out of the session:	セッションから外す:
 That name cannot join again. A new password keeps them from coming back under another one (optional).	その名前では再参加できません。新しいパスワードにすると、別の名前での再参加も防げます(任意)。
 New password	新しいパスワード
+a protected model (paid mod)	保護されたモデル(有料MOD)
+part of a paid add-on from Steam	Steamの有料アドオンの一部
+part of OMSI 2 itself	OMSI 2本体の一部
+its author marked it as not to be shared	作者が共有不可と指定しています
+its publisher keeps it	発行元が許可していません
+its author has not allowed it	作者が許可していません
+no word from its author	作者の許可がありません
+There must be exactly one map in the package	パッケージにはマップがちょうど1つ必要です
+A file in a place where none belongs	あるべきでない場所にファイルがあります
+A program in the package	パッケージにプログラムが含まれています
+The same file twice	同じファイルが2つあります
+Changed after the export	書き出し後に変更されています
+Added after the export	書き出し後に追加されています
+Taken out after the export	書き出し後に取り除かれています
+The package is too large	パッケージが大きすぎます
+For openOMSI…	openOMSI用…
+Check a map package…	マップパッケージを確認…
+The package could not be read	パッケージを読み込めませんでした
+Reading every file…	すべてのファイルを読み込み中…
+Ready to be passed on	共有できます
+Servers and players that go by openOMSI's rules accept it.	openOMSIのルールに従うサーバーとプレイヤーが受け入れます。
+Not ready yet	まだ準備ができていません
+Say below that the map is yours. Without that no server passes it on.	下で自分のマップであることを示してください。示さないとどのサーバーも配布しません。
+May not be passed on	共有できません
+I made this map, and others may pass it on	このマップは自分が作ったもので、他の人が共有してもかまいません
+Author	作者
+Web page	ウェブページ
+In the package	パッケージの中身
+I made this	自分が作りました
+files the map does not use are left behind	個のファイルはマップで使われないため含めません
+Left out: players install these themselves	含めないもの:プレイヤーが自分で入れます
+Tick only what you made yourself. For the rest, ask the author to put an openomsi-share.txt into the folder.	自分で作ったものだけにチェックを入れてください。それ以外は、作者にopenomsi-share.txtをフォルダーに入れてもらってください。
+Paid add-ons from Steam each player needs	各プレイヤーに必要なSteamの有料アドオン
+Not exported with Tramo: whether it was changed since cannot be told.	Tramoで書き出したものではないため、その後変更されたかどうかは分かりません。
+Scripts: read them before you approve the map	スクリプト:マップを承認する前に読んでください
+The authors' files are statements, not proofs. Paid add-ons are only recognised if this computer has them.	作者のファイルは申告であり、証明ではありません。有料アドオンは、このコンピューターにある場合だけ判別できます。
+The files for openOMSI could not be written	openOMSI用のファイルを書き込めませんでした
+Radio	ラジオ
+Climate	気候
+Live weather	実際の天気
+Career	キャリア
+could not be read; it is replaced only if you change this page	読み込めませんでした。このページを変更した場合だけ置き換えます
+With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.	駐車位置があるとマップは車庫になり、openOMSIではプレイヤーの車庫のバスがそこに並びます。
+bus up to	バスの長さは最大
+Add in the middle of the view	表示の中央に追加
+workshop	整備場
+The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.	このマップを運転中、バスのラジオではこれらの局が先頭に並びます。アドレスの後に周波数:| 94.6 はどこでも、| 94.6 @ 1200, -300 はマップのその場所の近く。
+The natural weather of openOMSI follows these monthly means.	openOMSIの自然な天気はこの月平均に従います。
+The map has a climate of its own	このマップ独自の気候を使う
+The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.	開始地点が最も近い地域の実際の天気(Tomorrow.io。各プレイヤーに自分のキーが必要)。ここにキーは書きません。
+An area without a start point is not saved.	開始地点のない地域は保存されません。
+People and events for careers on this map, in the map's own language. What is left empty the game makes up.	このマップのキャリア用の人物と出来事を、マップの言語で書きます。空欄はゲームが補います。
+Tutor	指導員
+Dispatcher	運行管理者
+Trainee	見習い
+Rival	ライバル
+Regular passengers, one per line	常連の乗客(1行に1人)
+Event	出来事
+Who	誰が
+Line (empty: any)	路線(空欄:すべて)
+What they say	話す内容
+Answer	返事
+What happens then	その後の展開
+Reputation	評判
+Trust	信頼
+The game passes over an event without words or without an answer.	文章や返事のない出来事はゲームで無視されます。
+Brazil	ブラジル
+United States: right turn on red, all-way stops	アメリカ合衆国:赤信号での右折、全方向一時停止
+Germany: cars let buses pull out	ドイツ:車がバスの発進を優先
+Great Britain: cars let buses pull out	イギリス:車がバスの発進を優先
+As in OMSI 2	OMSI 2と同じ
+Traffic laws	交通法規
+The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them	openOMSIでAI車両が守るルール。OMSI 2では無視されます

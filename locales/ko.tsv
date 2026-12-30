@@ -6125,3 +6125,76 @@ Copy the list	목록 복사
 Take out of the session:	세션에서 내보내기:
 That name cannot join again. A new password keeps them from coming back under another one (optional).	그 이름으로는 다시 참가할 수 없습니다. 새 비밀번호를 쓰면 다른 이름으로 돌아오는 것도 막습니다(선택).
 New password	새 비밀번호
+a protected model (paid mod)	보호된 모델(유료 모드)
+part of a paid add-on from Steam	Steam 유료 애드온의 일부
+part of OMSI 2 itself	OMSI 2 자체의 일부
+its author marked it as not to be shared	제작자가 공유 금지로 표시함
+its publisher keeps it	배급사가 허용하지 않음
+its author has not allowed it	제작자가 허용하지 않음
+no word from its author	제작자의 허락이 없음
+There must be exactly one map in the package	패키지에는 맵이 정확히 하나 있어야 합니다
+A file in a place where none belongs	파일이 있어서는 안 되는 위치에 있음
+A program in the package	패키지에 프로그램이 있음
+The same file twice	같은 파일이 두 번 있음
+Changed after the export	내보낸 뒤 변경됨
+Added after the export	내보낸 뒤 추가됨
+Taken out after the export	내보낸 뒤 제거됨
+The package is too large	패키지가 너무 큽니다
+For openOMSI…	openOMSI용…
+Check a map package…	맵 패키지 검사…
+The package could not be read	패키지를 읽을 수 없습니다
+Reading every file…	모든 파일을 읽는 중…
+Ready to be passed on	공유할 수 있음
+Servers and players that go by openOMSI's rules accept it.	openOMSI 규칙을 따르는 서버와 플레이어가 받아들입니다.
+Not ready yet	아직 준비되지 않음
+Say below that the map is yours. Without that no server passes it on.	아래에서 본인의 맵임을 표시하세요. 그러지 않으면 어떤 서버도 배포하지 않습니다.
+May not be passed on	공유할 수 없음
+I made this map, and others may pass it on	이 맵은 제가 만들었으며 다른 사람이 공유해도 됩니다
+Author	제작자
+Web page	웹 페이지
+In the package	패키지 내용
+I made this	제가 만들었습니다
+files the map does not use are left behind	개 파일은 맵에서 쓰지 않아 제외됩니다
+Left out: players install these themselves	제외됨: 플레이어가 직접 설치합니다
+Tick only what you made yourself. For the rest, ask the author to put an openomsi-share.txt into the folder.	직접 만든 것만 선택하세요. 나머지는 제작자에게 폴더에 openomsi-share.txt를 넣어 달라고 요청하세요.
+Paid add-ons from Steam each player needs	각 플레이어에게 필요한 Steam 유료 애드온
+Not exported with Tramo: whether it was changed since cannot be told.	Tramo로 내보내지 않아 이후 변경되었는지 알 수 없습니다.
+Scripts: read them before you approve the map	스크립트: 맵을 승인하기 전에 읽어 보세요
+The authors' files are statements, not proofs. Paid add-ons are only recognised if this computer has them.	제작자의 파일은 진술일 뿐 증거가 아닙니다. 유료 애드온은 이 컴퓨터에 있을 때만 식별됩니다.
+The files for openOMSI could not be written	openOMSI용 파일을 쓸 수 없습니다
+Radio	라디오
+Climate	기후
+Live weather	실제 날씨
+Career	커리어
+could not be read; it is replaced only if you change this page	읽을 수 없습니다. 이 페이지를 변경할 때만 교체됩니다
+With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.	주차 자리가 있으면 맵이 차고지가 됩니다. openOMSI에서 플레이어 차고지의 버스가 그 자리에 서 있습니다.
+bus up to	버스 최대 길이
+Add in the middle of the view	화면 가운데에 추가
+workshop	정비소
+The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.	이 맵을 운전하는 동안 버스 라디오에 이 방송국이 먼저 나옵니다. 주소 뒤에 주파수: | 94.6 은 어디서나, | 94.6 @ 1200, -300 은 맵의 해당 위치 근처.
+The natural weather of openOMSI follows these monthly means.	openOMSI의 자연 날씨는 이 월평균을 따릅니다.
+The map has a climate of its own	맵에 고유한 기후가 있음
+The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.	시작 지점이 가장 가까운 지역의 실제 날씨(Tomorrow.io, 플레이어마다 자신의 키가 필요). 여기에는 키를 적지 마세요.
+An area without a start point is not saved.	시작 지점이 없는 지역은 저장되지 않습니다.
+People and events for careers on this map, in the map's own language. What is left empty the game makes up.	이 맵의 커리어에 쓰이는 인물과 이벤트를 맵의 언어로 적습니다. 비워 둔 것은 게임이 지어냅니다.
+Tutor	교육 담당
+Dispatcher	배차원
+Trainee	수습 기사
+Rival	경쟁자
+Regular passengers, one per line	단골 승객, 한 줄에 한 명
+Event	이벤트
+Who	누가
+Line (empty: any)	노선(비움: 모두)
+What they say	하는 말
+Answer	대답
+What happens then	그다음에 일어나는 일
+Reputation	평판
+Trust	신뢰
+The game passes over an event without words or without an answer.	내용이나 대답이 없는 이벤트는 게임이 건너뜁니다.
+Brazil	브라질
+United States: right turn on red, all-way stops	미국: 적신호 우회전, 전방향 정지
+Germany: cars let buses pull out	독일: 자동차가 출발하는 버스에 양보
+Great Britain: cars let buses pull out	영국: 자동차가 출발하는 버스에 양보
+As in OMSI 2	OMSI 2와 같음
+Traffic laws	교통 법규
+The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them	openOMSI에서 AI 교통이 지키는 규칙. OMSI 2는 무시합니다

@@ -2741,7 +2741,7 @@ dependencies = [
 [[package]]
 name = "omsi-cfg"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=52f7b42f0f242c361445d469907b35a8f88488da#52f7b42f0f242c361445d469907b35a8f88488da"
 dependencies = [
  "encoding_rs",
  "flate2",
@@ -2760,7 +2760,7 @@ dependencies = [
 [[package]]
 name = "omsi-content"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=52f7b42f0f242c361445d469907b35a8f88488da#52f7b42f0f242c361445d469907b35a8f88488da"
 dependencies = [
  "log",
  "omsi-cfg",
@@ -2769,7 +2769,7 @@ dependencies = [
 [[package]]
 name = "omsi-geometry"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=52f7b42f0f242c361445d469907b35a8f88488da#52f7b42f0f242c361445d469907b35a8f88488da"
 dependencies = [
  "glam",
  "log",
@@ -2783,7 +2783,7 @@ dependencies = [
 [[package]]
 name = "omsi-map"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=52f7b42f0f242c361445d469907b35a8f88488da#52f7b42f0f242c361445d469907b35a8f88488da"
 dependencies = [
  "bytemuck",
  "glam",
@@ -2797,7 +2797,7 @@ dependencies = [
 [[package]]
 name = "omsi-model"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=52f7b42f0f242c361445d469907b35a8f88488da#52f7b42f0f242c361445d469907b35a8f88488da"
 dependencies = [
  "log",
  "omsi-cfg",
@@ -2806,7 +2806,7 @@ dependencies = [
 [[package]]
 name = "omsi-net"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=52f7b42f0f242c361445d469907b35a8f88488da#52f7b42f0f242c361445d469907b35a8f88488da"
 dependencies = [
  "flate2",
  "libc",
@@ -2825,7 +2825,7 @@ dependencies = [
 [[package]]
 name = "omsi-o3d"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=52f7b42f0f242c361445d469907b35a8f88488da#52f7b42f0f242c361445d469907b35a8f88488da"
 dependencies = [
  "encoding_rs",
  "glam",
@@ -2841,7 +2841,7 @@ dependencies = [
 [[package]]
 name = "omsi-pack"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=52f7b42f0f242c361445d469907b35a8f88488da#52f7b42f0f242c361445d469907b35a8f88488da"
 dependencies = [
  "core-foundation 0.10.1",
  "libc",
@@ -2860,7 +2860,7 @@ dependencies = [
 [[package]]
 name = "omsi-relay"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=52f7b42f0f242c361445d469907b35a8f88488da#52f7b42f0f242c361445d469907b35a8f88488da"
 dependencies = [
  "getrandom 0.3.4",
  "ring",
@@ -2869,7 +2869,7 @@ dependencies = [
 [[package]]
 name = "omsi-scenery"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=52f7b42f0f242c361445d469907b35a8f88488da#52f7b42f0f242c361445d469907b35a8f88488da"
 dependencies = [
  "omsi-cfg",
  "omsi-model",
@@ -2878,7 +2878,7 @@ dependencies = [
 [[package]]
 name = "omsi-script"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=52f7b42f0f242c361445d469907b35a8f88488da#52f7b42f0f242c361445d469907b35a8f88488da"
 dependencies = [
  "hashbrown 0.17.1",
  "log",
@@ -2888,7 +2888,7 @@ dependencies = [
 [[package]]
 name = "omsi-texture"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=52f7b42f0f242c361445d469907b35a8f88488da#52f7b42f0f242c361445d469907b35a8f88488da"
 dependencies = [
  "hashbrown 0.17.1",
  "image",
@@ -2903,7 +2903,7 @@ dependencies = [
 [[package]]
 name = "omsi-timetable"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=52f7b42f0f242c361445d469907b35a8f88488da#52f7b42f0f242c361445d469907b35a8f88488da"
 dependencies = [
  "log",
  "omsi-cfg",
@@ -2914,7 +2914,7 @@ dependencies = [
 [[package]]
 name = "omsi-transit"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=52f7b42f0f242c361445d469907b35a8f88488da#52f7b42f0f242c361445d469907b35a8f88488da"
 dependencies = [
  "omsi-cfg",
 ]
@@ -2922,7 +2922,7 @@ dependencies = [
 [[package]]
 name = "omsi-world"
 version = "0.1.0"
-source = "git+https://github.com/openOMSI-org/openOMSI?rev=d8b69ca88a1a71f28f3db313a066ab6a7c488cd9#d8b69ca88a1a71f28f3db313a066ab6a7c488cd9"
+source = "git+https://github.com/openOMSI-org/openOMSI?rev=52f7b42f0f242c361445d469907b35a8f88488da#52f7b42f0f242c361445d469907b35a8f88488da"
 dependencies = [
  "glam",
  "hashbrown 0.17.1",
@@ -4285,7 +4285,7 @@ checksum = "db97caf9d906fbde555dd62fa95ddba9eecfd14cb388e4f491a66d74cd5fb79a"
 
 [[package]]
 name = "tramo"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "ab_glyph",
  "anyhow",

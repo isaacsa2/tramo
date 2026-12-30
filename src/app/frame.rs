@@ -399,6 +399,7 @@ impl App {
             if let Some(a) = self.assets.as_mut() {
                 crate::ui_traffic_rules::paint(&ctx, &mut self.ed, a, &self.cam, self.view);
             }
+            self.extras.paint(&ctx, &self.ed, &self.cam, self.view);
             crate::ui_vcs::paint(&ctx, &self.ui.vcs, &self.ed, &self.cam, self.view);
             crate::collab::presence::paint(&ctx, &self.collab, &self.ed, &self.cam, self.view);
             crate::ui_menu::show(&ctx, &mut self.ui.view_menu, &mut crate::ctx_menu::Run { ed: &mut self.ed, lib: &self.lib, assets: self.assets.as_mut(), cam: Some(&mut self.cam), actions: &mut actions, clipboard: None }, &self.ui.recent_assets);
@@ -426,6 +427,13 @@ impl App {
                 let folder = self.map_folder();
                 self.scripts.window(&ctx, &mut self.ed, self.roots.as_ref(), &folder, &mut actions);
                 self.map_settings.window(&ctx, &mut self.ed, self.roots.as_ref());
+                self.extras.window(&ctx, &mut self.ed, self.cam.target, self.cam.yaw, self.collab.is_guest());
+                self.export_window.window(&ctx, &mut self.ed);
+                if std::mem::take(&mut self.export_window.go) && self.save() {
+                    if let Some(r) = &self.roots {
+                        self.export_window.export(&ctx, &mut self.ed, r);
+                    }
+                }
                 self.calendar.window(&ctx, &mut self.ed);
                 self.chrono.window(&ctx, &mut self.ed, &self.lib, self.roots.as_ref(), &mut actions);
                 self.signals.window(&ctx, &mut self.ed, &self.lib, self.roots.as_ref(), &mut actions);

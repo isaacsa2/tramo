@@ -6125,3 +6125,76 @@ Copy the list	Kopiera listan
 Take out of the session:	Ta bort från sessionen:
 That name cannot join again. A new password keeps them from coming back under another one (optional).	Det namnet kan inte gå med igen. Ett nytt lösenord hindrar återkomst under ett annat (valfritt).
 New password	Nytt lösenord
+a protected model (paid mod)	en skyddad modell (betald modd)
+part of a paid add-on from Steam	del av ett betalt tillägg från Steam
+part of OMSI 2 itself	del av själva OMSI 2
+its author marked it as not to be shared	skaparen har märkt det som ej för delning
+its publisher keeps it	utgivaren tillåter det inte
+its author has not allowed it	skaparen har inte tillåtit det
+no word from its author	inget tillstånd från skaparen
+There must be exactly one map in the package	Paketet måste innehålla exakt en karta
+A file in a place where none belongs	En fil där ingen hör hemma
+A program in the package	Ett program i paketet
+The same file twice	Samma fil två gånger
+Changed after the export	Ändrad efter exporten
+Added after the export	Tillagd efter exporten
+Taken out after the export	Borttagen efter exporten
+The package is too large	Paketet är för stort
+For openOMSI…	För openOMSI…
+Check a map package…	Kontrollera ett kartpaket…
+The package could not be read	Paketet kunde inte läsas
+Reading every file…	Läser alla filer…
+Ready to be passed on	Klar att delas
+Servers and players that go by openOMSI's rules accept it.	Servrar och spelare som följer openOMSI:s regler godtar den.
+Not ready yet	Inte klar än
+Say below that the map is yours. Without that no server passes it on.	Ange nedan att kartan är din. Annars delar ingen server den vidare.
+May not be passed on	Får inte delas
+I made this map, and others may pass it on	Jag har gjort kartan och andra får dela den
+Author	Skapare
+Web page	Webbsida
+In the package	I paketet
+I made this	Det här har jag gjort
+files the map does not use are left behind	filer som kartan inte använder lämnas kvar
+Left out: players install these themselves	Lämnas utanför: spelarna installerar det själva
+Tick only what you made yourself. For the rest, ask the author to put an openomsi-share.txt into the folder.	Kryssa bara för det du själv har gjort. Be skaparen av resten att lägga en openomsi-share.txt i mappen.
+Paid add-ons from Steam each player needs	Betalda Steam-tillägg som varje spelare behöver
+Not exported with Tramo: whether it was changed since cannot be told.	Inte exporterat med Tramo: det går inte att säga om det har ändrats sedan dess.
+Scripts: read them before you approve the map	Skript: läs dem innan du godkänner kartan
+The authors' files are statements, not proofs. Paid add-ons are only recognised if this computer has them.	Skaparnas filer är uppgifter, inte bevis. Betalda tillägg känns bara igen om den här datorn har dem.
+The files for openOMSI could not be written	Filerna för openOMSI kunde inte skrivas
+Radio	Radio
+Climate	Klimat
+Live weather	Verkligt väder
+Career	Karriär
+could not be read; it is replaced only if you change this page	kunde inte läsas; ersätts bara om du ändrar den här sidan
+With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.	Med uppställningsplatser är kartan en depå: i openOMSI står bussarna från spelarens depå på dem.
+bus up to	buss upp till
+Add in the middle of the view	Lägg till i vyns mitt
+workshop	verkstad
+The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.	Stationerna kommer först i bussradion när man kör på den här kartan. Efter adressen, frekvenser: | 94.6 överallt, | 94.6 @ 1200, -300 nära en plats på kartan.
+The natural weather of openOMSI follows these monthly means.	Det naturliga vädret i openOMSI följer dessa månadsmedelvärden.
+The map has a climate of its own	Kartan har ett eget klimat
+The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.	Det verkliga vädret i området vars startpunkt är närmast (Tomorrow.io; varje spelare behöver en egen nyckel). Ingen nyckel ska skrivas här.
+An area without a start point is not saved.	Ett område utan startpunkt sparas inte.
+People and events for careers on this map, in the map's own language. What is left empty the game makes up.	Personer och händelser för karriärer på kartan, på kartans eget språk. Det som lämnas tomt hittar spelet på.
+Tutor	Handledare
+Dispatcher	Trafikledare
+Trainee	Elev
+Rival	Rival
+Regular passengers, one per line	Stamresenärer, en per rad
+Event	Händelse
+Who	Vem
+Line (empty: any)	Linje (tomt: alla)
+What they say	Vad personen säger
+Answer	Svar
+What happens then	Vad som händer sedan
+Reputation	Anseende
+Trust	Förtroende
+The game passes over an event without words or without an answer.	Spelet hoppar över en händelse utan text eller utan svar.
+Brazil	Brasilien
+United States: right turn on red, all-way stops	USA: högersväng mot rött, stopp på alla vägar
+Germany: cars let buses pull out	Tyskland: bilar släpper ut bussar
+Great Britain: cars let buses pull out	Storbritannien: bilar släpper ut bussar
+As in OMSI 2	Som i OMSI 2
+Traffic laws	Trafikregler
+The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them	Reglerna som AI-trafiken följer i openOMSI; OMSI 2 hoppar över dem

@@ -6125,3 +6125,76 @@ Copy the list	Kopírovat seznam
 Take out of the session:	Odebrat z relace:
 That name cannot join again. A new password keeps them from coming back under another one (optional).	Toto jméno se už nepřipojí. Nové heslo zabrání návratu pod jiným (volitelné).
 New password	Nové heslo
+a protected model (paid mod)	chráněný model (placený mod)
+part of a paid add-on from Steam	součást placeného doplňku ze Steamu
+part of OMSI 2 itself	součást samotného OMSI 2
+its author marked it as not to be shared	autor ho označil jako neurčený ke sdílení
+its publisher keeps it	vydavatel to nedovoluje
+its author has not allowed it	autor to nepovolil
+no word from its author	chybí svolení autora
+There must be exactly one map in the package	Balíček musí obsahovat právě jednu mapu
+A file in a place where none belongs	Soubor na místě, kam žádný nepatří
+A program in the package	Program v balíčku
+The same file twice	Stejný soubor dvakrát
+Changed after the export	Změněno po exportu
+Added after the export	Přidáno po exportu
+Taken out after the export	Odebráno po exportu
+The package is too large	Balíček je příliš velký
+For openOMSI…	Pro openOMSI…
+Check a map package…	Zkontrolovat balíček mapy…
+The package could not be read	Balíček se nepodařilo přečíst
+Reading every file…	Čtou se všechny soubory…
+Ready to be passed on	Připravena ke sdílení
+Servers and players that go by openOMSI's rules accept it.	Servery a hráči, kteří dodržují pravidla openOMSI, ji přijmou.
+Not ready yet	Zatím není připravena
+Say below that the map is yours. Without that no server passes it on.	Uveďte níže, že je mapa vaše. Bez toho ji žádný server nepředá dál.
+May not be passed on	Nesmí se sdílet
+I made this map, and others may pass it on	Mapu jsem vytvořil(a) já a ostatní ji smějí sdílet
+Author	Autor
+Web page	Webová stránka
+In the package	V balíčku
+I made this	To je moje práce
+files the map does not use are left behind	souborů, které mapa nepoužívá, zůstane mimo
+Left out: players install these themselves	Zůstane mimo: hráči si to instalují sami
+Tick only what you made yourself. For the rest, ask the author to put an openomsi-share.txt into the folder.	Zaškrtněte jen to, co jste vytvořili. U ostatního požádejte autora, aby do složky vložil openomsi-share.txt.
+Paid add-ons from Steam each player needs	Placené doplňky ze Steamu, které potřebuje každý hráč
+Not exported with Tramo: whether it was changed since cannot be told.	Neexportováno v Tramo: nelze zjistit, zda byl od té doby změněn.
+Scripts: read them before you approve the map	Skripty: přečtěte si je, než mapu schválíte
+The authors' files are statements, not proofs. Paid add-ons are only recognised if this computer has them.	Soubory autorů jsou prohlášení, ne důkazy. Placené doplňky se poznají, jen když je má tento počítač.
+The files for openOMSI could not be written	Soubory pro openOMSI se nepodařilo zapsat
+Radio	Rádio
+Climate	Podnebí
+Live weather	Skutečné počasí
+Career	Kariéra
+could not be read; it is replaced only if you change this page	nelze přečíst; nahradí se, jen pokud tuto stránku změníte
+With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.	S parkovacími místy je mapa vozovnou: v openOMSI na nich stojí autobusy z hráčovy vozovny.
+bus up to	autobus do
+Add in the middle of the view	Přidat doprostřed pohledu
+workshop	dílna
+The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.	Tyto stanice jsou v rádiu autobusu první, dokud se jezdí na této mapě. Za adresou frekvence: | 94.6 všude, | 94.6 @ 1200, -300 poblíž místa na mapě.
+The natural weather of openOMSI follows these monthly means.	Přirozené počasí openOMSI se řídí těmito měsíčními průměry.
+The map has a climate of its own	Mapa má vlastní podnebí
+The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.	Skutečné počasí oblasti, jejíž startovní bod je nejblíž (Tomorrow.io; každý hráč potřebuje vlastní klíč). Žádný klíč sem nepatří.
+An area without a start point is not saved.	Oblast bez startovního bodu se neuloží.
+People and events for careers on this map, in the map's own language. What is left empty the game makes up.	Lidé a události pro kariéru na této mapě, v jazyce mapy. Co zůstane prázdné, to si hra vymyslí.
+Tutor	Školitel
+Dispatcher	Dispečer
+Trainee	Učeň
+Rival	Soupeř
+Regular passengers, one per line	Stálí cestující, jeden na řádek
+Event	Událost
+Who	Kdo
+Line (empty: any)	Linka (prázdné: libovolná)
+What they say	Co říká
+Answer	Odpověď
+What happens then	Co se stane potom
+Reputation	Pověst
+Trust	Důvěra
+The game passes over an event without words or without an answer.	Událost bez textu nebo bez odpovědi hra přeskočí.
+Brazil	Brazílie
+United States: right turn on red, all-way stops	USA: odbočení vpravo na červenou, stop ze všech směrů
+Germany: cars let buses pull out	Německo: auta pouštějí autobusy ze zastávky
+Great Britain: cars let buses pull out	Velká Británie: auta pouštějí autobusy ze zastávky
+As in OMSI 2	Jako v OMSI 2
+Traffic laws	Dopravní předpisy
+The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them	Pravidla, kterými se v openOMSI řídí provoz AI; OMSI 2 je přeskakuje

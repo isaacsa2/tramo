@@ -5,6 +5,26 @@ Releases are tagged `v<version>`; the downloads are on the
 version from this file. Up to 0.3.15 the program was
 [openMapper](https://github.com/turbo-devv/openMapper), and those notes are its own.
 
+## 0.5.0 - 2026-12-30
+
+### Added
+- **Check a map package** (File menu, or `tramo --check-package map.zip`): reads a finished zip
+  and says whether it may be passed on, by the rule openOMSI's servers use for mods. It finds
+  files changed, added or removed since the export, programs, protected models, paid add-ons and
+  mods without their author's word. See docs/PACKAGES.md.
+- **For openOMSI** (Map menu): parking places of a depot, the map's radio stations, its climate,
+  areas for live weather, and people and events for careers.
+- Map settings: the traffic laws openOMSI's AI keeps (Brazil, United States, Germany, Great
+  Britain).
+
+### Changed
+- **Export for sharing takes along only what the map uses.** Before, one house of a pack brought
+  the whole pack.
+- Other people's mods stay out of the package unless their author allows it
+  (`openomsi-share.txt`). The export window says what stays out and why, and the readme names it
+  for the players.
+- openOMSI's readers are those of 30 December 2026.
+
 ## 0.4.0 - 2026-12-30
 
 The first version as Tramo, made from openMapper 0.3.15. Maps, presets and road types made with

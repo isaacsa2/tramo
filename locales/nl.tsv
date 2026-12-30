@@ -6126,3 +6126,76 @@ Copy the list	Lijst kopiëren
 Take out of the session:	Uit de sessie halen:
 That name cannot join again. A new password keeps them from coming back under another one (optional).	Die naam kan niet meer deelnemen. Een nieuw wachtwoord voorkomt terugkeer onder een andere (optioneel).
 New password	Nieuw wachtwoord
+a protected model (paid mod)	een beveiligd model (betaalde mod)
+part of a paid add-on from Steam	deel van een betaalde add-on van Steam
+part of OMSI 2 itself	deel van OMSI 2 zelf
+its author marked it as not to be shared	door de maker gemarkeerd als niet te delen
+its publisher keeps it	de uitgever staat het niet toe
+its author has not allowed it	de maker heeft het niet toegestaan
+no word from its author	geen toestemming van de maker
+There must be exactly one map in the package	Het pakket moet precies één kaart bevatten
+A file in a place where none belongs	Een bestand op een plek waar er geen hoort
+A program in the package	Een programma in het pakket
+The same file twice	Hetzelfde bestand twee keer
+Changed after the export	Gewijzigd na het exporteren
+Added after the export	Toegevoegd na het exporteren
+Taken out after the export	Verwijderd na het exporteren
+The package is too large	Het pakket is te groot
+For openOMSI…	Voor openOMSI…
+Check a map package…	Kaartpakket controleren…
+The package could not be read	Het pakket kon niet worden gelezen
+Reading every file…	Alle bestanden worden gelezen…
+Ready to be passed on	Klaar om te delen
+Servers and players that go by openOMSI's rules accept it.	Servers en spelers die de regels van openOMSI volgen, accepteren het.
+Not ready yet	Nog niet klaar
+Say below that the map is yours. Without that no server passes it on.	Geef hieronder aan dat de kaart van jou is. Anders geeft geen server hem door.
+May not be passed on	Mag niet worden gedeeld
+I made this map, and others may pass it on	Ik heb deze kaart gemaakt en anderen mogen hem delen
+Author	Maker
+Web page	Webpagina
+In the package	In het pakket
+I made this	Dit heb ik gemaakt
+files the map does not use are left behind	bestanden die de kaart niet gebruikt, blijven achter
+Left out: players install these themselves	Blijft achter: spelers installeren dit zelf
+Tick only what you made yourself. For the rest, ask the author to put an openomsi-share.txt into the folder.	Vink alleen aan wat je zelf hebt gemaakt. Vraag de maker van de rest om een openomsi-share.txt in de map te zetten.
+Paid add-ons from Steam each player needs	Betaalde Steam-add-ons die elke speler nodig heeft
+Not exported with Tramo: whether it was changed since cannot be told.	Niet met Tramo geëxporteerd: of het daarna is gewijzigd, is niet te zeggen.
+Scripts: read them before you approve the map	Scripts: lees ze voordat je de kaart goedkeurt
+The authors' files are statements, not proofs. Paid add-ons are only recognised if this computer has them.	De bestanden van de makers zijn verklaringen, geen bewijzen. Betaalde add-ons worden alleen herkend als deze computer ze heeft.
+The files for openOMSI could not be written	De bestanden voor openOMSI konden niet worden geschreven
+Radio	Radio
+Climate	Klimaat
+Live weather	Echt weer
+Career	Carrière
+could not be read; it is replaced only if you change this page	kon niet worden gelezen; wordt alleen vervangen als je deze pagina wijzigt
+With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.	Met parkeerplaatsen is de kaart een remise: in openOMSI staan de bussen uit de remise van de speler erop.
+bus up to	bus tot
+Add in the middle of the view	Toevoegen in het midden van het beeld
+workshop	werkplaats
+The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.	Deze zenders staan vooraan op de busradio zolang op deze kaart wordt gereden. Na het adres de frequenties: | 94.6 voor overal, | 94.6 @ 1200, -300 bij een plek op de kaart.
+The natural weather of openOMSI follows these monthly means.	Het natuurlijke weer van openOMSI volgt deze maandgemiddelden.
+The map has a climate of its own	De kaart heeft een eigen klimaat
+The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.	Het echte weer van het gebied met het dichtstbijzijnde startpunt (Tomorrow.io; elke speler heeft een eigen sleutel nodig). Hier hoort geen sleutel in.
+An area without a start point is not saved.	Een gebied zonder startpunt wordt niet opgeslagen.
+People and events for careers on this map, in the map's own language. What is left empty the game makes up.	Personen en gebeurtenissen voor carrières op deze kaart, in de taal van de kaart. Wat leeg blijft, verzint het spel.
+Tutor	Instructeur
+Dispatcher	Verkeersleider
+Trainee	Leerling
+Rival	Rivaal
+Regular passengers, one per line	Vaste passagiers, één per regel
+Event	Gebeurtenis
+Who	Wie
+Line (empty: any)	Lijn (leeg: elke)
+What they say	Wat die persoon zegt
+Answer	Antwoord
+What happens then	Wat er dan gebeurt
+Reputation	Reputatie
+Trust	Vertrouwen
+The game passes over an event without words or without an answer.	Het spel slaat een gebeurtenis zonder tekst of zonder antwoord over.
+Brazil	Brazilië
+United States: right turn on red, all-way stops	Verenigde Staten: rechtsaf door rood, stop op alle wegen
+Germany: cars let buses pull out	Duitsland: auto's laten bussen wegrijden
+Great Britain: cars let buses pull out	Groot-Brittannië: auto's laten bussen wegrijden
+As in OMSI 2	Zoals in OMSI 2
+Traffic laws	Verkeersregels
+The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them	De regels die het AI-verkeer in openOMSI volgt; OMSI 2 slaat ze over

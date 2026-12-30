@@ -6125,3 +6125,76 @@ Copy the list	Chép danh sách
 Take out of the session:	Đưa ra khỏi phiên:
 That name cannot join again. A new password keeps them from coming back under another one (optional).	Tên đó không thể vào lại. Mật khẩu mới ngăn họ trở lại bằng tên khác (tùy chọn).
 New password	Mật khẩu mới
+a protected model (paid mod)	mô hình được bảo vệ (mod trả phí)
+part of a paid add-on from Steam	một phần của tiện ích trả phí trên Steam
+part of OMSI 2 itself	một phần của chính OMSI 2
+its author marked it as not to be shared	tác giả đã đánh dấu không được chia sẻ
+its publisher keeps it	nhà phát hành không cho phép
+its author has not allowed it	tác giả không cho phép
+no word from its author	chưa có sự cho phép của tác giả
+There must be exactly one map in the package	Gói phải có đúng một bản đồ
+A file in a place where none belongs	Tệp nằm ở nơi không được có tệp
+A program in the package	Có chương trình trong gói
+The same file twice	Cùng một tệp hai lần
+Changed after the export	Bị thay đổi sau khi xuất
+Added after the export	Được thêm sau khi xuất
+Taken out after the export	Bị lấy ra sau khi xuất
+The package is too large	Gói quá lớn
+For openOMSI…	Cho openOMSI…
+Check a map package…	Kiểm tra gói bản đồ…
+The package could not be read	Không đọc được gói
+Reading every file…	Đang đọc mọi tệp…
+Ready to be passed on	Sẵn sàng chia sẻ
+Servers and players that go by openOMSI's rules accept it.	Máy chủ và người chơi theo quy tắc của openOMSI sẽ chấp nhận.
+Not ready yet	Chưa sẵn sàng
+Say below that the map is yours. Without that no server passes it on.	Hãy cho biết bên dưới rằng bản đồ là của bạn. Nếu không, không máy chủ nào chuyển tiếp nó.
+May not be passed on	Không được chia sẻ
+I made this map, and others may pass it on	Tôi làm bản đồ này và người khác được phép chia sẻ
+Author	Tác giả
+Web page	Trang web
+In the package	Trong gói
+I made this	Tôi làm cái này
+files the map does not use are left behind	tệp bản đồ không dùng được bỏ lại
+Left out: players install these themselves	Không kèm theo: người chơi tự cài đặt
+Tick only what you made yourself. For the rest, ask the author to put an openomsi-share.txt into the folder.	Chỉ đánh dấu những gì bạn tự làm. Với phần còn lại, hãy nhờ tác giả đặt tệp openomsi-share.txt vào thư mục.
+Paid add-ons from Steam each player needs	Tiện ích trả phí trên Steam mà mỗi người chơi cần
+Not exported with Tramo: whether it was changed since cannot be told.	Không được xuất bằng Tramo: không thể biết sau đó có bị thay đổi hay không.
+Scripts: read them before you approve the map	Tập lệnh: hãy đọc trước khi duyệt bản đồ
+The authors' files are statements, not proofs. Paid add-ons are only recognised if this computer has them.	Tệp của tác giả là lời khai, không phải bằng chứng. Tiện ích trả phí chỉ được nhận ra nếu máy tính này có chúng.
+The files for openOMSI could not be written	Không ghi được các tệp cho openOMSI
+Radio	Radio
+Climate	Khí hậu
+Live weather	Thời tiết thực
+Career	Sự nghiệp
+could not be read; it is replaced only if you change this page	không đọc được; chỉ bị thay thế nếu bạn sửa trang này
+With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.	Khi có chỗ đỗ, bản đồ là một bãi xe: trong openOMSI, xe buýt ở bãi xe của người chơi đỗ tại đó.
+bus up to	xe buýt dài tối đa
+Add in the middle of the view	Thêm vào giữa khung nhìn
+workshop	xưởng
+The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.	Các đài này đứng đầu trên radio xe buýt khi lái trên bản đồ này. Sau địa chỉ là tần số: | 94.6 cho mọi nơi, | 94.6 @ 1200, -300 gần một điểm trên bản đồ.
+The natural weather of openOMSI follows these monthly means.	Thời tiết tự nhiên của openOMSI theo các mức trung bình tháng này.
+The map has a climate of its own	Bản đồ có khí hậu riêng
+The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.	Thời tiết thực của khu vực có điểm xuất phát gần nhất (Tomorrow.io; mỗi người chơi cần khóa riêng). Không ghi khóa nào ở đây.
+An area without a start point is not saved.	Khu vực không có điểm xuất phát sẽ không được lưu.
+People and events for careers on this map, in the map's own language. What is left empty the game makes up.	Nhân vật và sự kiện cho sự nghiệp trên bản đồ này, bằng ngôn ngữ của bản đồ. Phần để trống trò chơi sẽ tự nghĩ ra.
+Tutor	Người hướng dẫn
+Dispatcher	Điều độ viên
+Trainee	Học viên
+Rival	Đối thủ
+Regular passengers, one per line	Hành khách quen, mỗi dòng một người
+Event	Sự kiện
+Who	Ai
+Line (empty: any)	Tuyến (để trống: bất kỳ)
+What they say	Lời nói
+Answer	Câu trả lời
+What happens then	Chuyện xảy ra sau đó
+Reputation	Danh tiếng
+Trust	Lòng tin
+The game passes over an event without words or without an answer.	Trò chơi bỏ qua sự kiện không có lời hoặc không có câu trả lời.
+Brazil	Brazil
+United States: right turn on red, all-way stops	Hoa Kỳ: rẽ phải khi đèn đỏ, dừng ở mọi hướng
+Germany: cars let buses pull out	Đức: ô tô nhường xe buýt rời trạm
+Great Britain: cars let buses pull out	Vương quốc Anh: ô tô nhường xe buýt rời trạm
+As in OMSI 2	Như trong OMSI 2
+Traffic laws	Luật giao thông
+The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them	Quy tắc mà giao thông AI tuân theo trong openOMSI; OMSI 2 bỏ qua chúng

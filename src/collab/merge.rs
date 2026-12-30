@@ -257,7 +257,7 @@ pub fn global(s: Sides<GlobalCfg>) -> Option<GlobalCfg> {
     macro_rules! each {
         ($($f:ident),*) => { $( g.$f = one(s.of(|g| &g.$f))?; )* };
     }
-    each!(name, friendly_name, description, world_coordinates, dyn_helper_active, real_rail, left_hand_traffic, transport, background_image, map_cam, money_system, ticket_pack, repair_time_min, years, real_year_offset, standard_depot, ground_textures, seasons, traffic_density_road, traffic_density_passenger, entry_points, spline_obj_types, scen_obj_list, unknown_keywords);
+    each!(name, friendly_name, description, world_coordinates, dyn_helper_active, real_rail, left_hand_traffic, transport, background_image, map_cam, money_system, ticket_pack, repair_time_min, years, real_year_offset, standard_depot, ground_textures, seasons, traffic_density_road, traffic_density_passenger, entry_points, spline_obj_types, scen_obj_list, traffic_rules, bays, unknown_keywords);
     g.raw_tiles = order(s.of(|g| &g.raw_tiles))?;
     // (a tile's place in the list follows from the list)
     let bare = |g: &GlobalCfg| g.tiles.iter().map(|t| omsi_map::MapTileRef { index: 0, ..t.clone() }).collect::<Vec<_>>();

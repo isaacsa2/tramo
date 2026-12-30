@@ -6123,3 +6123,76 @@ Copy the list	Скопіювати список
 Take out of the session:	Вилучити із сеансу:
 That name cannot join again. A new password keeps them from coming back under another one (optional).	Це ім'я більше не приєднається. Новий пароль не дасть повернутися під іншим ім'ям (необов'язково).
 New password	Новий пароль
+a protected model (paid mod)	захищена модель (платний мод)
+part of a paid add-on from Steam	частина платного доповнення зі Steam
+part of OMSI 2 itself	частина самої OMSI 2
+its author marked it as not to be shared	автор позначив як таке, що не можна поширювати
+its publisher keeps it	видавець цього не дозволяє
+its author has not allowed it	автор цього не дозволив
+no word from its author	немає дозволу автора
+There must be exactly one map in the package	У пакеті має бути рівно одна карта
+A file in a place where none belongs	Файл там, де його не повинно бути
+A program in the package	Програма в пакеті
+The same file twice	Той самий файл двічі
+Changed after the export	Змінено після експорту
+Added after the export	Додано після експорту
+Taken out after the export	Вилучено після експорту
+The package is too large	Пакет завеликий
+For openOMSI…	Для openOMSI…
+Check a map package…	Перевірити пакет карти…
+The package could not be read	Не вдалося прочитати пакет
+Reading every file…	Читаємо всі файли…
+Ready to be passed on	Можна передавати іншим
+Servers and players that go by openOMSI's rules accept it.	Сервери та гравці, які дотримуються правил openOMSI, її приймуть.
+Not ready yet	Ще не готово
+Say below that the map is yours. Without that no server passes it on.	Вкажіть нижче, що карта ваша. Без цього жоден сервер її не передасть.
+May not be passed on	Передавати не можна
+I made this map, and others may pass it on	Це моя карта, і інші можуть її передавати
+Author	Автор
+Web page	Вебсторінка
+In the package	У пакеті
+I made this	Це зроблено мною
+files the map does not use are left behind	файлів, які карта не використовує, не ввійдуть
+Left out: players install these themselves	Не ввійдуть: гравці встановлюють їх самі
+Tick only what you made yourself. For the rest, ask the author to put an openomsi-share.txt into the folder.	Позначайте лише своє. Щодо решти попросіть автора покласти в папку openomsi-share.txt.
+Paid add-ons from Steam each player needs	Платні доповнення зі Steam, потрібні кожному гравцеві
+Not exported with Tramo: whether it was changed since cannot be told.	Експортовано не в Tramo: невідомо, чи змінювали пакет потім.
+Scripts: read them before you approve the map	Скрипти: прочитайте їх, перш ніж схвалити карту
+The authors' files are statements, not proofs. Paid add-ons are only recognised if this computer has them.	Файли авторів — це заяви, а не докази. Платні доповнення розпізнаються, лише якщо вони є на цьому комп'ютері.
+The files for openOMSI could not be written	Не вдалося записати файли для openOMSI
+Radio	Радіо
+Climate	Клімат
+Live weather	Справжня погода
+Career	Кар'єра
+could not be read; it is replaced only if you change this page	не вдалося прочитати; файл заміниться, лише якщо змінити цю сторінку
+With parking places the map is a depot: in openOMSI the buses of the player's own depot stand on them.	Зі стоянками карта стає депо: в openOMSI на них стоять автобуси з депо гравця.
+bus up to	автобус до
+Add in the middle of the view	Додати в центрі вигляду
+workshop	майстерня
+The stations come first on the bus radio while this map is driven. After the address, frequencies: | 94.6 for everywhere, | 94.6 @ 1200, -300 near a place of the map.	Ці станції йдуть першими в радіо автобуса на цій карті. Після адреси — частоти: | 94.6 усюди, | 94.6 @ 1200, -300 поблизу місця на карті.
+The natural weather of openOMSI follows these monthly means.	Природна погода openOMSI спирається на ці середні за місяцями.
+The map has a climate of its own	Карта має власний клімат
+The real weather of the area whose start point is nearest (Tomorrow.io; every player needs a key of their own). No key belongs in here.	Справжня погода району, чия точка старту найближча (Tomorrow.io; кожному гравцеві потрібен свій ключ). Ключ сюди не записують.
+An area without a start point is not saved.	Район без точки старту не зберігається.
+People and events for careers on this map, in the map's own language. What is left empty the game makes up.	Люди та події для кар'єри на цій карті, мовою карти. Порожнє гра вигадає сама.
+Tutor	Наставник
+Dispatcher	Диспетчер
+Trainee	Стажер
+Rival	Суперник
+Regular passengers, one per line	Постійні пасажири, по одному в рядку
+Event	Подія
+Who	Хто
+Line (empty: any)	Маршрут (порожньо: будь-який)
+What they say	Що каже
+Answer	Відповідь
+What happens then	Що стається потім
+Reputation	Репутація
+Trust	Довіра
+The game passes over an event without words or without an answer.	Подію без тексту або без відповіді гра пропускає.
+Brazil	Бразилія
+United States: right turn on red, all-way stops	США: праворуч на червоний, «Стоп» з усіх боків
+Germany: cars let buses pull out	Німеччина: машини пропускають автобуси із зупинки
+Great Britain: cars let buses pull out	Велика Британія: машини пропускають автобуси із зупинки
+As in OMSI 2	Як в OMSI 2
+Traffic laws	Правила руху
+The rules the AI traffic keeps in openOMSI; OMSI 2 passes over them	Правила, яких дотримується трафік ШІ в openOMSI; OMSI 2 їх пропускає
