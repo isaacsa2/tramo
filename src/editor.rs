@@ -720,6 +720,13 @@ pub struct Editor {
     road_plan: Option<(Vec<Seg>, f64, f64, Option<Anchor>)>,
     /// A whole street design is being laid: the ground under all of it is seen to at its end.
     designing: bool,
+    /// The tiles a generated plan is laid on (None: the whole map): land added to a map that
+    /// is there, whose streets then run on from the old ones.
+    pub lay_only: Option<std::collections::HashSet<TileKey>>,
+    /// Tiles added by hand and not yet looked at by the map generator (see `generate_new`).
+    pub grown: Vec<TileKey>,
+    /// New tiles are generated from OpenStreetMap by themselves (the user's setting).
+    pub generate_new: bool,
     pub follow_ground: bool,
     /// The terrain brush keeps the ground from coming up through a road (off: it edits the
     /// ground under and beside roads as anywhere else).
@@ -1017,6 +1024,9 @@ impl Default for Editor {
             road_start: None,
             road_plan: None,
             designing: false,
+            lay_only: None,
+            grown: Vec::new(),
+            generate_new: false,
             follow_ground: true,
             keep_ground_under_roads: true,
             auto_junctions: true,
@@ -2010,8 +2020,9 @@ pub mod hammer;
 
 mod streets;
 mod design_build;
+mod design_join;
 mod design_paths;
-pub use design_build::DesignLooks;
+pub use design_build::{DesignLooks, Post, PostKind};
 mod street_rings;
 pub use streets::*;
 

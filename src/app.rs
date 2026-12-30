@@ -415,6 +415,7 @@ impl App {
         self.maps_scan = Some(rx);
         self.ui.favourites = self.prefs.favourites.clone();
         self.ui.recent_assets = self.prefs.recent_assets.clone();
+        self.ed.generate_new = self.prefs.generate_new;
         self.ui.road_look.roots = Some(roots.clone());
         self.ui.multi_look.roots = Some(roots.clone());
         self.ui.rule_presets = self.prefs.rule_presets.clone();

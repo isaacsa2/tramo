@@ -1102,7 +1102,29 @@ fn ring_bend(a: &Arm, ra: f64, b: &Arm, lb: f64, ring: &super::Ring) -> Option<B
         let mid = Some(roads::dir(ha + sweep / 2.0) * big);
         return Some(Bend { ta, tb, pts, ctrl: None, mid, warn: None });
     }
-    None
+    ring_gore(a, ra, b, lb, big)
+}
+
+/// Two arms so near each other that no corner onto the ring fits between them: their kerbs
+/// joined where they meet outside the ring (one mouth for both, as a slip road leaves beside
+/// a street), or, where they reach the ring apart, a square corner onto it. None when neither
+/// closes.
+fn ring_gore(a: &Arm, ra: f64, b: &Arm, lb: f64, big: f64) -> Option<Bend> {
+    let on_ring = |arm: &Arm, edge: f64| -> Option<(f64, DVec2)> {
+        let s = big * big - (arm.shift + edge).powi(2);
+        (s > 0.0).then(|| (s.sqrt(), arm.at(s.sqrt(), edge)))
+    };
+    let (ta, pa) = on_ring(a, ra)?;
+    let (tb, pb) = on_ring(b, lb)?;
+    let ha = roads::heading_of(pa);
+    let sweep = roads::norm_deg(roads::heading_of(pb) - ha);
+    if sweep < 180.0 {
+        let n = ((sweep.to_radians() * big).ceil() as usize).max(1);
+        let pts = (0..=n).map(|k| roads::dir(ha + sweep * k as f64 / n as f64) * big).collect();
+        return Some(Bend { ta, tb, pts, ctrl: None, mid: None, warn: None });
+    }
+    let joined = bend(a, ra, b, lb);
+    (joined.warn.is_none() && joined.ta >= ta && joined.tb >= tb && joined.ta.max(joined.tb) < big * 3.0).then_some(joined)
 }
 
 impl Junction {

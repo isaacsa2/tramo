@@ -10,7 +10,7 @@
 
 pub mod gather;
 pub mod geom;
-mod names;
+pub mod names;
 pub mod raster;
 pub mod scene;
 pub mod style;

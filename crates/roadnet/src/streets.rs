@@ -170,8 +170,11 @@ impl StreetNet {
             if s.ring.is_some() {
                 continue;
             }
-            v[s.from].push((i, false));
-            v[s.to].push((i, true));
+            for (n, at_end) in [(s.from, false), (s.to, true)] {
+                if let Some(at) = v.get_mut(n) {
+                    at.push((i, at_end));
+                }
+            }
         }
         v
     }

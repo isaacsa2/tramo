@@ -215,7 +215,7 @@ pub fn save_on(roots: &Roots, rel: &str, src: &Source, ground: Option<&dyn Fn(gl
     let (dir, stem) = folder_of(roots, rel);
     std::fs::create_dir_all(dir.join("model"))?;
     std::fs::create_dir_all(dir.join("texture"))?;
-    std::fs::write(dir.join(format!("{stem}{SUFFIX}")), serde_json::to_string_pretty(src)?)?;
+    std::fs::write(dir.join(format!("{stem}{SUFFIX}")), serde_json::to_string(src)?)?;
     let _ = std::fs::remove_file(dir.join(format!("{stem}{}", crate::own::before(SUFFIX))));
     let mut sco = String::new();
     let _ = write!(sco, "[friendlyname]\n{}\n\n[groups]\n1\nTramo\n\n", if src.name.trim().is_empty() { &stem } else { src.name.trim() });

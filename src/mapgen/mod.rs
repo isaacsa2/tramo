@@ -5,6 +5,7 @@
 
 pub mod buildings;
 pub mod catalogue;
+pub mod fill;
 pub mod furniture;
 pub mod green;
 pub mod ground;
@@ -17,6 +18,7 @@ use std::sync::Arc;
 
 use glam::DVec2;
 
+use crate::doc::{tile_of, TileKey};
 use crate::geo::Georef;
 use crate::lidar::surface::Surface;
 
@@ -58,6 +60,8 @@ pub struct Options {
     pub model_fit: f64,
     /// Buildings no model fits are made (extruded footprints with roofs), else left out.
     pub make_buildings: bool,
+    /// Houses along the streets where OSM has no buildings round about (see [`fill`]).
+    pub fill_houses: bool,
     /// Trees: how dense woods are sown where LiDAR does not give the trees (trees a hectare).
     pub forest_density: f64,
     /// The randomness of the choices (models, turns), so a run can be made again exactly.
@@ -97,6 +101,7 @@ impl Default for Options {
             left_hand: false,
             model_fit: 0.0,
             make_buildings: true,
+            fill_houses: true,
             forest_density: 400.0,
             seed: 1,
             crossings: true,
@@ -180,9 +185,31 @@ pub struct Plan {
     pub ground: Vec<ground::GroundPlan>,
     /// What was read and how (said in the window before anything is laid).
     pub notes: Vec<String>,
+    /// The tiles it is laid on (None: every tile of the map): land added to a map.
+    pub only: Option<std::collections::HashSet<TileKey>>,
 }
 
 impl Plan {
+    /// Whether it is laid on this tile.
+    pub fn lays(&self, k: TileKey) -> bool {
+        self.only.as_ref().is_none_or(|o| o.contains(&k))
+    }
+
+    /// Only these tiles made: whatever stands elsewhere is taken out (the streets stay whole:
+    /// what is laid of them is seen to when they are).
+    pub fn keep_to(&mut self, only: std::collections::HashSet<TileKey>) {
+        let on = |p: DVec2| only.contains(&tile_of(p));
+        self.buildings.retain(|b| {
+            // (a made house that reaches over the border may stand on one of the old land)
+            let at = b.model.as_ref().map_or(b.outline[0], |m| m.at);
+            on(at) && (b.kit.is_none() || b.outline.iter().all(|p| on(*p)))
+        });
+        self.trees.retain(|t| on(t.at));
+        self.stops.retain(|s| on(s.at));
+        self.props.retain(|p| on(p.at));
+        self.only = Some(only);
+    }
+
     /// One line of what it holds.
     pub fn summary(&self) -> String {
         use crate::i18n::tr;
@@ -246,6 +273,14 @@ pub fn interpret(ev: &Evidence, opt: &Options, cat: &catalogue::Catalogue, progr
     if opt.water {
         progress.set(550, crate::i18n::tr("Water"));
         plan.water = water(ev);
+    }
+    if opt.buildings && opt.make_buildings && opt.fill_houses {
+        let (lat, lon) = ev.georef.lat_lon((ev.clip.0 + ev.clip.1) * 0.5);
+        let houses = fill::fill(ev, opt, tramo_roadnet::Region::at(lat, lon), &plan);
+        if !houses.is_empty() {
+            plan.notes.push(format!("{} {}", crate::i18n::tr("Houses along streets OpenStreetMap has no buildings on:"), houses.len()));
+        }
+        plan.buildings.extend(houses);
     }
     let footprints: Vec<Vec<DVec2>> = plan.buildings.iter().map(|b| b.outline.clone()).collect();
     let water: Vec<Vec<DVec2>> = plan.water.iter().map(|w| w.outer.clone()).collect();
@@ -339,6 +374,9 @@ pub struct Report {
     pub tracks: usize,
     /// Street lamps and furniture put.
     pub props: usize,
+    /// Traffic lights' signals, and street name signs put.
+    pub signals: usize,
+    pub signs: usize,
     /// Fences and walls laid (pieces).
     pub barriers: usize,
     /// Ground texels painted.
@@ -352,7 +390,7 @@ impl Report {
     pub fn text(&self) -> String {
         use crate::i18n::tr;
         let mut t = format!("{} {} · {} {} · {} {} · {} {} · {} {}", tr("Roads:"), self.roads, tr("junctions:"), self.junctions, tr("buildings:"), self.buildings, tr("trees:"), self.trees, tr("stops:"), self.stops);
-        for (n, label) in [(self.props, tr("lamps and furniture:")), (self.barriers, tr("fences and walls:")), (self.tracks, tr("tracks:")), (self.made_models, tr("buildings made:"))] {
+        for (n, label) in [(self.props, tr("lamps and furniture:")), (self.signals, tr("traffic light signals:")), (self.signs, tr("street signs:")), (self.barriers, tr("fences and walls:")), (self.tracks, tr("tracks:")), (self.made_models, tr("buildings made:"))] {
             if n > 0 {
                 t += &format!(" · {label} {n}");
             }

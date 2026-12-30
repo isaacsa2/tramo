@@ -66,7 +66,7 @@ fn tiles_near(doc: &Document, p: DVec2, r: f64) -> Vec<TileKey> {
 
 /// A spline end: where it is, its height, the heading out of the junction along the road,
 /// and the end.
-fn end_of(doc: &Document, k: TileKey, id: i64, at_end: bool) -> Option<(DVec3, f64)> {
+pub(crate) fn end_of(doc: &Document, k: TileKey, id: i64, at_end: bool) -> Option<(DVec3, f64)> {
     let s = doc.spline(k, id)?;
     let c = SplineCurve::from_map(s, tile_origin(k));
     Some(if at_end { (c.end_point(), roads::norm_deg(c.heading_at(s.length) + 180.0)) } else { (c.point_at(0.0), roads::norm_deg(c.heading_at(0.0))) })
@@ -478,7 +478,7 @@ pub(crate) fn link(doc: &mut Document, a: (TileKey, i64), at_end: bool, b: i64) 
 /// Bring a road's end to an arm's end `to` (the road's line height `z` there), arriving with
 /// heading `into`: a straight end piece is made longer or shorter; otherwise the road is cut
 /// back and a smooth piece of its own type laid onto the arm.
-fn snap_end(doc: &mut Document, end: (TileKey, i64, bool), to: DVec2, z: f64, into: f64, fitted: Option<f64>) -> Result<(), String> {
+pub(crate) fn snap_end(doc: &mut Document, end: (TileKey, i64, bool), to: DVec2, z: f64, into: f64, fitted: Option<f64>) -> Result<(), String> {
     let too_short = || tr("A road is too short to reach its arm: make the arm longer or the corner smaller").to_string();
     let (k, id, at_end) = end;
     let (p, out) = end_of(doc, k, id, at_end).ok_or_else(too_short)?;
@@ -633,13 +633,16 @@ fn write_at(roots: &Roots, rel: &str, j: &Junction, asphalt: Option<&std::path::
             }
         }
     }
-    let mut extra = j.helper_lines(&plan);
+    // (lit at night from the tile's light map, as the ground and the roads round it are: a
+    // plate without it stood black between lit streets)
+    let mut extra = String::from("[LightMapMapping]\n\n");
+    extra.push_str(&j.helper_lines(&plan));
     extra.push_str(&Junction::path_lines(&j.paths(&plan)));
     extra.push_str(&j.light_lines(&plan));
     let name = if j.name.trim().is_empty() { format!("{} ({})", tr("Junction"), j.arms.len()) } else { j.name.clone() };
     let src = crate::editable::Source { name, model, abs_height: true, extra, ..Default::default() };
     crate::editable::save(roots, rel, &src)?;
-    crate::doc::safe::write_atomic(&Junction::spec_path(&sco), serde_json::to_string_pretty(j)?.as_bytes())?;
+    crate::doc::safe::write_atomic(&Junction::spec_path(&sco), serde_json::to_string(j)?.as_bytes())?;
     Ok(())
 }
 

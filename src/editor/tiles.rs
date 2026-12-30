@@ -34,6 +34,7 @@ impl Editor {
         self.history.touch_global(doc);
         doc.add_tile(k);
         self.history.commit();
+        self.grown.push(k);
         self.picked_tile = Some(k);
     }
 
@@ -162,6 +163,7 @@ impl Editor {
             doc.add_tile(*k);
         }
         self.history.commit();
+        self.grown.extend(&new);
         new.len()
     }
 

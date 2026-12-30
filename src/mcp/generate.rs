@@ -23,10 +23,16 @@ impl Server {
         let georef = self.georef().ok_or("the map is not placed on the Earth: give `lat` and `lon`")?;
         let osm = crate::mapgen::osm::parse_file(std::path::Path::new(file))?;
         let doc = self.ed.doc.as_ref().ok_or("no map")?;
-        let clip = doc.tiles.keys().fold((DVec2::splat(f64::MAX), DVec2::splat(f64::MIN)), |(a, b), k| (a.min(tile_origin(*k)), b.max(tile_origin(*k) + DVec2::splat(tile_size()))));
+        // (new land only: made as the editor makes it by itself, joined to what is there)
+        let only: Option<std::collections::HashSet<crate::doc::TileKey>> = match a.get("tiles").filter(|v| !v.is_null()) {
+            Some(v) => Some(serde_json::from_value(v.clone()).map_err(|_| "`tiles`: [[tx, ty], ...]")?),
+            None => None,
+        };
+        let whole = doc.tiles.keys().fold((DVec2::splat(f64::MAX), DVec2::splat(f64::MIN)), |(a, b), k| (a.min(tile_origin(*k)), b.max(tile_origin(*k) + DVec2::splat(tile_size()))));
+        let clip = only.as_ref().map_or(whole, |o| crate::ui_mapgen::tiles_box(o, crate::ui_mapgen::GROW_ROUND));
         let dir = doc.dir.clone();
         let mut opt = crate::mapgen::Options::default();
-        for (k, v) in [("roads", &mut opt.roads), ("main_roads", &mut opt.main_roads), ("minor_roads", &mut opt.minor_roads), ("residential", &mut opt.residential), ("service_roads", &mut opt.service_roads), ("bus_routes", &mut opt.bus_routes), ("junction_templates", &mut opt.junction_templates), ("tracks", &mut opt.tracks), ("paths", &mut opt.paths), ("buildings", &mut opt.buildings), ("vegetation", &mut opt.vegetation), ("water", &mut opt.water), ("stops", &mut opt.stops), ("terrain", &mut opt.terrain), ("make_buildings", &mut opt.make_buildings), ("crossings", &mut opt.crossings), ("lamps", &mut opt.lamps), ("street_trees", &mut opt.street_trees), ("furniture", &mut opt.furniture), ("barriers", &mut opt.barriers), ("ground", &mut opt.ground)] {
+        for (k, v) in [("roads", &mut opt.roads), ("main_roads", &mut opt.main_roads), ("minor_roads", &mut opt.minor_roads), ("residential", &mut opt.residential), ("service_roads", &mut opt.service_roads), ("bus_routes", &mut opt.bus_routes), ("junction_templates", &mut opt.junction_templates), ("tracks", &mut opt.tracks), ("paths", &mut opt.paths), ("buildings", &mut opt.buildings), ("vegetation", &mut opt.vegetation), ("water", &mut opt.water), ("stops", &mut opt.stops), ("terrain", &mut opt.terrain), ("make_buildings", &mut opt.make_buildings), ("fill_houses", &mut opt.fill_houses), ("crossings", &mut opt.crossings), ("lamps", &mut opt.lamps), ("street_trees", &mut opt.street_trees), ("furniture", &mut opt.furniture), ("barriers", &mut opt.barriers), ("ground", &mut opt.ground)] {
             if let Some(b) = a.bool(k) {
                 *v = b;
             }
@@ -46,7 +52,10 @@ impl Server {
         let ev = crate::mapgen::Evidence { osm, georef, clip, lidar: lidar.clone() };
         let progress = crate::mapgen::Progress::default();
         let t0 = Instant::now();
-        let plan = crate::mapgen::interpret(&ev, &opt, &cat, &progress);
+        let mut plan = crate::mapgen::interpret(&ev, &opt, &cat, &progress);
+        if let Some(o) = only {
+            plan.keep_to(o);
+        }
         let planned = t0.elapsed().as_secs_f64();
         let map = dir.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "Shared".into());
         let made = if opt.make_buildings { crate::building_gen::Made::for_plan(&self.roots, &map, &plan.buildings, opt.seed) } else { Default::default() };
@@ -57,7 +66,7 @@ impl Server {
             "plan": plan.summary(),
             "notes": plan.notes,
             "catalogue": { "buildings": cat.buildings.len(), "trees": cat.trees.len(), "asphalt": cat.asphalt.as_ref().map(|p| p.display().to_string()), "tram_track": cat.tram_track, "rail_track": cat.rail_track },
-            "laid": { "roads": rep.roads, "junctions": rep.junctions, "standard_junctions": rep.templates, "buildings": rep.buildings, "made_models": rep.made_models, "trees": rep.trees, "props": rep.props, "barriers": rep.barriers, "ground_texels": rep.painted, "water": rep.water, "stops": rep.stops, "tracks": rep.tracks },
+            "laid": { "roads": rep.roads, "junctions": rep.junctions, "standard_junctions": rep.templates, "buildings": rep.buildings, "made_models": rep.made_models, "trees": rep.trees, "props": rep.props, "signals": rep.signals, "street_signs": rep.signs, "barriers": rep.barriers, "ground_texels": rep.painted, "water": rep.water, "stops": rep.stops, "tracks": rep.tracks },
             "problems": rep.problems,
             "seconds": { "plan": planned, "all": t0.elapsed().as_secs_f64() },
         }))

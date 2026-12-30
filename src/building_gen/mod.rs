@@ -11,6 +11,7 @@
 //! every time.
 
 pub mod export;
+mod front;
 pub mod poly;
 pub mod roof;
 pub mod skeleton;
@@ -65,6 +66,9 @@ pub struct Spec {
     pub sink: f64,
     /// A floor under it (closes the mesh; for a part that floats, such as over a passage).
     pub floor: bool,
+    /// Its windows and doors are painted, its street front the side along y = 0 (the houses
+    /// that fill streets nothing is mapped along).
+    pub fronted: bool,
 }
 
 impl Spec {
@@ -123,6 +127,9 @@ impl Spec {
         }
         h.update(self.wall);
         h.update(self.roof_colour);
+        if self.fronted {
+            h.update(b"fronted1");
+        }
         let d = h.finalize();
         d[..6].iter().map(|b| format!("{b:02x}")).collect()
     }
@@ -136,8 +143,8 @@ fn round_colour(c: [u8; 3]) -> [u8; 3] {
 /// The spec of a building of the map generator's plan, its origin the footprint's first
 /// corner (where the map generator puts it, heading 0).
 pub fn spec_of(b: &BuildingPlan, seed: u64) -> Option<Spec> {
-    let origin = *b.outline.first()?;
-    let rings = Spec::footprint(&b.outline, &b.holes, origin)?;
+    let (outline, id) = b.kit.as_ref().map_or((&b.outline, b.osm_id), |k| (&k.outline, k.number));
+    let rings = Spec::footprint(outline, &b.holes, *outline.first()?)?;
     let levels = b.levels.max(1);
     let facade = match b.usage {
         Use::House => Facade::House,
@@ -150,7 +157,7 @@ pub fn spec_of(b: &BuildingPlan, seed: u64) -> Option<Spec> {
         Use::Other if levels >= 4 => Facade::Apartments,
         Use::Other => Facade::House,
     };
-    let pick = |pal: &[[u8; 3]], salt: u64| pal[((crate::mapgen::buildings::chance(b.osm_id, seed, salt) * pal.len() as f64) as usize).min(pal.len() - 1)];
+    let pick = |pal: &[[u8; 3]], salt: u64| pal[((crate::mapgen::buildings::chance(id, seed, salt) * pal.len() as f64) as usize).min(pal.len() - 1)];
     let shape = b.roof;
     let roof_look = RoofLook::from_osm(&b.roof_material).unwrap_or(match (shape, facade) {
         (Shape::Flat, _) => RoofLook::Gravel,
@@ -179,6 +186,7 @@ pub fn spec_of(b: &BuildingPlan, seed: u64) -> Option<Spec> {
         roof_colour: round_colour(b.roof_colour.unwrap_or_else(|| pick(roof_look.palette(), 8))),
         sink: if base > 0.0 { 0.0 } else { 1.5 },
         floor: base > 0.0,
+        fronted: b.kit.is_some(),
     })
 }
 
@@ -334,6 +342,8 @@ pub fn build(s: &Spec) -> Built {
 /// The texels a side of a building's own plain texture (flat colours need no more; a painted
 /// picture put in its place may be any size).
 pub const PLAIN: u32 = 128;
+/// The same with windows and doors on it ([`Spec::fronted`]).
+const FRONTED: u32 = 512;
 const PLAIN_PAD: f32 = 2.0 / PLAIN as f32;
 
 /// The name of a building's own texture (the one its plain look is in and a painted picture
@@ -355,8 +365,9 @@ fn source_of(s: &Spec, mesh: Mesh) -> crate::editable::Source {
 /// in the wall colour, the footing in concrete, the roof planes in the roof colour.
 pub fn plain(s: &Spec) -> (Mesh, image::RgbaImage) {
     let mut mesh = build(s).mesh;
+    let side = if s.fronted { FRONTED } else { PLAIN };
     let target = uv::packed(&mesh, PLAIN_PAD);
-    let mut img = image::RgbaImage::from_pixel(PLAIN, PLAIN, image::Rgba([s.wall[0], s.wall[1], s.wall[2], 255]));
+    let mut img = image::RgbaImage::from_pixel(side, side, image::Rgba([s.wall[0], s.wall[1], s.wall[2], 255]));
     for fi in 0..mesh.faces.len() {
         let colour = match mesh.faces[fi].material {
             ROOF => s.roof_colour,
@@ -364,9 +375,12 @@ pub fn plain(s: &Spec) -> (Mesh, image::RgbaImage) {
             _ => continue,
         };
         for t in mesh.triangulate_face(fi) {
-            let tri = t.map(|c| target[fi][c] * PLAIN as f32);
-            fill_triangle(&mut img, tri, image::Rgba([colour[0], colour[1], colour[2], 255]));
+            let tri = t.map(|c| target[fi][c] * side as f32);
+            fill_triangle(&mut img, tri, image::Rgba([colour[0], colour[1], colour[2], 255]), true);
         }
+    }
+    if s.fronted {
+        front::paint(s, &mesh, &target, &mut img);
     }
     for (f, uvs) in mesh.faces.iter_mut().zip(target) {
         f.uvs = uvs;
@@ -375,8 +389,9 @@ pub fn plain(s: &Spec) -> (Mesh, image::RgbaImage) {
     (mesh, img)
 }
 
-/// Paint a triangle (texel coordinates) and a texel round it, so its edge does not bleed.
-fn fill_triangle(img: &mut image::RgbaImage, t: [glam::Vec2; 3], c: image::Rgba<u8>) {
+/// Paint a triangle (texel coordinates); `round`: and a texel round it, so its edge does not
+/// bleed.
+fn fill_triangle(img: &mut image::RgbaImage, t: [glam::Vec2; 3], c: image::Rgba<u8>, round: bool) {
     let lo = t[0].min(t[1]).min(t[2]).floor() - glam::Vec2::ONE;
     let hi = t[0].max(t[1]).max(t[2]).ceil() + glam::Vec2::ONE;
     let edge = |a: glam::Vec2, b: glam::Vec2, p: glam::Vec2| (b - a).perp_dot(p - a);
@@ -392,7 +407,8 @@ fn fill_triangle(img: &mut image::RgbaImage, t: [glam::Vec2; 3], c: image::Rgba<
                 let (a, b, cc) = (edge(t[1], t[2], p) / area, edge(t[2], t[0], p) / area, edge(t[0], t[1], p) / area);
                 a >= 0.0 && b >= 0.0 && cc >= 0.0
             };
-            if [glam::Vec2::ZERO, glam::Vec2::X, -glam::Vec2::X, glam::Vec2::Y, -glam::Vec2::Y].iter().any(|d| inside(p + *d)) {
+            let near = [glam::Vec2::ZERO, glam::Vec2::X, -glam::Vec2::X, glam::Vec2::Y, -glam::Vec2::Y];
+            if near[..if round { 5 } else { 1 }].iter().any(|d| inside(p + *d)) {
                 img.put_pixel(x, y, c);
             }
         }

@@ -183,6 +183,8 @@ const TREE_ZEBRA_CLEAR: f64 = 7.0;
 /// … and from a path's mouth (m).
 const LAMP_MOUTH_CLEAR: f64 = 3.0;
 const TREE_MOUTH_CLEAR: f64 = 5.0;
+/// The least sidewalk trees stand along the kerb of, where the style has them (m).
+const TREE_MIN_WALK: f64 = 2.4;
 /// The least verge a street tree stands in, and the least grass median (m).
 const TREE_MIN_VERGE: f64 = 1.5;
 const TREE_MIN_MEDIAN: f64 = 3.0;
@@ -775,6 +777,9 @@ pub fn street_props(design: &Design, input: &Input) -> Vec<Prop> {
             // no row of trees a metre off it, which would read as trees strewn by the asphalt)
             if sec.sides[side].verge >= TREE_MIN_VERGE && (sec.sides[side].sidewalk > 0.0 || r.kind.class() <= 1 || straight) {
                 rows.push((Some(side), r.kerb(side) + sec.sides[side].verge * 0.5));
+            } else if sec.sides[side].verge == 0.0 && sec.sides[side].sidewalk >= TREE_MIN_WALK && crate::section::has_trees(&sec.style) {
+                // (in pits along the kerb of a sidewalk with room left behind them)
+                rows.push((Some(side), r.kerb(side) + 0.6));
             }
         }
         if sec.median == Median::Grass && sec.median_width >= TREE_MIN_MEDIAN {

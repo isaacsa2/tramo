@@ -25,49 +25,89 @@ fn lens(r: f32, t: f32, at: Vec3, material: u32) -> Mesh {
     shape(Primitive::Cylinder { radius: r, height: t, segments: 24 }, Mat4::from_translation(at) * Mat4::from_rotation_x(std::f32::consts::FRAC_PI_2), material, true)
 }
 
+/// What a signal's heads are built up in.
+struct Heads {
+    lamps: Vec<Lamp>,
+    body: Mesh,
+    parts: Vec<Part>,
+    lights: Vec<Light>,
+    vars: Vec<PartVar>,
+    materials: Vec<Material>,
+}
+
+const PITCH: f32 = 0.265;
+
+impl Heads {
+    fn new(lamps: &[Lamp]) -> Heads {
+        let lamps: Vec<Lamp> = if lamps.is_empty() { vec![Lamp::Red, Lamp::Yellow, Lamp::Green] } else { lamps.to_vec() };
+        let mut materials = vec![
+            Material::colored("Housing", [0.13, 0.14, 0.13, 1.0]),
+            Material::colored("Pole", [0.45, 0.46, 0.47, 1.0]),
+            Material::colored("Lens", [0.07, 0.07, 0.08, 1.0]),
+        ];
+        for lamp in &lamps {
+            let c = lamp.rgb().map(|v| v as f32 / 255.0);
+            materials.push(Material { name: format!("{} lit", lamp.var()), color: [c[0], c[1], c[2], 1.0], emissive: c, ..Default::default() });
+        }
+        Heads { lamps, body: Mesh::default(), parts: Vec::new(), lights: Vec::new(), vars: Vec::new(), materials }
+    }
+
+    fn high(&self) -> f32 {
+        self.lamps.len() as f32 * PITCH + 0.08
+    }
+
+    /// One head with its foot at `at` (`board`: a dark board round it, as one hung over a
+    /// road has).
+    fn head(&mut self, at: Vec3, board: bool) {
+        let (body_h, n) = (self.high(), self.vars.len() / self.lamps.len().max(1));
+        self.body.append(&shape(Primitive::Cube { size: Vec3::new(0.32, 0.22, body_h) }, Mat4::from_translation(at + Vec3::new(0.0, 0.01, 0.0)), 0, false), 0);
+        if board {
+            self.body.append(&shape(Primitive::Cube { size: Vec3::new(0.62, 0.015, body_h + 0.28) }, Mat4::from_translation(at + Vec3::new(0.0, -0.06, -0.14)), 0, false), 0);
+        }
+        for (i, lamp) in self.lamps.iter().enumerate() {
+            let z = body_h - 0.04 - PITCH * (i as f32 + 0.5);
+            self.body.append(&lens(0.1, 0.02, at + Vec3::new(0.0, -0.1, z), 2), 0);
+            self.body.append(&shape(Primitive::Cube { size: Vec3::new(0.26, 0.16, 0.012) }, Mat4::from_translation(at + Vec3::new(0.0, -0.18, z + 0.11)), 0, false), 0);
+            // the lit lens: shown while the script has its variable on
+            let name = if n == 0 { format!("{}Lit", lamp.var()) } else { format!("{}Lit{}", lamp.var(), n + 1) };
+            self.parts.push(Part::new(&name, lens(0.098, 0.022, at + Vec3::new(0.0, -0.104, z), 3 + i as u32)));
+            self.vars.push(PartVar { part: name, var: lamp.var().into(), value: 1.0 });
+            self.lights.push(Light { kind: LightKind::Glow, pos: at + Vec3::new(0.0, -0.13, z), dir: Vec3::Y, color: lamp.rgb(), size: 0.3, range: 0.0, cone: Some((20.0, 50.0)), when: When::Var(lamp.var().into()), star: true, brightness: 1.0 });
+        }
+    }
+
+    fn pole(&mut self, p: Primitive, m: Mat4) {
+        self.body.append(&shape(p, m, 1, true), 0);
+    }
+
+    fn source(mut self, name: &str) -> Source {
+        self.parts.insert(0, Part::new("Body", self.body));
+        Source { name: name.into(), model: Model { parts: self.parts, materials: self.materials }, lights: self.lights, signal: Some(Signal { lamps: self.lamps }), part_vars: self.vars, ..Default::default() }
+    }
+}
+
 /// A signal head of `lamps` (top to bottom) on a pole 3.2 m high.
 pub fn signal_head(lamps: &[Lamp]) -> Source {
-    let lamps: Vec<Lamp> = if lamps.is_empty() { vec![Lamp::Red, Lamp::Yellow, Lamp::Green] } else { lamps.to_vec() };
-    let n = lamps.len() as f32;
-    let pitch = 0.265;
-    let pole_h = 3.2;
-    let body_h = n * pitch + 0.08;
-    let bottom = pole_h - 0.2;
-    let top = bottom + body_h;
-    let mut materials = vec![
-        Material::colored("Housing", [0.13, 0.14, 0.13, 1.0]),
-        Material::colored("Pole", [0.45, 0.46, 0.47, 1.0]),
-        Material::colored("Lens", [0.07, 0.07, 0.08, 1.0]),
-    ];
-    let mut body = Mesh::default();
-    // the pole and the housing on it, a visor over each lamp
-    body.append(&shape(Primitive::Cylinder { radius: 0.06, height: pole_h, segments: 16 }, Mat4::from_translation(Vec3::new(0.0, 0.12, 0.0)), 1, true), 0);
-    body.append(&shape(Primitive::Cube { size: Vec3::new(0.32, 0.22, body_h) }, Mat4::from_translation(Vec3::new(0.0, 0.01, bottom)), 0, false), 0);
-    let mut parts = Vec::new();
-    let mut lights = Vec::new();
-    let mut vars = Vec::new();
-    for (i, lamp) in lamps.iter().enumerate() {
-        let z = top - 0.04 - pitch * (i as f32 + 0.5);
-        body.append(&lens(0.1, 0.02, Vec3::new(0.0, -0.1, z), 2), 0);
-        body.append(&shape(Primitive::Cube { size: Vec3::new(0.26, 0.16, 0.012) }, Mat4::from_translation(Vec3::new(0.0, -0.18, z + 0.11)), 0, false), 0);
-        // the lit lens: shown while the script has its variable on
-        let c = lamp.rgb().map(|v| v as f32 / 255.0);
-        materials.push(Material { name: format!("{} lit", lamp.var()), color: [c[0], c[1], c[2], 1.0], emissive: c, ..Default::default() });
-        let mat = (materials.len() - 1) as u32;
-        let name = format!("{}Lit", lamp.var());
-        parts.push(Part::new(&name, lens(0.098, 0.022, Vec3::new(0.0, -0.104, z), mat)));
-        vars.push(PartVar { part: name, var: lamp.var().into(), value: 1.0 });
-        lights.push(Light { kind: LightKind::Glow, pos: Vec3::new(0.0, -0.13, z), dir: Vec3::Y, color: lamp.rgb(), size: 0.3, range: 0.0, cone: Some((20.0, 50.0)), when: When::Var(lamp.var().into()), star: true, brightness: 1.0 });
-    }
-    parts.insert(0, Part::new("Body", body));
-    Source {
-        name: "Signal head".into(),
-        model: Model { parts, materials },
-        lights,
-        signal: Some(Signal { lamps }),
-        part_vars: vars,
-        ..Default::default()
-    }
+    let mut h = Heads::new(lamps);
+    h.pole(Primitive::Cylinder { radius: 0.06, height: 3.2, segments: 16 }, Mat4::from_translation(Vec3::new(0.0, 0.12, 0.0)));
+    h.head(Vec3::new(0.0, 0.0, 3.0), false);
+    h.source("Signal head")
+}
+
+/// A signal of a wide road: a mast at the kerb with an arm `reach` metres over the lanes
+/// (toward −x; `left`: toward +x), a head hung at its end and one on the mast at a driver's
+/// height at the line.
+pub fn signal_mast(reach: f32, left: bool) -> Source {
+    let mut h = Heads::new(&[]);
+    let side = if left { 1.0 } else { -1.0 };
+    let (pole_y, arm_z) = (0.16, 6.0);
+    h.pole(Primitive::Cone { radius_bottom: 0.1, radius_top: 0.07, height: arm_z + 0.15, segments: 16 }, Mat4::from_translation(Vec3::new(0.0, pole_y, 0.0)));
+    h.pole(Primitive::Cylinder { radius: 0.05, height: reach + 0.15, segments: 12 }, Mat4::from_translation(Vec3::new(0.0, pole_y, arm_z)) * Mat4::from_rotation_y(side * std::f32::consts::FRAC_PI_2));
+    // (its underside 5.4 m clear of the road: a bus and a lorry pass under it)
+    let hang = arm_z + 0.06 - h.high() * 0.5;
+    h.head(Vec3::new(side * reach, 0.0, hang), true);
+    h.head(Vec3::new(0.0, 0.0, 2.5), false);
+    h.source("Signal mast")
 }
 
 /// A street lamp: a pole 6 m high with an arm over the road (toward -y) and a head that
@@ -100,6 +140,24 @@ pub fn street_lamp() -> Source {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_mast_reaches_over_the_lanes_and_clears_a_bus() {
+        for left in [false, true] {
+            let s = signal_mast(5.0, left);
+            let far = s.lights.iter().map(|l| l.pos.x).fold(0.0f32, |a, b| if b.abs() > a.abs() { b } else { a });
+            assert_eq!(far, if left { 5.0 } else { -5.0 });
+            // six lamps, each lit part's variable one of the three
+            assert_eq!((s.lights.len(), s.part_vars.len()), (6, 6));
+            let names: std::collections::BTreeSet<_> = s.part_vars.iter().map(|v| v.part.clone()).collect();
+            assert_eq!(names.len(), 6);
+            // nothing over the road lower than 5.2 m, and the arm reaches the head
+            let body = &s.model.parts[0].mesh;
+            let over: Vec<_> = body.positions.iter().filter(|v| v.x.abs() > 1.0).collect();
+            assert!(over.iter().all(|v| v.z > 5.2), "{:?}", over.iter().map(|v| v.z).fold(9.0f32, f32::min));
+            assert!(body.positions.iter().any(|v| (v.x.abs() - 5.15).abs() < 0.01 && v.x.is_sign_positive() == left));
+        }
+    }
 
     #[test]
     fn a_signal_head_is_an_object_openomsi_reads_as_one() {

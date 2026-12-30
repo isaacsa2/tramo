@@ -50,21 +50,27 @@ pub(super) fn map_runs(segs: &[Seg], inside: impl Fn(DVec2) -> bool) -> Vec<Vec<
 }
 
 pub(super) fn clipped_runs(segs: &[Seg], step: f64, inside: impl Fn(DVec2) -> bool) -> Vec<Vec<Seg>> {
+    clipped_runs_by(segs, step, |p, _| inside(p))
+}
+
+/// The same, with the heading the road has at the point asked about.
+pub(super) fn clipped_runs_by(segs: &[Seg], step: f64, wanted: impl Fn(DVec2, f64) -> bool) -> Vec<Vec<Seg>> {
     let mut runs: Vec<Vec<Seg>> = Vec::new();
     for g in segs {
         let steps = (g.length / step).ceil().max(1.) as usize;
-        let mut on = inside(g.start);
+        let inside = |s: f64| wanted(g.point(s), g.heading_at(s));
+        let mut on = inside(0.);
         let mut from = 0.;
         for i in 1..=steps {
             let end = g.length * i as f64 / steps as f64;
-            let next = inside(g.point(end));
+            let next = inside(end);
             let mut to = end;
             if on != next {
                 let mut lo = g.length * (i - 1) as f64 / steps as f64;
                 let mut hi = end;
                 for _ in 0..24 {
                     let mid = (lo + hi) * 0.5;
-                    if inside(g.point(mid)) == on { lo = mid } else { hi = mid }
+                    if inside(mid) == on { lo = mid } else { hi = mid }
                 }
                 if next { from = hi + 0.1 } else { to = lo - 0.1 }
             }

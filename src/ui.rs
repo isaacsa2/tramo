@@ -719,7 +719,7 @@ fn theme_choice(ui: &mut egui::Ui, actions: &mut Vec<Action>) {
 
 // (the interface's parts)
 mod dialogs;
-mod easy;
+pub(crate) mod easy;
 mod editor_view;
 mod left_panel;
 mod quick_bar;

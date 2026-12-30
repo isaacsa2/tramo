@@ -268,7 +268,8 @@ fn streets_vary() {
             let mut styles = BTreeSet::new();
             let mut widths = BTreeSet::new();
             for i in 0..50 {
-                let sec = one(street(kind, &format!("Street number {i}"), i), region, 2024);
+                // (all over the town: one quarter of it may well be paved alike)
+                let sec = one(at(street(kind, &format!("Street number {i}"), i), 400.0 * (i % 7) as f64, 400.0 * (i / 7) as f64), region, 2024);
                 styles.insert(sec.style.clone());
                 widths.insert((sec.total_width() * 4.0).round() as i64);
             }
@@ -420,7 +421,7 @@ fn catalogue_covers_every_region() {
             assert!(s.weight > 0.0);
             assert!(s.verge.0 <= s.verge.1 && s.sidewalk.0 <= s.sidewalk.1);
             if s.trees {
-                assert!(s.verge.0 >= 1.5 || s.median == Median::Grass || s.verge.1 >= 1.5, "{}", s.name);
+                assert!(s.verge.0 >= 1.5 || s.median == Median::Grass || s.verge.1 >= 1.5 || s.sidewalk.0 >= 2.5, "{}", s.name);
             }
         }
     }

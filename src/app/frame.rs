@@ -447,6 +447,11 @@ impl App {
                 self.signals.window(&ctx, &mut self.ed, &self.lib, self.roots.as_ref(), &mut actions);
                 self.trolley.window(&ctx, &mut self.ed, &self.lib, self.roots.as_ref(), self.assets.as_mut(), &mut actions);
                 self.mapgen.tick(&ctx, &self.lib, self.roots.as_ref(), self.assets.as_mut());
+                self.mapgen.grow(&ctx, &mut self.ed, self.geo.georef(), self.geo.busy());
+                if self.ed.generate_new != self.prefs.generate_new {
+                    self.prefs.generate_new = self.ed.generate_new;
+                    self.prefs.save();
+                }
                 self.geo.window(&ctx, &mut self.ed, &mut self.prefs, &mut self.mapgen);
                 if std::mem::take(&mut self.mapgen.manual) {
                     self.osm.open = true;
@@ -558,7 +563,7 @@ impl App {
             let mark = self.ed.history.mark();
             let (roads, junctions) = self.ed.build_osm(assets, &b.roads, &b.types, b.oneway_type.as_deref());
             if let (Some((areas, islands, depth)), Some(doc)) = (&b.water, self.ed.doc.as_mut()) {
-                crate::osm_water::apply(doc, &mut self.ed.history, areas, islands, *depth);
+                crate::osm_water::apply(doc, &mut self.ed.history, areas, islands, *depth, None);
             }
             let stops = b.stop_type.map(|t| self.ed.place_osm_stops(assets, &b.stops, &t)).unwrap_or(0);
             let mut text = format!("{} {roads} · {} {junctions} · {} {stops}", tr("Roads built:"), tr("junctions:"), tr("stops:"));

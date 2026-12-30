@@ -5571,6 +5571,10 @@ msgid "Map generator: objects"
 msgstr ""
 
 #: src/mapgen/lay.rs
+msgid "New land generated"
+msgstr ""
+
+#: src/mapgen/lay.rs
 msgid "Map generator"
 msgstr ""
 
@@ -5623,6 +5627,10 @@ msgid "Buildings"
 msgstr ""
 
 #: src/mapgen/mod.rs
+msgid "Houses along streets OpenStreetMap has no buildings on:"
+msgstr ""
+
+#: src/mapgen/mod.rs
 msgid "Vegetation"
 msgstr ""
 
@@ -5640,6 +5648,14 @@ msgstr ""
 
 #: src/mapgen/mod.rs
 msgid "lamps and furniture:"
+msgstr ""
+
+#: src/mapgen/mod.rs
+msgid "traffic light signals:"
+msgstr ""
+
+#: src/mapgen/mod.rs
+msgid "street signs:"
 msgstr ""
 
 #: src/mapgen/mod.rs
@@ -7273,6 +7289,14 @@ msgstr ""
 msgid "Tiles added:"
 msgstr ""
 
+#: src/ui/easy.rs
+msgid "Generate new land from OpenStreetMap"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Streets, buildings and the rest of the real place are made on each piece of land added, joined to the streets that are there. The map must have its place on Earth (Map → Satellite, terrain and OSM)"
+msgstr ""
+
 #: src/ui/easy.rs src/ui/left_panel.rs src/ui/right_panel.rs src/ui/scatter_panel.rs src/ui_geo.rs src/ui_hammer.rs src/ui_mesh.rs src/ui_plan.rs
 msgid "Size"
 msgstr ""
@@ -7308,6 +7332,10 @@ msgstr ""
 
 #: src/ui/easy.rs
 msgid "Nothing found: try fewer letters"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Used on this map"
 msgstr ""
 
 #: src/ui/easy.rs
@@ -14515,6 +14543,22 @@ msgid "Select it"
 msgstr ""
 
 #: src/ui_mapgen.rs
+msgid "New land is not generated: give the map its place on Earth first (Map → Satellite, terrain and OSM)"
+msgstr ""
+
+#: src/ui_mapgen.rs
+msgid "New land: reading OpenStreetMap…"
+msgstr ""
+
+#: src/ui_mapgen.rs
+msgid "Download failed:"
+msgstr ""
+
+#: src/ui_mapgen.rs
+msgid "The plan could not be made (see the log)"
+msgstr ""
+
+#: src/ui_mapgen.rs
 msgid "Reads OpenStreetMap (and LiDAR, when the map has it) the way a mapper would: two one-way roads side by side are one divided road, lanes and widths from tags or the scan, building heights from tags or LiDAR, trees where the scan sees crowns."
 msgstr ""
 
@@ -14716,6 +14760,14 @@ msgid "Make 3D buildings (heights, roof shapes)"
 msgstr ""
 
 #: src/ui_mapgen.rs
+msgid "Houses where none are mapped"
+msgstr ""
+
+#: src/ui_mapgen.rs
+msgid "Many towns have their streets on OpenStreetMap but hardly a building: lots with houses along those streets, and shops on the through streets. A place with buildings mapped stays as it is"
+msgstr ""
+
+#: src/ui_mapgen.rs
 msgid "Woods, parks, tree rows, hedges"
 msgstr ""
 
@@ -14781,14 +14833,6 @@ msgstr ""
 
 #: src/ui_mapgen.rs
 msgid "Import roads by hand instead (types per road class, bus lines)…"
-msgstr ""
-
-#: src/ui_mapgen.rs
-msgid "Download failed:"
-msgstr ""
-
-#: src/ui_mapgen.rs
-msgid "The plan could not be made (see the log)"
 msgstr ""
 
 #: src/ui_mapgen.rs

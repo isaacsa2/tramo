@@ -37,10 +37,11 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
         let areas: Vec<Vec<DVec2>> = plan.water.iter().map(|w| w.outer.clone()).collect();
         let islands: Vec<Vec<DVec2>> = plan.water.iter().flat_map(|w| w.islands.iter().cloned()).collect();
         let doc = ed.doc.as_mut().unwrap();
-        rep.water = crate::osm_water::apply(doc, &mut ed.history, &areas, &islands, 1.5);
+        rep.water = crate::osm_water::apply(doc, &mut ed.history, &areas, &islands, 1.5, plan.only.as_ref());
     }
     let mut cover = crate::editor::PlateCover::default();
     let mut top = Default::default();
+    let mut posts: Vec<crate::editor::Post> = Vec::new();
     // 3. roads and junctions: the design laid as it is (each street's type made from its
     // cross-section, every street from one junction arm's end to the other's)
     if let Some(r) = &plan.roads {
@@ -57,8 +58,10 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
                     path: if opt.paths { path } else { String::new() },
                     bus_word: r.bus_word.clone(),
                 };
+                ed.lay_only = plan.only.clone();
                 let dr = ed.build_design(assets, roots, &r.design, &looks);
-                (cover, top) = (dr.cover, dr.top);
+                ed.lay_only = None;
+                (cover, top, posts) = (dr.cover, dr.top, dr.posts);
                 rep.roads = dr.pieces;
                 rep.junctions = dr.junctions;
                 rep.templates = dr.rings;
@@ -72,7 +75,7 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
     }
     // rails and tram tracks: each kind with its track spline, cut to the map's tiles
     if let Some(r) = plan.roads.as_ref().filter(|r| !r.tracks.is_empty()) {
-        let tiles: std::collections::HashSet<_> = ed.doc.as_ref().map(|d| d.tiles.keys().copied().collect()).unwrap_or_default();
+        let tiles: std::collections::HashSet<_> = ed.doc.as_ref().map(|d| d.tiles.keys().copied().filter(|k| plan.lays(*k)).collect()).unwrap_or_default();
         let mut list = Vec::new();
         for (pts, tram) in &r.tracks {
             let class = if *tram { crate::osm::Class::Tram } else { crate::osm::Class::Rail };
@@ -113,7 +116,7 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
                 Some(rel) => {
                     rep.made_models += 1;
                     // (a made model's origin is its footprint's first corner, north up)
-                    (rel, b.outline[0], 0.0)
+                    (rel, b.outline[0], b.kit.as_ref().map_or(0.0, |k| k.heading))
                 }
                 None => continue,
             },
@@ -171,6 +174,39 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
             rep.props += 1;
         }
     }
+    // the junctions' signals (each shows its own light of the junction's program) and the
+    // corners' street names
+    let region = plan.roads.as_ref().map(|r| r.region).unwrap_or_default();
+    for p in posts.iter().filter(|p| plan.lays(tile_of(p.at))) {
+        match &p.what {
+            crate::editor::PostKind::Signal { junction, light, over, left_hand } => {
+                let Some(rel) = made_signal(roots, *over, *left_hand) else { continue };
+                if stand(ed, &rel, p.at, p.z, p.heading, |o| (o.var_parent, o.extra, o.flag) = (Some(*junction), vec![light.to_string()], 1)) {
+                    rep.signals += 1;
+                }
+            }
+            crate::editor::PostKind::Names(names) => {
+                if !opt.furniture {
+                    continue;
+                }
+                let made = crate::street_signs::post_object(roots).and_then(|post| Ok((post, names.iter().map(|(n, h)| Ok((crate::street_signs::plate_object(roots, n, region)?, n, *h))).collect::<anyhow::Result<Vec<_>>>()?)));
+                let (post, plates) = match made {
+                    Ok(m) => m,
+                    Err(e) => {
+                        log::warn!("street sign: {e}");
+                        continue;
+                    }
+                };
+                stand(ed, &post, p.at, p.z, 0.0, |_| ());
+                for (k, (rel, name, way)) in plates.into_iter().enumerate() {
+                    // (a plate runs out from the post along its street, one under the other)
+                    let z = p.z + crate::street_signs::HEIGHT - k as f64 * crate::street_signs::APART;
+                    stand(ed, &rel, p.at, z, crate::roads::norm_deg(way - 90.0), |o| o.extra = vec![name.clone()]);
+                }
+                rep.signs += 1;
+            }
+        }
+    }
     // fences and walls: each run along its line, straight from corner to corner, cut to the
     // map's tiles (a wall stands in for a fence the installation has none of, and back)
     if let Some(doc) = ed.doc.as_mut() {
@@ -182,7 +218,7 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
             }) else {
                 continue;
             };
-            let runs: Vec<Vec<DVec2>> = b.line.split(|p| !doc.tiles.contains_key(&tile_of(*p))).filter(|r| r.len() >= 2).map(|r| r.to_vec()).collect();
+            let runs: Vec<Vec<DVec2>> = b.line.split(|p| !doc.tiles.contains_key(&tile_of(*p)) || !plan.lays(tile_of(*p))).filter(|r| r.len() >= 2).map(|r| r.to_vec()).collect();
             for run in runs {
                 let segs: Vec<crate::roads::Seg> = run.windows(2).filter(|w| (w[1] - w[0]).length() > 0.3).map(|w| crate::roads::Seg { start: w[0], heading: crate::roads::heading_of(w[1] - w[0]), length: (w[1] - w[0]).length(), radius: 0.0 }).collect();
                 if segs.is_empty() {
@@ -209,7 +245,7 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
             rep.stops += ed.place_osm_stops(assets, &tram, rel);
         }
     }
-    ed.history.merge_since(mark, tr("Map generator"));
+    ed.history.merge_since(mark, if plan.only.is_some() { tr("New land generated") } else { tr("Map generator") });
     rep
 }
 
@@ -327,6 +363,39 @@ fn put(ed: &mut Editor, roots: &crate::install::Roots, rel: &str, at: DVec2, hea
     true
 }
 
+/// An object put with its foot at a height above the sea, and what else it needs `set`.
+fn stand(ed: &mut Editor, rel: &str, at: DVec2, z: f64, heading: f64, set: impl FnOnce(&mut MapObject)) -> bool {
+    let Some(doc) = ed.doc.as_mut() else { return false };
+    let k = tile_of(at);
+    if !doc.tiles.contains_key(&k) {
+        return false;
+    }
+    let up = z - doc.ground(at);
+    let org = tile_origin(k);
+    let mut o = MapObject { file: rel.into(), id: doc.new_id(), pos: [at.x - org.x, at.y - org.y, up], rot: [heading, 0.0, 0.0], ..Default::default() };
+    set(&mut o);
+    let Some(t) = doc.tiles.get_mut(&k) else { return false };
+    t.tile.objects.push(o);
+    t.touch_content();
+    true
+}
+
+/// The signal Tramo makes for a junction's arm (made once): a head on a pole, or a mast with
+/// an arm `over` metres long.
+fn made_signal(roots: &crate::install::Roots, over: f64, left_hand: bool) -> Option<String> {
+    let name = match (over > 0.0, left_hand) {
+        (false, _) => "SignalHead".to_string(),
+        (true, false) => format!("SignalMast{over:.0}"),
+        (true, true) => format!("SignalMast{over:.0}L"),
+    };
+    let rel = format!("Sceneryobjects\\Tramo\\Props\\{name}\\{name}.sco");
+    if !roots.resolve(&rel).is_file() {
+        let src = if over > 0.0 { crate::signal_maker::signal_mast(over as f32, left_hand) } else { crate::signal_maker::signal_head(&[]) };
+        crate::editable::save(roots, &rel, &src).map_err(|e| log::warn!("signal: {e}")).ok()?;
+    }
+    Some(rel)
+}
+
 /// The street lamp Tramo makes (`crate::signal_maker`), saved once in the content folder;
 /// how the map names it.
 fn made_street_lamp(roots: &crate::install::Roots) -> Option<String> {
@@ -366,7 +435,7 @@ fn paint_ground(ed: &mut Editor, plan: &Plan, cat: &super::catalogue::Catalogue)
             }
         };
         let boxes: Vec<(DVec2, DVec2)> = areas.iter().map(|a| a.bbox()).collect();
-        let keys: Vec<_> = doc.tiles.keys().copied().filter(|k| {
+        let keys: Vec<_> = doc.tiles.keys().copied().filter(|k| plan.lays(*k)).filter(|k| {
             let (lo, hi) = (tile_origin(*k), tile_origin(*k) + DVec2::splat(crate::doc::tile_size()));
             boxes.iter().any(|(a, b)| a.x < hi.x && a.y < hi.y && b.x > lo.x && b.y > lo.y)
         }).collect();

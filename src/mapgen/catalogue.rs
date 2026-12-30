@@ -259,8 +259,10 @@ pub fn prop_candidates(lib: &Library, home: &[Lang]) -> Vec<(Prop, String)> {
             continue;
         }
         let best = Prop::ALL.iter().map(|k| (*k, worth(a, k.words(), home))).filter(|x| x.1 > 0).map(|(k, s)| (k, if k == Prop::Lamp && a.lamp { s + 6 } else { s })).max_by_key(|x| (x.1, std::cmp::Reverse(x.0)));
-        // (what lights the ground at night and has no name of its own is a street lamp)
-        if let Some((k, s)) = best.or(a.lamp.then_some((Prop::Lamp, 3))) {
+        // (what only lights the ground at night may be anything: a bar, a signal's pole. With
+        // no lamp named as one Tramo's own is taken)
+        let best = best.filter(|b| b.0 != Prop::Lamp || !has(&a.rel, &["signal", "ampel", "traffic", "semaf", "sinaleir", "светофор"]));
+        if let Some((k, s)) = best {
             v.push((k, s, &a.rel));
         }
     }
@@ -397,6 +399,8 @@ mod tests {
             ("Sceneryobjects\\A\\street_lamp.sco", "", Objects),
             ("Sceneryobjects\\B\\poste.sco", "", Objects),
             ("Sceneryobjects\\C\\glow_lamp.sco", "", Objects),
+            ("Sceneryobjects\\C\\glow_bar.sco", "", Objects),
+            ("Sceneryobjects\\C\\signal_lamp.sco", "", Objects),
             ("Sceneryobjects\\G\\carpark_bus.sco", "", Technical),
             ("Sceneryobjects\\G\\carpark.sco", "", Technical),
         ]);

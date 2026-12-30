@@ -154,10 +154,13 @@ impl Renderer {
                         pass.set_index_buffer(mesh.ib.slice(..), wgpu::IndexFormat::Uint32);
                         for &(first, count, slot) in &mesh.ranges {
                             let Some(m) = mats.get(slot as usize) else { continue };
-                            if (m.alpha == Alpha::Blend) != blend {
+                            // (the mode the material was made with: a footway's slot says
+                            // "blend", but its picture is solid, and it is kept as that)
+                            let alpha = effective_alpha(m, &self.picture_alpha);
+                            if (alpha == Alpha::Blend) != blend {
                                 continue;
                             }
-                            let Some(bg) = self.materials.get(&mat_key(m)) else { continue };
+                            let Some(bg) = self.materials.get(&mat_key_with(m, alpha)) else { continue };
                             pass.set_bind_group(1, bg, &[]);
                             pass.draw_indexed(first..first + count, 0, 0..1);
                         }

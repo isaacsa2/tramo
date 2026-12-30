@@ -403,6 +403,11 @@ pub fn style_named(name: &str) -> Option<&'static Style> {
     all_styles().iter().find(|s| s.name == name)
 }
 
+/// Whether the style of this name has street trees.
+pub(crate) fn has_trees(name: &str) -> bool {
+    all_styles().iter().any(|s| s.trees && s.name == name)
+}
+
 fn styles_of(region: Region, class: StyleClass) -> impl Iterator<Item = &'static Style> {
     all_styles().iter().filter(move |s| s.region == region && s.class == class)
 }
@@ -563,8 +568,8 @@ fn build_catalogue() -> Vec<Style> {
         .lane(0.0).surf(AsphaltWorn).gutter(0.3).parking(2.2, 1).walk(2.5, 3.5, Concrete, 2).median(M::Kerbed, 1.0, 4.0).edges(None));
     v.push(s(Street, "br-rua-estacionamento", "District street: cars parked on both sides, concrete sidewalks at the kerb, no lines.")
         .w(1.3).lane(0.0).surf(AsphaltWorn).parking(2.1, 2).walk(2.0, 2.5, Concrete, 2).centre(None, Double));
-    v.push(s(Street, "br-rua-arborizada", "Residential street with trees in a grass strip along the kerb.")
-        .lane(0.3).parking(2.1, 1).verge(1.5, 1.5, Grass).walk(1.5, 2.0, Concrete, 2).centre(None, Double).trees());
+    v.push(s(Street, "br-rua-arborizada", "Residential street with trees in wide concrete sidewalks at the kerb.")
+        .lane(0.3).parking(2.1, 1).walk(2.5, 3.0, Concrete, 2).centre(None, Double).trees());
     v.push(s(Street, "br-rua-linha-amarela", "Through street: dashed yellow centre line, concrete sidewalks.")
         .lane(0.4).walk(2.0, 3.0, Concrete, 2));
     v.push(s(Street, "br-rua-paralelepipedo", "Old street of granite setts (paralelepípedo), narrow sidewalks.")
@@ -777,8 +782,73 @@ fn look_key(s: &Street, index: usize) -> String {
 
 type GroupKey = (String, Kind, bool);
 
-fn group_key(s: &Street, index: usize) -> GroupKey {
-    (look_key(s, index), s.kind, s.link)
+fn group_key(s: &Street, look: &Look) -> GroupKey {
+    (look.key.clone(), s.kind, s.link)
+}
+
+/// Unnamed streets joined to the street they run on as: at a node, two ends of one kind that
+/// carry each other on (turning less than this, degrees, and each the other's straightest).
+const RUN_ON: f64 = 30.0;
+/// Latin America: streets whose middles lie in one square of this size (m) are of one style, as
+/// a quarter (bairro, loteamento) is built and paved at one time.
+const QUARTER: f64 = 650.0;
+
+/// What picks each street's look (see [`look_key`]), and the number its style is drawn by.
+struct Look {
+    key: String,
+    style: i64,
+}
+
+fn looks(net: &StreetNet, region: Region) -> Vec<Look> {
+    let n = net.streets.len();
+    let mut keys: Vec<String> = net.streets.iter().enumerate().map(|(i, s)| look_key(s, i)).collect();
+    // the unnamed ones take the key of what they run on as (the smallest `#way` among unnamed)
+    let mut pairs: Vec<(usize, usize)> = Vec::new();
+    for at in net.incidence() {
+        let out = |&(s, end): &(usize, bool)| geom::end_heading(&net.streets[s].axis, end, 15.0);
+        let turn = |a: &(usize, bool), b: &(usize, bool)| geom::wrap180(out(a) + 180.0 - out(b)).abs();
+        let like = |a: &(usize, bool), b: &(usize, bool)| a.0 != b.0 && net.streets[a.0].kind == net.streets[b.0].kind && net.streets[a.0].link == net.streets[b.0].link;
+        let best = |a: &(usize, bool)| at.iter().filter(|b| like(a, b)).map(|b| (turn(a, b), *b)).filter(|b| b.0 < RUN_ON).min_by(|x, y| x.0.total_cmp(&y.0)).map(|b| b.1);
+        for a in &at {
+            if let Some(b) = best(a).filter(|b| a.0 < b.0 && best(b) == Some(*a)) {
+                pairs.push((a.0, b.0));
+            }
+        }
+    }
+    let unnamed = |k: &str| k.starts_with('#');
+    loop {
+        let mut changed = false;
+        for &(a, b) in &pairs {
+            for (a, b) in [(a, b), (b, a)] {
+                if unnamed(&keys[a]) && (!unnamed(&keys[b]) || keys[b] < keys[a]) {
+                    keys[a] = keys[b].clone();
+                    changed = true;
+                }
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+    // the quarters: each street (all its pieces) by the middle of it
+    let mut middles: BTreeMap<&str, (V2, f64)> = BTreeMap::new();
+    if region == Region::LatinAmerica {
+        for (i, s) in net.streets.iter().enumerate() {
+            let len = geom::length(&s.axis).max(1.0);
+            let m = middles.entry(keys[i].as_str()).or_default();
+            m.0 += geom::point_at(&s.axis, len * 0.5).0 * len;
+            m.1 += len;
+        }
+    }
+    let style = |i: usize| match middles.get(keys[i].as_str()) {
+        Some((sum, len)) if class_of(&net.streets[i]) == StyleClass::Street => {
+            let q = (*sum / *len / QUARTER).floor();
+            (q.x as i64).wrapping_mul(73_856_093) ^ (q.y as i64).wrapping_mul(19_349_663)
+        }
+        _ => name_hash(&keys[i]),
+    };
+    let styles: Vec<i64> = (0..n).map(style).collect();
+    keys.into_iter().zip(styles).map(|(key, style)| Look { key, style }).collect()
 }
 
 /// What the pieces of one street (one name, one kind) share, measured over all of them.
@@ -809,7 +879,7 @@ fn weighted_median(v: &mut Vec<(f64, f64)>) -> Option<f64> {
     v.last().map(|p| p.0)
 }
 
-fn groups(net: &StreetNet, only: Option<&GroupKey>) -> BTreeMap<GroupKey, Group> {
+fn groups(net: &StreetNet, looks: &[Look], only: Option<&GroupKey>) -> BTreeMap<GroupKey, Group> {
     #[derive(Default)]
     struct Acc {
         width: Vec<(f64, f64)>,
@@ -821,7 +891,7 @@ fn groups(net: &StreetNet, only: Option<&GroupKey>) -> BTreeMap<GroupKey, Group>
         if s.ring.is_some() {
             continue;
         }
-        let k = group_key(s, i);
+        let k = group_key(s, &looks[i]);
         if only.is_some_and(|o| *o != k) {
             continue;
         }
@@ -909,14 +979,15 @@ pub fn sections(net: &StreetNet, input: &Input) -> Vec<Section> {
 /// [`sections`] with notes of what the squeeze could not part (streets OSM draws as one
 /// corridor).
 pub fn sections_noted(net: &StreetNet, input: &Input) -> (Vec<Section>, Vec<String>) {
-    let g = groups(net, None);
+    let looks = looks(net, input.region);
+    let g = groups(net, &looks, None);
     let mut secs: Vec<Section> = net
         .streets
         .iter()
         .enumerate()
         .map(|(i, s)| {
-            let group = g.get(&group_key(s, i)).cloned().unwrap_or_default();
-            make(net, i, s, &group, input.region, input.seed)
+            let group = g.get(&group_key(s, &looks[i])).cloned().unwrap_or_default();
+            make(net, i, s, &looks[i], &group, input.region, input.seed)
         })
         .collect();
     let notes = squeeze(net, &mut secs);
@@ -1019,6 +1090,9 @@ fn encounters(net: &StreetNet, secs: &[Section]) -> Vec<Close> {
     found.into_values().filter(|c| c.n >= 2).collect()
 }
 
+/// The narrowest a median is squeezed to (m).
+const LEAST_MEDIAN: f64 = 1.0;
+
 /// Kerb to kerb of the carriageway on one side, and the least it may be.
 fn carriage(sec: &Section, side: usize, kind: Kind, divided: bool) -> (f64, f64) {
     if divided && sec.median != Median::None && sec.lanes_back > 0 {
@@ -1059,7 +1133,7 @@ fn take_lanes(sec: &mut Section, e: f64, floor: f64) -> f64 {
 
 /// Narrows streets running side by side (within [`SQUEEZE_ANGLE`]) at one level whose bands
 /// would overlap: on the facing sides, verges first, then sidewalks (the smaller street's
-/// first: one sidewalk between two close roads is enough), then shoulders and lanes as far as
+/// first: one sidewalk between two close roads is enough), then medians, then shoulders and lanes as far as
 /// the kind's least carriageway allows, then shoulders and lanes down to the kind's least lane.
 /// Streets that only meet at a common node are left to the junction. What still overlaps is
 /// one corridor in OSM: noted, left as it is.
@@ -1109,6 +1183,20 @@ pub fn squeeze(net: &StreetNet, secs: &mut [Section]) -> Vec<String> {
                 let left = if left < MIN_WALK { 0.0 } else { left };
                 e -= w - left;
                 sec.sides[side].sidewalk = left;
+            }
+            // Medians: an avenue between its side roads keeps its lanes, and its carriageways
+            // draw together (each side gives half of what the median loses).
+            for (st, _) in [small, big] {
+                let sec = if st == c.a { &mut x } else { &mut y };
+                if e <= 0.0 || sec.median == Median::None || sec.median_width <= LEAST_MEDIAN {
+                    continue;
+                }
+                let t = e.min((sec.median_width - LEAST_MEDIAN) * 0.5);
+                sec.median_width -= 2.0 * t;
+                e -= t;
+                if sec.median == Median::Grass && sec.median_width < 1.5 {
+                    sec.median = Median::Kerbed;
+                }
             }
             // Shoulders and lanes, keeping the least carriageway, then down to the least lane.
             let (ka, kb) = (net.streets[c.a].kind, net.streets[c.b].kind);
@@ -1187,9 +1275,16 @@ fn tighter(a: (f64, f64), b: (f64, f64)) -> (f64, f64) {
 
 /// One street's cross-section.
 pub fn section_for(net: &StreetNet, index: usize, street: &Street, region: Region, seed: u64) -> Section {
-    let k = group_key(street, index);
-    let group = groups(net, Some(&k)).remove(&k).unwrap_or_default();
-    make(net, index, street, &group, region, seed)
+    // (a street that is not the net's own at that place stands for itself)
+    let looks = looks(net, region);
+    let alone = || {
+        let key = look_key(street, index);
+        Look { style: name_hash(&key), key }
+    };
+    let look = looks.get(index).filter(|_| net.streets[index].ways == street.ways && net.streets[index].name == street.name).map_or_else(alone, |l| Look { key: l.key.clone(), style: l.style });
+    let k = group_key(street, &look);
+    let group = groups(net, &looks, Some(&k)).remove(&k).unwrap_or_default();
+    make(net, index, street, &look, &group, region, seed)
 }
 
 fn sane_lanes(l: Option<(u8, u8)>, oneway: bool, kind: Kind) -> Option<(u8, u8)> {
@@ -1210,15 +1305,15 @@ fn sane_lanes(l: Option<(u8, u8)>, oneway: bool, kind: Kind) -> Option<(u8, u8)>
     Some((f, b))
 }
 
-fn make(net: &StreetNet, index: usize, st: &Street, g: &Group, region: Region, seed: u64) -> Section {
+fn make(net: &StreetNet, index: usize, st: &Street, look: &Look, g: &Group, region: Region, seed: u64) -> Section {
     if let Some(r) = st.ring.and_then(|i| net.rings.get(i)) {
         return ring_section(st, r, region, seed, index);
     }
     let kind = road_kind(st.kind);
-    let key = name_hash(&look_key(st, index));
+    let key = name_hash(&look.key);
     let tag_surface = surface_of(&st.surface);
     let class = class_of(st);
-    let style = choose(region, class, key, seed);
+    let style = choose(region, class, look.style, seed);
     let u = |salt: i64| geom::hash01(key, salt, seed);
     let main = matches!(class, StyleClass::Main | StyleClass::Highway) || (class == StyleClass::Rural && kind.class() == 0);
     let fast_link = st.link && matches!(kind, Kind::Motorway | Kind::Trunk);

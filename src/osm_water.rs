@@ -68,7 +68,7 @@ fn edge_distance(poly: &[DVec2], p: DVec2) -> f64 {
 /// The ground lowered `depth` m below the banks inside the areas (reaching it `slope` m in
 /// from the edge), and water on the tiles they lie on 0.3 m under the banks; one undo step.
 /// How many tiles got water.
-pub fn apply(doc: &mut Document, hist: &mut History, areas: &[Vec<DVec2>], islands: &[Vec<DVec2>], depth: f64) -> usize {
+pub fn apply(doc: &mut Document, hist: &mut History, areas: &[Vec<DVec2>], islands: &[Vec<DVec2>], depth: f64, only: Option<&std::collections::HashSet<TileKey>>) -> usize {
     const SLOPE: f64 = 6.0;
     hist.begin(crate::i18n::tr("Water from OpenStreetMap"));
     let mut wet: Vec<(TileKey, f32)> = Vec::new();
@@ -93,7 +93,7 @@ pub fn apply(doc: &mut Document, hist: &mut History, areas: &[Vec<DVec2>], islan
         let bank = banks[banks.len() / 4];
         let bottom = bank - depth;
         let (lo, hi) = area.iter().fold((DVec2::splat(f64::MAX), DVec2::splat(f64::MIN)), |(a, b), p| (a.min(*p), b.max(*p)));
-        let keys: Vec<TileKey> = doc.tiles.keys().copied().filter(|k| {
+        let keys: Vec<TileKey> = doc.tiles.keys().copied().filter(|k| only.is_none_or(|t| t.contains(k))).filter(|k| {
             let o = tile_origin(*k);
             o.x <= hi.x && o.y <= hi.y && o.x + tile_size() >= lo.x && o.y + tile_size() >= lo.y
         }).collect();
@@ -128,7 +128,9 @@ pub fn apply(doc: &mut Document, hist: &mut History, areas: &[Vec<DVec2>], islan
                 t.terrain.heights[at] = h;
             }
             t.touch_terrain();
-            let level = (bank - 0.3) as f32;
+            // (a lake that goes on into land that has its water already stays level with it)
+            let beside = only.and_then(|_| [(-1, 0), (1, 0), (0, -1), (0, 1)].iter().filter(|d| !wet.iter().any(|w| w.0 == (k.0 + d.0, k.1 + d.1))).filter_map(|d| doc.tiles.get(&(k.0 + d.0, k.1 + d.1))?.water).map(|w| w[0]).reduce(f32::min));
+            let level = beside.unwrap_or((bank - 0.3) as f32);
             match wet.iter_mut().find(|w| w.0 == k) {
                 Some(w) => w.1 = w.1.min(level),
                 None => wet.push((k, level)),
@@ -163,7 +165,7 @@ mod tests {
         }
         let pond = vec![DVec2::new(100.0, 100.0), DVec2::new(200.0, 100.0), DVec2::new(200.0, 200.0), DVec2::new(100.0, 200.0), DVec2::new(100.0, 100.0)];
         let mut hist = History::default();
-        assert_eq!(apply(&mut doc, &mut hist, &[pond], &[], 2.0), 1);
+        assert_eq!(apply(&mut doc, &mut hist, &[pond], &[], 2.0, None), 1);
         let t = &doc.tiles[&(0, 0)];
         assert!((t.height_at(150.0, 150.0) - 8.0).abs() < 1e-3, "{}", t.height_at(150.0, 150.0));
         assert!((t.height_at(50.0, 50.0) - 10.0).abs() < 1e-3);

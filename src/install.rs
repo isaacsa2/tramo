@@ -56,6 +56,9 @@ pub struct Prefs {
     /// Catalogue entries marked with a star (relative paths).
     #[serde(default)]
     pub favourites: Vec<String>,
+    /// Land added to a map is generated from OpenStreetMap by itself.
+    #[serde(default)]
+    pub generate_new: bool,
     /// Catalogue entries chosen lately, newest first.
     #[serde(default)]
     pub recent_assets: Vec<String>,

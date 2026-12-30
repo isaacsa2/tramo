@@ -5571,6 +5571,10 @@ msgid "Map generator: objects"
 msgstr "Gerador de mapas: objetos"
 
 #: src/mapgen/lay.rs
+msgid "New land generated"
+msgstr "Terreno novo gerado"
+
+#: src/mapgen/lay.rs
 msgid "Map generator"
 msgstr "Gerador de mapas"
 
@@ -5623,6 +5627,10 @@ msgid "Buildings"
 msgstr "Edifícios"
 
 #: src/mapgen/mod.rs
+msgid "Houses along streets OpenStreetMap has no buildings on:"
+msgstr "Casas nas ruas onde o OpenStreetMap não tem construções:"
+
+#: src/mapgen/mod.rs
 msgid "Vegetation"
 msgstr "Vegetação"
 
@@ -5641,6 +5649,14 @@ msgstr "Estradas:"
 #: src/mapgen/mod.rs
 msgid "lamps and furniture:"
 msgstr "postes e mobiliário:"
+
+#: src/mapgen/mod.rs
+msgid "traffic light signals:"
+msgstr "semáforos:"
+
+#: src/mapgen/mod.rs
+msgid "street signs:"
+msgstr "placas de rua:"
 
 #: src/mapgen/mod.rs
 msgid "fences and walls:"
@@ -7273,6 +7289,14 @@ msgstr "Terra em volta de todo o mapa"
 msgid "Tiles added:"
 msgstr "Blocos adicionados:"
 
+#: src/ui/easy.rs
+msgid "Generate new land from OpenStreetMap"
+msgstr "Gerar o terreno novo pelo OpenStreetMap"
+
+#: src/ui/easy.rs
+msgid "Streets, buildings and the rest of the real place are made on each piece of land added, joined to the streets that are there. The map must have its place on Earth (Map → Satellite, terrain and OSM)"
+msgstr "Ruas, construções e o resto do lugar real são feitos em cada pedaço de terreno adicionado, ligados às ruas que já existem. O mapa precisa ter seu lugar na Terra (Mapa → Satélite, relevo e OSM)"
+
 #: src/ui/easy.rs src/ui/left_panel.rs src/ui/right_panel.rs src/ui/scatter_panel.rs src/ui_geo.rs src/ui_hammer.rs src/ui_mesh.rs src/ui_plan.rs
 msgid "Size"
 msgstr "Tamanho"
@@ -7309,6 +7333,10 @@ msgstr "Ainda não há nada deste tipo no conteúdo: tente outro grupo ou import
 #: src/ui/easy.rs
 msgid "Nothing found: try fewer letters"
 msgstr "Nada encontrado: tente com menos letras"
+
+#: src/ui/easy.rs
+msgid "Used on this map"
+msgstr "Usado neste mapa"
 
 #: src/ui/easy.rs
 msgid "Another…"
@@ -14515,6 +14543,22 @@ msgid "Select it"
 msgstr "Selecioná-la"
 
 #: src/ui_mapgen.rs
+msgid "New land is not generated: give the map its place on Earth first (Map → Satellite, terrain and OSM)"
+msgstr "O terreno novo não foi gerado: primeiro dê ao mapa seu lugar na Terra (Mapa → Satélite, relevo e OSM)"
+
+#: src/ui_mapgen.rs
+msgid "New land: reading OpenStreetMap…"
+msgstr "Terreno novo: lendo o OpenStreetMap…"
+
+#: src/ui_mapgen.rs
+msgid "Download failed:"
+msgstr "O download falhou:"
+
+#: src/ui_mapgen.rs
+msgid "The plan could not be made (see the log)"
+msgstr "Não foi possível fazer o plano (veja o registro)"
+
+#: src/ui_mapgen.rs
 msgid "Reads OpenStreetMap (and LiDAR, when the map has it) the way a mapper would: two one-way roads side by side are one divided road, lanes and widths from tags or the scan, building heights from tags or LiDAR, trees where the scan sees crowns."
 msgstr "Lê o OpenStreetMap (e o LiDAR, quando o mapa tem) como um mapeador faria: duas vias de mão única lado a lado são uma só estrada dividida, as faixas e larguras vêm das etiquetas ou da varredura, a altura dos edifícios vem das etiquetas ou do LiDAR, e as árvores ficam onde a varredura vê copas."
 
@@ -14716,6 +14760,14 @@ msgid "Make 3D buildings (heights, roof shapes)"
 msgstr "Criar edifícios 3D (alturas, formas de telhado)"
 
 #: src/ui_mapgen.rs
+msgid "Houses where none are mapped"
+msgstr "Casas onde não há nenhuma mapeada"
+
+#: src/ui_mapgen.rs
+msgid "Many towns have their streets on OpenStreetMap but hardly a building: lots with houses along those streets, and shops on the through streets. A place with buildings mapped stays as it is"
+msgstr "Muitas cidades têm as ruas no OpenStreetMap, mas quase nenhuma construção: lotes com casas ao longo dessas ruas e comércio nas vias principais. Um lugar com construções mapeadas fica como está"
+
+#: src/ui_mapgen.rs
 msgid "Woods, parks, tree rows, hedges"
 msgstr "Bosques, parques, fileiras de árvores, cercas-vivas"
 
@@ -14782,14 +14834,6 @@ msgstr "Gerar (um passo de desfazer)"
 #: src/ui_mapgen.rs
 msgid "Import roads by hand instead (types per road class, bus lines)…"
 msgstr "Importar estradas à mão em vez disso (tipos por classe de estrada, linhas de ônibus)…"
-
-#: src/ui_mapgen.rs
-msgid "Download failed:"
-msgstr "O download falhou:"
-
-#: src/ui_mapgen.rs
-msgid "The plan could not be made (see the log)"
-msgstr "Não foi possível fazer o plano (veja o registro)"
 
 #: src/ui_mapgen.rs
 msgid "LiDAR"

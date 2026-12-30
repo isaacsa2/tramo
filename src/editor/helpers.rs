@@ -769,20 +769,72 @@ pub(super) fn ground_under(doc: &mut Document, hist: &mut History, points: impl 
     let n = (TERRAIN_SAMPLES - 1) as i64;
     let mut lowered = 0;
     for p in points {
-        let Some(h) = doc.height_at(p.truncate()) else { continue };
-        let over = h as f64 - (p.z - GROUND_BELOW);
-        if over <= 1e-3 {
+        let over = |doc: &Document| doc.height_at(p.truncate()).map(|h| h as f64 - (p.z - GROUND_BELOW));
+        let Some(first) = over(doc) else { continue };
+        if first <= 1e-3 {
             continue;
         }
         let (gx, gy) = ((p.x / cell).floor() as i64, (p.y / cell).floor() as i64);
-        for (x, y) in [(gx, gy), (gx + 1, gy), (gx, gy + 1), (gx + 1, gy + 1)] {
-            if let Some(old) = world_sample(doc, x, y, n) {
-                set_world_sample(doc, hist, x, y, n, (old as f64 - over) as f32);
+        let (u, v) = (p.x / cell - gx as f64, p.y / cell - gy as f64);
+        let corners = [(gx, gy, (1.0 - u) * (1.0 - v)), (gx + 1, gy, u * (1.0 - v)), (gx, gy + 1, (1.0 - u) * v), (gx + 1, gy + 1, u * v)];
+        let sq: f64 = corners.iter().map(|c| c.2 * c.2).sum();
+        // (each corner by its share at the place, which takes the least ground away; all of them
+        // alike where that is not enough)
+        for share in [true, true, false] {
+            let Some(o) = over(doc).filter(|o| *o > 1e-3) else { break };
+            for (x, y, w) in corners {
+                if let Some(old) = world_sample(doc, x, y, n) {
+                    set_world_sample(doc, hist, x, y, n, (old as f64 - o * if share { w / sq } else { 1.0 }) as f32);
+                }
             }
         }
         lowered += 1;
     }
     lowered
+}
+
+/// The ground brought up to just under the roads and plates that lie on it, where it was left
+/// (or cut) lower: their edges end in the grass, not over a gap. `points` are on their
+/// surfaces; the lower of two over each other counts. How many of its corners were raised.
+pub(super) fn ground_up_to(doc: &mut Document, hist: &mut History, points: &[DVec3]) -> usize {
+    let cell = tile_size() / (TERRAIN_SAMPLES - 1) as f64;
+    let n = (TERRAIN_SAMPLES - 1) as i64;
+    let mut near: std::collections::HashMap<(i64, i64), DVec3> = Default::default();
+    for p in points {
+        let (gx, gy) = ((p.x / cell).floor() as i64, (p.y / cell).floor() as i64);
+        for (x, y) in [(gx, gy), (gx + 1, gy), (gx, gy + 1), (gx + 1, gy + 1)] {
+            let c = DVec2::new(x as f64, y as f64) * cell;
+            near.entry((x, y))
+                .and_modify(|q| {
+                    let closer = p.truncate().distance(c) < q.truncate().distance(c);
+                    if p.z < q.z - 1.0 || (closer && p.z < q.z + 1.0) {
+                        *q = *p;
+                    }
+                })
+                .or_insert(*p);
+        }
+    }
+    let mut raised = 0;
+    for ((x, y), p) in near {
+        let Some(old) = world_sample(doc, x, y, n) else { continue };
+        let want = p.z - GROUND_BELOW - 0.02;
+        // (metres below: a road on a wall or a bridge's end, left as it is)
+        if (0.05..3.0).contains(&(want - old as f64)) {
+            set_world_sample(doc, hist, x, y, n, want as f32);
+            raised += 1;
+        }
+    }
+    raised
+}
+
+/// How far below `points` the ground lies at the worst of 95 in 100 of them.
+pub(super) fn gaps(doc: &Document, points: &[DVec3]) -> f64 {
+    let mut g: Vec<f64> = points.iter().step_by(3).filter_map(|p| Some(p.z - doc.height_at(p.truncate())? as f64)).collect();
+    if g.is_empty() {
+        return 0.0;
+    }
+    let k = (g.len() * 95 / 100).min(g.len() - 1);
+    *g.select_nth_unstable_by(k, f64::total_cmp).1
 }
 
 /// Points over a road's whole width, every metre or so.

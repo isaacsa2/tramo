@@ -876,6 +876,9 @@ struct Designer<'a> {
     /// Traffic signals as points.
     signals: Vec<V2>,
     signal_grid: geom::Grid,
+    /// The junction nodes whose approaches have a signal of theirs: mappers put it at the stop
+    /// line, which on an avenue of two carriageways is well away from the middle.
+    signalled: BTreeSet<usize>,
     merge_of: BTreeMap<usize, usize>,
     /// Junctions made one (to undo where the one fails): kept group, the group gone (None
     /// for a joint node taken in), the nodes it brought, the street inside, kinds before.
@@ -888,6 +891,31 @@ struct Merged {
     nodes: Vec<usize>,
     street: usize,
     kinds: (GKind, GKind),
+}
+
+/// An arm ending this far (m) off its street is led back onto it.
+const ONTO: f64 = 1.5;
+
+/// Pairs of arms whose roads run over each other just past the junction.
+fn arms_foul(j: &Junction) -> usize {
+    let mut n = 0;
+    for (i, a) in j.arms.iter().enumerate() {
+        for b in &j.arms[i + 1..] {
+            if geom::turn(a.heading, b.heading).abs() > 70.0 {
+                continue;
+            }
+            let (d, r) = (geom::dir(b.heading), geom::right(b.heading));
+            n += [0.0, 8.0, 16.0, 25.0].iter().any(|t| {
+                let hit = |x: f64| {
+                    let p = a.at(a.reach + t, x);
+                    let side = p.dot(r) - b.shift;
+                    p.dot(d) > b.reach && side > -b.section.half_width(0) && side < b.section.half_width(1)
+                };
+                hit(-a.section.half_width(0)) || hit(a.section.half_width(1))
+            }) as usize;
+        }
+    }
+    n
 }
 
 fn kind_of_street(net: &StreetNet, s: usize) -> Kind {
@@ -935,7 +963,20 @@ impl<'a> Designer<'a> {
         for (i, m) in net.merges.iter().enumerate() {
             merge_of.entry(m.node).or_insert(i);
         }
-        Designer { net, sections, input, inc, len, absorbed: BTreeSet::new(), apart: BTreeSet::new(), groups: Vec::new(), group_of: vec![None; net.nodes.len()], built: Vec::new(), notes: Vec::new(), crossings, crossing_grid, signals, signal_grid, merge_of, merges: Vec::new() }
+        let mut signalled = BTreeSet::new();
+        for p in &signals {
+            let near = (0..net.nodes.len())
+                .filter(|n| inc[*n].len() >= 3)
+                .map(|n| ((net.nodes[n].at - *p).length(), n))
+                .min_by(|a, b| a.0.total_cmp(&b.0));
+            if let Some((d, n)) = near {
+                let wide = inc[n].iter().filter_map(|(s, _)| net.streets[*s].divided).fold(0.0, f64::max);
+                if d <= 20.0 + wide {
+                    signalled.insert(n);
+                }
+            }
+        }
+        Designer { signalled, net, sections, input, inc, len, absorbed: BTreeSet::new(), apart: BTreeSet::new(), groups: Vec::new(), group_of: vec![None; net.nodes.len()], built: Vec::new(), notes: Vec::new(), crossings, crossing_grid, signals, signal_grid, merge_of, merges: Vec::new() }
     }
 
     fn degree(&self, node: usize) -> usize {
@@ -1497,6 +1538,14 @@ impl<'a> Designer<'a> {
             let t0 = (a.need + REACH_MARGIN).min(a.reach);
             let band: Vec<V2> = [a.at(t0, l), a.at(a.reach, l), a.at(a.reach, r), a.at(t0, r)].iter().map(|p| *p + b.j.centre).collect();
             if rings_overlap(&band, &o.j.outline) {
+                // (not so short that its road runs over the next arm's)
+                let mut j = b.j.clone();
+                if let Some(x) = j.arms.iter_mut().find(|x| x.street == a.street && x.at_end == a.at_end) {
+                    x.reach = a.need + REACH_MARGIN;
+                }
+                if arms_foul(&j) > arms_foul(&b.j) {
+                    continue;
+                }
                 caps.push(((a.street, a.at_end), a.need + REACH_MARGIN));
             }
         }
@@ -1748,6 +1797,8 @@ impl<'a> Designer<'a> {
             return false;
         }
         self.groups[g].fork = true;
+        // (holds put on the plate it was are no holds for the fork)
+        self.groups[g].cap.clear();
         self.dirty(g);
         true
     }
@@ -1795,16 +1846,84 @@ impl<'a> Designer<'a> {
 
     fn build(&self, g: usize) -> Built {
         // (a fork whose plan fails is laid as a plain plate after all)
-        let (b, forked) = self.build_as(g, self.groups[g].fork);
+        let mut fork = self.groups[g].fork;
+        let none = BTreeMap::new();
+        let (mut b, forked) = self.build_as(g, fork, &none);
         if b.plan_bad && forked {
-            return self.build_as(g, false).0;
+            fork = false;
+            b = self.build_as(g, false, &none).0;
+        }
+        // an arm that ends beside its street is brought onto it: turned to where the street
+        // is at the arm's end, and laid out again (how far out it ends depends on the angle)
+        // (a fork's arms leave side by side, off their streets by design)
+        if b.j.ring.is_some() || forked && fork {
+            return b;
+        }
+        let mut onto: BTreeMap<(usize, bool), (f64, V2)> = BTreeMap::new();
+        let mut now = self.strays(&b.j);
+        let mut single: BTreeSet<(usize, bool)> = BTreeSet::new();
+        for _ in 0..8 {
+            now.sort_by(|x, y| y.1.total_cmp(&x.1).then(x.0.cmp(&y.0)));
+            let far = |j: &Junction| j.arms.iter().map(|a| a.reach).fold(0.0, f64::max);
+            let sum = |v: &[((usize, bool), f64, f64)]| v.iter().map(|x| x.1).sum::<f64>();
+            // (all of them at once; where that will not plan, the worst ones alone)
+            let mut tries: Vec<Vec<usize>> = vec![(0..now.len()).filter(|k| now[*k].1 >= ONTO * 0.5).collect()];
+            tries.extend((0..now.len()).filter(|k| now[*k].1 >= ONTO * 2.0 && !single.contains(&now[*k].0)).take(4).map(|k| vec![k]));
+            if now.first().is_none_or(|w| w.1 < ONTO) {
+                break;
+            }
+            let mut better = None;
+            for (n, set) in tries.iter().enumerate() {
+                let mut to = onto.clone();
+                for &k in set {
+                    let (key, _, t) = now[k];
+                    let line = self.out_line(key.0, key.1);
+                    let len = self.len[key.0];
+                    let (a, z) = (geom::point_at(&line, t.min(len)).0, geom::point_at(&line, (t + 12.0).min(len)).0);
+                    if (z - a).length() > 4.0 {
+                        to.insert(key, (geom::heading_of(z - a), a));
+                    }
+                }
+                let next = self.build_as(g, fork, &to).0;
+                let strays = self.strays(&next.j);
+                if (!next.plan_bad || b.plan_bad) && sum(&strays) <= sum(&now) - 0.5 && far(&next.j) <= far(&b.j) * 1.3 + 8.0 && arms_foul(&next.j) <= arms_foul(&b.j) && !self.runs_into_next(&b.j, &next.j) {
+                    better = Some((next, strays, to));
+                    break;
+                }
+                if n > 0 {
+                    single.insert(now[set[0]].0);
+                }
+            }
+            let Some((next, strays, to)) = better else { break };
+            (b, now, onto) = (next, strays, to);
         }
         b
     }
 
+    /// Does `new` run into a junction next to it that `old` kept clear of?
+    fn runs_into_next(&self, old: &Junction, new: &Junction) -> bool {
+        new.arms.iter().any(|a| {
+            let Some(h) = self.group_of.get(self.other_end_node(a.street, a.at_end)).copied().flatten().and_then(|h| self.built[h].as_ref()) else { return false };
+            h.j.nodes != new.nodes && rings_overlap(&new.outline, &h.j.outline) && !rings_overlap(&old.outline, &h.j.outline)
+        })
+    }
+
+    /// How far each arm's end lies off its street (m), and how far along the street it is.
+    fn strays(&self, j: &Junction) -> Vec<((usize, bool), f64, f64)> {
+        j.arms
+            .iter()
+            .map(|a| {
+                let line = self.out_line(a.street, a.at_end);
+                let p = j.centre + a.at(a.reach, 0.0);
+                ((a.street, a.at_end), geom::project(&line, p).1.abs(), along_line(&line, self.len[a.street], p))
+            })
+            .collect()
+    }
+
     /// The junction of group `g`; `fork`: arms close together part as a Y (returned: whether
     /// any did).
-    fn build_as(&self, g: usize, fork: bool) -> (Built, bool) {
+    /// `onto`: arms led to a given place on a given heading.
+    fn build_as(&self, g: usize, fork: bool, onto: &BTreeMap<(usize, bool), (f64, V2)>) -> (Built, bool) {
         let grp = &self.groups[g];
         let net = self.net;
         let seed = self.input.seed;
@@ -1814,7 +1933,7 @@ impl<'a> Designer<'a> {
             GKind::Ring(r) => net.rings.get(r),
             _ => None,
         };
-        let centre = match ring {
+        let mut centre = match ring {
             Some(r) => r.centre,
             None => grp.nodes.iter().map(|n| net.nodes[*n].at).sum::<V2>() / grp.nodes.len() as f64,
         };
@@ -1839,6 +1958,7 @@ impl<'a> Designer<'a> {
                 let other = self.other_end_node(s, at_end);
                 let far_junction = self.group_of.get(other).copied().flatten().is_some() && other != node;
                 let heading = match (ring, grp.aim.get(&(s, at_end))) {
+                    (None, _) if onto.contains_key(&(s, at_end)) => onto[&(s, at_end)].0,
                     (Some(r), _) => radial_heading(&line, r.centre, r.radius),
                     (None, Some(&aim)) => {
                         // (between the line to that point and the street's own way there: the
@@ -1870,10 +1990,21 @@ impl<'a> Designer<'a> {
         };
         let mut fixed = vec![false; n];
         let through = through_pair(&headings, &ranks, &widths, merge.map(|m| (m.main_in, m.main_out)), &seeds.iter().map(|s| s.street).collect::<Vec<_>>());
+        // a junction of several nodes has its centre on the road that runs through it (where
+        // the main roads cross, when two do): it is the side streets that give way to the
+        // avenue's line, not the avenue that swerves to the middle of all the nodes
+        if ring.is_none() && !single && !grp.radial {
+            if let Some(c) = through.and_then(|t| through_centre(t, &headings, &ranks, &seeds.iter().map(|s| net.nodes[s.node].at).collect::<Vec<_>>(), centre)) {
+                centre = c;
+            }
+        }
+        let centre = centre;
+        let lead = |i: usize| ring.is_none() && !single && through.is_some_and(|(a, b)| (i == a || i == b) && ranks[a].min(ranks[b]) >= Kind::Tertiary.rank());
         if ring.is_none() {
             if let Some((i, k)) = through {
                 let off = 180.0 - geom::turn(headings[i], headings[k]).abs();
-                if off <= 12.0 && (single || seeds[i].node == seeds[k].node) {
+                let across = (net.nodes[seeds[k].node].at - net.nodes[seeds[i].node].at).dot(geom::right(headings[i])).abs();
+                if off <= 12.0 && (single || seeds[i].node == seeds[k].node || across < 2.0) {
                     let a = geom::norm_deg(headings[i] + geom::turn(headings[i], headings[k] + 180.0) / 2.0);
                     headings[i] = a;
                     headings[k] = geom::norm_deg(a + 180.0);
@@ -1915,10 +2046,11 @@ impl<'a> Designer<'a> {
         // sorted clockwise; shifts: an arm's line runs through its own node
         let mut order: Vec<usize> = (0..n).collect();
         let shift_of = |i: usize, h: f64| -> f64 {
-            if ring.is_some() || single || grp.radial {
+            let to = onto.get(&(seeds[i].street, seeds[i].at_end)).map(|x| x.1);
+            if ring.is_some() || (single || grp.radial) && to.is_none() {
                 return 0.0;
             }
-            let sh = (net.nodes[seeds[i].node].at - centre).dot(geom::right(h));
+            let sh = (to.unwrap_or(net.nodes[seeds[i].node].at) - centre).dot(geom::right(h));
             if sh.abs() < 0.3 {
                 0.0
             } else {
@@ -1971,8 +2103,13 @@ impl<'a> Designer<'a> {
                     }
                     if far > 2.0 {
                         let f = if far.is_finite() { 2.0 / far } else { 0.0 };
-                        shifts[a] *= f;
-                        shifts[b] *= f;
+                        // (the road through keeps its line, a side street comes over)
+                        if !lead(a) || lead(b) {
+                            shifts[a] *= f;
+                        }
+                        if !lead(b) || lead(a) {
+                            shifts[b] *= f;
+                        }
                         if shifts[a].abs() < 0.3 {
                             shifts[a] = 0.0;
                         }
@@ -2031,7 +2168,7 @@ impl<'a> Designer<'a> {
         let fork_arm: Vec<bool> = order.iter().map(|&i| fork_arm[i]).collect();
         let t0: Vec<f64> = order.iter().map(|&i| if single { 0.0 } else { (net.nodes[seeds[i].node].at - centre).dot(geom::dir(headings[i])) }).collect();
         // control
-        let signals = grp.nodes.iter().any(|nd| net.nodes[*nd].signals) || {
+        let signals = grp.nodes.iter().any(|nd| net.nodes[*nd].signals || self.signalled.contains(nd)) || {
             let b = Bbox::of(&grp.nodes.iter().map(|nd| net.nodes[*nd].at).collect::<Vec<_>>()).grow(20.0);
             self.signal_grid.query(b).into_iter().any(|i| grp.nodes.iter().any(|nd| (self.signals[i] - net.nodes[*nd].at).length() <= 20.0))
         };
@@ -2817,6 +2954,38 @@ fn through_pair(h: &[f64], rank: &[u8], width: &[f64], main: Option<(usize, usiz
         }
     }
     best.map(|b| (b.0, b.1))
+}
+
+/// Where a junction of several nodes has its centre: on the line of the road through it
+/// (`pair`), where the next road through crosses it if one does, else nearest the nodes'
+/// middle.
+fn through_centre(pair: (usize, usize), h: &[f64], rank: &[u8], at: &[V2], middle: V2) -> Option<V2> {
+    let line = |(i, k): (usize, usize)| -> (V2, V2) {
+        let d = at[i] - at[k];
+        // (its two nodes, or its direction where they are one)
+        let way = geom::dir(h[i]) - geom::dir(h[k]);
+        if d.length() > 8.0 && d.dot(way) > 0.8 * d.length() * way.length() { (at[k], d.normalize()) } else { ((at[i] + at[k]) * 0.5, way.normalize_or(V2::Y)) }
+    };
+    let (p, d) = line(pair);
+    let reach = at.iter().map(|q| (*q - middle).length()).fold(0.0, f64::max);
+    let foot = p + d * (middle - p).dot(d);
+    let n = h.len();
+    let mut best: Option<(u8, V2)> = None;
+    for i in (0..n).filter(|i| *i != pair.0 && *i != pair.1) {
+        for k in (i + 1..n).filter(|k| *k != pair.0 && *k != pair.1) {
+            if 180.0 - geom::turn(h[i], h[k]).abs() > 35.0 {
+                continue;
+            }
+            let (q, e) = line((i, k));
+            let Some((t, _)) = geom::line_cross(p, d, q, e) else { continue };
+            let c = p + d * t;
+            if d.dot(e).abs() < 0.75 && (c - middle).length() <= reach + 1.0 && best.is_none_or(|b| rank[i].min(rank[k]) > b.0) {
+                best = Some((rank[i].min(rank[k]), c));
+            }
+        }
+    }
+    let c = best.map_or(foot, |b| b.1);
+    ((c - middle).length() <= reach + 1.0).then_some(c)
 }
 
 /// Neighbouring headings spread to `gap` degrees at least (the `fixed` ones kept, the

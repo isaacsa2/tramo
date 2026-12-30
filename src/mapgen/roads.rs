@@ -24,6 +24,7 @@ pub struct RoadPlan {
     pub notes: Vec<String>,
     /// The word painted on the buses' lanes in this country.
     pub bus_word: String,
+    pub region: rn::Region,
 }
 
 impl RoadPlan {
@@ -117,11 +118,24 @@ pub fn input(ev: &Evidence, opt: &Options) -> rn::Input {
             }
         }
     }
+    // (the lanes between a car park's bays are the car park, not streets: drawn as roads they
+    // are a tangle; the ways in from the street stay)
+    let lots: Vec<Vec<DVec2>> = ev.osm.areas.iter().filter(|a| a.tag("amenity") == "parking").flat_map(|a| a.outer.iter().map(|r| r.iter().map(|p| ev.world(*p)).collect())).collect();
+    let in_lot = |w: &super::osm::Way| {
+        w.tag("highway") == "service" && w.tag("name").is_empty() && {
+            let pts: Vec<DVec2> = w.pts.iter().map(|p| ev.world(*p)).collect();
+            let len = rn::geom::length(&pts);
+            let n = (len / 3.0).ceil().max(2.0) as usize;
+            let ins = (0..n).map(|k| rn::geom::point_at(&pts, len * (k as f64 + 0.5) / n as f64).0).filter(|p| lots.iter().any(|l| super::buildings::inside(l, *p))).count();
+            ins * 5 >= n * 3
+        }
+    };
     let ways = ev
         .osm
         .ways
         .iter()
         .filter(|w| !w.tag("highway").is_empty())
+        .filter(|w| lots.is_empty() || !in_lot(w))
         .filter(|w| !is_road(w.tag("highway")) || if ring(w) { ring_ok.contains(&w.id) } else { keep_road(w) })
         .filter(|w| w.nodes.len() == w.pts.len() && w.pts.len() >= 2)
         .map(|w| rn::Way { id: w.id, nodes: w.nodes.clone(), pts: w.pts.iter().map(|p| ev.world(*p)).collect(), tags: w.tags.iter().map(|(k, v)| (k.clone(), v.clone())).collect() })
@@ -201,5 +215,5 @@ pub fn plan(ev: &Evidence, opt: &Options) -> RoadPlan {
         notes.push(format!("{} {} ({})", crate::i18n::tr("Design check:"), d.issues.len(), kinds.join(", ")));
     }
     notes.extend(d.notes.iter().take(20).cloned());
-    RoadPlan { design, tracks, notes, bus_word: bus_word(&input).into() }
+    RoadPlan { design, tracks, notes, bus_word: bus_word(&input).into(), region: input.region }
 }

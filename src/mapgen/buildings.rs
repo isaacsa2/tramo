@@ -69,6 +69,18 @@ pub struct BuildingPlan {
     pub roof_direction: Option<f64>,
     pub roof_across: bool,
     pub roof_material: String,
+    /// One of the few houses filling streets where nothing is mapped (`super::fill`).
+    pub kit: Option<Kit>,
+}
+
+/// A building made once and put in many places: its footprint in its own frame (its front
+/// along y = 0, looking to −y, the origin its left corner) and the heading of its y axis.
+#[derive(Clone, Debug)]
+pub struct Kit {
+    pub outline: Vec<DVec2>,
+    pub heading: f64,
+    /// Its number: what its colours are drawn by.
+    pub number: i64,
 }
 
 /// `roof:direction`: degrees, or a point of the compass.
@@ -407,6 +419,7 @@ pub fn plan(ev: &Evidence, opt: &Options, cat: &Catalogue, corridors: &[(Vec<DVe
                 roof_direction: direction(a.tag("roof:direction")),
                 roof_across: a.tag("roof:orientation") == "across",
                 roof_material: tag("roof:material"),
+                kit: None,
             });
         }
     }

@@ -483,7 +483,8 @@ pub fn model(tris: &[Tri], asphalt: Option<&Path>) -> (tramo_mesh::Model, Vec<(P
             files.push((f.clone(), name.clone()));
             Some(name)
         });
-        materials.push(tramo_mesh::Material { name: key.clone(), color: colour, texture, ..Default::default() });
+        // (no shine: the roads beside have none, and a plate would stand out lighter by day)
+        materials.push(tramo_mesh::Material { name: key.clone(), color: colour, texture, specular: [0.0; 3], ..Default::default() });
         let m = materials.len() as u32 - 1;
         by_key.insert(key, m);
         m

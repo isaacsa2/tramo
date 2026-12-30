@@ -47,6 +47,27 @@ pub struct DesignReport {
     pub cover: PlateCover,
     /// The laid streets' surfaces, for what stands on them.
     pub top: super::road_top::RoadTop,
+    /// Where the traffic lights' signals and the corners' street signs go.
+    pub posts: Vec<Post>,
+}
+
+/// Something that stands at a junction's kerb.
+#[derive(Clone, Debug)]
+pub struct Post {
+    pub at: DVec2,
+    /// The surface it stands on (m above sea level).
+    pub z: f64,
+    pub heading: f64,
+    pub what: PostKind,
+}
+
+#[derive(Clone, Debug)]
+pub enum PostKind {
+    /// A signal of the light `light` of the junction object `junction`; `over`: how far its
+    /// arm reaches over the lanes (0: a head on a pole).
+    Signal { junction: i64, light: usize, over: f64, left_hand: bool },
+    /// The names of the streets that meet here, each with the way it runs.
+    Names(Vec<(String, f64)>),
 }
 
 /// Every picture the streets' types are made with: the generator's own (`DesignLooks`) and
@@ -501,6 +522,43 @@ fn junction_plane(doc: &Document, j: &rn::junction::Junction) -> (f64, [f64; 2])
     (mz - gx * mx - gy * my, [gx, gy])
 }
 
+/// The surface of a junction's plate from its streets': the most common one when none of them is
+/// asphalt; None: asphalt.
+fn plate_surface(streets: &[Surface]) -> Option<Surface> {
+    if streets.iter().any(|s| matches!(s, Surface::Asphalt | Surface::AsphaltWorn)) {
+        return None;
+    }
+    let count = |s: Surface| streets.iter().filter(|t| **t == s).count();
+    streets.iter().copied().max_by_key(|s| count(*s))
+}
+
+/// The shapes a junction is tried in, the design's own first: a plate with its corners ever
+/// tighter; a roundabout with its flare tighter, then without its arms' islands, and last a
+/// plain plate (a street's end must never look into a hole).
+fn plate_shapes(draft: &crate::cjunction::map::Draft) -> Vec<crate::cjunction::map::Draft> {
+    let tighter = |f: f64| {
+        let mut t = draft.clone();
+        for a in &mut t.junction.arms {
+            a.corner *= f;
+        }
+        if let Some(r) = &mut t.junction.ring {
+            r.flare *= f;
+        }
+        t
+    };
+    let mut out = vec![draft.clone(), tighter(0.8), tighter(0.6), tighter(0.4)];
+    if draft.junction.ring.is_some() {
+        let mut plain = tighter(0.4);
+        for a in &mut plain.junction.arms {
+            (a.lanes, a.hold, a.taper) = (Vec::new(), None, None);
+        }
+        let mut no_ring = plain.clone();
+        no_ring.junction.ring = None;
+        out.extend([plain, no_ring]);
+    }
+    out
+}
+
 impl Editor {
     /// The design laid on the map (one undo step). `roots` for the junction objects.
     pub fn build_design(&mut self, assets: &mut Assets, roots: &crate::install::Roots, d: &rn::Design, looks: &DesignLooks) -> DesignReport {
@@ -553,11 +611,39 @@ impl Editor {
         rep.types = made.len();
 
         clock.step("types");
+        // (on land added to a map: what is there already, and the ends of its roads the new
+        // junctions take up)
+        let beside = self.lay_only.clone().map(|only| design_join::Beside::new(self.doc.as_ref().unwrap(), assets, &only));
+        let mut old_arms: std::collections::HashMap<(usize, bool), (TileKey, i64, bool)> = Default::default();
+
         // 2. the junctions' planes: every road meets its junction at the plane's height
-        let planes: Vec<(f64, [f64; 2])> = {
+        let mut planes: Vec<(f64, [f64; 2])> = {
             let doc = self.doc.as_ref().unwrap();
             d.layout.junctions.iter().map(|j| junction_plane(doc, j)).collect()
         };
+        if let Some(b) = &beside {
+            let doc = self.doc.as_ref().unwrap();
+            for (ji, j) in d.layout.junctions.iter().enumerate().filter(|(_, j)| b.touches(doc, j)) {
+                let mut rise = Vec::new();
+                for a in &j.arms {
+                    let p = a.end_frame(j.centre).at;
+                    if b.is_new(p) {
+                        continue;
+                    }
+                    if let Some((end, q)) = b.old_end(doc, assets, p, a.heading, 40.0) {
+                        old_arms.insert((a.street, a.at_end), end);
+                        // (the plate lies at the old roads' height)
+                        if q.truncate().distance(p) < 3.0 {
+                            let (z, g) = planes[ji];
+                            rise.push(q.z - (z + g[0] * (q.x - j.centre.x) + g[1] * (q.y - j.centre.y)));
+                        }
+                    }
+                }
+                if !rise.is_empty() {
+                    planes[ji].0 += rise.iter().sum::<f64>() / rise.len() as f64;
+                }
+            }
+        }
         let plane_at = |ji: usize, p: DVec2| {
             let (z, g) = planes[ji];
             let c = d.layout.junctions[ji].centre;
@@ -567,6 +653,7 @@ impl Editor {
         clock.step("planes");
         // 3. the streets, each from its start frame to its end frame
         let inside = |doc: &Document, p: DVec2| doc.tiles.contains_key(&tile_of(p));
+        let (mut joints, mut open_joints) = (0usize, 0usize);
         // (street, at its end) -> the spline end laid there
         let mut ends: std::collections::HashMap<(usize, bool), (TileKey, i64, bool)> = Default::default();
         // (street -> its pieces laid, in order along it)
@@ -587,7 +674,11 @@ impl Editor {
             // over it, but its junctions and traffic keep their road)
             let lift: &[(f64, f64)] = lifts.get(i).map(|l| l.as_slice()).unwrap_or(&[]);
             let axis = if lift.is_empty() { Vec::new() } else { rn::geom::chain_points(&st.segs, 1.0) };
-            for run in map_runs(&segs, |p| inside(doc, p)) {
+            let runs = match &beside {
+                Some(b) => clipped_runs_by(&segs, 2.0, |p, h| b.lays(doc, p, h)),
+                None => map_runs(&segs, |p| inside(doc, p)),
+            };
+            for run in runs {
                 let Some(doc) = self.doc.as_ref() else { break };
                 let (q0, q1) = (run[0].start, run.last().unwrap().end());
                 let starts_here = (q0 - segs[0].start).length() < 0.05;
@@ -635,6 +726,22 @@ impl Editor {
                         })
                         .collect::<Vec<(f64, f64)>>()
                 });
+                // (it leaves and meets a junction at the plate's own slope: no kink where they join)
+                let given = given.or_else(|| {
+                    let doc = self.doc.as_ref()?;
+                    let mut g = self.road_heights(assets, doc, &pieces, z0, z1);
+                    let slope = |ji: usize, h: f64| {
+                        let (s, c) = h.to_radians().sin_cos();
+                        (planes[ji].1[0] * s + planes[ji].1[1] * c) * 100.0
+                    };
+                    if let (true, rn::junction::EndAt::Junction { junction, .. }, Some(f)) = (starts_here, &st.ends[0], g.first_mut()) {
+                        f.1 = slope(*junction, pieces[0].heading);
+                    }
+                    if let (true, rn::junction::EndAt::Junction { junction, .. }, Some(l)) = (ends_here, &st.ends[1], g.last_mut()) {
+                        l.1 = slope(*junction, pieces[pieces.len() - 1].end_heading());
+                    }
+                    Some(g)
+                });
                 let (z0, z1) = given.as_ref().map(|g| (g[0].0, g[g.len() - 1].0)).unwrap_or((z0, z1));
                 let start = Anchor { pos: DVec3::new(q0.x, q0.y, z0), heading: pieces[0].heading, ..Default::default() };
                 let Some(laid) = self.lay_road_with(assets, &rel, &pieces, z0, z1, start, None, half, given) else {
@@ -669,6 +776,26 @@ impl Editor {
                 rep.streets += 1;
                 rep.pieces += laid.len();
                 laid_of.entry(st.street).or_default().extend(laid.iter().copied());
+                if let Some(b) = &beside {
+                    // (the end first: joining the start may cut its first piece)
+                    let l = laid[laid.len() - 1];
+                    let (a, e) = (run[0], run[run.len() - 1]);
+                    for (new, p, out) in [((l.0, l.1, true), q1, e.end_heading()), ((laid[0].0, laid[0].1, false), q0, a.heading + 180.0)] {
+                        if if new.2 { ends_here } else { starts_here } {
+                            continue;
+                        }
+                        let Some(doc) = self.doc.as_mut() else { break };
+                        let Some((old, _)) = b.old_end(doc, assets, p, out, 4.0) else {
+                            open_joints += doc.tiles.contains_key(&tile_of(p + roads::dir(out) * 2.0)) as usize;
+                            continue;
+                        };
+                        if design_join::join(doc, new, old) {
+                            joints += 1;
+                        } else {
+                            open_joints += 1;
+                        }
+                    }
+                }
                 if starts_here {
                     ends.insert((st.street, false), (laid[0].0, laid[0].1, false));
                 }
@@ -719,6 +846,25 @@ impl Editor {
             }
         }
 
+        // (streets of the old land the new ones run on from end to end)
+        if let Some(b) = &beside {
+            for st in &d.streets {
+                for at_end in [false, true] {
+                    let (rn::junction::EndAt::Joined { street, at_end: other }, Some(&new)) = (st.ends[at_end as usize].clone(), ends.get(&(st.street, at_end))) else { continue };
+                    if ends.contains_key(&(street, other)) {
+                        continue;
+                    }
+                    let (Some(p), Some(doc)) = (if at_end { st.segs.last().map(|g| g.end()) } else { st.segs.first().map(|g| g.start) }, self.doc.as_mut()) else { continue };
+                    let out = if at_end { st.segs.last().map_or(0.0, |g| g.end_heading()) } else { st.segs[0].heading + 180.0 };
+                    match b.old_end(doc, assets, p, out, 6.0) {
+                        Some((old, _)) if design_join::join(doc, new, old) => joints += 1,
+                        _ => open_joints += 1,
+                    }
+                }
+            }
+            log::info!("new land: {joints} streets run on from the old ones, {open_joints} do not");
+        }
+
         clock.step("joints");
         // 5. the junctions and roundabouts, on the design's arms: the roads end on the arms'
         // ends already, so each object is only written over them
@@ -731,6 +877,28 @@ impl Editor {
             if !inside(doc, j.centre) {
                 continue;
             }
+            // (on the old land only a junction that gets a new road, built anew with all of them)
+            let mut gone: Vec<(TileKey, i64)> = Vec::new();
+            if let Some(b) = &beside {
+                if !b.is_new(j.centre) && !j.arms.iter().any(|a| ends.contains_key(&(a.street, a.at_end))) {
+                    continue;
+                }
+                gone = design_join::replaced(doc, b, j);
+                let ji = d.layout.junctions.iter().position(|x| std::ptr::eq(x, j)).unwrap_or(0);
+                for a in &j.arms {
+                    let Some(&old) = old_arms.get(&(a.street, a.at_end)) else { continue };
+                    let p = a.end_frame(j.centre).at;
+                    let Some(doc) = self.doc.as_mut() else { break };
+                    if let Err(e) = crate::cjunction::map::snap_end(doc, old, p, plane_at(ji, p), a.heading + 180.0, None) {
+                        log::info!("old road not brought to the junction at ({:.0}, {:.0}): {e}", p.x, p.y);
+                        continue;
+                    }
+                    if let Some((end, _)) = b.old_end(doc, assets, p, a.heading, 0.3) {
+                        ends.entry((a.street, a.at_end)).or_insert(end);
+                    }
+                }
+            }
+            let Some(doc) = self.doc.as_ref() else { break };
             let at: Vec<Option<(TileKey, i64, bool)>> = j.arms.iter().map(|a| ends.get(&(a.street, a.at_end)).copied()).collect();
             // (an arm whose road is off the map or not laid is left out: the junction is still
             // built on the others, so one missing street does not leave a hole round it)
@@ -803,6 +971,9 @@ impl Editor {
                 draft.junction.slope = [0.0, 0.0];
                 draft.junction.control = crate::cjunction::Control::Open;
             }
+            // (between streets all of setts, blocks or concrete the plate is of the same)
+            let surfaces: Vec<Surface> = arms.iter().filter_map(|a| d.streets.iter().find(|s| s.street == a.street)).map(|s| s.section.surface).collect();
+            draft.junction.asphalt = plate_surface(&surfaces).map(|s| rich.roadway(s).0.display().to_string());
             let slots = draft.sort();
             let ids: Vec<u32> = draft.junction.arms.iter().map(|a| a.id).collect();
             if draft.junction.control == crate::cjunction::Control::Priority {
@@ -812,13 +983,7 @@ impl Editor {
             // does not close with them)
             let mut placed = false;
             let mut last = String::new();
-            for f in [1.0, 0.8, 0.6, 0.4] {
-                let mut t = draft.clone();
-                if f < 1.0 {
-                    for a in &mut t.junction.arms {
-                        a.corner *= f;
-                    }
-                }
+            for mut t in plate_shapes(&draft) {
                 let plan = t.junction.plan();
                 if let Some(p) = plan.problems.first() {
                     last = p.clone();
@@ -848,14 +1013,22 @@ impl Editor {
                     break;
                 }
                 match crate::cjunction::map::put(doc, roots, &mut t, &plan, asphalt.as_deref(), follow) {
-                    Ok(_) => {
-                        for tri in t.junction.triangles(&plan) {
+                    Ok((_, laid)) => {
+                        let tris = t.junction.triangles(&plan);
+                        if j.ring.is_none() {
+                            rep.posts.extend(signal_posts(&t.junction, &plan, laid).into_iter().map(|(p, h, what)| (p, h, what)).chain(name_posts(d, j, &t.junction, &plan)).map(|(p, heading, what)| Post { at: t.centre + p, z: t.z + top_of(&tris, p).unwrap_or(0.0), heading, what }));
+                        }
+                        for tri in tris {
                             let p = tri.p.map(|v| (t.centre + v.truncate()).extend(t.z + v.z));
                             // (what one drives and walks on, not the kerb's faces and skirts)
                             if (p[1] - p[0]).cross(p[2] - p[0]).normalize_or_zero().z.abs() > 0.7 {
                                 plates.extend(over_triangle(p));
                             }
                             pavement.push(p.map(|v| v.truncate()));
+                        }
+                        // (the old plate gives way only now that the new one stands)
+                        for (k, id) in gone.drain(..) {
+                            doc.delete_object(k, id);
                         }
                         rep.junctions += 1;
                         if j.ring.is_some() {
@@ -879,6 +1052,8 @@ impl Editor {
         if follow {
             if let Some(doc) = self.doc.as_mut() {
                 let mut points: Vec<DVec3> = plates;
+                // (what lies on the ground, for it to be brought up to: no bridge)
+                let mut lying = points.clone();
                 for (i, st) in d.streets.iter().enumerate() {
                     let Some((_, half, _)) = typ[i].as_ref() else { continue };
                     let lift: &[(f64, f64)] = lifts.get(i).map(|l| l.as_slice()).unwrap_or(&[]);
@@ -888,9 +1063,17 @@ impl Editor {
                         let c = omsi_geometry::SplineCurve::from_map(sp, tile_origin(*k));
                         // (into a tunnel the ground is cut open until it can lie over the road)
                         points.extend(surface_points(&c, *half).filter(|p| axis.is_empty() || rn::design::lift_at(lift, rn::geom::project(&axis, p.truncate()).0) > -TUNNEL_COVER));
+                        if lift.is_empty() {
+                            lying.extend(surface_points(&c, *half));
+                        }
                     }
                 }
-                rep.lowered = ground_under(doc, &mut self.history, points.into_iter());
+                rep.lowered = ground_under(doc, &mut self.history, points.iter().copied());
+                let before = gaps(doc, &lying);
+                if ground_up_to(doc, &mut self.history, &lying) > 0 {
+                    ground_under(doc, &mut self.history, points.into_iter());
+                }
+                log::info!("ground under the roads: {:.2} m below them at worst in 95 of 100 places ({:.2} before it was brought up)", gaps(doc, &lying), before);
             }
         }
 
@@ -942,6 +1125,80 @@ impl Editor {
         log::info!("road design laid: {}", clock.0.join(", "));
         rep
     }
+}
+
+/// How high the plate's top is at a place (its frame).
+fn top_of(tris: &[crate::cjunction::mesh::Tri], p: DVec2) -> Option<f64> {
+    tris.iter()
+        .filter_map(|t| {
+            let [a, b, c] = t.p.map(|v| v.truncate());
+            let area = (b - a).perp_dot(c - a);
+            if area.abs() < 1e-6 {
+                return None;
+            }
+            let (u, v) = ((p - a).perp_dot(c - a) / area, (b - a).perp_dot(p - a) / area);
+            (u >= -1e-3 && v >= -1e-3 && u + v <= 1.001).then(|| t.p[0].z + (t.p[1].z - t.p[0].z) * u + (t.p[2].z - t.p[0].z) * v)
+        })
+        .reduce(f64::max)
+}
+
+/// The signals of a junction with lights: one for each arm's light, on the footway at the
+/// driver's side just past the stop line and its crossing. A road of two lanes and more this
+/// way has a mast with an arm over them.
+fn signal_posts(j: &crate::cjunction::Junction, plan: &crate::cjunction::geom::Plan, laid: i64) -> Vec<(DVec2, f64, PostKind)> {
+    use crate::cjunction::{LaneKind, Way};
+    let mut out = Vec::new();
+    for (light, i) in j.light_arms(plan).into_iter().enumerate() {
+        let (a, ap) = (&j.arms[i], &plan.arms[i]);
+        let ins: Vec<_> = ap.gate.iter().filter(|g| g.way == Way::In && g.kind != LaneKind::Cycle).collect();
+        let (corner, kerb, out_x) = if j.left_hand { (ap.corner_t.1, ap.gate_kerb.1, 1.0) } else { (ap.corner_t.0, ap.gate_kerb.0, -1.0) };
+        let line = ap.crosswalk.map(|c| c.0).or(ap.stop.map(|s| s.0 - 1.2)).unwrap_or(ap.gate_t - 1.2);
+        // (not round the corner: there it would stand by the other road)
+        let t = (line - 0.6).max(corner + 0.3).min(ap.gate_t.max(corner + 0.3));
+        let mid = ins.iter().map(|g| g.x).sum::<f64>() / ins.len().max(1) as f64;
+        let x = kerb + out_x * 0.55;
+        let over = if ins.len() >= 2 { (x - mid).abs().clamp(3.0, 7.0).round() } else { 0.0 };
+        out.push((a.at(t, x), roads::norm_deg(a.heading + 180.0), PostKind::Signal { junction: laid, light, over, left_hand: j.left_hand }));
+    }
+    out
+}
+
+/// The street name signs of a junction: on the corner between the two widest apart named
+/// streets that differ; an avenue's crossing has a second one across it.
+fn name_posts(d: &rn::Design, dj: &rn::junction::Junction, j: &crate::cjunction::Junction, plan: &crate::cjunction::geom::Plan) -> Vec<(DVec2, f64, PostKind)> {
+    let n = j.arms.len();
+    let name = |i: usize| -> &str {
+        let h = j.arms[i].heading;
+        dj.arms.iter().min_by(|a, b| roads::signed_deg(a.heading - h).abs().total_cmp(&roads::signed_deg(b.heading - h).abs())).and_then(|a| d.net.streets.get(a.street)).map_or("", |s| s.name.trim())
+    };
+    // the corners between two streets of different names, the squarest first
+    let mut list: Vec<(f64, usize)> = (0..n.min(plan.corners.len()))
+        .filter(|k| {
+            let (a, b) = (name(*k), name((k + 1) % n));
+            !a.is_empty() && !b.is_empty() && a != b && plan.corners[*k].at(plan.corners[*k].bend.0).0 >= 0.8
+        })
+        .map(|k| ((roads::norm_deg(j.arms[(k + 1) % n].heading - j.arms[k].heading) - 90.0).abs(), k))
+        .filter(|c| c.0 < 50.0)
+        .collect();
+    list.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+    let wide = j.arms.iter().any(|a| a.profile.right - a.profile.left > 14.0);
+    let mut out: Vec<(DVec2, f64, PostKind)> = Vec::new();
+    for (_, k) in list {
+        let c = &plan.corners[k];
+        let m = (c.bend.0 + c.bend.1) / 2;
+        let (Some(kerb), Some(edge)) = (c.kerb.get(m), c.outer.get(m)) else { continue };
+        // (at the back of the footway, out of people's way)
+        let p = *kerb + (*edge - *kerb) * 0.8;
+        if out.iter().any(|o| (o.0 - p).length() < 18.0) {
+            continue;
+        }
+        let names = [k, (k + 1) % n].map(|i| (name(i).to_string(), roads::norm_deg(j.arms[i].heading)));
+        out.push((p, 0.0, PostKind::Names(names.to_vec())));
+        if out.len() >= if wide { 2 } else { 1 } {
+            break;
+        }
+    }
+    out
 }
 
 /// What each step of the building took, for the log.
@@ -1106,7 +1363,7 @@ fn dead_end_cap(roots: &crate::install::Roots, map: &str, spec: &RoadSpec, x_sig
             }
         }
     }
-    let src = crate::editable::Source { name: "Street end".into(), model, abs_height: true, ..Default::default() };
+    let src = crate::editable::Source { name: "Street end".into(), model, abs_height: true, extra: "[LightMapMapping]\n".into(), ..Default::default() };
     crate::editable::save(roots, &rel, &src).ok()?;
     Some(rel)
 }

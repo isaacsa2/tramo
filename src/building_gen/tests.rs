@@ -23,6 +23,7 @@ fn spec(rings: Vec<Vec<DVec2>>, shape: Shape) -> Spec {
         roof_colour: [150, 70, 50],
         sink: 1.5,
         floor: true,
+        fronted: false,
     }
 }
 
@@ -318,8 +319,7 @@ fn a_plan_building_becomes_a_spec() {
         min_height: 0.0,
         roof_direction: Some(90.0),
         roof_across: false,
-        roof_material: String::new(),
-    };
+        roof_material: String::new(), kit: None };
     let s = spec_of(&b, 1).unwrap();
     assert_eq!(s.rings[0][0], DVec2::ZERO);
     assert_eq!(s.roof_look, RoofLook::Tiles);

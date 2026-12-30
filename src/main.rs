@@ -170,6 +170,7 @@ mod ui_geo;
 mod ui_lidar;
 mod sample;
 mod signal_maker;
+mod street_signs;
 mod ui_guide;
 mod ui_calendar;
 mod ui_collab;

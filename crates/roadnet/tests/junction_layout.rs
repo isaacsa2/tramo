@@ -177,8 +177,9 @@ fn two_ts_close_together_are_one_junction() {
         assert_eq!(j.arms.len(), 4);
         assert_eq!(j.nodes.len(), 2);
         assert_eq!(l.absorbed, vec![1]);
-        // (the side streets keep their lines: shifted off the centre)
-        assert!(j.arms.iter().filter(|a| a.shift.abs() > 1.0).count() >= 2, "{:?}", j.arms.iter().map(|a| a.shift).collect::<Vec<_>>());
+        // (every arm ends on its own street, the side streets' a few metres off the centre)
+        let off: Vec<f64> = j.arms.iter().map(|a| geom::project(&n.net.streets[a.street].axis, j.centre + a.at(a.reach, 0.0)).1.abs()).collect();
+        assert!(off.iter().all(|o| *o < 1.5), "{off:?}");
     }
 }
 

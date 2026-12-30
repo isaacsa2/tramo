@@ -5571,6 +5571,10 @@ msgid "Map generator: objects"
 msgstr "Генератор карты: объекты"
 
 #: src/mapgen/lay.rs
+msgid "New land generated"
+msgstr "Новая земля создана"
+
+#: src/mapgen/lay.rs
 msgid "Map generator"
 msgstr "Генератор карты"
 
@@ -5623,6 +5627,10 @@ msgid "Buildings"
 msgstr "Здания"
 
 #: src/mapgen/mod.rs
+msgid "Houses along streets OpenStreetMap has no buildings on:"
+msgstr "Дома вдоль улиц, где в OpenStreetMap нет зданий:"
+
+#: src/mapgen/mod.rs
 msgid "Vegetation"
 msgstr "Растительность"
 
@@ -5641,6 +5649,14 @@ msgstr "Дорог:"
 #: src/mapgen/mod.rs
 msgid "lamps and furniture:"
 msgstr "фонарей и мебели:"
+
+#: src/mapgen/mod.rs
+msgid "traffic light signals:"
+msgstr "светофоры:"
+
+#: src/mapgen/mod.rs
+msgid "street signs:"
+msgstr "таблички улиц:"
 
 #: src/mapgen/mod.rs
 msgid "fences and walls:"
@@ -7273,6 +7289,14 @@ msgstr "Участки вокруг всей карты"
 msgid "Tiles added:"
 msgstr "Тайлов добавлено:"
 
+#: src/ui/easy.rs
+msgid "Generate new land from OpenStreetMap"
+msgstr "Создавать новую землю по OpenStreetMap"
+
+#: src/ui/easy.rs
+msgid "Streets, buildings and the rest of the real place are made on each piece of land added, joined to the streets that are there. The map must have its place on Earth (Map → Satellite, terrain and OSM)"
+msgstr "На каждом добавленном участке создаются улицы, здания и всё остальное, что есть в этом месте, и соединяются с имеющимися улицами. У карты должно быть указано место на Земле (Карта → Спутник, рельеф и OSM)"
+
 #: src/ui/easy.rs src/ui/left_panel.rs src/ui/right_panel.rs src/ui/scatter_panel.rs src/ui_geo.rs src/ui_hammer.rs src/ui_mesh.rs src/ui_plan.rs
 msgid "Size"
 msgstr "Размер"
@@ -7309,6 +7333,10 @@ msgstr "Такого в контенте пока нет: выберите др�
 #: src/ui/easy.rs
 msgid "Nothing found: try fewer letters"
 msgstr "Ничего не найдено: попробуйте меньше букв"
+
+#: src/ui/easy.rs
+msgid "Used on this map"
+msgstr "Используется на этой карте"
 
 #: src/ui/easy.rs
 msgid "Another…"
@@ -14515,6 +14543,22 @@ msgid "Select it"
 msgstr "Выбрать её"
 
 #: src/ui_mapgen.rs
+msgid "New land is not generated: give the map its place on Earth first (Map → Satellite, terrain and OSM)"
+msgstr "Новая земля не создана: сначала укажите место карты на Земле (Карта → Спутник, рельеф и OSM)"
+
+#: src/ui_mapgen.rs
+msgid "New land: reading OpenStreetMap…"
+msgstr "Новая земля: чтение OpenStreetMap…"
+
+#: src/ui_mapgen.rs
+msgid "Download failed:"
+msgstr "Скачать не удалось:"
+
+#: src/ui_mapgen.rs
+msgid "The plan could not be made (see the log)"
+msgstr "План составить не удалось (см. журнал)"
+
+#: src/ui_mapgen.rs
 msgid "Reads OpenStreetMap (and LiDAR, when the map has it) the way a mapper would: two one-way roads side by side are one divided road, lanes and widths from tags or the scan, building heights from tags or LiDAR, trees where the scan sees crowns."
 msgstr "Читает OpenStreetMap (и LiDAR, если он есть у карты) как маппер: две односторонние дороги рядом — одна дорога с разделителем, полосы и ширина по тегам или скану, высота домов по тегам или LiDAR, деревья там, где скан видит кроны."
 
@@ -14716,6 +14760,14 @@ msgid "Make 3D buildings (heights, roof shapes)"
 msgstr "Строить 3D-здания (высоты, формы крыш)"
 
 #: src/ui_mapgen.rs
+msgid "Houses where none are mapped"
+msgstr "Дома там, где они не нанесены"
+
+#: src/ui_mapgen.rs
+msgid "Many towns have their streets on OpenStreetMap but hardly a building: lots with houses along those streets, and shops on the through streets. A place with buildings mapped stays as it is"
+msgstr "Во многих городах на OpenStreetMap есть улицы, но почти нет зданий: участки с домами вдоль таких улиц и магазины на главных. Места с нанесёнными зданиями остаются как есть"
+
+#: src/ui_mapgen.rs
 msgid "Woods, parks, tree rows, hedges"
 msgstr "Леса, парки, ряды деревьев, живые изгороди"
 
@@ -14782,14 +14834,6 @@ msgstr "Сгенерировать (один шаг отмены)"
 #: src/ui_mapgen.rs
 msgid "Import roads by hand instead (types per road class, bus lines)…"
 msgstr "Импорт дорог вручную (типы по классам дорог, автобусные линии)…"
-
-#: src/ui_mapgen.rs
-msgid "Download failed:"
-msgstr "Скачать не удалось:"
-
-#: src/ui_mapgen.rs
-msgid "The plan could not be made (see the log)"
-msgstr "План составить не удалось (см. журнал)"
 
 #: src/ui_mapgen.rs
 msgid "LiDAR"

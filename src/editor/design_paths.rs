@@ -182,7 +182,11 @@ impl Editor {
             return;
         }
         let Some(content) = self.content_dir.clone() else { return };
-        let inside = |doc: &Document, p: DVec2| doc.tiles.contains_key(&tile_of(p));
+        let only = self.lay_only.clone();
+        let inside = |doc: &Document, p: DVec2| {
+            let k = tile_of(p);
+            doc.tiles.contains_key(&k) && only.as_ref().is_none_or(|o| o.contains(&k))
+        };
         // the textures: the installation's own, by name, where it has them
         let tex_dir = looks.paving.parent().map(|p| p.to_path_buf()).unwrap_or_default();
         let gravel = looks.gravel.clone().or_else(|| find_texture(&tex_dir, &["kies", "schotter", "gravel", "splitt"]));
