@@ -5,49 +5,41 @@ use super::*;
 
 impl Renderer {
     /// The ground cut of the tiles whose roads, surfaces or ground changed, made on the
-    /// builder's threads. Whether every tile's cut is up to date.
-    pub(super) fn cut_ground(&mut self, gpu: &Gpu, doc: &Document, assets: &mut Assets, disp: &[(TileKey, Arc<omsi_map::Tile>)]) -> bool {
+    /// builder's threads, those round `near` first. `again`: something a cut may hang on
+    /// changed since the last call. Whether every tile's cut is up to date.
+    pub(super) fn cut_ground(&mut self, gpu: &Gpu, doc: &Document, assets: &mut Assets, disp: &[(TileKey, Arc<omsi_map::Tile>)], near: DVec2, again: bool) -> bool {
         let ts = tile_size();
-        let mut complete = true;
-        let start = std::time::Instant::now();
-        let by_key: HashMap<TileKey, &Arc<omsi_map::Tile>> = disp.iter().map(|(k, t)| (*k, t)).collect();
-        let keys: Vec<TileKey> = self.tiles.keys().copied().collect();
-        for key in keys {
-            // what the cut depends on: this tile's and its neighbours' contents, its ground, and
-            // how many of their splines and objects are ready
-            let mut parts: Vec<u64> = Vec::new();
-            let mut ready = 0u64;
-            for dy in -1..=1 {
-                for dx in -1..=1 {
-                    let n = (key.0 + dx, key.1 + dy);
-                    if let Some(t) = doc.tiles.get(&n) {
-                        parts.push(t.content_rev);
-                    }
-                    if let Some(t) = by_key.get(&n) {
-                        ready += t.splines.iter().filter(|s| self.splines.get(&(n, s.id)).map(|e| e.cpu.is_some()).unwrap_or(false)).count() as u64;
-                    }
-                }
-            }
-            parts.push(doc.tiles.get(&key).map(|t| t.terrain_rev).unwrap_or(0));
-            parts.push(ready);
-            parts.push(assets.objects.len() as u64 - assets.pending.min(assets.objects.len()) as u64);
-            let h = hash_of(&parts);
-            if let Some(g) = self.tiles.get_mut(&key) {
+        if again {
+            let mut watch = std::mem::take(&mut self.cut_watch);
+            watch.look(disp, (assets.objects.len(), assets.pending, assets.rev), |f| assets.object(f), |k, id| self.splines.get(&(k, id)).filter(|e| e.cuts && e.cpu.is_some()).map(|e| e.hash));
+            self.cut_todo.clear();
+            for (&key, g) in &mut self.tiles {
+                let h = hash_of(&(watch.round(key), doc.tiles.get(&key).map(|t| t.terrain_rev).unwrap_or(0)));
                 g.want_cut_key = h;
                 if g.cut_key == h {
                     g.terrain_edited_at = None;
-                    continue;
+                } else {
+                    self.cut_todo.push((key, h));
                 }
-                if g.terrain_edited_at.is_some_and(|at| at.elapsed().as_millis() < 250) {
-                    complete = false;
-                    continue;
-                }
-            } else {
+            }
+            self.cut_watch = watch;
+            // (what one looks at comes first: the nearest at the end, where they are taken from)
+            let far = |k: TileKey| (tile_origin(k) + DVec2::splat(ts * 0.5) - near).length_squared();
+            self.cut_todo.sort_unstable_by(|a, b| far(b.0).total_cmp(&far(a.0)));
+        }
+        let by_key: HashMap<TileKey, &Arc<omsi_map::Tile>> = if self.cut_todo.is_empty() { HashMap::new() } else { disp.iter().map(|(k, t)| (*k, t)).collect() };
+        let start = std::time::Instant::now();
+        let mut later = Vec::new();
+        // (what is asked for is gathered here: a few milliseconds' worth a frame, and one tile at
+        // the least, however long the rest of the frame took)
+        while let Some((key, h)) = self.cut_todo.pop() {
+            // (it came in since they were looked at)
+            if self.tiles.get(&key).is_none_or(|g| g.cut_key == h) {
                 continue;
             }
-            complete = false;
-            // (what is asked for is gathered here: a few milliseconds' worth a frame)
-            if self.builder.cut_pending(key) || start.elapsed().as_millis() > 4 {
+            let sculpted = self.tiles.get(&key).is_some_and(|g| g.terrain_edited_at.is_some_and(|at| at.elapsed().as_millis() < 250));
+            if sculpted || self.builder.cut_pending(key) {
+                later.push((key, h));
                 continue;
             }
             if let Some(g) = self.tiles.get_mut(&key) {
@@ -91,7 +83,12 @@ impl Renderer {
                 }
             }
             self.builder.request_cut(input);
+            if start.elapsed().as_millis() >= 4 {
+                break;
+            }
         }
+        later.reverse();
+        self.cut_todo.append(&mut later);
         // the cuts that are done
         for (key, h, cut) in self.builder.take_cuts() {
             let Some(g) = self.tiles.get_mut(&key) else { continue };
@@ -138,7 +135,7 @@ impl Renderer {
                 wgpu::Extent3d { width: CUT as u32, height: CUT as u32, depth_or_array_layers: 1 },
             );
         }
-        complete
+        self.cut_todo.is_empty() && self.builder.busy() == 0
     }
 
     /// Whether some are still missing.

@@ -40,6 +40,7 @@ impl Renderer {
                     self.builder.reset();
                     self.splines_quiet = None;
                     self.cut_quiet = None;
+                    self.cut_looked = None;
                     self.scene_key = 0;
                     self.scene_terrain_key = 0;
                     self.tile_groups.clear();
@@ -95,6 +96,7 @@ impl Renderer {
                     gt.walls = None;
                     gt.terrain_edited_at = Some(std::time::Instant::now());
                     self.cut_quiet = None;
+                    self.cut_looked = None;
                 }
             }
             if gt.mask_rev != t.mask_rev {
@@ -353,7 +355,8 @@ impl Renderer {
         // (a spline hidden or shown again changes them too)
         let picked = extras.hidden_splines.iter().fold(picked ^ (extras.hidden_splines.len() as u64).rotate_left(32), |a, s| a.wrapping_add(hash_of(s).rotate_left(7)));
         let stamp = self.splines_stamp(extras, assets, picked, anchor);
-        let quiet = taken.is_empty() && self.spline_swaps.is_empty() && self.builder.busy() == 0 && self.splines_quiet.as_ref().is_some_and(|q| q.0 == stamp);
+        let calm = taken.is_empty() && self.spline_swaps.is_empty();
+        let quiet = calm && self.builder.busy() == 0 && self.splines_quiet.as_ref().is_some_and(|q| q.0 == stamp);
         let (spline_instances, mut complete) = if let (true, Some(q)) = (quiet, &self.splines_quiet) {
             (q.1.clone(), q.2)
         } else {
@@ -484,8 +487,11 @@ impl Renderer {
         // (the cut is looked at again only when something it hangs on may have changed, or the
         // last look left one to make)
         let cut_stamp = hash_of(&(stamp, doc.content_rev(), terrain_key, assets.objects.len(), assets.pending, self.tiles.len()));
-        if !(quiet && self.cut_quiet == Some(cut_stamp)) {
-            let done = self.cut_ground(gpu, doc, assets, &disp);
+        let changed = !calm || self.cut_looked != Some(cut_stamp);
+        if changed || self.cut_quiet != Some(cut_stamp) {
+            let done = self.cut_ground(gpu, doc, assets, &disp, cam.target.truncate(), changed);
+            self.profile.count("cuts waiting", self.cut_todo.len() as u32);
+            self.cut_looked = Some(cut_stamp);
             self.cut_quiet = done.then_some(cut_stamp);
             complete &= done;
         }

@@ -20,6 +20,7 @@ use crate::gpu::{Gpu, DEPTH};
 
 mod build;
 mod cull;
+mod cutwatch;
 mod draw;
 mod ground;
 mod models;
@@ -566,6 +567,10 @@ pub struct Renderer {
     splines_quiet: Option<(u64, Vec<Instance>, bool)>,
     /// What the ground cut was last found up to date for.
     cut_quiet: Option<u64>,
+    /// What `cut_ground` last looked at, and the tiles it still has to have cut.
+    cut_looked: Option<u64>,
+    cut_todo: Vec<(TileKey, u64)>,
+    cut_watch: cutwatch::CutWatch,
     /// The map's water picture, and the map it was looked for in.
     water_tex: Option<((std::path::PathBuf, u64), Option<std::path::PathBuf>)>,
     /// `[onlyeditor]` splines of a tile in one mesh. Drawn with the roads when "what the game
@@ -742,6 +747,11 @@ fn pipeline_index(one_sided: bool, blend: bool) -> usize {
 }
 
 impl Renderer {
+    /// Whether ground or roads are still being built: more of them come with the next frames.
+    pub fn building(&self) -> bool {
+        self.builder.busy() > 0 || !self.cut_todo.is_empty()
+    }
+
     /// The pipeline an object's mesh is drawn with, set only when it changes.
     fn set_object_pipeline<'a>(&'a self, pass: &mut wgpu::RenderPass<'a>, one_sided: bool, blend: bool, set: &mut Option<bool>) {
         if *set == Some(one_sided) {
@@ -774,6 +784,7 @@ impl Renderer {
         self.builder.reset();
         self.splines_quiet = None;
         self.cut_quiet = None;
+        self.cut_looked = None;
         self.scene_key = 0;
         self.scene_terrain_key = 0;
         self.tile_groups.clear();
@@ -804,6 +815,7 @@ impl Renderer {
         self.spline_hashes.clear();
         self.splines_quiet = None;
         self.cut_quiet = None;
+        self.cut_looked = None;
         self.display.clear();
         self.ground_key.clear();
         self.ground_bind = None;
@@ -860,6 +872,7 @@ impl Renderer {
         self.builder.reset();
         self.splines_quiet = None;
         self.cut_quiet = None;
+        self.cut_looked = None;
         self.scene_key = 0;
         self.scene_terrain_key = 0;
         self.tile_groups.clear();
