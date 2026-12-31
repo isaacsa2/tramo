@@ -30,6 +30,9 @@ fn an_exported_map_imports_whole() {
         t.tile.objects.push(omsi_map::MapObject { file, id, pos: [100.0 + id as f64 * 10.0, 100.0, 0.0], ..Default::default() });
     }
     crate::doc::save(&mut doc).unwrap();
+    let made = crate::mapgen::again::file(&doc.dir);
+    std::fs::create_dir_all(made.parent().unwrap()).unwrap();
+    std::fs::write(made, "what the generator made").unwrap();
 
     // (the author says that map and model are theirs)
     let known = approval::Known::here();
@@ -48,6 +51,7 @@ fn an_exported_map_imports_whole() {
     assert!(has("Imported/kiosk/kiosk.sco") && has("kiosk/model/kiosk_") && has("kiosk/texture/kiosk.png") && has("kiosk_nn.png"), "{names:?}");
     // (and the source Tramo edits it from, so the map's recipient can too)
     assert!(has("kiosk/kiosk.tramo.json"), "{names:?}");
+    assert!(!has("generated.bin"), "{names:?}");
     assert!(!has("Generic"), "stock files are not packed: {names:?}");
     assert!(plan.stock.keys().any(|k| k.eq_ignore_ascii_case("Sceneryobjects\\Generic")));
     assert!(plan.missing.is_empty(), "{:?}", plan.missing);

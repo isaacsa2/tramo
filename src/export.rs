@@ -295,6 +295,9 @@ fn collect(doc: &Document, roots: &Roots, known: Option<&approval::Known>) -> Pl
     c.plan.map = rel_of(&doc.dir, &roots.content).unwrap_or_default();
     c.pack_dir(&doc.dir);
     crate::geo::export_filter(&doc.dir, &mut c.plan.files);
+    // (what the generator made, for generating again: no part of the map for who plays it)
+    let made = crate::mapgen::again::file(&doc.dir);
+    c.plan.files.retain(|_, p| *p != made);
     c.plan.unused = only_the_map(doc, &mut c.plan.files);
     // its scripts for openOMSI, if it has them: the project, and its Rust plugin built
     if let Some(folder) = doc.dir.file_name() {

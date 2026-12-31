@@ -54,6 +54,7 @@ pub(crate) struct SaveStamp {
     pub desc_gen: u64,
     pub desc_dirty: bool,
     pub source: Option<PathBuf>,
+    pub generated: crate::mapgen::again::Generated,
 }
 
 /// The changed tiles and the rest of the map, copied so the files can be made on another
@@ -79,6 +80,7 @@ pub(crate) fn prepare_save(doc: &Document) -> SaveJob {
         desc_gen: doc.descriptions.edit,
         desc_dirty: doc.descriptions.dirty,
         source: doc.source.clone(),
+        generated: doc.generated.clone(),
     };
     let copy = Document {
         global: doc.global.clone(),
@@ -110,6 +112,7 @@ pub(crate) fn prepare_save(doc: &Document) -> SaveJob {
         traffic: doc.traffic.clone(),
         descriptions: doc.descriptions.clone(),
         groups: Vec::new(),
+        generated: doc.generated.clone(),
         global_extra: doc.global_extra.clone(),
     };
     SaveJob { doc: copy, known: doc.tiles.keys().copied().collect(), stamp }
@@ -149,6 +152,9 @@ pub(crate) fn apply_stamp(doc: &mut Document, stamp: &SaveStamp) -> bool {
     }
     if stamp.desc_dirty && doc.descriptions.edit == stamp.desc_gen {
         doc.descriptions.saved();
+    }
+    if doc.generated.same(&stamp.generated) {
+        doc.generated.dirty = false;
     }
     if doc.source == stamp.source {
         doc.source = None;
@@ -197,6 +203,7 @@ fn save_with(doc: &mut Document, known: &HashSet<TileKey>) -> anyhow::Result<()>
     ops.extend(crate::timetable::plan(&mut doc.timetable, &dir, &order));
     ops.extend(crate::traffic::plan(&doc.traffic, &dir));
     ops.extend(doc.descriptions.plan(&dir));
+    ops.extend(doc.generated.plan(&dir).filter(|o| !matches!(o, super::safe::Op::Remove(p) if !p.exists())));
     // (the depot files taken away, as they were: their copies for openOMSI go too)
     let gone: Vec<(String, Vec<u8>)> = ops
         .iter()
@@ -224,6 +231,7 @@ fn save_with(doc: &mut Document, known: &HashSet<TileKey>) -> anyhow::Result<()>
     crate::timetable::saved(&mut doc.timetable);
     crate::traffic::saved(&mut doc.traffic);
     doc.descriptions.saved();
+    doc.generated.dirty = false;
     Ok(())
 }
 

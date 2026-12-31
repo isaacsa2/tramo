@@ -60,13 +60,21 @@ impl Server {
         let map = dir.file_name().map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "Shared".into());
         let made = if opt.make_buildings { crate::building_gen::Made::for_plan(&self.roots, &map, &plan.buildings, opt.seed) } else { Default::default() };
         let roots = self.roots.clone();
-        let rep = crate::mapgen::lay(&mut self.ed, &mut self.assets, &roots, &self.lib, &plan, &opt, &cat, lidar.as_deref(), &mut |b| made.get(b));
+        // (over what the generator made before, keeping what was changed since)
+        let how = if a.bool("on_top").unwrap_or(false) { crate::mapgen::again::How::OnTop } else { Default::default() };
+        let lib = &self.lib;
+        let (rep, kept) = crate::mapgen::again::generate(&mut self.ed, &mut self.assets, &plan, &opt, how, &mut |ed, assets| {
+            let rep = crate::mapgen::lay(ed, assets, &roots, lib, &plan, &opt, &cat, lidar.as_deref(), &mut |b| made.get(b));
+            ed.rules_to_built(&mut |rel| crate::road_rules::paths_of(lib, assets, rel));
+            rep
+        });
         self.settle();
         Ok(json!({
             "plan": plan.summary(),
             "notes": plan.notes,
             "catalogue": { "buildings": cat.buildings.len(), "trees": cat.trees.len(), "asphalt": cat.asphalt.as_ref().map(|p| p.display().to_string()), "tram_track": cat.tram_track, "rail_track": cat.rail_track },
             "laid": { "roads": rep.roads, "junctions": rep.junctions, "standard_junctions": rep.templates, "buildings": rep.buildings, "made_models": rep.made_models, "trees": rep.trees, "props": rep.props, "signals": rep.signals, "street_signs": rep.signs, "barriers": rep.barriers, "ground_texels": rep.painted, "water": rep.water, "stops": rep.stops, "tracks": rep.tracks },
+            "generated_again": kept,
             "problems": rep.problems,
             "seconds": { "plan": planned, "all": t0.elapsed().as_secs_f64() },
         }))

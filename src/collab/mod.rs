@@ -692,6 +692,7 @@ fn placeholder() -> Document {
         traffic: Default::default(),
         descriptions: Default::default(),
         groups: Vec::new(),
+        generated: Default::default(),
         global_extra: Vec::new(),
     }
 }

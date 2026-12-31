@@ -18,6 +18,7 @@ struct Step {
     traffic: Option<crate::traffic::Traffic>,
     descriptions: Option<crate::descriptions::Descriptions>,
     groups: Option<Vec<crate::mapgroups::MapGroup>>,
+    generated: Option<crate::mapgen::again::Generated>,
     /// When it was made (edits of one kind in quick succession are one step).
     at: std::time::Instant,
     /// The tiles it did not change are dropped from it (see `History::settle`).
@@ -94,7 +95,7 @@ impl History {
     /// Start an edit (ends one still open).
     pub fn begin(&mut self, label: &str) {
         self.commit();
-        self.open = Some(Step { label: label.to_string(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, at: std::time::Instant::now(), settled: false });
+        self.open = Some(Step { label: label.to_string(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, generated: None, at: std::time::Instant::now(), settled: false });
     }
 
     pub fn is_open(&self) -> bool {
@@ -116,6 +117,13 @@ impl History {
             if s.global.is_none() {
                 s.global = Some((doc.global.clone(), doc.order.clone()));
             }
+        }
+    }
+
+    /// Keep the record of what the map generator made.
+    pub fn touch_generated(&mut self, doc: &Document) {
+        if let Some(s) = &mut self.open {
+            s.generated.get_or_insert_with(|| doc.generated.clone());
         }
     }
 
@@ -157,7 +165,7 @@ impl History {
     /// Close the open edit (nothing kept: it is dropped).
     pub fn commit(&mut self) {
         if let Some(s) = self.open.take() {
-            if s.tiles.is_empty() && s.global.is_none() && s.timetable.is_none() && s.traffic.is_none() && s.descriptions.is_none() && s.groups.is_none() {
+            if s.tiles.is_empty() && s.global.is_none() && s.timetable.is_none() && s.traffic.is_none() && s.descriptions.is_none() && s.groups.is_none() && s.generated.is_none() {
                 return;
             }
             self.changed.add(&s);
@@ -195,7 +203,7 @@ impl History {
             return;
         }
         let steps: Vec<Step> = self.undo.split_off(self.undo.len() - n);
-        let mut merged = Step { label: label.to_string(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, at: std::time::Instant::now(), settled: false };
+        let mut merged = Step { label: label.to_string(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, generated: None, at: std::time::Instant::now(), settled: false };
         for s in steps {
             for (k, t) in s.tiles {
                 merged.tiles.entry(k).or_insert(t);
@@ -205,6 +213,7 @@ impl History {
             merged.traffic = merged.traffic.or(s.traffic);
             merged.descriptions = merged.descriptions.or(s.descriptions);
             merged.groups = merged.groups.or(s.groups);
+            merged.generated = merged.generated.or(s.generated);
         }
         self.undo.push(merged);
         // (they count as one step now: a mark taken before them, for a merge round this one,
@@ -231,7 +240,7 @@ impl History {
         if before.global.is_none() && before.timetable.is_none() && before.traffic.is_none() && before.descriptions.is_none() && before.groups.is_none() {
             return;
         }
-        self.undo.push(Step { label: label.to_string(), tiles: BTreeMap::new(), global: before.global, timetable: before.timetable, traffic: before.traffic, descriptions: before.descriptions, groups: before.groups, at: std::time::Instant::now(), settled: true });
+        self.undo.push(Step { label: label.to_string(), tiles: BTreeMap::new(), global: before.global, timetable: before.timetable, traffic: before.traffic, descriptions: before.descriptions, groups: before.groups, generated: None, at: std::time::Instant::now(), settled: true });
         self.kept += 1;
         if self.undo.len() > LIMIT {
             self.undo.remove(0);
@@ -377,7 +386,7 @@ fn unchanged(old: Option<&TileDoc>, now: Option<&TileDoc>) -> bool {
 
 /// Put a step's state into the document; returns the state it replaced (the opposite step).
 fn apply(doc: &mut Document, s: Step) -> Step {
-    let mut back = Step { label: s.label.clone(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, at: s.at, settled: true };
+    let mut back = Step { label: s.label.clone(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, generated: None, at: s.at, settled: true };
     for (k, t) in s.tiles {
         // (a tile the step kept but did not change stays as it is: marked changed, it would
         // be written again on the next save and lose its light map)
@@ -420,6 +429,10 @@ fn apply(doc: &mut Document, s: Step) -> Step {
     }
     if let Some(g) = s.groups {
         back.groups = Some(std::mem::replace(&mut doc.groups, g));
+    }
+    if let Some(g) = s.generated {
+        back.generated = Some(std::mem::replace(&mut doc.generated, g));
+        doc.generated.dirty = true;
     }
     doc.global_dirty = true;
     back

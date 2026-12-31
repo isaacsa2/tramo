@@ -22,6 +22,7 @@ fn server(allow_edit: bool) -> Server {
         traffic: Default::default(),
         descriptions: Default::default(),
         groups: Vec::new(),
+        generated: Default::default(),
         global_extra: Vec::new(),
     };
     doc.add_tile((0, 0));

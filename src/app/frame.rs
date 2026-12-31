@@ -574,8 +574,17 @@ impl App {
             // (the buildings no catalogue model fits are made first, on several threads)
             let map = self.ed.doc.as_ref().and_then(|d| d.dir.file_name()).map(|f| f.to_string_lossy().to_string()).unwrap_or_else(|| "Shared".into());
             let made = if r.opt.make_buildings { crate::building_gen::Made::for_plan(roots, &map, &r.plan.buildings, r.opt.seed) } else { Default::default() };
-            let rep = crate::mapgen::lay(&mut self.ed, assets, roots, &self.lib, &r.plan, &r.opt, &cat, r.lidar.as_deref(), &mut |b| made.get(b));
-            let text = rep.text();
+            let lib = &self.lib;
+            let (rep, kept) = crate::mapgen::again::generate(&mut self.ed, assets, &r.plan, &r.opt, r.how, &mut |ed, assets| {
+                let rep = crate::mapgen::lay(ed, assets, roots, lib, &r.plan, &r.opt, &cat, r.lidar.as_deref(), &mut |b| made.get(b));
+                // (part of what was generated, not something the user did after it)
+                ed.rules_to_built(&mut |rel| crate::road_rules::paths_of(lib, assets, rel));
+                rep
+            });
+            let text = match kept {
+                Some(k) => format!("{} {}", tr("Generated again:"), k.text()),
+                None => rep.text(),
+            };
             log::info!("map generator: {text} {:?}", rep.problems);
             self.ed.toast(text);
         }

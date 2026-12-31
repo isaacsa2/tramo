@@ -756,6 +756,7 @@ pub mod tests {
             traffic: Default::default(),
             descriptions: Default::default(),
             groups: Vec::new(),
+            generated: Default::default(),
             global_extra: Vec::new(),
         };
         for x in 0..n {

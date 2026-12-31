@@ -117,6 +117,24 @@ fn branches_switch_back_and_forth() {
     let _ = std::fs::remove_dir_all(&roots.content);
 }
 
+/// The generator's record goes with the version of the map it was made for.
+#[test]
+fn a_branch_has_its_own_record_of_what_was_generated() {
+    let _map = crate::doc::one_map();
+    let (roots, repo) = setup("generated");
+    let made = crate::mapgen::again::file(&repo.map_dir);
+    let head = repo.refs().head;
+    std::fs::create_dir_all(made.parent().unwrap()).unwrap();
+    repo.create_branch("town", &repo.head().unwrap().id).unwrap();
+    repo.switch("town", "tester").unwrap();
+    std::fs::write(&made, "a town").unwrap();
+    edit(&roots, &repo, "generated", |d| move_object(d, 8, 77.0));
+    repo.switch(&head, "tester").unwrap();
+    assert!(!made.exists(), "nothing was generated here");
+    repo.switch("town", "tester").unwrap();
+    assert_eq!(std::fs::read(&made).unwrap(), b"a town");
+}
+
 #[test]
 fn a_diff_tells_what_changed() {
     let _map = crate::doc::one_map();

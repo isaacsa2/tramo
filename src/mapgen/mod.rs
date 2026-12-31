@@ -3,6 +3,7 @@
 //! editor state, the same sources giving the same plan), the plan is shown, and [`lay`] puts it
 //! on the map.
 
+pub mod again;
 pub mod buildings;
 pub mod catalogue;
 pub mod fill;
@@ -23,7 +24,8 @@ use crate::geo::Georef;
 use crate::lidar::surface::Surface;
 
 /// What the generator makes, and how.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
 pub struct Options {
     pub roads: bool,
     /// Which roads are made: motorways, trunk, primary and secondary roads (and their links)...

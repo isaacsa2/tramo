@@ -160,7 +160,7 @@ fn is_text(rel: &str, repo: &Repo, hashes: [Option<&String>; 3]) -> anyhow::Resu
 }
 
 /// Theirs IDCodes as `map` says, and what names them.
-fn renumber(t: &mut Tile, map: &BTreeMap<i64, i64>) {
+pub(crate) fn renumber(t: &mut Tile, map: &BTreeMap<i64, i64>) {
     let re = |id: &mut i64| {
         if let Some(n) = map.get(id) {
             *id = *n;

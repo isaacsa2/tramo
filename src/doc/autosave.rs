@@ -46,6 +46,9 @@ pub struct Meta {
     /// The descriptions in other languages, kept whole.
     #[serde(default)]
     pub descriptions: bool,
+    /// The record of the map generator (kept, or taken back by an undo).
+    #[serde(default)]
+    pub generated: bool,
     /// Seconds since 1970.
     pub time: u64,
     /// The map's files were written after the autosave (by OMSI 2's editor say): bringing it
@@ -181,6 +184,7 @@ pub fn snapshot(doc: &Document) -> Snapshot {
         traffic: if doc.traffic.dirty { doc.traffic.clone() } else { Default::default() },
         descriptions: if doc.descriptions.dirty { doc.descriptions.clone() } else { Default::default() },
         groups: Vec::new(),
+        generated: if doc.generated.dirty { doc.generated.clone() } else { Default::default() },
         global_extra: doc.global_extra.clone(),
     };
     Snapshot { doc: copy, tiles: doc.tiles.keys().copied().collect(), epoch: *EPOCH.lock().unwrap_or_else(|e| e.into_inner()) }
@@ -222,6 +226,7 @@ fn prepare_from(doc: &Document, known: &std::collections::HashSet<TileKey>, epoc
         d.restored(&Default::default());
         ops.extend(d.plan(&fresh_dir).into_iter().filter(|o| matches!(o, super::safe::Op::Write(..))));
     }
+    ops.extend(doc.generated.plan(&fresh_dir).into_iter().filter(|o| matches!(o, super::safe::Op::Write(..))));
     let meta = Meta {
         name: doc.display_name().to_string(),
         dir: doc.dir.clone(),
@@ -231,6 +236,7 @@ fn prepare_from(doc: &Document, known: &std::collections::HashSet<TileKey>, epoc
         timetable: doc.timetable.dirty,
         traffic: doc.traffic.dirty,
         descriptions: doc.descriptions.dirty,
+        generated: doc.generated.dirty,
         time: std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0),
         disk_newer: false,
         at: PathBuf::new(),
@@ -397,6 +403,10 @@ pub fn restore(roots: &crate::install::Roots, meta: &Meta) -> anyhow::Result<Doc
         d.restored(&doc.descriptions);
         doc.descriptions = d;
     }
+    if meta.generated {
+        doc.generated = crate::mapgen::again::Generated::load(&saved);
+        doc.generated.dirty = true;
+    }
     Ok(doc)
 }
 
@@ -502,6 +512,7 @@ mod tests {
             traffic: Default::default(),
             descriptions: Default::default(),
             groups: Vec::new(),
+            generated: Default::default(),
             global_extra: Vec::new(),
         };
         doc.global.name = "M".into();
@@ -551,6 +562,7 @@ mod tests {
             traffic: Default::default(),
             descriptions: Default::default(),
             groups: Vec::new(),
+            generated: Default::default(),
             global_extra: Vec::new(),
         };
         doc.global.name = "M".into();

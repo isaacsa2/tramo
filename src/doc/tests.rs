@@ -42,6 +42,7 @@ pub(crate) fn sample_map(roots: &Roots) -> Document {
         traffic: Default::default(),
         descriptions: Default::default(),
         groups: Vec::new(),
+        generated: Default::default(),
         global_extra: Vec::new(),
     };
     for k in [(0, 0), (1, 0), (0, -1)] {

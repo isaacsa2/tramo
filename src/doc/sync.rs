@@ -25,6 +25,9 @@ pub struct Stamp {
 /// The sub-folders whose files are the map's (the others are chrono scenarios, backups,
 /// Tramo's own).
 const FOLDERS: [&str; 3] = ["ttdata", "car_use", "texture/map"];
+/// The one file of Tramo's own folder that goes with the map's state: what the generator made
+/// (`crate::mapgen::again`). Another version of the map has another, or none.
+const GENERATED: &str = "tramo/generated.bin";
 
 /// Whether a file directly in the map folder is one of the map's.
 fn wanted(name: &str) -> bool {
@@ -48,7 +51,11 @@ fn walk(dir: &Path, rel: &str, out: &mut BTreeMap<String, (u64, u64)>) {
         let p = e.path();
         let r = if rel.is_empty() { name.clone() } else { format!("{rel}/{name}") };
         if p.is_dir() {
-            if FOLDERS.iter().any(|f| *f == r || f.starts_with(&format!("{r}/")) || r.starts_with(&format!("{f}/"))) {
+            if r == "tramo" {
+                if let Some(s) = stat(&p.join("generated.bin")) {
+                    out.insert(GENERATED.into(), s);
+                }
+            } else if FOLDERS.iter().any(|f| *f == r || f.starts_with(&format!("{r}/")) || r.starts_with(&format!("{f}/"))) {
                 walk(&p, &r, out);
             }
         } else if (!rel.is_empty() && FOLDERS.iter().any(|f| r.starts_with(&format!("{f}/")))) || (rel.is_empty() && wanted(&name)) {
@@ -189,6 +196,9 @@ pub fn reload(doc: &mut Document, dir: &Path, changes: &Changes, force: bool) ->
             doc.global_dirty = false;
             doc.global_rev = next_rev();
             doc.sync_mask_slots();
+            if !doc.generated.dirty || force {
+                doc.generated = crate::mapgen::again::Generated::load(dir);
+            }
             done.global = true;
         }
     }

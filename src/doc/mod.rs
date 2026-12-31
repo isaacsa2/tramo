@@ -219,6 +219,8 @@ pub struct Document {
     pub descriptions: crate::descriptions::Descriptions,
     /// Things kept together (Tramo's own: `Tramo/groups.json` beside the map).
     pub groups: Vec<crate::mapgroups::MapGroup>,
+    /// What the map generator made of it (`Tramo/generated.bin` beside the map).
+    pub generated: crate::mapgen::again::Generated,
     /// The blocks of global.cfg the editor does not write itself, kept as they were read and
     /// written back in their places.
     pub global_extra: Vec<save::ForeignBlock>,
@@ -257,6 +259,7 @@ impl Document {
             traffic: crate::traffic::Traffic::load(&template),
             descriptions: Default::default(),
             groups: Vec::new(),
+            generated: Default::default(),
             global_extra: Vec::new(),
             source: Some(template),
             global_dirty: true,
@@ -347,6 +350,7 @@ impl Document {
         let timetable = crate::timetable::Timetable::load(&src_dir, &order);
         let traffic = crate::traffic::Traffic::load(&src_dir);
         let descriptions = crate::descriptions::Descriptions::load(&src_dir);
+        let generated = crate::mapgen::again::Generated::load(&src_dir);
         progress(1.0);
         crate::render::profile::log_time(&format!("read {} tiles", tiles.len()), started);
         let mut doc = Document {
@@ -362,6 +366,7 @@ impl Document {
             traffic,
             descriptions,
             groups: Vec::new(),
+            generated,
             global_extra,
         };
         // (a tile from OMSI 1 writes no chain distances: the game walks them along the links
@@ -434,6 +439,7 @@ impl Document {
             traffic: self.traffic.clone(),
             descriptions: Default::default(),
             groups: Vec::new(),
+            generated: Default::default(),
             global_extra: self.global_extra.clone(),
         }
     }
