@@ -5659,6 +5659,14 @@ msgid "street signs:"
 msgstr ""
 
 #: src/mapgen/mod.rs
+msgid "speed humps:"
+msgstr ""
+
+#: src/mapgen/mod.rs
+msgid "traffic signs:"
+msgstr ""
+
+#: src/mapgen/mod.rs
 msgid "fences and walls:"
 msgstr ""
 
@@ -14774,6 +14782,14 @@ msgstr ""
 
 #: src/ui_mapgen.rs
 msgid "Footpaths and cycleways"
+msgstr ""
+
+#: src/ui_mapgen.rs
+msgid "Speed humps and speed limits"
+msgstr ""
+
+#: src/ui_mapgen.rs
+msgid "Where OSM has them: humps the wheels feel, limits the traffic keeps to, and the signs of the country"
 msgstr ""
 
 #: src/ui_mapgen.rs

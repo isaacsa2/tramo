@@ -659,6 +659,8 @@ impl Editor {
         // (street -> its pieces laid, in order along it)
         let mut laid_of: std::collections::HashMap<usize, Vec<(TileKey, i64)>> = Default::default();
         let zebras_of = |si: usize| -> Vec<DVec2> { d.zebras.iter().filter(|z| z.street == si).map(|z| z.at).collect() };
+        let humps_of = |si: usize| -> Vec<(DVec2, f64)> { d.humps.iter().filter(|h| h.street == si).map(|h| (h.at, crate::street_calm::speed_over(h.kind))).collect() };
+        let near = |g: &Seg, points: &[DVec2], reach: f64| points.iter().any(|p| g.point(g.length * 0.5).distance(*p) <= reach);
         let lifts = fair_lifts(d);
         self.designing = true;
         for (i, st) in d.streets.iter().enumerate() {
@@ -689,14 +691,16 @@ impl Editor {
                 // mid-block zebras: the pieces over them in the zebra twin of the type
                 let mut zebra: Option<(String, Vec<usize>)> = None;
                 let points = zebras_of(st.street);
-                if !points.is_empty() {
-                    let (split, painted) = crossing_pieces(&pieces, &points, st.section.roadway_width() * 0.5 + 1.5);
-                    if !painted.is_empty() {
-                        let file = made.get(&zebra_twin(&spec).name).map(|t| t.0.clone());
-                        if let Some(file) = file {
-                            pieces = split;
-                            zebra = Some((file, painted));
-                        }
+                let file = (!points.is_empty()).then(|| made.get(&zebra_twin(&spec).name).map(|t| t.0.clone())).flatten();
+                // (and a piece of its own under each speed hump, which has its own limit)
+                let slow = humps_of(st.street);
+                let cuts: Vec<DVec2> = points.iter().filter(|_| file.is_some()).copied().chain(slow.iter().map(|h| h.0)).collect();
+                if !cuts.is_empty() {
+                    let (split, short) = crossing_pieces(&pieces, &cuts, st.section.roadway_width() * 0.5 + 1.5);
+                    if !short.is_empty() {
+                        pieces = split;
+                        let painted: Vec<usize> = short.into_iter().filter(|i| near(&pieces[*i], &points, 1.8)).collect();
+                        zebra = file.filter(|_| !painted.is_empty()).map(|f| (f, painted));
                     }
                 }
                 // (off the ground: the designed heights at every piece's ends, and their grades)
@@ -759,6 +763,20 @@ impl Editor {
                                     t.touch_content();
                                 }
                             }
+                        }
+                    }
+                }
+                // the speed limit OSM has for the street, and what a hump is driven over at
+                let limit = d.net.streets[st.street].maxspeed.filter(|v| *v >= 10.0).map(f64::round);
+                if limit.is_some() || !slow.is_empty() {
+                    let lanes: Vec<i32> = assets.spline_wait(&rel, 10_000).map(|m| m.def.paths.iter().enumerate().filter(|(_, p)| p.kind == 0).map(|(i, _)| i as i32).collect()).unwrap_or_default();
+                    for (pi, (k, id)) in laid.iter().enumerate() {
+                        let over = pieces.get(pi).filter(|g| laid.len() == pieces.len() && g.length <= 3.6).and_then(|g| slow.iter().filter(|h| near(g, &[h.0], 4.1)).map(|h| h.1).reduce(f64::min));
+                        let Some(v) = over.into_iter().chain(limit).reduce(f64::min) else { continue };
+                        let Some(t) = self.doc.as_mut().and_then(|d| d.tiles.get_mut(k)) else { continue };
+                        if let Some(sp) = t.tile.splines.iter_mut().find(|sp| sp.id == *id) {
+                            crate::path_rules::change_rules(&mut sp.rules, &lanes, &crate::path_rules::Change::Set(vec![crate::path_rules::Rule { kind: "speedlimit".into(), value: v, extra: 0.0 }]));
+                            t.touch_content();
                         }
                     }
                 }

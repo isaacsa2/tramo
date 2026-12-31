@@ -169,6 +169,7 @@ pub fn query(b: [f64; 4]) -> String {
         "node[\"leisure\"=\"picnic_table\"]",
         "node[\"emergency\"=\"fire_hydrant\"]",
         "node[\"barrier\"=\"bollard\"]",
+        "node[\"traffic_calming\"~\"^(bump|mini_bumps|hump|cushion|table)$\"]",
     ] {
         q.push_str(part);
         q.push_str(&bb);

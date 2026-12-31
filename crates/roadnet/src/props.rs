@@ -177,6 +177,8 @@ const LAMP_ARM_CLEAR: f64 = 6.0;
 const TREE_JUNCTION_CLEAR: f64 = 10.0;
 /// Trees and lamps at least this far apart (m).
 const TREE_LAMP_CLEAR: f64 = 4.0;
+/// From a speed hump's ends to the nearest lamp, tree or parked car (m).
+const HUMP_CLEAR: f64 = 3.0;
 /// Keep made lamps/trees this far (along the street) from a zebra's middle (m).
 const LAMP_ZEBRA_CLEAR: f64 = 5.0;
 const TREE_ZEBRA_CLEAR: f64 = 7.0;
@@ -605,6 +607,14 @@ pub fn street_props(design: &Design, input: &Input) -> Vec<Prop> {
         if let Some(&ri) = by_street.get(&z.street) {
             clear[ri].lamp.push((z.along - LAMP_ZEBRA_CLEAR, z.along + LAMP_ZEBRA_CLEAR, None));
             clear[ri].tree.push((z.along - TREE_ZEBRA_CLEAR, z.along + TREE_ZEBRA_CLEAR, None));
+        }
+    }
+    // (nor does a tree, a lamp or a parked car stand on or beside a speed hump)
+    for h in &design.humps {
+        if let Some(&ri) = by_street.get(&h.street) {
+            let reach = h.kind.length() * 0.5 + HUMP_CLEAR;
+            clear[ri].lamp.push((h.along - reach, h.along + reach, None));
+            clear[ri].tree.push((h.along - reach, h.along + reach, None));
         }
     }
     for p in &design.paths {

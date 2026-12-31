@@ -5659,6 +5659,14 @@ msgid "street signs:"
 msgstr "placas de rua:"
 
 #: src/mapgen/mod.rs
+msgid "speed humps:"
+msgstr "lombadas:"
+
+#: src/mapgen/mod.rs
+msgid "traffic signs:"
+msgstr "placas de trânsito:"
+
+#: src/mapgen/mod.rs
 msgid "fences and walls:"
 msgstr "cercas e muros:"
 
@@ -14775,6 +14783,14 @@ msgstr "Pátios, entradas de estacionamentos, garagens"
 #: src/ui_mapgen.rs
 msgid "Footpaths and cycleways"
 msgstr "Caminhos de pedestres e ciclovias"
+
+#: src/ui_mapgen.rs
+msgid "Speed humps and speed limits"
+msgstr "Lombadas e limites de velocidade"
+
+#: src/ui_mapgen.rs
+msgid "Where OSM has them: humps the wheels feel, limits the traffic keeps to, and the signs of the country"
+msgstr "Onde o OSM tem: lombadas que as rodas sentem, limites que o tráfego respeita e as placas do país"
 
 #: src/ui_mapgen.rs
 msgid "Railways and tram tracks"

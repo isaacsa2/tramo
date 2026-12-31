@@ -6,6 +6,16 @@ Releases are started by hand from `main` as a beta, and tested betas are promote
 this file. Tramo was made from [openMapper](https://github.com/turbo-devv/openMapper) 0.3.15: the
 notes from 0.3.15 down are that program's own.
 
+## Unreleased
+
+- **Speed humps from OpenStreetMap**: the map generator builds the humps, bumps and raised
+  crossings OSM has, painted as in the country, each with its warning sign for both ways. The
+  wheels feel them, and the traffic slows down for them.
+- **Speed limits from OpenStreetMap**: the traffic keeps to each street's limit, and the signs
+  stand where it begins or changes. Both have one tick in the generator, on by default.
+
+The idea for both came from [Feditor](https://github.com/FelixAyram/Feditor-OMSI-2) by FelixAyram.
+
 ## 0.1.0 - 2026-12-30
 
 > **Beta, for testing.** The first version of Tramo. Keep a copy of the maps you care about, and

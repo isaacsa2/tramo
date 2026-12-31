@@ -68,6 +68,8 @@ pub struct Options {
     pub seed: u64,
     /// Zebra crossings at junctions where OSM has a crossing.
     pub crossings: bool,
+    /// Speed humps and the roads' speed limits, with their signs.
+    pub calming: bool,
     /// Street lamps along the streets (and OSM's own).
     pub lamps: bool,
     /// Trees along residential streets, behind the sidewalk.
@@ -105,6 +107,7 @@ impl Default for Options {
             forest_density: 400.0,
             seed: 1,
             crossings: true,
+            calming: true,
             lamps: true,
             street_trees: true,
             furniture: true,
@@ -377,6 +380,9 @@ pub struct Report {
     /// Traffic lights' signals, and street name signs put.
     pub signals: usize,
     pub signs: usize,
+    /// Speed humps, and signs for them and for the speed limits.
+    pub humps: usize,
+    pub traffic_signs: usize,
     /// Fences and walls laid (pieces).
     pub barriers: usize,
     /// Ground texels painted.
@@ -390,7 +396,7 @@ impl Report {
     pub fn text(&self) -> String {
         use crate::i18n::tr;
         let mut t = format!("{} {} · {} {} · {} {} · {} {} · {} {}", tr("Roads:"), self.roads, tr("junctions:"), self.junctions, tr("buildings:"), self.buildings, tr("trees:"), self.trees, tr("stops:"), self.stops);
-        for (n, label) in [(self.props, tr("lamps and furniture:")), (self.signals, tr("traffic light signals:")), (self.signs, tr("street signs:")), (self.barriers, tr("fences and walls:")), (self.tracks, tr("tracks:")), (self.made_models, tr("buildings made:"))] {
+        for (n, label) in [(self.props, tr("lamps and furniture:")), (self.signals, tr("traffic light signals:")), (self.signs, tr("street signs:")), (self.humps, tr("speed humps:")), (self.traffic_signs, tr("traffic signs:")), (self.barriers, tr("fences and walls:")), (self.tracks, tr("tracks:")), (self.made_models, tr("buildings made:"))] {
             if n > 0 {
                 t += &format!(" · {label} {n}");
             }

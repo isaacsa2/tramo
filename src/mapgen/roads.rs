@@ -180,7 +180,13 @@ pub fn plan(ev: &Evidence, opt: &Options) -> RoadPlan {
         notes.push(format!("{} {lines}", crate::i18n::tr("Only the roads of the bus lines:")));
     }
     let input = input(ev, opt);
-    let design = rn::design(&input, &rn::Options { paths: opt.paths, props: opt.lamps || opt.furniture || opt.street_trees });
+    let mut design = rn::design(&input, &rn::Options { paths: opt.paths, props: opt.lamps || opt.furniture || opt.street_trees });
+    if !opt.calming {
+        design.humps.clear();
+        for s in &mut design.net.streets {
+            s.maxspeed = None;
+        }
+    }
     let tracks = if !opt.tracks {
         Vec::new()
     } else {

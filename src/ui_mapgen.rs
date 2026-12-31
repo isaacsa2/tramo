@@ -329,6 +329,7 @@ impl MapgenUi {
                         }
                         crate::theme::tick(ui, &mut o.paths, tr("Footpaths and cycleways"));
                         crate::theme::tick(ui, &mut o.crossings, tr("Zebra crossings"));
+                        crate::theme::tick(ui, &mut o.calming, tr("Speed humps and speed limits")).on_hover_text(tr("Where OSM has them: humps the wheels feel, limits the traffic keeps to, and the signs of the country"));
                         crate::theme::tick(ui, &mut o.tracks, tr("Railways and tram tracks")).on_hover_text(tr("Laid as single splines, without switches or junctions: a start to finish by hand"));
                     });
                 });

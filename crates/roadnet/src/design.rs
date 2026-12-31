@@ -46,6 +46,40 @@ pub struct Zebra {
     pub at: V2,
 }
 
+/// What slows the traffic down (`traffic_calming=*`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum HumpKind {
+    /// A short one, driven over at 20 km/h.
+    Bump,
+    /// A long one, driven over at 30 km/h.
+    Hump,
+    /// A raised piece of road, flat on top (often with a crossing on it).
+    Table,
+}
+
+/// A speed hump across a street, away from its junctions.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Hump {
+    pub street: usize,
+    /// Metres along the street's laid axis.
+    pub along: f64,
+    pub at: V2,
+    pub kind: HumpKind,
+    /// A crossing leads over it.
+    pub crossing: bool,
+}
+
+impl HumpKind {
+    /// How much of the street it takes up (m along it).
+    pub fn length(self) -> f64 {
+        match self {
+            HumpKind::Bump => 1.5,
+            HumpKind::Hump => 3.7,
+            HumpKind::Table => 7.0,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Design {
     pub net: StreetNet,
@@ -55,6 +89,8 @@ pub struct Design {
     pub streets: Vec<DStreet>,
     pub paths: Vec<DPath>,
     pub zebras: Vec<Zebra>,
+    #[serde(default)]
+    pub humps: Vec<Hump>,
     pub props: Vec<Prop>,
     pub issues: Vec<Issue>,
     pub notes: Vec<String>,
@@ -94,6 +130,7 @@ pub fn design(input: &Input, opt: &Options) -> Design {
     }
     d.lifts = lifts(&d);
     d.zebras = zebras(&d, input);
+    d.humps = humps(&d, input);
     d.issues = check::check(&d);
     if opt.props {
         d.props = props::street_props(&d, input);
@@ -532,6 +569,64 @@ pub fn thin(p: &[V2], tol: f64) -> Vec<V2> {
 
 /// Zebras where OSM has a crossing on a street away from its junctions (more than the
 /// junction's reach + 6 m from either end).
+/// The laid street whose roadway a point is on (index into [`Design::streets`]), and how far
+/// along it.
+fn street_under(d: &Design, q: V2) -> Option<(usize, f64)> {
+    let mut best: Option<(usize, f64, f64)> = None;
+    for (i, st) in d.streets.iter().enumerate() {
+        let pts = geom::chain_points(&st.segs, 1.0);
+        let (along, off) = geom::project(&pts, q);
+        if off.abs() <= st.section.kerb_offset(if off < 0.0 { 0 } else { 1 }) + 1.0 && best.map_or(true, |b| off.abs() < b.2) {
+            best = Some((i, along, off.abs()));
+        }
+    }
+    best.map(|b| (b.0, b.1))
+}
+
+/// How far a speed hump is moved to have its place on the street at the most (m).
+const HUMP_MOVED: f64 = 10.0;
+
+/// The speed humps OSM has on the laid streets: none at a junction, on a bridge or in a
+/// tunnel, on a fast road, or closer than 12 m to another.
+fn humps(d: &Design, input: &Input) -> Vec<Hump> {
+    let mut out: Vec<Hump> = Vec::new();
+    for p in &input.points {
+        let kind = match p.tag("traffic_calming") {
+            "bump" | "mini_bumps" => HumpKind::Bump,
+            "hump" | "cushion" => HumpKind::Hump,
+            "table" => HumpKind::Table,
+            _ => continue,
+        };
+        // (the nearest of the streets made of the ways it is a node of; else the one it is on)
+        let ways: Vec<i64> = input.ways.iter().filter(|w| w.nodes.contains(&p.id)).map(|w| w.id).collect();
+        let of = |st: &DStreet| {
+            let (along, off) = geom::project(&geom::chain_points(&st.segs, 1.0), p.at);
+            d.net.streets[st.street].ways.iter().any(|w| ways.contains(w)).then_some((along, off.abs()))
+        };
+        let on_way = d.streets.iter().enumerate().filter_map(|(i, st)| of(st).map(|(a, off)| (i, a, off))).min_by(|a, b| a.2.total_cmp(&b.2));
+        let Some((i, along)) = on_way.map(|b| (b.0, b.1)).or_else(|| street_under(d, p.at)) else { continue };
+        let st = &d.streets[i];
+        let s = &d.net.streets[st.street];
+        if s.tunnel || s.bridge || s.maxspeed.is_some_and(|v| v > 70.0) {
+            continue;
+        }
+        // (one mapped where the junction's paving now is goes to the beginning of the street)
+        let (room, len) = (kind.length() * 0.5 + 3.0, geom::chain_length(&st.segs));
+        if len < 2.0 * room + 4.0 {
+            continue;
+        }
+        let along = along.clamp(room, len - room);
+        let at = geom::chain_at(&st.segs, along).at;
+        if at.distance(p.at) > HUMP_MOVED + st.section.roadway_width() * 0.5 || out.iter().any(|o| o.street == st.street && (o.along - along).abs() < 12.0) {
+            continue;
+        }
+        let mut h = Hump { street: st.street, along, at, kind, crossing: false };
+        h.crossing = kind == HumpKind::Table && (p.tag("highway") == "crossing" || d.zebras.iter().any(|z| z.street == h.street && (z.along - along).abs() < 5.0));
+        out.push(h);
+    }
+    out
+}
+
 fn zebras(d: &Design, input: &Input) -> Vec<Zebra> {
     let mut out: Vec<Zebra> = Vec::new();
     let crossing_pts: Vec<V2> = input
@@ -546,15 +641,7 @@ fn zebras(d: &Design, input: &Input) -> Vec<Zebra> {
         }))
         .collect();
     for q in crossing_pts {
-        let mut best: Option<(usize, f64, f64)> = None;
-        for (i, st) in d.streets.iter().enumerate() {
-            let pts = geom::chain_points(&st.segs, 1.0);
-            let (along, off) = geom::project(&pts, q);
-            if off.abs() <= st.section.kerb_offset(if off < 0.0 { 0 } else { 1 }) + 1.0 && best.map_or(true, |b| off.abs() < b.2) {
-                best = Some((i, along, off.abs()));
-            }
-        }
-        let Some((i, along, _)) = best else { continue };
+        let Some((i, along)) = street_under(d, q) else { continue };
         let st = &d.streets[i];
         let total = geom::chain_length(&st.segs);
         if along < 6.0 || along > total - 6.0 {

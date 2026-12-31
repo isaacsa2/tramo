@@ -174,6 +174,10 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
             rep.props += 1;
         }
     }
+    // speed humps on the roadways, and the signs for them and for the speed limits
+    if let Some(r) = plan.roads.as_ref().filter(|_| opt.calming) {
+        calm(ed, roots, plan, r, opt, &cover, &top, &mut rep);
+    }
     // the junctions' signals (each shows its own light of the junction's program) and the
     // corners' street names
     let region = plan.roads.as_ref().map(|r| r.region).unwrap_or_default();
@@ -247,6 +251,48 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
     }
     ed.history.merge_since(mark, if plan.only.is_some() { tr("New land generated") } else { tr("Map generator") });
     rep
+}
+
+/// The design's speed humps laid on their streets (as steep as these are there), and its signs.
+#[allow(clippy::too_many_arguments)]
+fn calm(ed: &mut Editor, roots: &crate::install::Roots, plan: &Plan, r: &super::roads::RoadPlan, opt: &Options, cover: &crate::editor::PlateCover, top: &crate::editor::RoadTop, rep: &mut Report) {
+    use crate::street_calm as calm;
+    use tramo_roadnet as rn;
+    let d = &r.design;
+    for h in &d.humps {
+        let Some(st) = d.streets.iter().find(|s| s.street == h.street) else { continue };
+        let f = rn::geom::chain_at(&st.segs, h.along);
+        let along = crate::roads::dir(f.heading);
+        let right = DVec2::new(along.y, -along.x);
+        for (off, width) in calm::across(&st.section) {
+            let at = f.at + right * off;
+            // (its height and its slope are those of the road under its two ends)
+            let half = h.kind.length() * 0.5;
+            let (Some(a), Some(b)) = (top.at(at - along * half, Some(h.street)), top.at(at + along * half, Some(h.street))) else { continue };
+            if !plan.lays(tile_of(at)) || cover.contains(at) {
+                continue;
+            }
+            match calm::hump_object(roots, h, width, r.region) {
+                Ok(rel) => {
+                    // (a positive pitch of the map's lowers the end ahead)
+                    let pitch = -((b - a) / (2.0 * half)).atan().to_degrees();
+                    rep.humps += stand(ed, &rel, at, (a + b) * 0.5, f.heading, |o| o.rot[1] = pitch) as usize;
+                }
+                Err(e) => log::warn!("speed hump: {e}"),
+            }
+        }
+    }
+    for s in calm::signs(d, opt.left_hand) {
+        // (none over a junction's paving, and none where its street is not laid)
+        let Some(z) = top.at(s.at, Some(s.street)) else { continue };
+        if !plan.lays(tile_of(s.at)) || cover.contains(s.at) {
+            continue;
+        }
+        match calm::sign_object(roots, s.sign, r.region) {
+            Ok(rel) => rep.traffic_signs += stand(ed, &rel, s.at, z, crate::roads::norm_deg(s.heading), |_| ()) as usize,
+            Err(e) => log::warn!("traffic sign: {e}"),
+        }
+    }
 }
 
 /// What the design paves, as a building may not stand on it: `roadway` the carriageways kerb

@@ -12,6 +12,7 @@ use tramo_roadnet::props::{self, Keepout, Prop, PropKind};
 use tramo_roadnet::section::{Markings, Median, Section, Side, Surface};
 use tramo_roadnet::streets::{Sidewalk, Street, StreetNet};
 use tramo_roadnet::topo::Kind;
+use tramo_roadnet::{Options, Region};
 
 // ---------------------------------------------------------------------------------------
 // Builders.
@@ -437,4 +438,30 @@ fn odd_designs_do_not_panic() {
     w.design.zebras.push(Zebra { street: 99, along: 5.0, at: V2::ZERO });
     let _ = props::street_props(&w.design, &w.input);
     let _ = Keepout::of_design(&w.design);
+}
+
+/// A speed hump mapped where the junction's paving is now lies at the beginning of its own
+/// street (that of the way it is a node of); one in the middle of a road stays where it is,
+/// with no lamp or parked car beside it.
+#[test]
+fn a_hump_by_a_junction_is_moved_onto_its_own_street() {
+    use tramo_roadnet::design::HumpKind;
+    let tags = |v: &[(&str, &str)]| v.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect::<Tags>();
+    let way = |id: i64, n: &[(i64, f64, f64)], t: &[(&str, &str)]| Way { id, nodes: n.iter().map(|p| p.0).collect(), pts: n.iter().map(|p| V2::new(p.1, p.2)).collect(), tags: tags(t) };
+    let ways = vec![
+        way(1, &[(1, -150.0, 0.0), (2, 0.0, 0.0), (3, 60.0, 0.0), (4, 150.0, 0.0)], &[("highway", "residential"), ("lit", "yes")]),
+        way(2, &[(5, 0.0, -150.0), (2, 0.0, 0.0), (6, 0.0, 6.0), (7, 0.0, 150.0)], &[("highway", "residential")]),
+    ];
+    let point = |id: i64, x: f64, y: f64, k: &str| Point { id, at: V2::new(x, y), tags: tags(&[("traffic_calming", k)]) };
+    let input = Input { ways, points: vec![point(6, 0.0, 6.0, "bump"), point(3, 60.0, 0.0, "hump")], clip: Bbox { min: V2::splat(-150.0), max: V2::splat(150.0) }, region: Region::LatinAmerica, seed: 3, ..Default::default() };
+    let d = tramo_roadnet::design(&input, &Options { paths: false, props: true });
+    assert_eq!(d.humps.len(), 2, "{:?}", d.humps);
+    let near = d.humps.iter().find(|h| h.kind == HumpKind::Bump).unwrap();
+    assert!(near.at.x.abs() < 0.5 && (6.0..20.0).contains(&near.at.y), "{near:?}");
+    assert!(near.along >= 3.7);
+    let mid = d.humps.iter().find(|h| h.kind == HumpKind::Hump).unwrap();
+    assert!(mid.at.distance(V2::new(60.0, 0.0)) < 0.5, "{mid:?}");
+    for q in &d.props {
+        assert!((q.at.x - 60.0).abs() > 4.0 || q.at.y.abs() > 6.0, "{q:?} stands at the hump");
+    }
 }
