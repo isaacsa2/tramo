@@ -8,6 +8,8 @@ notes from 0.3.15 down are that program's own.
 
 ## Unreleased
 
+- **Security**: a map or a change proposal (`.ompatch`) can no longer make Tramo write files outside
+  the map's folder. Until you update, open only maps and proposals from people you trust.
 - **Speed humps from OpenStreetMap**: the map generator builds the humps, bumps and raised
   crossings OSM has, painted as in the country, each with its warning sign for both ways. The
   wheels feel them, and the traffic slows down for them.
