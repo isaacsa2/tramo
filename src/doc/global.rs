@@ -13,7 +13,15 @@ pub const FLAT: &str = "[openomsi_flat]";
 /// file in hundreds of places, and an edit of one would be an edit of them all. The block itself
 /// stays in the file as it is, after the tiles (`global_text`).
 pub fn parse(file: &CfgFile) -> GlobalCfg {
-    let Some(at) = file.lines.iter().position(|l| is_flat(l)) else { return GlobalCfg::parse(file) };
+    let Some(at) = file.lines.iter().position(|l| is_flat(l)) else {
+        let mut g = GlobalCfg::parse(file);
+        // (a tile is written back under its name: one that would leave the map's folder gets the
+        // plain name)
+        for t in g.tiles.iter_mut().filter(|t| !super::safe::stays_inside(&t.file)) {
+            t.file = super::save::tile_file((t.x, t.y));
+        }
+        return g;
+    };
     let mut own = file.clone();
     // (its reach and its file)
     let end = (at + 1..own.lines.len()).find(|i| omsi_cfg::keyword_of(&own.lines[*i]).is_some()).unwrap_or(own.lines.len());
@@ -32,6 +40,13 @@ pub fn is_flat(line: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_tile_is_never_named_outside_the_map() {
+        let text = "[map]\n0\n0\n..\\..\\x.map\n\n[map]\n1\n0\nC:\\x.map\n\n[map]\n2\n0\nOwn name.map\n";
+        let g = parse(&CfgFile::from_str("global.cfg", text));
+        assert_eq!(g.tiles.iter().map(|t| t.file.as_str()).collect::<Vec<_>>(), ["tile_0_0.map", "tile_1_0.map", "Own name.map"]);
+    }
 
     /// The flat tiles are no tiles of the editor's, and their block stays behind every `[map]`:
     /// the game leaves out a tile listed after it.
