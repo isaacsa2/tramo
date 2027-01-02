@@ -71,6 +71,10 @@ msgid "Load a big map 100 tiles at a time, as OMSI 2's own editor does?\n\nOnly 
 msgstr "Carregar um mapa grande 100 blocos de cada vez, como o editor do OMSI 2?\n\nSó os 100 blocos ao redor da câmera ficam na memória gráfica; os demais carregam quando você vai até lá. Mapas muito grandes ficam leves assim. Pode mudar quando quiser em Vista > Carregar todos os blocos de uma vez (desligado)."
 
 #: src/app/actions.rs
+msgid "Some files of this map could not be read. Those parts show empty here, and a save leaves the files as they are"
+msgstr "Alguns arquivos deste mapa não puderam ser lidos. Essas partes aparecem vazias aqui, e salvar deixa os arquivos como estão"
+
+#: src/app/actions.rs
 msgid "Find the place in the window and build from it"
 msgstr "Encontre o lugar na janela e crie o mapa a partir dele"
 

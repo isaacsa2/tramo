@@ -10,6 +10,10 @@ notes from 0.3.15 down are that program's own.
 
 - **Security**: a map or a change proposal (`.ompatch`) can no longer make Tramo write files outside
   the map's folder. Until you update, open only maps and proposals from people you trust.
+- **Damaged or locked map files are no longer saved over empty**: a ground, water or paint file that
+  is there but cannot be read is named when the map opens, and a save leaves it as it is unless you
+  make that part anew. A tile another program holds while it is read again stays in the map, and
+  blocks added to `global.cfg` outside Tramo are no longer lost at the next save.
 - **Speed humps from OpenStreetMap**: the map generator builds the humps, bumps and raised
   crossings OSM has, painted as in the country, each with its warning sign for both ways. The
   wheels feel them, and the traffic slows down for them.

@@ -310,7 +310,8 @@ impl Sync {
 
 /// A tile of the map as the others read it.
 fn sent_tile(doc: &Document, k: TileKey) -> Option<TileDoc> {
-    doc.tiles.get(&k).and_then(|t| codec::tile_from(&codec::tile_bytes(t), t.chrono.clone()))
+    let t = doc.tiles.get(&k)?;
+    Some(TileDoc { unread: t.unread.clone(), ..codec::tile_from(&codec::tile_bytes(t), t.chrono.clone())? })
 }
 
 /// The host's state of one part into the map, the undo steps with it: whether it was read.
@@ -364,8 +365,9 @@ fn join_part(doc: &Document, s: &State, base: Option<&[u8]>, overlap: &mut usize
     let (base, mine, theirs) = (base?, mine?, s.data.as_deref()?);
     match s.part {
         Part::Tile(x, y) => {
-            let chrono = doc.tiles.get(&(x, y))?.chrono.clone();
-            let (b, m, t) = (codec::tile_from(base, Vec::new())?, codec::tile_from(&mine, chrono)?, codec::tile_from(theirs, Vec::new())?);
+            let here = doc.tiles.get(&(x, y))?;
+            let (b, mut m, t) = (codec::tile_from(base, Vec::new())?, codec::tile_from(&mine, here.chrono.clone())?, codec::tile_from(theirs, Vec::new())?);
+            m.unread = here.unread.clone();
             let (t, n) = merge::tile(Sides::new(&b, &m, &t))?;
             *overlap += n;
             Some(Joined::Tile(Box::new(t)))

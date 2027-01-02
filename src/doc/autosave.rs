@@ -373,6 +373,8 @@ pub fn restore(roots: &crate::install::Roots, meta: &Meta) -> anyhow::Result<Doc
         let Some(mut td) = super::load_tile(&saved, &global, &[], t) else { continue };
         if let Some(old) = doc.tiles.get(&(t.x, t.y)) {
             td.chrono = old.chrono.clone();
+            // (the autosave has no copy of a file that could not be read)
+            td.unread = old.unread.clone();
         }
         td.dirty = true;
         doc.tiles.insert((t.x, t.y), td);
