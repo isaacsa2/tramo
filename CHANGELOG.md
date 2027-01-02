@@ -8,22 +8,11 @@ notes from 0.3.15 down are that program's own.
 
 ## Unreleased
 
-- **A bus stop in one click**: the stop goes onto the footway of the side you click, behind the kerb
-  however wide the road is, at the footway's height and facing its traffic. It used to stand 3.2 m
-  from the lane, on the asphalt of a wide road. The Easy mode opens its stops with the usual one in
-  hand, and an arrow shows the way the stop across the road faces too.
 - **Speed humps from OpenStreetMap**: the map generator builds the humps, bumps and raised
   crossings OSM has, painted as in the country, each with its warning sign for both ways. The
   wheels feel them, and the traffic slows down for them.
-- **New bus line, step by step**: click the stops on the map in order, and the way there, the way
-  back over the stops across the road, the times, the number of buses and their signs are made for
-  you (the Easy mode's menu and its Bus stops, or the Lines window). The line comes beside those the
-  map has: none of them is changed, and one undo takes it back.
 - **Speed limits from OpenStreetMap**: the traffic keeps to each street's limit, and the signs
   stand where it begins or changes. Both have one tick in the generator, on by default.
-- **Warnings for bus stops**: the Easy mode names a stop and says when another stop far off has the
-  same name (with a button that makes it different), and both modes say when a stop is too far from a
-  road for a bus to call at it, before and after it is placed.
 - **Generate a map again without losing your work**: the generator remembers what it made. Generated
   again, with newer map data or other options, its own streets, buildings and trees follow the new
   plan; what you added, moved, changed or deleted stays as you left it, and so do the ground and the
@@ -36,6 +25,17 @@ The idea for these three came from [Feditor](https://github.com/FelixAyram/Fedit
   the map's folder. Until you update, open only maps and proposals from people you trust.
 - **Security**: a script run in the Scripts window can no longer reach files or start programs through
   `require("io")`. Until you update, run only scripts you trust.
+- **A bus stop in one click**: the stop goes onto the footway of the side you click, behind the kerb
+  however wide the road is, at the footway's height and facing its traffic. It used to stand 3.2 m
+  from the lane, on the asphalt of a wide road. The Easy mode opens its stops with the usual one in
+  hand, and an arrow shows the way the stop across the road faces too.
+- **New bus line, step by step**: click the stops on the map in order, and the way there, the way
+  back over the stops across the road, the times, the number of buses and their signs are made for
+  you (the Easy mode's menu and its Bus stops, or the Lines window). The line comes beside those the
+  map has: none of them is changed, and one undo takes it back.
+- **Warnings for bus stops**: the Easy mode names a stop and says when another stop far off has the
+  same name (with a button that makes it different), and both modes say when a stop is too far from a
+  road for a bus to call at it, before and after it is placed.
 - **Parts of a map that stayed missing**: one object, road or picture the reader choked on ended the
   thread that loads them, and with the last thread nothing more of the map came in. Such a file is
   now left out alone, its name in the log. A road that could not be built no longer keeps the
@@ -67,7 +67,6 @@ The idea for these three came from [Feditor](https://github.com/FelixAyram/Fedit
 - **How much of a big map to show** is asked as it opens: one live tile (the one you look at), the region
   around the camera, or the whole map. The last choice is marked, the question can be switched off, and
   View and Settings change it at any time. Only the picture changes: the map is always saved whole.
-
 - **Close gaps between a road and the ground**: a new command for the selected roads brings the
   ground to just under both of their real edges, also where the road leans, is mirrored or is wider
   on one side. Nothing else on the map changes, bridges and tunnels are left alone, and it is one
@@ -75,7 +74,6 @@ The idea for these three came from [Feditor](https://github.com/FelixAyram/Fedit
 - **The map check finds gaps between roads and the ground**: it lists the road pieces whose edge
   hangs over the ground or that have ground over them, the worst first. "Fix" closes the gap of that
   one piece and changes nothing else.
-
 - **Covered sides for roads**: a tick for the selected roads closes each from the edge of its
   roadway or footway down into the ground, and across its open ends, so that the void under it is
   never seen. It is made of plain OMSI files in the content folder, looks the same in OMSI 2 and
