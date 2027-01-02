@@ -971,6 +971,10 @@ msgid "Gaps between a road and the ground"
 msgstr "Brechas entre a via e o chão"
 
 #: src/check.rs
+msgid "Road pieces mirrored the other way"
+msgstr "Pedaços de rua espelhados ao contrário"
+
+#: src/check.rs
 msgid "The map uses an object (.sco) that is not installed. The game leaves it out. Install the mod it comes from, or delete the object. A junction of Tramo's whose file is gone (the map was moved without it) is made again for its roads with \"Fix\"."
 msgstr "O mapa usa um objeto (.sco) que não está instalado. O jogo o ignora. Instale o mod de onde ele vem ou exclua o objeto. Um cruzamento do Tramo cujo arquivo sumiu (o mapa foi movido sem ele) é refeito para suas estradas com \"Corrigir\"."
 
@@ -1085,6 +1089,10 @@ msgstr "As faixas por um cruzamento do Tramo foram escolhidas à mão, e uma fai
 #: src/check.rs
 msgid "An edge of the road hangs over the ground beside it, so the void under it is seen, or the ground comes up over the road. \"Fix\" selects that piece and brings the ground to its edges, and changes nothing else; or choose \"cut away under it\" for it in its properties (Ground), and the game itself cuts the ground to it. Bridges and tunnels are not listed."
 msgstr "Uma borda da via fica acima do chão ao lado, e o vazio embaixo aparece, ou o chão sobe por cima da via. \"Corrigir\" seleciona esse trecho e leva o chão até as bordas dele, sem mudar mais nada; ou escolha para ele \"recortar sob ele\" nas propriedades (Terreno), e o próprio jogo corta o chão por ele. Pontes e túneis não entram na lista."
+
+#: src/check.rs
+msgid "A road piece is mirrored the other way than the road it goes on from: its footways, widths or lanes change sides at the joint. \"Fix\" mirrors the shorter part of that road."
+msgstr "Um pedaço de rua está espelhado ao contrário da rua que ele continua: as calçadas, larguras ou faixas trocam de lado na emenda. \"Corrigir\" espelha a parte mais curta dessa rua."
 
 #: src/check.rs
 msgid "A crossing's light program lets streams that cross go at the same time, leaves too little time between one stream's green and a crossing one's, or never lets a stream go. Select the junction and look at its signal plan, or open the crossing in the crossing editor: its timeline marks where."
@@ -4232,6 +4240,10 @@ msgstr "Trechos de estrada alterados:"
 msgid "Switch made"
 msgstr "Desvio criado"
 
+#: src/editor/road_edits.rs
+msgid "The road it runs into is mirrored the other way: its sides change places at the joint. Map > Check map puts it right"
+msgstr "A rua em que ela chega está espelhada ao contrário: os lados trocam de lugar na emenda. Mapa > Verificar mapa acerta isso"
+
 #: src/editor/road_edits.rs src/viaduct.rs
 msgid "Build a viaduct"
 msgstr "Construir viaduto"
@@ -6068,6 +6080,10 @@ msgstr "selecione dois ou mais objetos: o mostrado nas propriedades e os que age
 #: src/meshops.rs
 msgid "nothing is left: the objects do not overlap that way"
 msgstr "nada sobrou: os objetos não se sobrepõem assim"
+
+#: src/mirror_check.rs
+msgid "pieces:"
+msgstr "pedaços:"
 
 #: src/multispline/align.rs
 msgid "No room between the reference and the farthest spline for those between"
@@ -9259,6 +9275,14 @@ msgstr "Vínculos"
 #: src/ui/right_panel.rs
 msgid "Mirrored"
 msgstr "Espelhado"
+
+#: src/ui/right_panel.rs
+msgid "not as the road joined to it"
+msgstr "diferente da rua emendada nele"
+
+#: src/ui/right_panel.rs
+msgid "Its footways, widths or lanes change sides where the two meet. Tick or untick this, or let Map > Check map put the whole road right"
+msgstr "As calçadas, larguras ou faixas trocam de lado onde as duas se encontram. Marque ou desmarque aqui, ou deixe Mapa > Verificar mapa acertar a rua toda"
 
 #: src/ui/right_panel.rs src/ui_edit.rs
 msgid "Covered sides"

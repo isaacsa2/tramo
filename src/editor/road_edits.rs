@@ -719,6 +719,11 @@ impl Editor {
             self.finish_step();
         }
         let made = if end.is_none() { last } else { made.and_then(|m| m.last().copied()) };
+        if let (Some(doc), Some(_), Some((k, id))) = (self.doc.as_ref(), end, made) {
+            if crate::mirror_check::odd(doc, assets, k, id) {
+                self.error(tr("The road it runs into is mirrored the other way: its sides change places at the joint. Map > Check map puts it right"));
+            }
+        }
         let _ = lib;
         self.road_to = None;
         match (made, end) {

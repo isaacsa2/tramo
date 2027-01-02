@@ -971,6 +971,10 @@ msgid "Gaps between a road and the ground"
 msgstr ""
 
 #: src/check.rs
+msgid "Road pieces mirrored the other way"
+msgstr ""
+
+#: src/check.rs
 msgid "The map uses an object (.sco) that is not installed. The game leaves it out. Install the mod it comes from, or delete the object. A junction of Tramo's whose file is gone (the map was moved without it) is made again for its roads with \"Fix\"."
 msgstr ""
 
@@ -1084,6 +1088,10 @@ msgstr ""
 
 #: src/check.rs
 msgid "An edge of the road hangs over the ground beside it, so the void under it is seen, or the ground comes up over the road. \"Fix\" selects that piece and brings the ground to its edges, and changes nothing else; or choose \"cut away under it\" for it in its properties (Ground), and the game itself cuts the ground to it. Bridges and tunnels are not listed."
+msgstr ""
+
+#: src/check.rs
+msgid "A road piece is mirrored the other way than the road it goes on from: its footways, widths or lanes change sides at the joint. \"Fix\" mirrors the shorter part of that road."
 msgstr ""
 
 #: src/check.rs
@@ -4232,6 +4240,10 @@ msgstr ""
 msgid "Switch made"
 msgstr ""
 
+#: src/editor/road_edits.rs
+msgid "The road it runs into is mirrored the other way: its sides change places at the joint. Map > Check map puts it right"
+msgstr ""
+
 #: src/editor/road_edits.rs src/viaduct.rs
 msgid "Build a viaduct"
 msgstr ""
@@ -6067,6 +6079,10 @@ msgstr ""
 
 #: src/meshops.rs
 msgid "nothing is left: the objects do not overlap that way"
+msgstr ""
+
+#: src/mirror_check.rs
+msgid "pieces:"
 msgstr ""
 
 #: src/multispline/align.rs
@@ -9258,6 +9274,14 @@ msgstr ""
 
 #: src/ui/right_panel.rs
 msgid "Mirrored"
+msgstr ""
+
+#: src/ui/right_panel.rs
+msgid "not as the road joined to it"
+msgstr ""
+
+#: src/ui/right_panel.rs
+msgid "Its footways, widths or lanes change sides where the two meet. Tick or untick this, or let Map > Check map put the whole road right"
 msgstr ""
 
 #: src/ui/right_panel.rs src/ui_edit.rs
