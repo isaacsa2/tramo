@@ -8,7 +8,7 @@ name: Release
 on:
   # (this test branch only: a push builds the Windows package, nothing is published)
   push:
-    branches: [test/package-stages-4-5]
+    branches: [test/package-all]
   workflow_dispatch:
     inputs:
       publish:

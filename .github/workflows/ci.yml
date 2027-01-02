@@ -4,7 +4,7 @@ name: CI
 
 on:
   push:
-    branches: [main, test/stage45-a8]
+    branches: [main, test/package-all]
   pull_request:
 
 concurrency:
