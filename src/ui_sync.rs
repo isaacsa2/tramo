@@ -141,6 +141,7 @@ impl MapSync {
             None => w.base = Some(s.stamp),
             Some(base) if *base == s.stamp => w.settling = None,
             Some(base) if w.settling.as_ref() == Some(&s.stamp) => {
+                let old = base.clone();
                 let files = sync::changed_files(base, &s.stamp);
                 log::info!("{}: changed outside Tramo: {}", w.dir.display(), files.join(", "));
                 w.base = Some(s.stamp);
@@ -148,7 +149,11 @@ impl MapSync {
                 let changes = sync::classify(doc, &files);
                 if !changes.is_empty() {
                     let mine = sync::conflicts(doc, &changes, &w.global_base);
-                    let done = sync::reload(doc, &w.dir, &changes.without(&mine), false);
+                    let wanted = changes.without(&mine);
+                    let done = sync::reload(doc, &w.dir, &wanted, false);
+                    if let Some(now) = &mut w.base {
+                        sync::look_again(doc, &old, now, &files, &wanted.without(&done).tiles);
+                    }
                     if done.global {
                         w.global_base = crate::doc::global_text(doc);
                     }

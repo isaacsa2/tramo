@@ -173,13 +173,14 @@ pub fn conflicts(doc: &Document, changes: &Changes, global_base: &str) -> Change
 
 /// Read the `changes` parts of the map from `dir` (the folder it is read from) again, in place
 /// of what the document has. A tile with changes here not saved yet is left as it is unless
-/// `force`. What was read in again.
+/// `force`, and so is one whose files are there but cannot be read. What was read in again.
 pub fn reload(doc: &mut Document, dir: &Path, changes: &Changes, force: bool) -> Changes {
     let mut done = Changes::default();
     let chrono_dirs = omsi_map::active_chrono_dirs(dir, super::today_code());
     let mut tiles = changes.tiles.clone();
     if changes.global {
-        if let Ok(global) = crate::doc::global::load(&dir.join("global.cfg")) {
+        if let Ok(file) = omsi_cfg::CfgFile::read(dir.join("global.cfg")) {
+            let global = crate::doc::global::parse(&file);
             omsi_map::configure_grid(&global);
             let listed: BTreeSet<TileKey> = global.tiles.iter().map(|t| (t.x, t.y)).collect();
             // tiles that came: read; tiles that went: gone, but not one with changes here
@@ -193,6 +194,7 @@ pub fn reload(doc: &mut Document, dir: &Path, changes: &Changes, force: bool) ->
             order.extend(doc.tiles.keys().filter(|k| !order.contains(k)).copied().collect::<Vec<_>>());
             doc.order = order;
             doc.global = global;
+            doc.global_extra = super::save::foreign_blocks(&file.lines);
             doc.global_dirty = false;
             doc.global_rev = next_rev();
             doc.sync_mask_slots();
@@ -210,11 +212,20 @@ pub fn reload(doc: &mut Document, dir: &Path, changes: &Changes, force: bool) ->
         match load_tile(dir, &doc.global, &chrono_dirs, &t) {
             Some(mut td) => {
                 if let Some(old) = doc.tiles.get(&k) {
+                    // (a file another program holds at this moment: what is here stays)
+                    if td.unread.iter().any(|f| !old.unread.contains(f)) {
+                        log::warn!("{}: {} could not be read again", t.file, td.unread.join(", "));
+                        continue;
+                    }
                     // (the chrono patches shown stay those of the date looked at)
                     td.chrono = old.chrono.clone();
                 }
                 td.masks.resize(doc.global.ground_textures.len(), None);
                 doc.tiles.insert(k, td);
+            }
+            None if omsi_cfg::vfs::is_file(&dir.join(&t.file)) => {
+                log::warn!("{}: could not be read again", t.file);
+                continue;
             }
             // (its file went: the tile goes, as a map read now would not have it)
             None => {
@@ -236,6 +247,20 @@ pub fn reload(doc: &mut Document, dir: &Path, changes: &Changes, force: bool) ->
         done.descriptions = true;
     }
     done
+}
+
+/// The files of the tiles `late` (changed outside, but not to be read at that moment) put back
+/// in `now` as they were in `old`: the next look finds them changed again and reads them.
+pub fn look_again(doc: &Document, old: &Stamp, now: &mut Stamp, files: &[String], late: &BTreeSet<TileKey>) {
+    if late.is_empty() {
+        return;
+    }
+    for f in files.iter().filter(|f| !classify(doc, std::slice::from_ref(*f)).tiles.is_disjoint(late)) {
+        match old.files.get(f) {
+            Some(s) => now.files.insert(f.clone(), *s),
+            None => now.files.remove(f),
+        };
+    }
 }
 
 /// The folder the open map's files are read from now: its own, or the one it is a copy of
@@ -424,6 +449,49 @@ mod tests {
         // reload from disk: theirs
         reload(&mut doc, &dir, &mine, true);
         assert!(doc.object((0, 0), 500).is_some() && doc.object((0, 0), 900).is_none() && !doc.is_dirty());
+        let _ = std::fs::remove_dir_all(&roots.content);
+    }
+
+    #[test]
+    fn a_tile_that_cannot_be_read_again_stays_and_is_looked_at_again() {
+        let _map = super::super::one_map();
+        let roots = scratch("sync-unread");
+        let mut doc = sample_map(&roots);
+        super::super::save(&mut doc).unwrap();
+        let old = stamp(&doc.dir);
+        let ground = doc.tiles[&(0, 0)].terrain.clone();
+        super::super::tests::unreadable(&doc.dir.join("tile_1_0.map"));
+        std::fs::write(doc.dir.join("tile_0_0.map.terrain"), b"x").unwrap();
+        let mut now = stamp(&doc.dir);
+        let files = changed_files(&old, &now);
+        let changes = classify(&doc, &files);
+        assert_eq!(changes.tiles, BTreeSet::from([(0, 0), (1, 0)]));
+        let dir = doc.dir.clone();
+        let done = reload(&mut doc, &dir, &changes, false);
+        assert!(done.is_empty());
+        assert!(!doc.tiles[&(1, 0)].tile.splines.is_empty() && doc.tiles[&(0, 0)].terrain == ground);
+        look_again(&doc, &old, &mut now, &files, &changes.tiles);
+        assert_eq!(now, old);
+        // its file gone for good: the tile goes
+        std::fs::remove_file(doc.dir.join("tile_1_0.map")).unwrap();
+        reload(&mut doc, &dir, &Changes { tiles: BTreeSet::from([(1, 0)]), ..Default::default() }, false);
+        assert!(!doc.tiles.contains_key(&(1, 0)));
+        let _ = std::fs::remove_dir_all(&roots.content);
+    }
+
+    #[test]
+    fn a_block_added_to_global_cfg_outside_is_kept() {
+        let _map = super::super::one_map();
+        let roots = scratch("sync-foreign");
+        let mut doc = sample_map(&roots);
+        super::super::save(&mut doc).unwrap();
+        let mut other = Document::load(&roots, &doc.dir.join("global.cfg"), |_| {}).unwrap();
+        other.global_extra.push(super::super::save::ForeignBlock { after: None, lines: vec!["[my_addon]".into(), "1".into()] });
+        other.global_dirty = true;
+        super::super::save(&mut other).unwrap();
+        let dir = doc.dir.clone();
+        reload(&mut doc, &dir, &Changes { global: true, ..Default::default() }, false);
+        assert!(super::super::global_text(&doc).contains("[my_addon]"));
         let _ = std::fs::remove_dir_all(&roots.content);
     }
 

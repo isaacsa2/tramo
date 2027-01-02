@@ -98,7 +98,13 @@ impl App {
             g.renderer.reset_map(same);
         }
         self.crossing.map_gone();
+        let unread = doc.unread_files();
         self.ed.open(doc);
+        if !unread.is_empty() {
+            // (the first few by name, all of them in the log)
+            let names = unread.iter().take(3).map(String::as_str).collect::<Vec<_>>().join(", ");
+            self.ed.error(format!("{} ({}): {names}", tr("Some files of this map could not be read. Those parts show empty here, and a save leaves the files as they are"), unread.len()));
+        }
         self.sync.rebase(self.ed.doc.as_ref());
         self.ed.set_tool(Tool::Select);
         // (the loaded window of tiles starts round where the map opened)

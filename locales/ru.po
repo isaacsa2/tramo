@@ -70,6 +70,10 @@ msgid "Could not open the map"
 msgstr "Не удалось открыть карту"
 
 #: src/app/actions.rs
+msgid "Some files of this map could not be read. Those parts show empty here, and a save leaves the files as they are"
+msgstr "Некоторые файлы этой карты не удалось прочитать. Эти части показаны здесь пустыми, а при сохранении файлы останутся как есть"
+
+#: src/app/actions.rs
 msgid "Find the place in the window and build from it"
 msgstr "Найдите место в окне и постройте карту по нему"
 

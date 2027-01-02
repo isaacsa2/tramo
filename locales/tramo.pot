@@ -63,6 +63,10 @@ msgid "Opened Tramo's copy of this map in the content folder (the OMSI 2 folder'
 msgstr ""
 
 #: src/app/actions.rs
+msgid "Some files of this map could not be read. Those parts show empty here, and a save leaves the files as they are"
+msgstr ""
+
+#: src/app/actions.rs
 msgid "Find the place in the window and build from it"
 msgstr ""
 
