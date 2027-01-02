@@ -417,6 +417,7 @@ impl Default for UiState {
             texture_pick_for: None,
             maps: Vec::new(),
             confirm: None,
+            ask_tiles: None,
             status_help: None,
             welcome_pick: None,
             minimap: crate::ui_minimap::Minimap::new(),
