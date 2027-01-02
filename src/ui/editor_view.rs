@@ -72,16 +72,16 @@ fn advanced(root: &mut egui::Ui, st: &mut UiState, u: EditorUi, actions: &mut Ve
 /// many of the map's are shown, and all of them with a click. (The rest looked lost.)
 fn tiles_shown(ctx: &egui::Context, view: egui::Rect, ed: &Editor, prefs: &Prefs, status: &Status, actions: &mut Vec<Action>) {
     let (Some(doc), Some(cam)) = (&ed.doc, status.cam) else { return };
-    let (n, all) = (crate::app::stream_count(prefs.stream_tiles), doc.tiles.len());
-    if prefs.tile_streaming != Some(true) || all <= n || !view.is_positive() || !crate::app::sees_past(cam.distance, n) {
+    let ((part, n), all) = (crate::app::stream_mode(prefs), doc.tiles.len());
+    if !part || all <= n || !view.is_positive() || !crate::app::sees_past(cam.distance, n) {
         return;
     }
     egui::Area::new(Id::new("tiles shown")).fixed_pos(view.left_top() + Vec2::splat(12.0)).order(egui::Order::Middle).show(ctx, |ui| {
-        Frame::window(ui.style()).show(ui, |ui| {
+        Frame::new().fill(pal().window.gamma_multiply(0.92)).stroke(Stroke::new(1.0, pal().border)).corner_radius(4.0).inner_margin(egui::Margin::symmetric(8, 3)).show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(format!("{n} / {all} {}", tr("tiles shown")));
-                if ui.button(tr("Show all")).on_hover_text(tr("Load every tile of the map at once: takes more graphics memory. View > Load all tiles at once switches back")).clicked() {
-                    actions.push(Action::SetTileStreaming(false));
+                if ui.small_button(tr("Show all")).on_hover_text(tile_mode::TileMode::All.hint()).clicked() {
+                    actions.push(Action::SetTileMode(tile_mode::TileMode::All));
                 }
             });
         });
@@ -384,11 +384,14 @@ pub(super) fn menu_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, c
                     }
                 });
                 ui.separator();
-                let streaming = prefs.tile_streaming == Some(true);
-                let mut all_at_once = !streaming;
-                if check(ui, &mut all_at_once, icons::labelled(Icon::Layers, tr("Load all tiles at once"))).on_hover_text(tr("Off: only the tiles round the camera are loaded, as in OMSI 2's editor, and more load as you go there")).clicked() {
-                    actions.push(Action::SetTileStreaming(!all_at_once));
-                }
+                let streaming = tile_mode::TileMode::of(prefs) == tile_mode::TileMode::Region;
+                ui.menu_button(icons::labelled(Icon::Layers, tr("How much of the map to show")), |ui| {
+                    for m in tile_mode::TileMode::ALL {
+                        if radio(ui, tile_mode::TileMode::of(prefs) == m, m.label()).on_hover_text(m.hint()).clicked() {
+                            actions.push(Action::SetTileMode(m));
+                        }
+                    }
+                });
                 ui.menu_button(icons::labelled(Icon::Tiles, tr("Tiles loaded at once")), |ui| {
                     let now = if prefs.stream_tiles == 0 { 100 } else { prefs.stream_tiles };
                     for (n, hint) in [(9u32, tr("about 500 m round the camera")), (25, tr("about 850 m")), (49, tr("about 1.2 km")), (100, tr("about 1.7 km (the usual)")), (225, tr("about 2.5 km"))] {

@@ -1119,8 +1119,17 @@ impl ApplicationHandler for App {
 const STREAM_TILES: usize = 100;
 
 /// How many tiles a window of streaming holds, as the settings say (0: the usual 100).
-pub(crate) fn stream_count(setting: u32) -> usize {
+fn stream_count(setting: u32) -> usize {
     if setting == 0 { STREAM_TILES } else { setting.clamp(4, 2000) as usize }
+}
+
+/// Whether only a part of the tiles is shown, and how many.
+pub(crate) fn stream_mode(p: &Prefs) -> (bool, usize) {
+    match ui::tile_mode::TileMode::of(p) {
+        ui::tile_mode::TileMode::One => (true, 1),
+        ui::tile_mode::TileMode::Region => (true, stream_count(p.stream_tiles)),
+        ui::tile_mode::TileMode::All => (false, 0),
+    }
 }
 
 /// The place tiles and aerial photos are loaded round. Close by it is where the camera stands:
@@ -1139,16 +1148,18 @@ pub(crate) fn sees_past(distance: f64, count: usize) -> bool {
 }
 
 /// The tiles to load, when that changed: the nearest `count` to `camera_on_map`, in a circle
-/// round it. The window recentres when that enters another tile. `Some((None, _))`: everything (streaming off, or a map that small).
+/// round it (one tile alone is the one looked at). The window recentres when that enters
+/// another tile. `Some((None, _))`: everything (streaming off, or a map that small).
 fn stream_window(doc: &Document, on: bool, count: usize, at: &mut Option<DVec2>, cam: &Camera, seen: Option<(usize, u64, u64)>) -> Option<(Option<std::collections::HashSet<crate::doc::TileKey>>, (usize, u64, u64))> {
+    let look = if count == 1 { cam.target.truncate() } else { camera_on_map(cam) };
     if on {
-        let cam_at = camera_on_map(cam);
+        let cam_at = look;
         let moved = at.map(|p| crate::doc::tile_of(p) != crate::doc::tile_of(cam_at)).unwrap_or(true);
         if moved {
             *at = Some(cam_at);
         }
     }
-    let centre = if on { at.unwrap_or_else(|| camera_on_map(cam)) } else { *at = None; DVec2::ZERO };
+    let centre = if on { at.unwrap_or(look) } else { *at = None; DVec2::ZERO };
     let stamp = if on { (doc.tiles.len() + count * 1_000_000_000, centre.x.to_bits(), centre.y.to_bits()) } else { (0, 0, 0) };
     if seen == Some(stamp) {
         return None;

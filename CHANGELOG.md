@@ -56,6 +56,11 @@ The idea for the first three came from [Feditor](https://github.com/FelixAyram/F
   sets how fast, how far, and the stops left out. It is the map's `ai_back_out.cfg`: lines Tramo does
   not know stay, and turned off, your settings are kept for the next time. It needs a version of
   openOMSI that reads the file.
+- **How much of a big map to show** is asked as it opens: one live tile (the one you look at), the region
+  around the camera, or the whole map. The last choice is marked, the question can be switched off, and
+  View and Settings change it at any time. Only the picture changes: the map is always saved whole.
+
+The idea for the first three came from [Feditor](https://github.com/FelixAyram/Feditor-OMSI-2) by FelixAyram.
 
 ## 0.1.0 - 2026-12-30
 

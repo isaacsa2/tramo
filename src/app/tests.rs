@@ -39,6 +39,32 @@ fn from_far_out_the_tiles_are_those_looked_at() {
     assert!(sees_past(cam.distance, 25) && !sees_past(150.0, 25) && !sees_past(1800.0, 576));
 }
 
+/// One tile shows the one looked at, a region those round the camera, the whole map all; the
+/// map itself keeps every tile in all of them.
+#[test]
+fn each_way_to_show_the_map_picks_its_tiles() {
+    let doc = crate::selection::tests::flat_map(12);
+    let mut cam = Camera::default();
+    cam.jump_to(DVec3::new(2000.0, 150.0, 0.0), 900.0);
+    cam.pitch = 30.0;
+    cam.yaw = 90.0;
+    cam.snap();
+    let looked = crate::doc::tile_of(cam.target.truncate());
+    assert_ne!(looked, crate::doc::tile_of(camera_on_map(&cam)), "the eye stands on another tile");
+    let mut prefs: Prefs = serde_json::from_str("{}").unwrap();
+    prefs.stream_tiles = 5;
+    let mut show = |m: ui::tile_mode::TileMode| {
+        m.keep(&mut prefs);
+        let (on, count) = stream_mode(&prefs);
+        stream_window(&doc, on, count, &mut None, &cam, None).expect("a window").0
+    };
+    assert_eq!(show(ui::tile_mode::TileMode::One), Some(std::collections::HashSet::from([looked])));
+    let region = show(ui::tile_mode::TileMode::Region).unwrap();
+    assert!(region.len() == 5 && region.contains(&crate::doc::tile_of(camera_on_map(&cam))));
+    assert_eq!(show(ui::tile_mode::TileMode::All), None);
+    assert_eq!(doc.tiles.len(), 12);
+}
+
 /// A green end gathered on the map is handed to the paths in the object's frame: where it
 /// is and the way it runs both turned back. Taken as it stands (the map's frame), a joint
 /// is millions of metres from the paths, and the join made from it lands out there.

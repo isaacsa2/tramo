@@ -63,10 +63,6 @@ msgid "Opened Tramo's copy of this map in the content folder (the OMSI 2 folder'
 msgstr "Открыта копия этой карты Tramo в папке контента (карта в папке OMSI 2 не изменяется)"
 
 #: src/app/actions.rs
-msgid "Load a big map 100 tiles at a time, as OMSI 2's own editor does?\n\nOnly the 100 tiles round the camera are kept in graphics memory; the others load as you go there. It keeps very big maps light. You can change it any time in View > Load all tiles at once (off)."
-msgstr "Загружать большую карту по 100 тайлов, как в редакторе OMSI 2?\n\nВ графической памяти остаются только 100 тайлов вокруг камеры, остальные загружаются, когда вы туда доходите. Это сильно облегчает очень большие карты. Можно изменить в любой момент: Вид > Загружать все тайлы сразу (выключено)."
-
-#: src/app/actions.rs
 msgid "Some files of this map could not be read. Those parts show empty here, and a save leaves the files as they are"
 msgstr "Некоторые файлы этой карты не удалось прочитать. Эти части показаны здесь пустыми, а при сохранении файлы останутся как есть"
 
@@ -327,14 +323,6 @@ msgid "Objects and textures are no longer reloaded by themselves"
 msgstr "Объекты и текстуры больше не перезагружаются сами"
 
 #: src/app/actions.rs
-msgid "Only the tiles round the camera are loaded; more load as you go there"
-msgstr "Загружены только тайлы вокруг камеры; остальные подгружаются, когда вы туда доходите"
-
-#: src/app/actions.rs
-msgid "All tiles are loaded"
-msgstr "Загружены все тайлы"
-
-#: src/app/actions.rs
 msgid "OMSI 2's editor: the middle button turns, the right button held and moved zooms, a right click goes there (Shift: menu); G moves the selection, N makes a new object, Enter confirms, the tile grid is on Shift+G"
 msgstr "Редактор OMSI 2: средняя кнопка вращает, правая зажатая с движением приближает, правый клик переходит туда (Shift: меню); G двигает выделенное, N создаёт объект, Enter подтверждает, сетка тайлов на Shift+G"
 
@@ -482,7 +470,7 @@ msgstr "Линии, движение и остальное на карте…"
 msgid "of"
 msgstr "из"
 
-#: src/app/opening.rs src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
+#: src/app/opening.rs src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui/tile_mode.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
 msgid "tiles"
 msgstr "тайлов"
 
@@ -7137,9 +7125,9 @@ msgstr "По умолчанию"
 msgid "Big maps"
 msgstr "Большие карты"
 
-#: src/ui/dialogs.rs
-msgid "Load a part of the tiles at a time (like OMSI 2's editor)"
-msgstr "Загружать часть тайлов (как в редакторе OMSI 2)"
+#: src/ui/dialogs.rs src/ui/tile_mode.rs
+msgid "Ask every time a big map is opened"
+msgstr "Спрашивать при каждом открытии большой карты"
 
 #: src/ui/dialogs.rs src/ui/editor_view.rs
 msgid "Tiles loaded at once"
@@ -7625,10 +7613,6 @@ msgstr "тайлов показано"
 msgid "Show all"
 msgstr "Показать всё"
 
-#: src/ui/editor_view.rs
-msgid "Load every tile of the map at once: takes more graphics memory. View > Load all tiles at once switches back"
-msgstr "Загрузить сразу все тайлы карты: нужно больше графической памяти. Вернуть: Вид > Загружать все тайлы сразу"
-
 #: src/ui/editor_view.rs src/ui/welcome.rs src/ui_hof.rs src/ui_palette.rs
 msgid "File"
 msgstr "Файл"
@@ -7842,12 +7826,8 @@ msgid "Blender's keys"
 msgstr "Клавиши Blender"
 
 #: src/ui/editor_view.rs
-msgid "Load all tiles at once"
-msgstr "Загружать все тайлы сразу"
-
-#: src/ui/editor_view.rs
-msgid "Off: only the tiles round the camera are loaded, as in OMSI 2's editor, and more load as you go there"
-msgstr "Выключено: загружаются только тайлы вокруг камеры, как в редакторе OMSI 2, остальные подгружаются, когда вы туда доходите"
+msgid "How much of the map to show"
+msgstr "Сколько карты показывать"
 
 #: src/ui/editor_view.rs
 msgid "about 500 m round the camera"
@@ -9533,6 +9513,38 @@ msgstr "Превратить в землю"
 #: src/ui/terrain_more.rs
 msgid "The picked objects become the ground, as set above. One undo step"
 msgstr "Выбранные объекты становятся землёй, как задано выше. Один шаг отмены"
+
+#: src/ui/tile_mode.rs
+msgid "One live tile"
+msgstr "Один живой тайл"
+
+#: src/ui/tile_mode.rs
+msgid "The region around"
+msgstr "Область вокруг"
+
+#: src/ui/tile_mode.rs src/ui_plan.rs
+msgid "The whole map"
+msgstr "Вся карта"
+
+#: src/ui/tile_mode.rs
+msgid "Only the tile you look at is shown: the lightest"
+msgstr "Виден только тайл, на который вы смотрите: самый лёгкий вариант"
+
+#: src/ui/tile_mode.rs
+msgid "The tiles round the camera are shown, and more load as you go there"
+msgstr "Видны тайлы вокруг камеры, остальные подгружаются, когда вы туда доходите"
+
+#: src/ui/tile_mode.rs
+msgid "Every tile is shown at once: takes the most graphics memory"
+msgstr "Видны сразу все тайлы: нужно больше всего видеопамяти"
+
+#: src/ui/tile_mode.rs
+msgid "How much of the map to show?"
+msgstr "Сколько карты показывать?"
+
+#: src/ui/tile_mode.rs
+msgid "The map is always saved whole, whichever you choose. Change it any time in View or in Settings."
+msgstr "Карта всегда сохраняется целиком, что бы вы ни выбрали. Изменить можно в любой момент в меню «Вид» или в настройках."
 
 #: src/ui/welcome.rs
 msgid "OMSI 2 folder…"
@@ -17721,10 +17733,6 @@ msgstr "Щелчок по тайлу выбирает его или снимае
 #: src/ui_plan.rs
 msgid "Drag to draw the rectangle"
 msgstr "Протяните, чтобы нарисовать прямоугольник"
-
-#: src/ui_plan.rs
-msgid "The whole map"
-msgstr "Вся карта"
 
 #: src/ui_profile.rs
 msgid "Height profile"
