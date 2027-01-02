@@ -1,5 +1,5 @@
-# Builds Tramo for Windows, macOS and Linux, each for x64 and ARM64, and for Android, with the
-# tools/package-* scripts, when a maintainer runs it from main (Actions -> Release -> Run workflow),
+# Builds Tramo for Windows and Linux, each for x64 and ARM64, and for Android (and for macOS with
+# "macos" on: its runners are scarce and cost the most), with the tools/package-* scripts, when a maintainer runs it from main (Actions -> Release -> Run workflow),
 # and publishes them as the beta (pre-release) v<version in Cargo.toml> with that version's notes
 # from CHANGELOG.md. promote.yml makes a tested beta the stable release. With "publish" off the
 # packages are only kept with the run. See docs/VERSIONING.md.
@@ -12,6 +12,10 @@ on:
         description: Publish the packages as the beta of this version
         type: boolean
         default: true
+      macos:
+        description: Build the macOS packages too
+        type: boolean
+        default: false
 
 concurrency:
   group: release-${{ github.ref }}
@@ -60,12 +64,6 @@ jobs:
             os: windows-latest
             target: aarch64-pc-windows-msvc
             run: pwsh -File tools/package-windows.ps1 -Target aarch64-pc-windows-msvc
-          # Apple silicon and Intel Macs, both on one Apple silicon runner: those runners are
-          # scarce, and a second one asked for can stay unassigned until the job fails
-          - name: macos
-            os: macos-latest
-            target: aarch64-apple-darwin,x86_64-apple-darwin
-            run: sh tools/package-macos.sh aarch64-apple-darwin && sh tools/package-macos.sh x86_64-apple-darwin
           # (the oldest runners: a program needs the glibc it was built with, or a newer one)
           - name: linux-x64
             os: ubuntu-22.04
@@ -143,12 +141,33 @@ jobs:
             target/package/*.zip
             target/package/*.tar.gz
             target/package/*-setup.exe
-            target/package/*.dmg
             dist/*.apk
           if-no-files-found: error
 
+  # Apple silicon and Intel Macs, both on one Apple silicon runner: a second one asked for can stay
+  # unassigned until the job fails.
+  package-macos:
+    needs: test
+    if: inputs.macos
+    name: package (macos)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - run: sh tools/package-macos.sh aarch64-apple-darwin && sh tools/package-macos.sh x86_64-apple-darwin
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Tramo-macos
+          path: |
+            target/package/*.zip
+            target/package/*.dmg
+          if-no-files-found: error
+
   release:
-    needs: package
+    needs: [package, package-macos]
     # (published with the packages that were made even if one platform's runner never came: its job
     # run again adds its files, and a beta without all of them cannot be promoted)
     if: ${{ !cancelled() && inputs.publish && needs.package.result != 'skipped' && github.ref == 'refs/heads/main' }}
