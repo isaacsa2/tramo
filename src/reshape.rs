@@ -7,6 +7,7 @@ use omsi_geometry::SplineCurve;
 use omsi_map::MapSpline;
 
 use crate::doc::{tile_origin, Document, TileKey};
+use crate::i18n::tr;
 use crate::roads::{self, Seg};
 
 /// A grip on a selected spline.
@@ -560,11 +561,11 @@ pub fn smooth_chain(doc: &Document, chain: &[(TileKey, i64, bool)]) -> Result<Pl
     // (a joint near where the two arcs meet goes there: no sliver of a piece)
     let joint = |s: f64| if segs.len() > 1 && (s - segs[0].length).abs() < 1.0 { segs[0].length } else { s };
     let mut plan = Plan::default();
-    let (mut run, mut at) = (0.0, 0.0);
+    let (mut run, mut at) = (0.0, 0.0f64);
     for ((k, id, fwd), (s, e)) in chain.iter().zip(&old) {
         run += s.length;
         let next = if total - run < 1e-6 { length } else { joint(run / total * length) };
-        let mut begins = 0.0;
+        let mut begins = 0.0f64;
         let mut part = Vec::new();
         for g in &segs {
             let (l0, l1) = ((at - begins).max(0.0), (next - begins).min(g.length));
