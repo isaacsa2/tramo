@@ -101,6 +101,7 @@ enum Lay {
     Ring,
     Bay,
     Brush,
+    Lines,
 }
 
 #[derive(Default)]
@@ -504,6 +505,9 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
                         chip_row(ui, st, ed);
                         search(ui, st);
                     });
+                    if ed.line_tool.on {
+                        super::draw_bar::line_options(ui, ed);
+                    }
                     if ed.drawing_viaduct() {
                         row(ui, |ui| crate::ui_edit::viaduct_options(ui, ed));
                     }
@@ -636,6 +640,7 @@ fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
         ed.roundabout = false;
         ed.bus_pocket = false;
         ed.road_brush.on = false;
+        ed.line_tool.on = false;
         return;
     }
     let now = if ed.street_grid.on {
@@ -646,6 +651,8 @@ fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
         Lay::Bay
     } else if ed.road_brush.on {
         Lay::Brush
+    } else if ed.line_tool.on {
+        Lay::Lines
     } else {
         Lay::Road
     };
@@ -655,6 +662,7 @@ fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
         (Lay::Ring, Some(Icon::Roundabout), tr("Roundabout")),
         (Lay::Bay, Some(Icon::Bus), tr("Bus bay")),
         (Lay::Brush, Some(Icon::Brush), tr("Change roads")),
+        (Lay::Lines, Some(Icon::Edit), tr("Paint lines")),
     ];
     if let Some(l) = segmented(ui, now, &all) {
         ed.cancel();
@@ -662,6 +670,7 @@ fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
         ed.roundabout = l == Lay::Ring;
         ed.bus_pocket = l == Lay::Bay;
         ed.road_brush.on = l == Lay::Brush;
+        ed.line_tool.on = l == Lay::Lines;
         ed.fork_tool = false;
         ed.multi.on = false;
         // (a ring goes one way round: a road type that does, when there is one)

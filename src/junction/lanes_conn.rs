@@ -152,7 +152,7 @@ fn auto_links(lanes: &[LaneEnd], outs: &[f64], fork: bool) -> Vec<Link> {
 
 /// Which ways a lane leads, as its arrow shows them.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
-pub(super) struct Turns {
+pub(crate) struct Turns {
     pub left: bool,
     pub straight: bool,
     pub right: bool,
@@ -178,7 +178,7 @@ pub(super) fn turns_of(lanes: &[LaneEnd], ways: &[Way], i: usize, k: usize) -> T
 /// on a lane leaving `room` metres either side of its middle: its parts, each a convex polygon.
 /// A shaft with a head where it goes straight on, and a branch out to each side it turns to,
 /// with a head pointing that way. None for a lane that leads nowhere.
-pub(super) fn arrow_shape(t: Turns, len: f64, room: f64) -> Vec<Vec<DVec2>> {
+pub(crate) fn arrow_shape(t: Turns, len: f64, room: f64) -> Vec<Vec<DVec2>> {
     if !(t.left || t.straight || t.right) {
         return Vec::new();
     }

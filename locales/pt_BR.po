@@ -4088,6 +4088,160 @@ msgstr "Não foi possível reconectar o cruzamento"
 msgid "Move junction node"
 msgstr "Mover nó do cruzamento"
 
+#: src/editor/line_tool.rs
+msgctxt "a painted line"
+msgid "Solid"
+msgstr "Contínua"
+
+#: src/editor/line_tool.rs
+msgctxt "a painted line"
+msgid "Dashed"
+msgstr "Tracejada"
+
+#: src/editor/line_tool.rs
+msgctxt "a painted line"
+msgid "Double"
+msgstr "Dupla"
+
+#: src/editor/line_tool.rs
+msgctxt "a painted line"
+msgid "Solid and dashed"
+msgstr "Dupla mista"
+
+#: src/editor/line_tool.rs
+msgctxt "painted lines"
+msgid "Whole road"
+msgstr "Rua inteira"
+
+#: src/editor/line_tool.rs
+msgctxt "painted lines"
+msgid "Hatching"
+msgstr "Zebrado"
+
+#: src/editor/line_tool.rs src/ui_cjunction/panel.rs
+msgid "Stop line"
+msgstr "Linha de retenção"
+
+#: src/editor/line_tool.rs src/ui_cjunction/panel.rs
+msgid "Zebra crossing"
+msgstr "Faixa de pedestres"
+
+#: src/editor/line_tool.rs
+msgctxt "painted on a lane"
+msgid "Arrow"
+msgstr "Seta"
+
+#: src/editor/line_tool.rs
+msgctxt "painted on a lane"
+msgid "Word"
+msgstr "Palavra"
+
+#: src/editor/line_tool.rs
+msgctxt "painted lines"
+msgid "Erase"
+msgstr "Apagar"
+
+#: src/editor/line_tool.rs
+msgid "Click a painted line to take it away"
+msgstr "Clique numa linha pintada para apagar"
+
+#: src/editor/line_tool.rs
+msgid "Click a lane: the stop line goes across the lanes of its way"
+msgstr "Clique numa faixa: a retenção atravessa as faixas daquele sentido"
+
+#: src/editor/line_tool.rs
+msgid "Click a road: the crossing goes across it"
+msgstr "Clique numa rua: a faixa de pedestres atravessa ela"
+
+#: src/editor/line_tool.rs
+msgid "Click a lane: it is painted in the middle, facing its traffic"
+msgstr "Clique numa faixa: é pintado no meio, virado para quem vem nela"
+
+#: src/editor/line_tool.rs
+msgid "Click where the lines end along this road"
+msgstr "Clique onde as linhas terminam nesta rua"
+
+#: src/editor/line_tool.rs
+msgid "Click a road where its lines start"
+msgstr "Clique numa rua onde as linhas começam"
+
+#: src/editor/line_tool.rs
+msgid "Click where the line ends"
+msgstr "Clique onde a linha termina"
+
+#: src/editor/line_tool.rs
+msgid "Click where the line starts. Shift+click a painted line gives it this look"
+msgstr "Clique onde a linha começa. Shift+clique numa linha pintada dá a ela este estilo"
+
+#: src/editor/line_tool.rs
+msgctxt "painted on a bus lane"
+msgid "BUS"
+msgstr "ÔNIBUS"
+
+#: src/editor/line_tool.rs
+msgid "Both ends must be on one road"
+msgstr "As duas pontas precisam estar na mesma rua"
+
+#: src/editor/line_tool.rs
+msgid "Click farther along the road"
+msgstr "Clique mais longe na rua"
+
+#: src/editor/line_tool.rs
+msgid "This road has no lanes to paint lines between"
+msgstr "Esta rua não tem faixas para pintar linhas"
+
+#: src/editor/line_tool.rs
+msgid "The bend is too tight for a line there"
+msgstr "A curva é fechada demais para uma linha ali"
+
+#: src/editor/line_tool.rs
+msgid "Click farther away"
+msgstr "Clique mais longe"
+
+#: src/editor/line_tool.rs
+msgid "Too far: click along the road, or nearer"
+msgstr "Longe demais: clique ao longo da rua, ou mais perto"
+
+#: src/editor/line_tool.rs src/editor/road_brush.rs
+msgid "Point at a road"
+msgstr "Aponte para uma rua"
+
+#: src/editor/line_tool.rs
+msgid "Choose which ways the arrow shows first"
+msgstr "Escolha primeiro para que lados a seta aponta"
+
+#: src/editor/line_tool.rs src/editor/tools.rs
+msgid "The road is too short for that"
+msgstr "A estrada é curta demais para isso"
+
+#: src/editor/line_tool.rs
+msgid "There is no painted line there"
+msgstr "Não há linha pintada ali"
+
+#: src/editor/line_tool.rs
+msgid "There is no content folder to write the line into"
+msgstr "Não há pasta de conteúdo para gravar a linha"
+
+#: src/editor/line_tool.rs
+msgid "The line leaves the map"
+msgstr "A linha sai do mapa"
+
+#: src/editor/line_tool.rs src/ui/draw_bar.rs src/ui/easy.rs
+msgid "Paint lines"
+msgstr "Pintar linhas"
+
+#: src/editor/line_tool.rs
+msgid "Erase a painted line"
+msgstr "Apagar uma linha pintada"
+
+#: src/editor/line_tool.rs
+msgid "Choose a kind of line, then Shift+click a painted line"
+msgstr "Escolha um tipo de linha e dê Shift+clique numa linha pintada"
+
+#: src/editor/line_tool.rs
+msgid "Repaint a line"
+msgstr "Repintar uma linha"
+
 #: src/editor/menu_ops.rs
 msgid "Its ends are too close together"
 msgstr "As extremidades dele estão muito próximas"
@@ -4223,10 +4377,6 @@ msgstr "o resto fica fora do mapa"
 #: src/editor/preset_tool.rs
 msgid "joined to roads:"
 msgstr "ligados a estradas:"
-
-#: src/editor/road_brush.rs
-msgid "Point at a road"
-msgstr "Aponte para uma rua"
 
 #: src/editor/road_brush.rs
 msgid "It is of that road type already"
@@ -4379,10 +4529,6 @@ msgstr "Remover bloco"
 #: src/editor/tools.rs
 msgid "Pick an object in the Objects tool's catalogue first"
 msgstr "Escolha primeiro um objeto no catálogo da ferramenta Objetos"
-
-#: src/editor/tools.rs
-msgid "The road is too short for that"
-msgstr "A estrada é curta demais para isso"
 
 #: src/editor/tools.rs src/ui_edit.rs
 msgid "Objects along the road"
@@ -5345,7 +5491,7 @@ msgstr "uma figura recortada pelo contorno"
 msgid "A sign or billboard stands up; a decal lies on the ground (markings, a manhole); a standee is cut to the picture's see-through outline and has a thickness"
 msgstr "Uma placa ou outdoor fica em pé; um decalque fica no chão (marcações, uma tampa de bueiro); uma figura é recortada pelo contorno transparente da imagem e tem espessura"
 
-#: src/import3d/dialog.rs src/ui/easy.rs src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_crossing/paths_panel.rs src/ui_mesh.rs src/ui_road_kinds.rs src/ui_spline/look.rs src/ui_spline/panel.rs
+#: src/import3d/dialog.rs src/ui/draw_bar.rs src/ui/easy.rs src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_crossing/paths_panel.rs src/ui_mesh.rs src/ui_road_kinds.rs src/ui_spline/look.rs src/ui_spline/panel.rs
 msgid "Width"
 msgstr "Largura"
 
@@ -7510,6 +7656,63 @@ msgid "Build without any snapping: the grid, the angle step, road ends and junct
 msgstr "Construir sem nenhum encaixe: a grade, o passo do ângulo, as pontas de rua e cruzamentos, as superfícies e a rua mais próxima soltam de uma vez. Aperte de novo e voltam como estavam"
 
 #: src/ui/draw_bar.rs
+msgid "Paint the road itself: lines along the lanes' edges and through junctions, stop lines, zebra crossings, hatching, arrows and words. Click where a line starts and where it ends; it follows the road between"
+msgstr "Pintar a própria rua: linhas na borda das faixas e pelos cruzamentos, retenção, faixa de pedestres, zebrado, setas e palavras. Clique onde a linha começa e onde termina; ela segue a rua no meio"
+
+#: src/ui/draw_bar.rs
+msgid "Yellow in the middle"
+msgstr "Amarela no meio"
+
+#: src/ui/draw_bar.rs
+msgid "Yellow where the two ways of a road part, white everywhere else, as in Brazil"
+msgstr "Amarela onde os dois sentidos se separam, branca no resto, como no Brasil"
+
+#: src/ui/draw_bar.rs
+msgctxt "a paint"
+msgid "White"
+msgstr "Branca"
+
+#: src/ui/draw_bar.rs
+msgctxt "a paint"
+msgid "Yellow"
+msgstr "Amarela"
+
+#: src/ui/draw_bar.rs
+msgid "Dash"
+msgstr "Traço"
+
+#: src/ui/draw_bar.rs
+msgid "Gap"
+msgstr "Espaço"
+
+#: src/ui/draw_bar.rs
+msgid "Overtaking allowed"
+msgstr "Ultrapassagem permitida"
+
+#: src/ui/draw_bar.rs
+msgid "One dashed line in the middle; else a double solid one"
+msgstr "Uma tracejada no meio; senão, uma dupla contínua"
+
+#: src/ui/draw_bar.rs src/ui/easy.rs src/ui/left_panel.rs src/ui_edit.rs src/ui_mesh.rs
+msgid "Depth"
+msgstr "Profundidade"
+
+#: src/ui/draw_bar.rs
+msgctxt "an arrow's way"
+msgid "Left"
+msgstr "Esquerda"
+
+#: src/ui/draw_bar.rs
+msgctxt "an arrow's way"
+msgid "Straight on"
+msgstr "Em frente"
+
+#: src/ui/draw_bar.rs
+msgctxt "an arrow's way"
+msgid "Right"
+msgstr "Direita"
+
+#: src/ui/draw_bar.rs
 msgid "Change the type"
 msgstr "Trocar o tipo"
 
@@ -7632,10 +7835,6 @@ msgstr "Construir o seu…"
 #: src/ui/easy.rs
 msgid "A shelter or a station put together on a grid: floor, walls, doors, windows and a roof"
 msgstr "Um abrigo ou terminal montado na grade: piso, paredes, portas, janelas e cobertura"
-
-#: src/ui/easy.rs src/ui/left_panel.rs src/ui_edit.rs src/ui_mesh.rs
-msgid "Depth"
-msgstr "Profundidade"
 
 #: src/ui/easy.rs
 msgid "Click beside the map to add a piece of land, 300 × 300 m."
@@ -11188,10 +11387,6 @@ msgid "A zebra crossing over this arm, joining the footways either side (drag it
 msgstr "Uma faixa de pedestres sobre este braço, ligando as calçadas dos dois lados (arraste-a ao longo do braço na planta)"
 
 #: src/ui_cjunction/panel.rs
-msgid "Stop line"
-msgstr "Linha de retenção"
-
-#: src/ui_cjunction/panel.rs
 msgid "A stop line across the lanes coming in; the ways through begin at it"
 msgstr "Uma linha de retenção atravessando as faixas de entrada; os percursos começam nela"
 
@@ -11510,10 +11705,6 @@ msgstr "Largura da calçada em volta desta esquina; 0: nenhuma"
 #: src/ui_cjunction/panel.rs
 msgid "crossing and stop line"
 msgstr "travessia e linha de retenção"
-
-#: src/ui_cjunction/panel.rs
-msgid "Zebra crossing"
-msgstr "Faixa de pedestres"
 
 #: src/ui_cjunction/panel.rs
 msgid "A zebra crossing over this arm"
@@ -17615,6 +17806,10 @@ msgstr "Objetos do mapa por pasta"
 #: src/ui_palette.rs
 msgid "Crossing editor…"
 msgstr "Crossing editor…"
+
+#: src/ui_palette.rs
+msgid "Paint lines on the road"
+msgstr "Pintar linhas na rua"
 
 #: src/ui_palette.rs
 msgid "Free: no snapping"

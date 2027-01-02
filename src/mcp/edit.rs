@@ -944,7 +944,7 @@ impl Server {
             (self.ed.multi.on, self.ed.fork_tool) = tools;
             return Ok(json!({ "type": rel, "built": n, "junctions": j }));
         }
-        let brush = self.ed.road_brush.on;
+        let (brush, lines) = (self.ed.road_brush.on, self.ed.line_tool.on);
         let mode = self.ed.draw_mode();
         self.ed.set_draw_mode(crate::editor::draw_modes::DrawMode::Auto);
         let keep = std::mem::replace(&mut self.ed.keep_drawing, true);
@@ -967,7 +967,7 @@ impl Server {
         if let Some(m) = mode {
             self.ed.set_draw_mode(m);
         }
-        self.ed.road_brush.on = brush;
+        (self.ed.road_brush.on, self.ed.line_tool.on) = (brush, lines);
         self.restore(old);
         (self.ed.multi.on, self.ed.fork_tool) = tools;
         Ok(json!({ "type": rel }))
