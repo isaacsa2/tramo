@@ -708,8 +708,12 @@ impl Builder {
                 ui.horizontal_top(|ui| {
                     self.view(ui, Vec2::new((room.x - side - 12.0).max(200.0), room.y.max(200.0)));
                     egui::ScrollArea::vertical().id_salt("build panel").auto_shrink([false, false]).show(ui, |ui| {
-                        ui.set_width(side - 14.0);
-                        self.panel(ui, actions);
+                        // (one under the other: it stands in a row, whose way it would take)
+                        ui.vertical(|ui| {
+                            ui.set_width(side - 14.0);
+                            ui.spacing_mut().slider_width = 100.0;
+                            self.panel(ui, actions);
+                        });
                     });
                 });
             });
