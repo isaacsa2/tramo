@@ -3144,6 +3144,22 @@ msgstr "Clique ao lado do mapa para adicionar um bloco; clique num bloco para a 
 msgid "Pick a sign on the left, then click a road or a junction's arm, or drag the sign onto it; Shift+click sets the whole road"
 msgstr "Escolha uma placa à esquerda e clique numa estrada ou num braço de cruzamento, ou arraste a placa até ela; Shift+clique aplica na estrada inteira"
 
+#: src/editor.rs src/editor/terrain.rs
+msgid "Lake"
+msgstr "Lago"
+
+#: src/editor.rs src/editor/terrain.rs
+msgid "River"
+msgstr "Rio"
+
+#: src/editor.rs src/ui/easy.rs src/ui/left_panel.rs
+msgid "Brush"
+msgstr "Pincel"
+
+#: src/editor.rs src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_edit.rs src/ui_geo.rs src/ui_traffic_rules.rs
+msgid "Remove"
+msgstr "Remover"
+
 #: src/editor.rs
 msgid "Raise"
 msgstr "Elevar"
@@ -3552,6 +3568,18 @@ msgstr "Uma forma precisa de três vértices"
 #: src/editor/design_build.rs
 msgid "Map generator: roads"
 msgstr "Gerador de mapas: vias"
+
+#: src/editor/dry.rs
+msgid "There is no water here"
+msgstr "Não tem água aqui"
+
+#: src/editor/dry.rs
+msgid "Remove water"
+msgstr "Tirar água"
+
+#: src/editor/dry.rs
+msgid "Water removed"
+msgstr "Água tirada"
 
 #: src/editor/editing.rs src/editor/objects.rs
 msgid "This end is already joined to something"
@@ -4064,14 +4092,6 @@ msgstr "Alinhar o chão às splines"
 #: src/editor/terrain.rs
 msgid "The ground follows the spline"
 msgstr "O chão segue a spline"
-
-#: src/editor/terrain.rs src/ui/easy.rs src/ui/left_panel.rs
-msgid "Lake"
-msgstr "Lago"
-
-#: src/editor/terrain.rs src/ui/easy.rs src/ui/left_panel.rs
-msgid "River"
-msgstr "Rio"
 
 #: src/editor/terrain.rs
 msgid "Water level:"
@@ -7333,10 +7353,6 @@ msgstr "openOMSI não encontrado: instale-o para testar mapas"
 msgid "On both sides of the road"
 msgstr "Nos dois lados da estrada"
 
-#: src/ui/easy.rs src/ui/left_panel.rs
-msgid "Brush"
-msgstr "Pincel"
-
 #: src/ui/easy.rs src/ui/left_panel.rs src/ui_edit.rs src/ui_mesh.rs
 msgid "Depth"
 msgstr "Profundidade"
@@ -7481,6 +7497,10 @@ msgstr "Clique em volta da margem e de novo no primeiro ponto para encher"
 #: src/ui/easy.rs
 msgid "Click along the river, and the last point again to dig it"
 msgstr "Clique ao longo do rio e de novo no último ponto para escavá-lo"
+
+#: src/ui/easy.rs
+msgid "Click the water that is to go"
+msgstr "Clique na água que é pra sair"
 
 #: src/ui/easy.rs
 msgid "Drag over the ground to dig the water's bed"
@@ -8425,6 +8445,10 @@ msgid "Flatten to the height typed instead of the one where the drag starts (a l
 msgstr "Aplainar até a altura digitada em vez da do início do arrasto (praça nivelada, plataforma)"
 
 #: src/ui/left_panel.rs
+msgid "Click a lake or a river: it goes as far as its water reaches, over all its tiles."
+msgstr "Clique num lago ou num rio: ele sai até onde a água dele vai, em todos os blocos."
+
+#: src/ui/left_panel.rs
 msgid "Banks"
 msgstr "Taludes"
 
@@ -8449,6 +8473,22 @@ msgid "Every tile's ground levelled to the map's mean height; the roads, the AI 
 msgstr "O terreno de todos os blocos nivelado à altura média do mapa; estradas, caminhos de IA e cruzamentos acompanham. Um passo de desfazer traz o relevo de volta. (A imagem de satélite: Exibir > Sobreposição de satélite.)"
 
 #: src/ui/left_panel.rs
+msgid "Fill the hole with ground"
+msgstr "Fechar o buraco com terra"
+
+#: src/ui/left_panel.rs
+msgid "Off: the ground stays dug out and dry. OMSI's water covers a whole tile, so any other water on the same tiles goes too"
+msgstr "Desligado: o chão fica escavado e seco. A água do OMSI cobre o bloco inteiro, então qualquer outra água nos mesmos blocos sai junto"
+
+#: src/ui/left_panel.rs
+msgid "All the map's water"
+msgstr "Toda a água do mapa"
+
+#: src/ui/left_panel.rs
+msgid "Every lake and river at once. One undo brings them back"
+msgstr "Todos os lagos e rios de uma vez. Um desfazer traz tudo de volta"
+
+#: src/ui/left_panel.rs
 msgid "Ground layers"
 msgstr "Camadas de terreno"
 
@@ -8463,10 +8503,6 @@ msgstr "camada"
 #: src/ui/left_panel.rs src/ui_traffic.rs
 msgid "Add…"
 msgstr "Adicionar…"
-
-#: src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_edit.rs src/ui_geo.rs src/ui_traffic_rules.rs
-msgid "Remove"
-msgstr "Remover"
 
 #: src/ui/left_panel.rs
 msgid "Up the list: drawn under the layers after it"
@@ -17060,6 +17096,10 @@ msgstr "Importar GTFS…"
 #: src/ui_palette.rs
 msgid "Test drive in OMSI 2 (the original)"
 msgstr "Test drive no OMSI 2 (o original)"
+
+#: src/ui_palette.rs
+msgid "Remove water (click it)"
+msgstr "Tirar água (clique nela)"
 
 #: src/ui_palette.rs
 msgid "Cordon on / off"

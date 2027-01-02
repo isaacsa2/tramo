@@ -32,6 +32,9 @@ The idea for these three came from [Feditor](https://github.com/FelixAyram/Fedit
 - **Only a part of the tiles loaded**: they now lie where you look, also from far out, where they used
   to lie under the camera behind the picture. Looking farther than they reach, the view says how
   many of the map's tiles are shown, with a button for all of them.
+- **Water can be removed**: *Remove* beside *Lake*, *River* and *Brush* takes the lake or the river you
+  click away, over all its tiles, and fills the hole with ground (or leaves it dry). A button beside it
+  takes all the map's water. Each is one undo step.
 - **Damaged or locked map files are no longer saved over empty**: a ground, water or paint file that
   is there but cannot be read is named when the map opens, and a save leaves it as it is unless you
   make that part anew. A tile another program holds while it is read again stays in the map, and

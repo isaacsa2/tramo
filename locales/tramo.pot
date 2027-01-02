@@ -3144,6 +3144,22 @@ msgstr ""
 msgid "Pick a sign on the left, then click a road or a junction's arm, or drag the sign onto it; Shift+click sets the whole road"
 msgstr ""
 
+#: src/editor.rs src/editor/terrain.rs
+msgid "Lake"
+msgstr ""
+
+#: src/editor.rs src/editor/terrain.rs
+msgid "River"
+msgstr ""
+
+#: src/editor.rs src/ui/easy.rs src/ui/left_panel.rs
+msgid "Brush"
+msgstr ""
+
+#: src/editor.rs src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_edit.rs src/ui_geo.rs src/ui_traffic_rules.rs
+msgid "Remove"
+msgstr ""
+
 #: src/editor.rs
 msgid "Raise"
 msgstr ""
@@ -3551,6 +3567,18 @@ msgstr ""
 
 #: src/editor/design_build.rs
 msgid "Map generator: roads"
+msgstr ""
+
+#: src/editor/dry.rs
+msgid "There is no water here"
+msgstr ""
+
+#: src/editor/dry.rs
+msgid "Remove water"
+msgstr ""
+
+#: src/editor/dry.rs
+msgid "Water removed"
 msgstr ""
 
 #: src/editor/editing.rs src/editor/objects.rs
@@ -4063,14 +4091,6 @@ msgstr ""
 
 #: src/editor/terrain.rs
 msgid "The ground follows the spline"
-msgstr ""
-
-#: src/editor/terrain.rs src/ui/easy.rs src/ui/left_panel.rs
-msgid "Lake"
-msgstr ""
-
-#: src/editor/terrain.rs src/ui/easy.rs src/ui/left_panel.rs
-msgid "River"
 msgstr ""
 
 #: src/editor/terrain.rs
@@ -7333,10 +7353,6 @@ msgstr ""
 msgid "On both sides of the road"
 msgstr ""
 
-#: src/ui/easy.rs src/ui/left_panel.rs
-msgid "Brush"
-msgstr ""
-
 #: src/ui/easy.rs src/ui/left_panel.rs src/ui_edit.rs src/ui_mesh.rs
 msgid "Depth"
 msgstr ""
@@ -7480,6 +7496,10 @@ msgstr ""
 
 #: src/ui/easy.rs
 msgid "Click along the river, and the last point again to dig it"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Click the water that is to go"
 msgstr ""
 
 #: src/ui/easy.rs
@@ -8425,6 +8445,10 @@ msgid "Flatten to the height typed instead of the one where the drag starts (a l
 msgstr ""
 
 #: src/ui/left_panel.rs
+msgid "Click a lake or a river: it goes as far as its water reaches, over all its tiles."
+msgstr ""
+
+#: src/ui/left_panel.rs
 msgid "Banks"
 msgstr ""
 
@@ -8449,6 +8473,22 @@ msgid "Every tile's ground levelled to the map's mean height; the roads, the AI 
 msgstr ""
 
 #: src/ui/left_panel.rs
+msgid "Fill the hole with ground"
+msgstr ""
+
+#: src/ui/left_panel.rs
+msgid "Off: the ground stays dug out and dry. OMSI's water covers a whole tile, so any other water on the same tiles goes too"
+msgstr ""
+
+#: src/ui/left_panel.rs
+msgid "All the map's water"
+msgstr ""
+
+#: src/ui/left_panel.rs
+msgid "Every lake and river at once. One undo brings them back"
+msgstr ""
+
+#: src/ui/left_panel.rs
 msgid "Ground layers"
 msgstr ""
 
@@ -8462,10 +8502,6 @@ msgstr ""
 
 #: src/ui/left_panel.rs src/ui_traffic.rs
 msgid "Add…"
-msgstr ""
-
-#: src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_edit.rs src/ui_geo.rs src/ui_traffic_rules.rs
-msgid "Remove"
 msgstr ""
 
 #: src/ui/left_panel.rs
@@ -17059,6 +17095,10 @@ msgstr ""
 
 #: src/ui_palette.rs
 msgid "Test drive in OMSI 2 (the original)"
+msgstr ""
+
+#: src/ui_palette.rs
+msgid "Remove water (click it)"
 msgstr ""
 
 #: src/ui_palette.rs

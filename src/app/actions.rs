@@ -1741,6 +1741,11 @@ impl App {
                 let n = self.ed.flatten_terrain();
                 self.ed.toast(format!("{} {n}", tr("Terrain flattened; splines laid on it:")));
             }
+            Action::TakeAllWater => {
+                if let Some(a) = self.assets.as_mut() {
+                    self.ed.take_water(a, None);
+                }
+            }
             Action::DetachLanes => {
                 if let (Some(a), Some(r)) = (self.assets.as_mut(), &self.roots) {
                     self.ed.detach_lanes(a, r);

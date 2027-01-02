@@ -302,6 +302,11 @@ fn menus() -> Vec<Command> {
             st.geo.requests.push(crate::ui_geo::Request::Overlay(on));
         }),
         cmd!(Icon::Flatten, "Flatten the terrain (roads follow)", "level flat ровно плоский", "", |_, _, a| a.push(Action::FlattenTerrain)),
+        cmd!(Icon::Drop, "Remove water (click it)", "lake river delete remove take água lago rio tirar remover вода озеро река удалить", "", |_, ed, _| {
+            ed.set_tool(Tool::Terrain);
+            ed.terrain_mode = crate::editor::TerrainMode::Water;
+            ed.water_shape = crate::editor::WaterShape::Remove;
+        }),
         cmd!(Icon::Texture, "Ground textures…", "paint layers покраска слои", "", |_, ed, _| ed.set_tool(Tool::Paint)),
         cmd!(Icon::Tree, "Hide trees", "trees foliage bushes show hide деревья кусты скрыть показать", "", |_, ed, _| ed.hide[0] = !ed.hide[0]),
         cmd!(Icon::Fit, "Draw a cordon box", "cordon clip region box hammer кордон рамка область", "", |_, ed, _| ed.draw_cordon()),

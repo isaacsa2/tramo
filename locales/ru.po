@@ -3144,6 +3144,22 @@ msgstr "Кликните рядом с картой, чтобы добавить
 msgid "Pick a sign on the left, then click a road or a junction's arm, or drag the sign onto it; Shift+click sets the whole road"
 msgstr "Выберите знак слева и кликните дорогу или въезд перекрёстка, или перетащите знак на неё; Shift+клик ставит на всю дорогу"
 
+#: src/editor.rs src/editor/terrain.rs
+msgid "Lake"
+msgstr "Озеро"
+
+#: src/editor.rs src/editor/terrain.rs
+msgid "River"
+msgstr "Река"
+
+#: src/editor.rs src/ui/easy.rs src/ui/left_panel.rs
+msgid "Brush"
+msgstr "Кисть"
+
+#: src/editor.rs src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_edit.rs src/ui_geo.rs src/ui_traffic_rules.rs
+msgid "Remove"
+msgstr "Убрать"
+
 #: src/editor.rs
 msgid "Raise"
 msgstr "Поднять"
@@ -3552,6 +3568,18 @@ msgstr "Для формы нужны три вершины"
 #: src/editor/design_build.rs
 msgid "Map generator: roads"
 msgstr "Генератор карты: дороги"
+
+#: src/editor/dry.rs
+msgid "There is no water here"
+msgstr "Здесь нет воды"
+
+#: src/editor/dry.rs
+msgid "Remove water"
+msgstr "Убрать воду"
+
+#: src/editor/dry.rs
+msgid "Water removed"
+msgstr "Вода убрана"
 
 #: src/editor/editing.rs src/editor/objects.rs
 msgid "This end is already joined to something"
@@ -4064,14 +4092,6 @@ msgstr "Земля по сплайнам"
 #: src/editor/terrain.rs
 msgid "The ground follows the spline"
 msgstr "Земля повторяет сплайн"
-
-#: src/editor/terrain.rs src/ui/easy.rs src/ui/left_panel.rs
-msgid "Lake"
-msgstr "Озеро"
-
-#: src/editor/terrain.rs src/ui/easy.rs src/ui/left_panel.rs
-msgid "River"
-msgstr "Река"
 
 #: src/editor/terrain.rs
 msgid "Water level:"
@@ -7333,10 +7353,6 @@ msgstr "openOMSI не найден: установите его, чтобы пр
 msgid "On both sides of the road"
 msgstr "С обеих сторон дороги"
 
-#: src/ui/easy.rs src/ui/left_panel.rs
-msgid "Brush"
-msgstr "Кисть"
-
 #: src/ui/easy.rs src/ui/left_panel.rs src/ui_edit.rs src/ui_mesh.rs
 msgid "Depth"
 msgstr "Глубина"
@@ -7481,6 +7497,10 @@ msgstr "Обойдите берег щелчками и вернитесь к п
 #: src/ui/easy.rs
 msgid "Click along the river, and the last point again to dig it"
 msgstr "Щёлкайте вдоль реки, а последнюю точку ещё раз, чтобы вырыть"
+
+#: src/ui/easy.rs
+msgid "Click the water that is to go"
+msgstr "Щёлкните по воде, которую нужно убрать"
 
 #: src/ui/easy.rs
 msgid "Drag over the ground to dig the water's bed"
@@ -8425,6 +8445,10 @@ msgid "Flatten to the height typed instead of the one where the drag starts (a l
 msgstr "Выравнивать до введённой высоты, а не до высоты начала (ровная площадь, платформа)"
 
 #: src/ui/left_panel.rs
+msgid "Click a lake or a river: it goes as far as its water reaches, over all its tiles."
+msgstr "Щёлкните по озеру или реке: вода исчезнет на всём протяжении, на всех блоках."
+
+#: src/ui/left_panel.rs
 msgid "Banks"
 msgstr "Берега"
 
@@ -8449,6 +8473,22 @@ msgid "Every tile's ground levelled to the map's mean height; the roads, the AI 
 msgstr "Земля всех тайлов выравнивается до средней высоты карты; дороги, пути ИИ и перекрёстки подстраиваются. Один шаг отмены вернёт рельеф. (Спутниковая картинка: Вид > Спутниковая подложка.)"
 
 #: src/ui/left_panel.rs
+msgid "Fill the hole with ground"
+msgstr "Засыпать яму землёй"
+
+#: src/ui/left_panel.rs
+msgid "Off: the ground stays dug out and dry. OMSI's water covers a whole tile, so any other water on the same tiles goes too"
+msgstr "Выключено: земля остаётся вырытой и сухой. Вода в OMSI покрывает весь блок, поэтому другая вода на тех же блоках тоже исчезнет"
+
+#: src/ui/left_panel.rs
+msgid "All the map's water"
+msgstr "Вся вода карты"
+
+#: src/ui/left_panel.rs
+msgid "Every lake and river at once. One undo brings them back"
+msgstr "Все озёра и реки сразу. Одна отмена вернёт их"
+
+#: src/ui/left_panel.rs
 msgid "Ground layers"
 msgstr "Слои земли"
 
@@ -8463,10 +8503,6 @@ msgstr "слой"
 #: src/ui/left_panel.rs src/ui_traffic.rs
 msgid "Add…"
 msgstr "Добавить…"
-
-#: src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_edit.rs src/ui_geo.rs src/ui_traffic_rules.rs
-msgid "Remove"
-msgstr "Убрать"
 
 #: src/ui/left_panel.rs
 msgid "Up the list: drawn under the layers after it"
@@ -17060,6 +17096,10 @@ msgstr "Импорт GTFS…"
 #: src/ui_palette.rs
 msgid "Test drive in OMSI 2 (the original)"
 msgstr "Тест-драйв в оригинальном OMSI 2"
+
+#: src/ui_palette.rs
+msgid "Remove water (click it)"
+msgstr "Убрать воду (щёлкните по ней)"
 
 #: src/ui_palette.rs
 msgid "Cordon on / off"

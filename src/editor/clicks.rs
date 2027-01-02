@@ -229,6 +229,10 @@ impl Editor {
             }
             Tool::Terrain if self.tool == Tool::Terrain && self.terrain_mode == TerrainMode::Water && self.water_shape != WaterShape::Brush => {
                 let Some(c) = self.cursor else { return };
+                if self.water_shape == WaterShape::Remove {
+                    self.take_water(assets, Some(c.truncate()));
+                    return;
+                }
                 let near = |p: Option<&DVec3>| p.map(|p| (p.truncate() - c.truncate()).length() < self.close_radius()).unwrap_or(false);
                 let done = match self.water_shape {
                     WaterShape::Lake => self.water_pts.len() >= 3 && near(self.water_pts.first()),

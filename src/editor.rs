@@ -114,6 +114,31 @@ pub enum WaterShape {
     River,
     /// The brush: dig by hand.
     Brush,
+    /// Click water to take it away.
+    Remove,
+}
+
+impl WaterShape {
+    pub const ALL: [WaterShape; 4] = [WaterShape::Lake, WaterShape::River, WaterShape::Brush, WaterShape::Remove];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            WaterShape::Lake => tr("Lake"),
+            WaterShape::River => tr("River"),
+            WaterShape::Brush => tr("Brush"),
+            WaterShape::Remove => tr("Remove"),
+        }
+    }
+
+    pub fn icon(self) -> crate::icons::Icon {
+        use crate::icons::Icon;
+        match self {
+            WaterShape::Lake => Icon::Drop,
+            WaterShape::River => Icon::Water,
+            WaterShape::Brush => Icon::Brush,
+            WaterShape::Remove => Icon::Delete,
+        }
+    }
 }
 
 impl TerrainMode {
@@ -701,6 +726,8 @@ pub struct Editor {
     /// A river's width and the banks' reach out from the shore (m).
     pub river_width: f32,
     pub water_bank: f32,
+    /// Water taken away has its bed filled up with ground.
+    pub water_fill: bool,
     /// The shore or the middle line clicked so far.
     pub water_pts: Vec<DVec3>,
     /// Flatten to this height rather than to where the drag starts.
@@ -1017,6 +1044,7 @@ impl Default for Editor {
             water_shape: WaterShape::Lake,
             river_width: 14.0,
             water_bank: 8.0,
+            water_fill: true,
             water_pts: Vec::new(),
             flatten_fixed: None,
             surface_offset: 0.0,
@@ -2002,6 +2030,7 @@ mod multi_grips;
 pub use multi_grips::MULTI_GRIPS;
 mod clipboard;
 mod drawing;
+mod dry;
 mod frame;
 mod grab;
 mod junctions;

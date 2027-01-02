@@ -142,6 +142,8 @@ pub enum Action {
     RailPathType,
     /// The relief of the whole map taken away, roads and paths laid on the flat ground.
     FlattenTerrain,
+    /// All the map's lakes and rivers go.
+    TakeAllWater,
     /// The PBR window on a picture chosen from disk.
     PbrMaker,
     /// Content files changed (maps made, imported): read the catalogue and models again,

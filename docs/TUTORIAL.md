@@ -70,7 +70,8 @@ A **roundabout** is a Roads tool option: click its centre, then its ring.
 * **By slope and height** (Paint panel) puts rock on steep slopes or snow on hilltops over
   the whole map in one go.
 * `7` Tiles: click beside the map to add a tile. Click a tile to give it **water**, then
-  lower the ground under it for a lake.
+  lower the ground under it for a lake. To get rid of water: Terrain, *Lake / river*, **Remove**,
+  and click it (in the Easy mode: **Water**, **Remove**).
 
 ## 4. Things on the map
 

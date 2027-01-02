@@ -516,10 +516,13 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
                 }
                 Tab::Water => {
                     row(ui, |ui| {
-                        let all = [(WaterShape::Lake, Some(Icon::Drop), tr("Lake")), (WaterShape::River, Some(Icon::Water), tr("River")), (WaterShape::Brush, Some(Icon::Brush), tr("Brush"))];
+                        let all = WaterShape::ALL.map(|s| (s, Some(s.icon()), s.label()));
                         if let Some(s) = segmented(ui, ed.water_shape, &all) {
                             ed.water_shape = s;
                             ed.water_pts.clear();
+                        }
+                        if ed.water_shape == WaterShape::Remove {
+                            return super::left_panel::take_water(ui, ed, actions);
                         }
                         ui.label(tr("Depth"));
                         ui.add(egui::Slider::new(&mut ed.water_depth, 0.5..=10.0).fixed_decimals(1).suffix(" m"));
@@ -816,6 +819,7 @@ fn what_now(st: &UiState, ed: &Editor) -> &'static str {
         Tab::Ground => tr("Drag over the ground to shape it"),
         Tab::Water if ed.water_shape == WaterShape::Lake => tr("Click the shore round, and the first point again to fill it"),
         Tab::Water if ed.water_shape == WaterShape::River => tr("Click along the river, and the last point again to dig it"),
+        Tab::Water if ed.water_shape == WaterShape::Remove => tr("Click the water that is to go"),
         Tab::Water => tr("Drag over the ground to dig the water's bed"),
         Tab::Paint => tr("Drag over the ground to paint it"),
         Tab::Land => tr("Click an empty square beside the map. Shift + right-click takes a square away"),

@@ -190,7 +190,8 @@ impl Server {
                     "lake" => WaterShape::Lake,
                     "river" => WaterShape::River,
                     "brush" => WaterShape::Brush,
-                    s => return Err(format!("no water shape {s}: lake, river, brush")),
+                    "remove" => WaterShape::Remove,
+                    s => return Err(format!("no water shape {s}: lake, river, brush, remove")),
                 }
             }
             "road_type" => {
