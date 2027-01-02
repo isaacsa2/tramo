@@ -44,25 +44,17 @@ impl App {
         }
     }
 
-    /// Once, the first time a map is opened with this version: load the map 100 tiles at a
-    /// time, as OMSI 2's editor does, or all of it (the default).
-    pub(super) fn ask_tile_streaming(&mut self) {
-        if self.prefs.tile_streaming.is_some() || self.shot.is_some() || std::env::var_os("TRAMO_SHOT").is_some() {
-            return;
-        }
+    /// How much of a big map to show is asked as it opens (`ui::tile_mode`).
+    pub(super) fn ask_tile_mode(&mut self) {
         // (a phone has no memory to spare)
         if cfg!(target_os = "android") {
-            self.prefs.tile_streaming = Some(true);
+            self.prefs.tile_streaming.get_or_insert(true);
             return;
         }
-        let yes = crate::dialogs::MessageDialog::new()
-            .set_level(crate::dialogs::MessageLevel::Info)
-            .set_title("Tramo")
-            .set_buttons(crate::dialogs::MessageButtons::YesNo)
-            .set_description(tr("Load a big map 100 tiles at a time, as OMSI 2's own editor does?\n\nOnly the 100 tiles round the camera are kept in graphics memory; the others load as you go there. It keeps very big maps light. You can change it any time in View > Load all tiles at once (off)."))
-            .show();
-        self.prefs.tile_streaming = Some(yes == crate::dialogs::MessageDialogResult::Yes);
-        self.prefs.save();
+        // (not in checks and measurements without a person at the screen)
+        let checks = self.shot.is_some() || crate::render::profile::enabled();
+        let tiles = self.ed.doc.as_ref().filter(|d| !d.fresh).map_or(0, |d| d.tiles.len());
+        self.ui.ask_tiles = (!checks && crate::ui::tile_mode::due(&self.prefs, tiles)).then_some(true);
     }
 
     pub(super) fn after_open(&mut self, mut doc: Document) {
@@ -117,7 +109,10 @@ impl App {
         // (the loaded window of tiles starts round where the map opened)
         self.stream_at = None;
         self.stream_set = None;
-        self.ask_tile_streaming();
+        // (not for the same map read again)
+        if !same {
+            self.ask_tile_mode();
+        }
         // TRAMO_CAM=x,y,distance,yaw,pitch (checks without a person at the screen)
         if let Some(v) = std::env::var("TRAMO_CAM").ok().map(|c| c.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 5) {
             let h = self.ed.doc.as_ref().map(|d| d.ground(DVec2::new(v[0], v[1]))).unwrap_or(0.0);
@@ -127,7 +122,6 @@ impl App {
             // (the window of tiles loaded round where the camera now is)
             self.stream_at = None;
             self.stream_set = None;
-            self.ask_tile_streaming();
         }
         // TRAMO_SELECT=x,y[,spline|chain]: the object (or the spline starting) nearest there
         // selected (checks of its properties)
@@ -1793,7 +1787,7 @@ impl App {
             }
             Action::SetStreamTiles(n) => {
                 self.prefs.stream_tiles = n;
-                self.prefs.tile_streaming = Some(true);
+                crate::ui::tile_mode::TileMode::Region.keep(&mut self.prefs);
                 self.prefs.save();
                 self.stream_at = None;
                 self.stream_set = None;
@@ -1811,12 +1805,16 @@ impl App {
                 self.prefs.save();
                 self.ed.toast(if on { tr("Objects and textures are reloaded when their files change") } else { tr("Objects and textures are no longer reloaded by themselves") }.to_string());
             }
-            Action::SetTileStreaming(on) => {
-                self.prefs.tile_streaming = Some(on);
+            Action::SetTileMode(m) => {
+                m.keep(&mut self.prefs);
                 self.prefs.save();
                 self.stream_at = None;
                 self.stream_set = None;
-                self.ed.toast(if on { tr("Only the tiles round the camera are loaded; more load as you go there") } else { tr("All tiles are loaded") }.to_string());
+                self.ed.toast(m.hint());
+            }
+            Action::AskTiles(on) => {
+                self.prefs.tiles_ask_off = !on;
+                self.prefs.save();
             }
             Action::SetOmsiControls(on) => {
                 self.prefs.omsi_controls = on;

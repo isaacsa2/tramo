@@ -88,9 +88,15 @@ pub struct Prefs {
     #[serde(default)]
     pub keys_set: String,
     /// Only the tiles round the place looked at are loaded, 100 at a time, as in OMSI 2's own
-    /// editor (None: not asked yet; the default is off).
+    /// editor (None: never chosen; the default is off).
     #[serde(default)]
     pub tile_streaming: Option<bool>,
+    /// Of them only the one tile looked at (`crate::ui::tile_mode`).
+    #[serde(default)]
+    pub one_tile: bool,
+    /// How much of a big map to show is not asked when it opens.
+    #[serde(default)]
+    pub tiles_ask_off: bool,
     /// The open map is not read in again by itself when another program changes its files
     /// (File > Reload from disk still does it).
     #[serde(default)]
