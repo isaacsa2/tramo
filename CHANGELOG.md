@@ -68,6 +68,11 @@ The idea for these three came from [Feditor](https://github.com/FelixAyram/Fedit
   around the camera, or the whole map. The last choice is marked, the question can be switched off, and
   View and Settings change it at any time. Only the picture changes: the map is always saved whole.
 
+- **Close gaps between a road and the ground**: a new command for the selected roads brings the
+  ground to just under both of their real edges, also where the road leans, is mirrored or is wider
+  on one side. Nothing else on the map changes, bridges and tunnels are left alone, and it is one
+  undo step. Roads you draw or move with "Shape the ground" on get the same ground.
+
 ## 0.1.0 - 2026-12-30
 
 > **Beta, for testing.** The first version of Tramo. Keep a copy of the maps you care about, and

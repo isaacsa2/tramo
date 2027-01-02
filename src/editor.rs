@@ -536,6 +536,8 @@ pub struct Editor {
     /// sees, the ground is left as it is).
     known_helpers: std::collections::HashMap<String, (bool, Vec<[f32; 4]>)>,
     known_half: std::collections::HashMap<String, f64>,
+    /// The roads among those: their two real edges.
+    known_edges: std::collections::HashMap<String, crate::road_edges::Edges>,
     /// The road ends the junctions being moved hold, and how far the move has gone.
     move_arms: Vec<(Sel, Vec<selection::Arm>)>,
     move_delta: DVec2,
@@ -950,6 +952,7 @@ impl Default for Editor {
             reshape: None,
             known_helpers: Default::default(),
             known_half: Default::default(),
+            known_edges: Default::default(),
             move_arms: Vec::new(),
             move_delta: DVec2::ZERO,
             xform: Xform::Select,
@@ -2045,6 +2048,7 @@ pub mod preset_tool;
 pub mod multi_tool;
 mod ring;
 mod road_edits;
+mod road_ground;
 mod road_top;
 mod terrain;
 mod terrain_tools;

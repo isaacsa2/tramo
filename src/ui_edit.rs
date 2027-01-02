@@ -621,6 +621,9 @@ pub fn group_properties(ui: &mut egui::Ui, ed: &mut Editor, lib: &Library, paren
             if ui.button(icons::labelled(Icon::Ground, tr("Lay them on the ground"))).on_hover_text(lay_help()).clicked() {
                 ed.lay_selected_on_ground();
             }
+            if ui.button(icons::labelled(Icon::Terrain, tr("Close gaps"))).on_hover_text(gaps_help()).clicked() {
+                actions.push(crate::ui::Action::CloseGaps);
+            }
             if ui.button(icons::labelled(Icon::Reverse, tr("Reverse their direction"))).on_hover_text(reverse_help()).clicked() {
                 ed.reverse_selected();
             }
@@ -948,6 +951,10 @@ pub(crate) fn lean_surface_help() -> &'static str {
 
 pub(crate) fn lay_help() -> &'static str {
     tr("Heights along the ground again, smoothed so it climbs a hill rather than every bump (after shaping the ground or laying a height map over it); where a road not selected joins, its height is kept")
+}
+
+pub(crate) fn gaps_help() -> &'static str {
+    tr("The ground brought to just under both edges of the selected roads: no gap beside them, no ground over them. Bridges, tunnels, tracks and roads not selected stay as they are")
 }
 
 pub(crate) fn reverse_help() -> &'static str {

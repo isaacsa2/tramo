@@ -266,7 +266,7 @@ msgstr "Готово к укладке на карте"
 msgid "Save the .sli inside your OMSI Splines folder to place it on the map"
 msgstr "Сохраните .sli в папку Splines OMSI, чтобы уложить его на карте"
 
-#: src/app/actions.rs src/ctx_menu/items.rs
+#: src/app/actions.rs src/ctx_menu/items.rs src/editor/road_ground.rs
 msgid "The models are not loaded yet"
 msgstr "Модели ещё не загружены"
 
@@ -2183,6 +2183,10 @@ msgstr "Ровный уклон от начала до конца"
 msgid "Lay on the ground"
 msgstr "Положить на землю"
 
+#: src/ctx_menu/items.rs src/editor/road_ground.rs src/ui/right_panel.rs src/ui_edit.rs
+msgid "Close gaps"
+msgstr "Закрыть щели"
+
 #: src/ctx_menu/items.rs src/ui_mesh.rs src/ui_palette.rs
 msgid "From the selected splines"
 msgstr "По выделенным сплайнам"
@@ -4076,6 +4080,22 @@ msgstr "Дороги из OpenStreetMap"
 #: src/editor/road_edits.rs
 msgid "Junctions where the roads meet"
 msgstr "Перекрёстки, где дороги встречаются"
+
+#: src/editor/road_ground.rs
+msgid "Bridges and tunnels are left as they are"
+msgstr "Мосты и туннели остаются как есть"
+
+#: src/editor/road_ground.rs
+msgid "Select the road whose gaps to close"
+msgstr "Выберите дорогу, щели у которой нужно закрыть"
+
+#: src/editor/road_ground.rs
+msgid "Ground brought to the edges of roads:"
+msgstr "Земля подведена к краям дорог:"
+
+#: src/editor/road_ground.rs
+msgid "Bridges and tunnels left alone:"
+msgstr "Мосты и туннели не тронуты:"
 
 #: src/editor/road_type_junctions.rs
 msgid "Make the junctions of a road type again"
@@ -12662,6 +12682,10 @@ msgstr "Наклон по ближайшей поверхности объект
 #: src/ui_edit.rs
 msgid "Heights along the ground again, smoothed so it climbs a hill rather than every bump (after shaping the ground or laying a height map over it); where a road not selected joins, its height is kept"
 msgstr "Высоты снова по земле, сглаженно: дорога поднимается на холм, а не на каждую кочку (после правки рельефа или наложения карты высот); где примыкает невыделенная дорога, её высота сохраняется"
+
+#: src/ui_edit.rs
+msgid "The ground brought to just under both edges of the selected roads: no gap beside them, no ground over them. Bridges, tunnels, tracks and roads not selected stay as they are"
+msgstr "Земля подводится вплотную под оба края выбранных дорог: ни щелей сбоку, ни земли поверх. Мосты, туннели, пути и невыбранные дороги остаются как есть"
 
 #: src/ui_edit.rs
 msgid "Each starts where it ended: the traffic on it goes the other way (a one-way street, a track's direction), the road itself stays where it is"

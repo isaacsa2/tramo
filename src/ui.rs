@@ -220,6 +220,8 @@ pub enum Action {
     BuildRoad,
     /// Tilt selected objects to match the nearest object or spline surface underneath.
     LeanToSurface,
+    /// The ground brought to the edges of the selected roads.
+    CloseGaps,
     /// The selected objects turned into ground (the Terrain tool's Objects to ground).
     ObjectsToGround,
     /// Move the camera over this point (the overview map).

@@ -186,6 +186,7 @@ pub fn run(d: &Do, t: Target, at: Option<DVec3>, r: &mut Run) {
             _ => ed.even_selected_chain(),
         },
         Do::LayOnGround => ed.lay_selected_on_ground(),
+        Do::CloseGaps => r.actions.push(Action::CloseGaps),
         Do::CompleteTo => ed.complete_to(),
         Do::PolygonFromSplines => r.actions.push(Action::Mesh(crate::ui_mesh::MeshAction::PolygonFromSplines)),
         Do::AiPathsObject => {

@@ -557,6 +557,9 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                     if ui.small_button(icons::labelled(Icon::Ground, tr("Lay on the ground"))).on_hover_text(crate::ui_edit::lay_help()).clicked() {
                         lay = true;
                     }
+                    if ui.small_button(icons::labelled(Icon::Terrain, tr("Close gaps"))).on_hover_text(crate::ui_edit::gaps_help()).clicked() {
+                        actions.push(Action::CloseGaps);
+                    }
                     if ui.small_button(icons::labelled(Icon::Reverse, tr("Reverse direction"))).on_hover_text(crate::ui_edit::reverse_help()).clicked() {
                         reverse = true;
                     }
