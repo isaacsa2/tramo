@@ -214,6 +214,7 @@ mod ui_xform;
 mod ui_hammer;
 mod ui_pbr;
 mod ui_retexture;
+mod ui_road_parts;
 mod ui_roads;
 mod ui_road_rules;
 mod ui_road_kinds;

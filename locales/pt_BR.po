@@ -255,6 +255,10 @@ msgid "The look could not be deleted"
 msgstr "Não foi possível excluir a aparência"
 
 #: src/app/actions.rs
+msgid "Road type made: draw with it"
+msgstr "Tipo de rua criado: desenhe com ele"
+
+#: src/app/actions.rs
 msgid "Spline saved and reloaded"
 msgstr "Spline salvo e recarregado"
 
@@ -5131,7 +5135,7 @@ msgstr "do mesmo jeito para os outros arquivos"
 msgid "Import the files still to come at once, each with the options last used for its kind of file"
 msgstr "Importar de uma vez os arquivos restantes, cada um com as opções usadas por último para seu tipo de arquivo"
 
-#: src/import3d/dialog.rs src/ui/quick_dialog.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_cjunction/panel.rs src/ui_construct.rs src/ui_crossing/lights_panel.rs src/ui_extras.rs src/ui_geo.rs src/ui_hof.rs src/ui_mesh.rs src/ui_multispline.rs src/ui_path_rules.rs src/ui_script.rs src/ui_shape.rs src/ui_toolbox.rs src/ui_traffic.rs src/ui_trolley.rs src/ui_trolley_set.rs
+#: src/import3d/dialog.rs src/ui/quick_dialog.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_cjunction/panel.rs src/ui_construct.rs src/ui_crossing/lights_panel.rs src/ui_extras.rs src/ui_geo.rs src/ui_hof.rs src/ui_mesh.rs src/ui_multispline.rs src/ui_path_rules.rs src/ui_road_parts.rs src/ui_script.rs src/ui_shape.rs src/ui_toolbox.rs src/ui_traffic.rs src/ui_trolley.rs src/ui_trolley_set.rs
 msgid "Name"
 msgstr "Nome"
 
@@ -7819,6 +7823,10 @@ msgstr "não salvo"
 #: src/ui/easy.rs src/ui/quick_bar.rs
 msgid "openOMSI was not found: install it to test maps"
 msgstr "openOMSI não encontrado: instale-o para testar mapas"
+
+#: src/ui/easy.rs src/ui/editor_view.rs src/ui/left_panel.rs src/ui_palette.rs
+msgid "Build a road from its parts…"
+msgstr "Montar uma rua por peças…"
 
 #: src/ui/easy.rs src/ui/left_panel.rs
 msgid "On both sides of the road"
@@ -18823,6 +18831,89 @@ msgstr "Inserir"
 #: src/ui_road_kinds.rs
 msgid "Put the lane into the cross-section (Ctrl+Z takes it back)"
 msgstr "Inserir a faixa na seção (Ctrl+Z desfaz)"
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Lane"
+msgstr "Faixa"
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Bus lane"
+msgstr "Faixa de ônibus"
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Cycle lane"
+msgstr "Ciclofaixa"
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Parking"
+msgstr "Estacionamento"
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Grass strip"
+msgstr "Grama"
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Footway"
+msgstr "Calçada"
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Middle strip"
+msgstr "Canteiro central"
+
+#: src/ui_road_parts.rs
+msgid "Build a road from its parts"
+msgstr "Montar uma rua por peças"
+
+#: src/ui_road_parts.rs
+msgid "Drag a part onto the side of the road it goes on, or click it for both sides. Drag one off the road, or click it there, to take it away."
+msgstr "Arraste uma peça para o lado da rua onde ela vai, ou clique nela para os dois lados. Para tirar, arraste para fora da rua ou clique nela ali."
+
+#: src/ui_road_parts.rs
+msgid "given by itself"
+msgstr "dado sozinho"
+
+#: src/ui_road_parts.rs
+msgid "Make it and build with it"
+msgstr "Criar e construir com ela"
+
+#: src/ui_road_parts.rs
+msgid "A road type of its own in Splines\\Tramo of the content folder, chosen in the Roads tool"
+msgstr "Um tipo de rua próprio em Splines\\Tramo da pasta de conteúdo, já escolhido na ferramenta Ruas"
+
+#: src/ui_road_parts.rs
+msgid "Click to take it away, drag it to the other side"
+msgstr "Clique para tirar, arraste para o outro lado"
+
+#: src/ui_road_parts.rs
+msgid "A road needs a lane"
+msgstr "Uma rua precisa de uma faixa"
+
+#: src/ui_road_parts.rs
+msgid "Yellow line in the middle"
+msgstr "Linha amarela no meio"
+
+#: src/ui_road_parts.rs
+msgid "As in Brazil; else white"
+msgstr "Como no Brasil; senão, branca"
+
+#: src/ui_road_parts.rs
+msgid "No asphalt texture was found in the installation's Texture folder"
+msgstr "Nenhuma textura de asfalto foi encontrada na pasta Texture da instalação"
+
+#: src/ui_road_parts.rs
+msgid "Choose another name"
+msgstr "Escolha outro nome"
+
+#: src/ui_road_parts.rs
+msgid "There is a road type of that name already: choose another name"
+msgstr "Já existe um tipo de rua com esse nome: escolha outro"
 
 #: src/ui_road_rules.rs
 msgid "Traffic rules for it"

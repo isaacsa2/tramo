@@ -448,6 +448,9 @@ pub(super) fn menu_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, c
                 if menu_item(ui, Icon::Road, tr("Road types and junctions…"), "", true) {
                     actions.push(Action::RoadTypes);
                 }
+                if menu_item(ui, Icon::Construction, tr("Build a road from its parts…"), "", true) {
+                    actions.push(Action::RoadParts);
+                }
                 if menu_item(ui, Icon::Profile, tr("Spline editor…"), "", true) {
                     actions.push(Action::SplineEditor(None));
                 }

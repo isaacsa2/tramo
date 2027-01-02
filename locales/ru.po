@@ -255,6 +255,10 @@ msgid "The look could not be deleted"
 msgstr "Не удалось удалить образ"
 
 #: src/app/actions.rs
+msgid "Road type made: draw with it"
+msgstr "Тип дороги создан: рисуйте им"
+
+#: src/app/actions.rs
 msgid "Spline saved and reloaded"
 msgstr "Сплайн сохранён и перезагружен"
 
@@ -5131,7 +5135,7 @@ msgstr "так же для остальных файлов"
 msgid "Import the files still to come at once, each with the options last used for its kind of file"
 msgstr "Сразу импортировать оставшиеся файлы, каждый с настройками, использованными последними для его типа"
 
-#: src/import3d/dialog.rs src/ui/quick_dialog.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_cjunction/panel.rs src/ui_construct.rs src/ui_crossing/lights_panel.rs src/ui_extras.rs src/ui_geo.rs src/ui_hof.rs src/ui_mesh.rs src/ui_multispline.rs src/ui_path_rules.rs src/ui_script.rs src/ui_shape.rs src/ui_toolbox.rs src/ui_traffic.rs src/ui_trolley.rs src/ui_trolley_set.rs
+#: src/import3d/dialog.rs src/ui/quick_dialog.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_cjunction/panel.rs src/ui_construct.rs src/ui_crossing/lights_panel.rs src/ui_extras.rs src/ui_geo.rs src/ui_hof.rs src/ui_mesh.rs src/ui_multispline.rs src/ui_path_rules.rs src/ui_road_parts.rs src/ui_script.rs src/ui_shape.rs src/ui_toolbox.rs src/ui_traffic.rs src/ui_trolley.rs src/ui_trolley_set.rs
 msgid "Name"
 msgstr "Название"
 
@@ -7819,6 +7823,10 @@ msgstr "не сохранено"
 #: src/ui/easy.rs src/ui/quick_bar.rs
 msgid "openOMSI was not found: install it to test maps"
 msgstr "openOMSI не найден: установите его, чтобы проверять карты"
+
+#: src/ui/easy.rs src/ui/editor_view.rs src/ui/left_panel.rs src/ui_palette.rs
+msgid "Build a road from its parts…"
+msgstr "Собрать дорогу из частей…"
 
 #: src/ui/easy.rs src/ui/left_panel.rs
 msgid "On both sides of the road"
@@ -18823,6 +18831,89 @@ msgstr "Вставить"
 #: src/ui_road_kinds.rs
 msgid "Put the lane into the cross-section (Ctrl+Z takes it back)"
 msgstr "Вставить полосу в сечение (Ctrl+Z отменяет)"
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Lane"
+msgstr "Полоса"
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Bus lane"
+msgstr "Полоса автобуса"
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Cycle lane"
+msgstr "Велополоса"
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Parking"
+msgstr "Парковка"
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Grass strip"
+msgstr "Газон"
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Footway"
+msgstr "Тротуар"
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Middle strip"
+msgstr "Разделительная полоса"
+
+#: src/ui_road_parts.rs
+msgid "Build a road from its parts"
+msgstr "Собрать дорогу из частей"
+
+#: src/ui_road_parts.rs
+msgid "Drag a part onto the side of the road it goes on, or click it for both sides. Drag one off the road, or click it there, to take it away."
+msgstr "Перетащите часть на нужную сторону дороги или щёлкните её для обеих сторон. Чтобы убрать, утащите её с дороги или щёлкните там."
+
+#: src/ui_road_parts.rs
+msgid "given by itself"
+msgstr "даётся само"
+
+#: src/ui_road_parts.rs
+msgid "Make it and build with it"
+msgstr "Создать и строить ею"
+
+#: src/ui_road_parts.rs
+msgid "A road type of its own in Splines\\Tramo of the content folder, chosen in the Roads tool"
+msgstr "Собственный тип дороги в Splines\\Tramo папки содержимого, выбранный в инструменте Дороги"
+
+#: src/ui_road_parts.rs
+msgid "Click to take it away, drag it to the other side"
+msgstr "Щёлкните, чтобы убрать, перетащите на другую сторону"
+
+#: src/ui_road_parts.rs
+msgid "A road needs a lane"
+msgstr "Дороге нужна полоса"
+
+#: src/ui_road_parts.rs
+msgid "Yellow line in the middle"
+msgstr "Жёлтая линия посередине"
+
+#: src/ui_road_parts.rs
+msgid "As in Brazil; else white"
+msgstr "Как в Бразилии; иначе белая"
+
+#: src/ui_road_parts.rs
+msgid "No asphalt texture was found in the installation's Texture folder"
+msgstr "В папке Texture установки не найдена текстура асфальта"
+
+#: src/ui_road_parts.rs
+msgid "Choose another name"
+msgstr "Выберите другое имя"
+
+#: src/ui_road_parts.rs
+msgid "There is a road type of that name already: choose another name"
+msgstr "Тип дороги с таким именем уже есть: выберите другое"
 
 #: src/ui_road_rules.rs
 msgid "Traffic rules for it"

@@ -2109,6 +2109,7 @@ mod design_build;
 mod design_join;
 mod design_paths;
 pub use design_build::{DesignLooks, Post, PostKind};
+pub(crate) use design_build::road_of_section;
 pub use road_top::RoadTop;
 mod street_rings;
 pub use streets::*;

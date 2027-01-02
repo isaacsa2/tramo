@@ -377,6 +377,9 @@ pub(super) fn catalogue_of(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor,
         if ui.button(icons::labelled(Icon::Road, tr("Road types and junctions…"))).clicked() {
             actions.push(Action::RoadTypes);
         }
+        if ui.button(icons::labelled(Icon::Construction, tr("Build a road from its parts…"))).clicked() {
+            actions.push(Action::RoadParts);
+        }
         check(ui, &mut ed.follow_ground, tr("Shape the ground under the road"));
         crate::ui_edit::road_options(ui, ed);
         crate::ui_edit::pocket_options(ui, ed);
