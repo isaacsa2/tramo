@@ -12584,12 +12584,12 @@ msgid "Tilted to the nearest object or spline surface underneath (adjusts X, Y a
 msgstr "Наклон по ближайшей поверхности объекта или сплайна под ним (подстраивает повороты X, Y и Z под уклон дороги, моста или площадки)"
 
 #: src/ui_edit.rs
-msgid "Heights along the ground again, smoothed so it climbs a hill rather than every bump (after shaping the ground or laying a height map over it); where a road not selected joins, its height is kept"
-msgstr "Высоты снова по земле, сглаженно: дорога поднимается на холм, а не на каждую кочку (после правки рельефа или наложения карты высот); где примыкает невыделенная дорога, её высота сохраняется"
-
-#: src/ui_edit.rs
 msgid "A face from both edges of the road down into the ground, and a wall across its open ends, so that the void under it is never seen. The road type itself is not changed; bridges, tunnels and tracks get none"
 msgstr "Грань от обоих краёв дороги вниз до земли и стенка на открытых концах, чтобы пустота под дорогой не была видна. Сам тип дороги не меняется; мосты, туннели и рельсовые пути остаются без неё"
+
+#: src/ui_edit.rs
+msgid "Heights along the ground again, smoothed so it climbs a hill rather than every bump (after shaping the ground or laying a height map over it); where a road not selected joins, its height is kept"
+msgstr "Высоты снова по земле, сглаженно: дорога поднимается на холм, а не на каждую кочку (после правки рельефа или наложения карты высот); где примыкает невыделенная дорога, её высота сохраняется"
 
 #: src/ui_edit.rs
 msgid "Each starts where it ended: the traffic on it goes the other way (a one-way street, a track's direction), the road itself stays where it is"

@@ -12584,12 +12584,12 @@ msgid "Tilted to the nearest object or spline surface underneath (adjusts X, Y a
 msgstr "Inclinado conforme a superfície de objeto ou spline mais próxima abaixo (ajusta a rotação X, Y e Z para acompanhar estrada, ponte ou piso inclinado)"
 
 #: src/ui_edit.rs
-msgid "Heights along the ground again, smoothed so it climbs a hill rather than every bump (after shaping the ground or laying a height map over it); where a road not selected joins, its height is kept"
-msgstr "Alturas de novo ao longo do terreno, suavizadas para subir um morro em vez de cada ressalto (após moldar o terreno ou aplicar um mapa de altura); onde se liga uma estrada não selecionada, a altura dela é mantida"
-
-#: src/ui_edit.rs
 msgid "A face from both edges of the road down into the ground, and a wall across its open ends, so that the void under it is never seen. The road type itself is not changed; bridges, tunnels and tracks get none"
 msgstr "Uma face das duas bordas da via até dentro do chão, e uma parede nas pontas abertas, para nunca aparecer o vazio embaixo. O tipo de via em si não muda; pontes, túneis e trilhos ficam sem"
+
+#: src/ui_edit.rs
+msgid "Heights along the ground again, smoothed so it climbs a hill rather than every bump (after shaping the ground or laying a height map over it); where a road not selected joins, its height is kept"
+msgstr "Alturas de novo ao longo do terreno, suavizadas para subir um morro em vez de cada ressalto (após moldar o terreno ou aplicar um mapa de altura); onde se liga uma estrada não selecionada, a altura dela é mantida"
 
 #: src/ui_edit.rs
 msgid "Each starts where it ended: the traffic on it goes the other way (a one-way street, a track's direction), the road itself stays where it is"

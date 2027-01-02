@@ -12584,11 +12584,11 @@ msgid "Tilted to the nearest object or spline surface underneath (adjusts X, Y a
 msgstr ""
 
 #: src/ui_edit.rs
-msgid "Heights along the ground again, smoothed so it climbs a hill rather than every bump (after shaping the ground or laying a height map over it); where a road not selected joins, its height is kept"
+msgid "A face from both edges of the road down into the ground, and a wall across its open ends, so that the void under it is never seen. The road type itself is not changed; bridges, tunnels and tracks get none"
 msgstr ""
 
 #: src/ui_edit.rs
-msgid "A face from both edges of the road down into the ground, and a wall across its open ends, so that the void under it is never seen. The road type itself is not changed; bridges, tunnels and tracks get none"
+msgid "Heights along the ground again, smoothed so it climbs a hill rather than every bump (after shaping the ground or laying a height map over it); where a road not selected joins, its height is kept"
 msgstr ""
 
 #: src/ui_edit.rs

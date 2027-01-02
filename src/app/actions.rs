@@ -1727,11 +1727,6 @@ impl App {
                     }
                 }
             }
-            Action::CoverRoads(on) => {
-                if let (Some(a), Some(r)) = (self.assets.as_mut(), &self.roots) {
-                    self.ed.cover_roads(a, r, on);
-                }
-            }
             Action::ObjectsToGround => {
                 if let Some(assets) = self.assets.as_mut() {
                     match self.ed.objects_to_ground(assets) {
@@ -1748,6 +1743,11 @@ impl App {
             Action::DetachLanes => {
                 if let (Some(a), Some(r)) = (self.assets.as_mut(), &self.roots) {
                     self.ed.detach_lanes(a, r);
+                }
+            }
+            Action::CoverRoads(on) => {
+                if let (Some(a), Some(r)) = (self.assets.as_mut(), &self.roots) {
+                    self.ed.cover_roads(a, r, on);
                 }
             }
             Action::RailPathType => {
