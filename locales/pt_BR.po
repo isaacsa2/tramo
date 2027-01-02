@@ -9512,7 +9512,7 @@ msgstr "Quanto do mapa mostrar?"
 
 #: src/ui/tile_mode.rs
 msgid "The map is always saved whole, whichever you choose. Change it any time in View or in Settings."
-msgstr "O mapa é sempre salvo inteiro, em qualquer opção. Você pode mudar quando quiser em Vista ou em Configurações."
+msgstr "O mapa é sempre salvo inteiro, em qualquer opção. Você pode mudar quando quiser em Exibir ou em Configurações."
 
 #: src/ui/welcome.rs
 msgid "OMSI 2 folder…"
