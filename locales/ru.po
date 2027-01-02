@@ -13290,6 +13290,14 @@ msgid "An even gradient from end to end, the ground left as it is; the rise to t
 msgstr "Равномерный уклон от конца до конца, земля не меняется; подъём к концу можно ввести во время рисования."
 
 #: src/ui_edit.rs
+msgid "Smooth ramp between road ends of different heights"
+msgstr "Плавный подъём между концами дорог на разной высоте"
+
+#: src/ui_edit.rs
+msgid "Drawn from one road's end to another's at least 1 m higher or lower, the road takes the slope of each where it joins it, with no step or kink between. The ground is shaped under it where it runs low; higher up it is left as it is"
+msgstr "Проведённая от конца одной дороги к концу другой, выше или ниже хотя бы на 1 м, дорога берёт уклон каждой в месте стыка, без ступеньки и излома. Земля формируется под ней там, где она идёт низко; выше остаётся как есть"
+
+#: src/ui_edit.rs
 msgid "Snap to road edges and surfaces"
 msgstr "Привязка к краям дорог и поверхностям"
 

@@ -228,7 +228,7 @@ impl Editor {
             Some(c) => (c.pieces.clone(), c.joints.clone()),
             None => {
                 let pieces = roads::split(segs, 50.0);
-                let joints = self.road_heights(assets, doc, &pieces, *z0, *z1);
+                let joints = self.planned_heights(assets, doc, &pieces, *z0, *z1, *end);
                 (pieces, joints)
             }
         };
