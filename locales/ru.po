@@ -71,6 +71,10 @@ msgid "Load a big map 100 tiles at a time, as OMSI 2's own editor does?\n\nOnly 
 msgstr "Загружать большую карту по 100 тайлов, как в редакторе OMSI 2?\n\nВ графической памяти остаются только 100 тайлов вокруг камеры, остальные загружаются, когда вы туда доходите. Это сильно облегчает очень большие карты. Можно изменить в любой момент: Вид > Загружать все тайлы сразу (выключено)."
 
 #: src/app/actions.rs
+msgid "Some files of this map could not be read. Those parts show empty here, and a save leaves the files as they are"
+msgstr "Некоторые файлы этой карты не удалось прочитать. Эти части показаны здесь пустыми, а при сохранении файлы останутся как есть"
+
+#: src/app/actions.rs
 msgid "Find the place in the window and build from it"
 msgstr "Найдите место в окне и постройте карту по нему"
 

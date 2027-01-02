@@ -187,6 +187,50 @@ fn an_autosave_brings_the_changes_back() {
     let _ = std::fs::remove_dir_all(&roots.content);
 }
 
+/// A file that is there and that the reader refuses (too large; no room is taken on the disk).
+pub(crate) fn unreadable(p: &Path) {
+    std::fs::File::create(p).unwrap().set_len((1 << 31) + 1).unwrap();
+}
+
+#[test]
+fn files_that_cannot_be_read_are_not_saved_over_empty() {
+    let _map = one_map();
+    let roots = scratch("unread");
+    let mut doc = sample_map(&roots);
+    save(&mut doc).unwrap();
+    let dir = doc.dir.clone();
+    let (ground, water, paint) = (dir.join("tile_0_0.map.terrain"), dir.join("tile_0_0.map.water"), dir.join("texture").join("map").join("tile_0_0.map.1.dds"));
+    assert!(ground.is_file() && water.is_file() && paint.is_file());
+    std::fs::write(&ground, b"cut short").unwrap();
+    std::fs::write(&paint, b"not a picture").unwrap();
+    unreadable(&water);
+    unreadable(&dir.join("tile_1_0.map"));
+    let mut doc = Document::load(&roots, &dir.join("global.cfg"), |_| {}).unwrap();
+    let mut unread = doc.unread_files();
+    unread.sort();
+    assert_eq!(unread, ["tile_0_0.map.1.dds", "tile_0_0.map.terrain", "tile_0_0.map.water", "tile_1_0.map"]);
+    let damaged = || std::fs::read(&ground).unwrap() == b"cut short" && std::fs::read(&paint).unwrap() == b"not a picture" && water.metadata().unwrap().len() > 1 << 31;
+    // an object added: the tile is written, the three files are not; nor after a recovery
+    let t = doc.tiles.get_mut(&(0, 0)).unwrap();
+    t.tile.objects.push(MapObject { file: "Sceneryobjects\\x.sco".into(), id: 55, ..Default::default() });
+    t.touch_content();
+    autosave::write(&doc, &roots.content).unwrap();
+    let mut back = autosave::restore(&roots, &autosave::pending(&roots.content).unwrap()).unwrap();
+    assert!(back.object((0, 0), 55).is_some());
+    for d in [&mut doc, &mut back] {
+        save(d).unwrap();
+        assert!(damaged());
+    }
+    assert!(Document::load(&roots, &dir.join("global.cfg"), |_| {}).unwrap().object((0, 0), 55).is_some());
+    // the ground made anew: written
+    let t = doc.tiles.get_mut(&(0, 0)).unwrap();
+    t.terrain.heights.iter_mut().for_each(|h| *h = 3.0);
+    t.dirty = true;
+    save(&mut doc).unwrap();
+    assert_eq!(Terrain::load(&ground).unwrap(), doc.tiles[&(0, 0)].terrain);
+    let _ = std::fs::remove_dir_all(&roots.content);
+}
+
 #[test]
 fn odd_tiles_are_read_without_a_panic() {
     let _map = one_map();

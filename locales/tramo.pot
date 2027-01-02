@@ -71,6 +71,10 @@ msgid "Load a big map 100 tiles at a time, as OMSI 2's own editor does?\n\nOnly 
 msgstr ""
 
 #: src/app/actions.rs
+msgid "Some files of this map could not be read. Those parts show empty here, and a save leaves the files as they are"
+msgstr ""
+
+#: src/app/actions.rs
 msgid "Find the place in the window and build from it"
 msgstr ""
 
