@@ -943,6 +943,10 @@ msgid "Traffic light conflicts"
 msgstr ""
 
 #: src/check.rs
+msgid "Gaps between a road and the ground"
+msgstr ""
+
+#: src/check.rs
 msgid "The map uses an object (.sco) that is not installed. The game leaves it out. Install the mod it comes from, or delete the object. A junction of Tramo's whose file is gone (the map was moved without it) is made again for its roads with \"Fix\"."
 msgstr ""
 
@@ -1052,6 +1056,10 @@ msgstr ""
 
 #: src/check.rs
 msgid "The lanes through one of Tramo's junctions are chosen by hand, and a lane coming in leads on to no lane going out: the traffic on it stops dead at the junction. Select the junction and join the lane to a lane going out under \"Lanes through the junction\", or reset them to automatic."
+msgstr ""
+
+#: src/check.rs
+msgid "An edge of the road hangs over the ground beside it, so the void under it is seen, or the ground comes up over the road. \"Fix\" selects that piece and brings the ground to its edges, and changes nothing else; or choose \"cut away under it\" for it in its properties (Ground), and the game itself cuts the ground to it. Bridges and tunnels are not listed."
 msgstr ""
 
 #: src/check.rs
@@ -4339,6 +4347,14 @@ msgstr ""
 
 #: src/gamecheck.rs
 msgid "The game's whole output"
+msgstr ""
+
+#: src/gap_check.rs
+msgid "over the ground:"
+msgstr ""
+
+#: src/gap_check.rs
+msgid "ground over it:"
 msgstr ""
 
 #: src/geo/fetch.rs

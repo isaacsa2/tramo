@@ -104,7 +104,7 @@ impl Editor {
         for s in &sels {
             let Sel::Spline(k, id) = *s else { continue };
             let Some(sp) = doc.spline(k, id).filter(|s| s.length > 1e-3) else { continue };
-            let Some(m) = assets.spline(&sp.file) else {
+            let Some(m) = assets.spline_wait(&sp.file, 2000) else {
                 loading += 1;
                 continue;
             };

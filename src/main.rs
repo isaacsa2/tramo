@@ -96,6 +96,7 @@ mod quick;
 mod scatter;
 mod render;
 mod reshape;
+mod gap_check;
 mod road_edges;
 mod road_maker;
 mod road_strips;

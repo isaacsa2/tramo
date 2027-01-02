@@ -1701,7 +1701,8 @@ impl Server {
             if fixed >= limit {
                 break;
             }
-            let Some(f) = i.fix else { continue };
+            // (gaps between roads and the ground are closed piece by piece, never over the whole map)
+            let Some(f) = i.fix.filter(|f| !matches!(f, crate::check::Fix::CloseGap(..))) else { continue };
             if !kinds.is_empty() && !kinds.contains(&format!("{:?}", i.kind).to_lowercase()) {
                 continue;
             }
