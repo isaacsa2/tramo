@@ -11,7 +11,7 @@ use super::network::{Lane, Network};
 use crate::doc::TileKey;
 
 /// How far from a lane a stop may stand to be served from it (m).
-const REACH: f64 = 15.0;
+pub const REACH: f64 = 15.0;
 /// What a lane with the stop on its left (the other side of the road) costs more (m).
 const WRONG_SIDE: f64 = 25.0;
 /// Lanes a stop is tried on.

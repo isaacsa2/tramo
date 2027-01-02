@@ -825,6 +825,7 @@ fn what_now(st: &UiState, ed: &Editor) -> &'static str {
         Tab::Roads if ed.road_start_active() && st.easy.fingers => tr("Tap where it ends. Hold a finger on the map to stop"),
         Tab::Roads if ed.road_start_active() => tr("Click where it ends. Shift: straight. Right-click: stop"),
         Tab::Roads => tr("Click where the road starts"),
+        Tab::Stops if !pick && ed.stop_far => tr("No road near enough here: a bus could not stop. Go nearer to one"),
         Tab::Buildings if pick => tr("Choose a building below"),
         Tab::Nature if pick => tr("Choose a tree below"),
         Tab::Stops if pick => tr("Choose what to place below"),
@@ -953,6 +954,9 @@ fn selection_card(ctx: &egui::Context, view: egui::Rect, st: &mut UiState, ed: &
             if many > 1 {
                 ui.label(RichText::new(format!("{} {many}", tr("Selected:"))).small().color(pal().text_dim));
             }
+            if let (Sel::Object(k, id), 1) = (sel, many) {
+                stop_name(ui, ed, k, id);
+            }
             let wide = Vec2::new(190.0, 32.0);
             if !road {
                 ui.label(RichText::new(tr("Drag it to move it")).small().color(pal().text_dim));
@@ -977,6 +981,32 @@ fn selection_card(ctx: &egui::Context, view: egui::Rect, st: &mut UiState, ed: &
             }
         });
     });
+}
+
+/// A bus stop's name, and what is wrong with the stop: a name another one far off has, no road
+/// near.
+fn stop_name(ui: &mut egui::Ui, ed: &mut Editor, k: crate::doc::TileKey, id: i64) {
+    let Some(doc) = ed.doc.as_ref() else { return };
+    let Some(o) = doc.object(k, id).filter(|o| o.flag == 7 && o.extra.len() >= 4) else { return };
+    let at = crate::doc::tile_origin(k) + glam::DVec2::new(o.pos[0], o.pos[1]);
+    let mut name = o.extra[0].clone();
+    let stops = crate::stops::all(doc);
+    ui.label(RichText::new(tr("Stop name")).small().color(pal().text_dim));
+    let mut new = ui.add(egui::TextEdit::singleline(&mut name).desired_width(f32::INFINITY)).changed().then(|| (name.clone(), true));
+    match crate::ui_stops::pair(ui, &stops, id, ed.stop_far) {
+        Some(crate::ui_stops::PairAction::Split) => new = Some((crate::stops::unique_name(&stops, Some(id), &format!("{} 2", name.trim()), at), false)),
+        Some(crate::ui_stops::PairAction::MakeUnique) => new = Some((crate::stops::unique_name(&stops, Some(id), &name, at), true)),
+        None => {}
+    }
+    match new {
+        Some((name, pair)) => {
+            ed.begin_panel_step(tr("Edit object"));
+            if let Some(doc) = ed.doc.as_mut() {
+                crate::stops::rename(doc, &mut ed.history, k, id, &name, pair);
+            }
+        }
+        None => ed.end_panel_step_if_idle(ui.ctx()),
+    }
 }
 
 /// The Easy mode's whole screen; gives back the view's rectangle and whether the mouse is on it.

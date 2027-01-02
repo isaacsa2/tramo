@@ -17,6 +17,9 @@ notes from 0.3.15 down are that program's own.
   wheels feel them, and the traffic slows down for them.
 - **Speed limits from OpenStreetMap**: the traffic keeps to each street's limit, and the signs
   stand where it begins or changes. Both have one tick in the generator, on by default.
+- **Warnings for bus stops**: the Easy mode names a stop and says when another stop far off has the
+  same name (with a button that makes it different), and both modes say when a stop is too far from a
+  road for a bus to call at it, before and after it is placed.
 - **Generate a map again without losing your work**: the generator remembers what it made. Generated
   again, with newer map data or other options, its own streets, buildings and trees follow the new
   plan; what you added, moved, changed or deleted stays as you left it, and so do the ground and the

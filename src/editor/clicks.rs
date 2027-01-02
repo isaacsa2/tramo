@@ -289,7 +289,10 @@ impl Editor {
                 self.begin_plant_stroke();
             }
             Tool::Objects => {
-                self.place_object(lib, shift);
+                let far = self.stop_far_from_road(assets);
+                if self.place_object(lib, shift).is_some() && far {
+                    self.error(tr("This stop is too far from a road: no bus can stop there. Move it beside one"));
+                }
             }
             Tool::Tiles => self.tile_click(shift),
             // (its clicks are taken further up)

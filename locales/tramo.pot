@@ -3465,6 +3465,10 @@ msgstr ""
 msgid "Paint ground"
 msgstr ""
 
+#: src/editor/clicks.rs
+msgid "This stop is too far from a road: no bus can stop there. Move it beside one"
+msgstr ""
+
 #: src/editor/clicks.rs src/ui/left_panel.rs
 msgid "Click a spline in the view"
 msgstr ""
@@ -3721,7 +3725,7 @@ msgstr ""
 msgid "Ground levelled under objects:"
 msgstr ""
 
-#: src/editor/grab.rs src/ui/right_panel.rs
+#: src/editor/grab.rs src/ui/easy.rs src/ui/right_panel.rs
 msgid "Edit object"
 msgstr ""
 
@@ -7463,6 +7467,10 @@ msgid "Click where the road starts"
 msgstr ""
 
 #: src/ui/easy.rs
+msgid "No road near enough here: a bus could not stop. Go nearer to one"
+msgstr ""
+
+#: src/ui/easy.rs
 msgid "Choose a building below"
 msgstr ""
 
@@ -7623,6 +7631,10 @@ msgstr ""
 
 #: src/ui/easy.rs
 msgid "Goes to the Advanced mode with it selected"
+msgstr ""
+
+#: src/ui/easy.rs src/ui/right_panel.rs
+msgid "Stop name"
 msgstr ""
 
 #: src/ui/easy.rs src/ui/editor_view.rs
@@ -8911,10 +8923,6 @@ msgstr ""
 
 #: src/ui/right_panel.rs
 msgid "Ratio"
-msgstr ""
-
-#: src/ui/right_panel.rs
-msgid "Stop name"
 msgstr ""
 
 #: src/ui/right_panel.rs
@@ -20506,6 +20514,10 @@ msgstr ""
 
 #: src/ui_stops.rs
 msgid "Make it different"
+msgstr ""
+
+#: src/ui_stops.rs
+msgid "Too far from a road: no bus can stop here. Move it beside one"
 msgstr ""
 
 #: src/ui_sync.rs

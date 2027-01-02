@@ -3465,6 +3465,10 @@ msgstr "Moldar terreno"
 msgid "Paint ground"
 msgstr "Pintar terreno"
 
+#: src/editor/clicks.rs
+msgid "This stop is too far from a road: no bus can stop there. Move it beside one"
+msgstr "Este ponto está longe demais de uma rua: nenhum ônibus consegue parar nele. Leve-o para perto de uma"
+
 #: src/editor/clicks.rs src/ui/left_panel.rs
 msgid "Click a spline in the view"
 msgstr "Clique num spline na vista"
@@ -3721,7 +3725,7 @@ msgstr "Remodelar estrada"
 msgid "Ground levelled under objects:"
 msgstr "Terreno nivelado sob objetos:"
 
-#: src/editor/grab.rs src/ui/right_panel.rs
+#: src/editor/grab.rs src/ui/easy.rs src/ui/right_panel.rs
 msgid "Edit object"
 msgstr "Editar objeto"
 
@@ -7463,6 +7467,10 @@ msgid "Click where the road starts"
 msgstr "Clique onde a estrada começa"
 
 #: src/ui/easy.rs
+msgid "No road near enough here: a bus could not stop. Go nearer to one"
+msgstr "Não há rua perto o bastante: um ônibus não conseguiria parar. Chegue mais perto de uma"
+
+#: src/ui/easy.rs
 msgid "Choose a building below"
 msgstr "Escolha um prédio abaixo"
 
@@ -7624,6 +7632,10 @@ msgstr "Todas as configurações dele"
 #: src/ui/easy.rs
 msgid "Goes to the Advanced mode with it selected"
 msgstr "Vai para o modo Avançado com ele selecionado"
+
+#: src/ui/easy.rs src/ui/right_panel.rs
+msgid "Stop name"
+msgstr "Nome do ponto"
 
 #: src/ui/easy.rs src/ui/editor_view.rs
 msgid "loading"
@@ -8912,10 +8924,6 @@ msgstr "The paths of a crossing or junction object, its blocking and its traffic
 #: src/ui/right_panel.rs
 msgid "Ratio"
 msgstr "Proporção"
-
-#: src/ui/right_panel.rs
-msgid "Stop name"
-msgstr "Nome do ponto"
 
 #: src/ui/right_panel.rs
 msgid "This tree"
@@ -20507,6 +20515,10 @@ msgstr "Outra parada distante daqui tem este nome"
 #: src/ui_stops.rs
 msgid "Make it different"
 msgstr "Diferenciar"
+
+#: src/ui_stops.rs
+msgid "Too far from a road: no bus can stop here. Move it beside one"
+msgstr "Longe demais de uma rua: nenhum ônibus consegue parar aqui. Leve-o para perto de uma"
 
 #: src/ui_sync.rs
 msgid "The map changed on disk"

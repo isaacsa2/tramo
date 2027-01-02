@@ -6,7 +6,8 @@
 
 use glam::DVec2;
 
-use crate::doc::{tile_origin, Document};
+use crate::doc::{tile_origin, Document, TileKey};
+use crate::history::History;
 use crate::i18n::tr;
 
 /// Two stops of one name this close are a pair, one each side of the road; the same name
@@ -43,6 +44,39 @@ pub fn pair_of<'a>(all: &'a [Found], id: i64) -> Vec<&'a Found> {
 pub fn clashes<'a>(all: &'a [Found], id: i64) -> Vec<&'a Found> {
     let Some(me) = all.iter().find(|f| f.id == id) else { return Vec::new() };
     all.iter().filter(|f| f.id != id && !me.name.trim().is_empty() && same(&f.name, &me.name) && (f.at - me.at).length() >= PAIR_REACH).collect()
+}
+
+/// Stop `id` on tile `k` given the name `name`, and with `pair` its twin across the road too
+/// (the caller has the undo step open).
+pub fn rename(doc: &mut Document, history: &mut History, k: TileKey, id: i64, name: &str, pair: bool) {
+    history.touch_tile(doc, k);
+    let Some(o) = doc.object_mut(k, id).filter(|o| !o.extra.is_empty()) else { return };
+    let was = std::mem::replace(&mut o.extra[0], name.to_string());
+    let at = tile_origin(k) + DVec2::new(o.pos[0], o.pos[1]);
+    if let Some(t) = doc.tiles.get_mut(&k) {
+        t.touch_content();
+    }
+    if pair && was != name {
+        twins_follow(doc, history, id, &was, name, at);
+    }
+}
+
+/// The stops of the name `was` beside stop `id` at `at` take its new name `now`.
+pub fn twins_follow(doc: &mut Document, history: &mut History, id: i64, was: &str, now: &str, at: DVec2) {
+    let twins: Vec<(TileKey, i64)> = doc
+        .tiles
+        .iter()
+        .flat_map(|(tk, t)| t.tile.objects.iter().filter(move |o| o.id != id && o.flag == 7 && o.extra.first().is_some_and(|n| n == was) && (tile_origin(*tk) + DVec2::new(o.pos[0], o.pos[1]) - at).length() < PAIR_REACH).map(move |o| (*tk, o.id)))
+        .collect();
+    for (tk, tid) in twins {
+        history.touch_tile(doc, tk);
+        if let Some(t) = doc.tiles.get_mut(&tk) {
+            if let Some(o) = t.tile.objects.iter_mut().find(|o| o.id == tid) {
+                o.extra[0] = now.to_string();
+            }
+            t.touch_content();
+        }
+    }
 }
 
 /// `wanted`, or the name with a number after it that no stop far from `at` has: a stop of
@@ -261,6 +295,29 @@ mod tests {
 
     fn at(id: i64, name: &str, x: f64) -> Found {
         Found { id, name: name.into(), at: DVec2::new(x, 0.0) }
+    }
+
+    #[test]
+    fn a_stop_renamed_takes_its_twin_along_but_no_other() {
+        let mut doc = crate::selection::tests::flat_map(1);
+        for (id, x) in [(1, 100.0), (2, 112.0), (3, 250.0)] {
+            crate::selection::tests::add_object(&mut doc, (0, 0), id, x, 100.0);
+            let o = doc.object_mut((0, 0), id).unwrap();
+            (o.flag, o.extra) = (7, StopSettings::new_strings("Market", Default::default()));
+        }
+        let names = |doc: &Document| all(doc).into_iter().map(|f| f.name).collect::<Vec<_>>();
+        let mut history = History::default();
+        history.begin("rename");
+        rename(&mut doc, &mut history, (0, 0), 1, "Station", true);
+        history.commit();
+        assert_eq!(names(&doc), ["Station", "Station", "Market"]);
+        history.begin("split");
+        rename(&mut doc, &mut history, (0, 0), 1, "Park", false);
+        history.commit();
+        assert_eq!(names(&doc), ["Park", "Station", "Market"]);
+        history.undo(&mut doc);
+        history.undo(&mut doc);
+        assert_eq!(names(&doc), ["Market"; 3]);
     }
 
     #[test]
