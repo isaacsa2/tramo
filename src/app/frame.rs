@@ -432,6 +432,10 @@ impl App {
             crate::ui_edit::paint_ruler(&ctx, &self.ed, &self.cam, self.view);
             crate::ruler_area::paint(&ctx, &self.ed, &self.cam, self.view);
             crate::ui_edit::paint_cut(&ctx, &self.ed, &self.cam, self.view);
+            ui::draw_bar::paint_measures(&ctx, &self.ed, &self.cam, self.view);
+            if !self.prefs.easy() {
+                ui::draw_bar::show(&ctx, &mut self.ed, self.view);
+            }
             if let Some(a) = self.assets.as_mut() {
                 crate::ui_traffic_rules::paint(&ctx, &mut self.ed, a, &self.cam, self.view);
             }

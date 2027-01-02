@@ -384,6 +384,7 @@ pub(super) fn catalogue_of(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor,
         crate::ui_crossing_insert::options(ui, ed);
         crate::ui_multispline::tool_options(ui, ed, lib, &mut st.multi_look);
         check(ui, &mut ed.keep_drawing, tr("Go on drawing from the end of the road just built"));
+        check(ui, &mut ed.show_measures, tr("Show the road's measures at the cursor")).on_hover_text(tr("Length, radius, turn, angle to the road it meets and steepest climb; red where a bus could not go"));
         check(ui, &mut ed.snap_roads, tr("Join road ends, roads and junction pieces near the cursor"));
         ui.label(RichText::new(tr("Hold Ctrl while drawing to join nothing. Cables, fences and footpaths never join roads or junctions.")).small().color(pal().text_dim));
         check(ui, &mut ed.auto_junctions, tr("Make junctions where roads meet"));

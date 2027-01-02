@@ -754,6 +754,13 @@ pub struct Editor {
     pub road_type: Option<String>,
     road_start: Option<(Anchor, bool)>,
     road_plan: Option<(Vec<Seg>, f64, f64, Option<Anchor>)>,
+    /// How its clicks make a road (the grid of blocks is `street_grid`'s), and where an S-curve
+    /// ends (with the face there) while the way it arrives is still to be clicked.
+    way_to_draw: draw_modes::DrawMode,
+    road_to: Option<(DVec3, Option<DVec3>)>,
+    /// The road planned is measured at the cursor.
+    pub show_measures: bool,
+    road_measures: Option<draw_modes::Measures>,
     /// A whole street design is being laid: the ground under all of it is seen to at its end.
     designing: bool,
     /// The tiles a generated plan is laid on (None: the whole map): land added to a map that
@@ -1069,6 +1076,10 @@ impl Default for Editor {
             road_type: None,
             road_start: None,
             road_plan: None,
+            way_to_draw: Default::default(),
+            road_to: None,
+            show_measures: true,
+            road_measures: None,
             designing: false,
             lay_only: None,
             grown: Vec::new(),
@@ -1775,6 +1786,7 @@ impl Editor {
             }
         }
         self.road_start = None;
+        self.road_to = None;
         self.road_plan = None;
         self.multi.stop();
         self.parking_start = None;
@@ -2046,6 +2058,7 @@ mod custom_shape;
 mod multi_grips;
 pub use multi_grips::MULTI_GRIPS;
 mod clipboard;
+pub mod draw_modes;
 mod drawing;
 mod dry;
 mod frame;

@@ -6,6 +6,13 @@ Releases are started by hand from `main` as a beta, and tested betas are promote
 this file. Tramo was made from [openMapper](https://github.com/turbo-devv/openMapper) 0.3.15: the
 notes from 0.3.15 down are that program's own.
 
+## Unreleased
+
+- **Ways to draw a road**: a bar over the view (in the Easy mode, over the pictures) with Automatic (as
+  before), Straight, Curve (start, direction, end), S-curve (the way it arrives too), Continuous and
+  Blocks. The road's length, tightest bend, turn, angle to the road it meets and steepest climb stand
+  beside the cursor, red where a bus could not go; the Roads tool's panel can switch them off.
+
 ## 0.1.2 - 2027-01-02
 
 > **Beta, for testing.** Keep a copy of the maps you care about.

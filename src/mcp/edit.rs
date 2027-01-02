@@ -944,6 +944,8 @@ impl Server {
             (self.ed.multi.on, self.ed.fork_tool) = tools;
             return Ok(json!({ "type": rel, "built": n, "junctions": j }));
         }
+        let mode = self.ed.draw_mode();
+        self.ed.set_draw_mode(crate::editor::draw_modes::DrawMode::Auto);
         let keep = std::mem::replace(&mut self.ed.keep_drawing, true);
         if a.bool("separate").unwrap_or(false) {
             for w in pts.windows(2) {
@@ -961,6 +963,9 @@ impl Server {
             self.ed.right_click();
         }
         self.ed.keep_drawing = keep;
+        if let Some(m) = mode {
+            self.ed.set_draw_mode(m);
+        }
         self.restore(old);
         (self.ed.multi.on, self.ed.fork_tool) = tools;
         Ok(json!({ "type": rel }))

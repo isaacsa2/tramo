@@ -391,6 +391,11 @@ impl Editor {
     pub(super) fn plan_road(&mut self, assets: &mut Assets) {
         self.viaduct_plan = None;
         self.plan_road_flat(assets);
+        self.plan_viaduct(assets);
+        self.measure_plan(assets);
+    }
+
+    fn plan_viaduct(&mut self, assets: &mut Assets) {
         if !self.drawing_viaduct() {
             return;
         }
@@ -433,7 +438,8 @@ impl Editor {
         if self.multi.on && !self.drawing_paths() {
             return self.plan_multi(assets);
         }
-        let Some(c) = self.cursor else { return };
+        // (an S-curve's end stays where it was clicked while the way it arrives is shown)
+        let Some(c) = self.road_to.map(|t| t.0).or(self.cursor) else { return };
         // (an end pulls the cursor only from close by: aimed at a road a little way from its
         // end, the road is joined there, not bent round to the end)
         if self.drawing_paths() && self.road_start.is_none() {
@@ -458,10 +464,15 @@ impl Editor {
         let snap = snap.filter(|a| self.road_start.as_ref().map(|(s, _)| (s.pos - a.pos).length() > 1.0).unwrap_or(true));
         self.road_snap = snap;
         let Some((mut start, fixed)) = self.road_start else { return };
+        if self.wants_direction() {
+            self.road_snap = None;
+            return;
+        }
+        let face = self.road_to.map_or(self.surface, |t| t.1);
         // (the face of an object under the cursor: a road laid over a bridge's deck, a platform
         // or a ramp takes its height there, and the face its edge. A road end or a junction it
         // is to join comes first.)
-        let surface = (self.snap_surface && snap.is_none()).then_some(self.surface).flatten();
+        let surface = (self.snap_surface && snap.is_none()).then_some(face).flatten();
         // (not joined into the road: the end is the place the new one is drawn to. One of its
         // own kind keeps that end's direction and is linked; a road's end does not, so the new
         // one is not bent round onto the road and does not take the road's link)
@@ -548,23 +559,37 @@ impl Editor {
         }
         // leaving a road from its middle: from its centre line (a junction) or its edge
         if let (Some((_, _, _, hw)), false, false, false) = (start.mid, self.auto_junctions, self.drawing_paths(), track) {
-            let d = (target - start.pos.truncate()).normalize_or_zero();
+            let d = if fixed { roads::dir(start.heading) } else { (target - start.pos.truncate()).normalize_or_zero() };
             start.pos += DVec3::new(d.x, d.y, 0.0) * hw;
         }
         let typed = self.typed();
         let z0 = start.pos.z;
+        let straight = self.bend_mode() == draw_modes::DrawMode::Straight;
         // numbers typed or the straight lock: the road is drawn by them, not to what the
         // cursor is near
-        if (typed.any() || self.straight_lock) && !self.drawing_paths() {
-            let Some(segs) = crate::draw::plan(start.pos.truncate(), fixed.then_some(start.heading), self.snap_point(c.truncate()), &typed, self.straight_lock) else { return };
+        if (typed.any() || self.straight_lock || (straight && fixed)) && !self.drawing_paths() {
+            let Some(segs) = crate::draw::plan(start.pos.truncate(), fixed.then_some(start.heading), self.snap_point(c.truncate()), &typed, self.straight_lock || straight) else { return };
             self.road_snap = None;
             let end = segs.last().unwrap().end();
             let z1 = if self.keep_height { z0 + self.typed_rise() } else if !self.auto_terrain { z0 } else { self.doc.as_ref().map(|d| d.ground(end)).unwrap_or(c.z) };
             self.road_plan = Some((segs, z0, z1, None));
             return;
         }
+        let mut snap = snap;
+        let segs = if self.road_to.is_some() {
+            self.arriving(&start, target)
+        } else if let (true, Some(e)) = (straight, end_anchor) {
+            // (straight into a road's end: joined to it where the two are in line)
+            let s = roads::straight(start.pos.truncate(), e.pos.truncate());
+            if s.is_none_or(|s| heading_apart(s.heading + 180.0, e.heading) > 1.0) {
+                snap = Some(Anchor { spline: None, ..e });
+            }
+            s.map(|s| vec![s])
+        } else {
+            roads::plan(&start, fixed, target, end_anchor.as_ref())
+        };
         // (a cursor on the plane far beyond the map, looking at the horizon: no road there)
-        let Some(segs) = roads::plan(&start, fixed, target, end_anchor.as_ref()).filter(|s| roads::total_length(s) <= crate::draw::MAX_LENGTH) else { return };
+        let Some(segs) = segs.filter(|s| roads::total_length(s) <= crate::draw::MAX_LENGTH) else { return };
         let z1 = match snap {
             _ if self.road_plate_end.is_some() => self.road_plate_end.unwrap().1.z,
             Some(a) => a.pos.z,
@@ -613,6 +638,15 @@ impl Editor {
                     self.road_start = Some((Anchor { pos, ..Default::default() }, false));
                 }
             }
+            return;
+        }
+        if self.wants_direction() {
+            self.set_direction();
+            return;
+        }
+        if self.wants_arrival() {
+            self.road_to = Some((c, self.surface));
+            self.replan = true;
             return;
         }
         let Some((segs, z0, z1, end)) = self.road_plan.clone() else {
@@ -686,8 +720,9 @@ impl Editor {
         }
         let made = if end.is_none() { last } else { made.and_then(|m| m.last().copied()) };
         let _ = lib;
+        self.road_to = None;
         match (made, end) {
-            (Some(last), None) if self.keep_drawing => {
+            (Some(last), None) if self.goes_on_drawing() => {
                 // go on from the end just made
                 let (k, id) = last;
                 let doc = self.doc.as_ref().unwrap();

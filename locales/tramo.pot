@@ -3650,6 +3650,80 @@ msgstr ""
 msgid "Map generator: roads"
 msgstr ""
 
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "Automatic"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "Straight"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "Curve"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "S-curve"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "Continuous"
+msgstr ""
+
+#: src/editor/draw_modes.rs src/ui/easy.rs
+msgctxt "city blocks"
+msgid "Blocks"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Two clicks: a straight road, or a bend that goes on smoothly from a road's end"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Two clicks, always straight; from a road's end it goes straight on"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Three clicks: where it starts, which way it sets off, where it ends. From a road's end the way is known: two clicks"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Four clicks: where it starts, which way it sets off, where it ends, which way it arrives. Into a road's end the last one is not needed"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Each click goes on from the end of the last road, with smooth bends. Right-click stops"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Three clicks: a corner, the end of the front street, how deep the blocks go"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Too tight a bend for a bus"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Too steep for a bus"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Too sharp an angle for a junction"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Click which way the road sets off"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Click which way the road arrives"
+msgstr ""
+
 #: src/editor/dry.rs
 msgid "There is no water here"
 msgstr ""
@@ -7542,11 +7616,6 @@ msgstr ""
 msgid "One by one"
 msgstr ""
 
-#: src/ui/easy.rs
-msgctxt "city blocks"
-msgid "Blocks"
-msgstr ""
-
 #: src/ui/easy.rs src/ui_palette.rs
 msgid "Roundabout"
 msgstr ""
@@ -8442,6 +8511,14 @@ msgid "Go on drawing from the end of the road just built"
 msgstr ""
 
 #: src/ui/left_panel.rs
+msgid "Show the road's measures at the cursor"
+msgstr ""
+
+#: src/ui/left_panel.rs
+msgid "Length, radius, turn, angle to the road it meets and steepest climb; red where a bus could not go"
+msgstr ""
+
+#: src/ui/left_panel.rs
 msgid "Join road ends, roads and junction pieces near the cursor"
 msgstr ""
 
@@ -9153,10 +9230,6 @@ msgstr ""
 
 #: src/ui/right_panel.rs src/ui_edit.rs
 msgid "Covered sides"
-msgstr ""
-
-#: src/ui/right_panel.rs src/ui_edit.rs src/ui_palette.rs
-msgid "Viaduct"
 msgstr ""
 
 #: src/ui/right_panel.rs
@@ -12994,6 +13067,10 @@ msgstr ""
 
 #: src/ui_edit.rs
 msgid "The deck, the pillars and the walls are taken away; the road stays where it is"
+msgstr ""
+
+#: src/ui_edit.rs src/ui_palette.rs
+msgid "Viaduct"
 msgstr ""
 
 #: src/ui_edit.rs

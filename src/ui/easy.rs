@@ -287,7 +287,7 @@ fn segmented<T: PartialEq + Copy>(ui: &mut egui::Ui, now: T, all: &[(T, Option<I
     chosen
 }
 
-fn pill(ui: &mut egui::Ui, icon: Option<Icon>, text: &str, on: bool, height: f32) -> egui::Response {
+pub(super) fn pill(ui: &mut egui::Ui, icon: Option<Icon>, text: &str, on: bool, height: f32) -> egui::Response {
     let p = pal();
     let color = if on { p.accent } else { p.text };
     let galley = ui.painter().layout_no_wrap(text.to_string(), egui::FontId::proportional(13.0), color);
@@ -666,6 +666,7 @@ fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
         }
     }
     if now == Lay::Road {
+        super::draw_bar::modes(ui, ed, false, false);
         crate::ui_edit::viaduct_tick(ui, ed);
     }
     if ed.street_grid.on {
@@ -825,6 +826,9 @@ fn hint(ctx: &egui::Context, view: egui::Rect, st: &UiState, ed: &mut Editor) {
 }
 
 fn what_now(st: &UiState, ed: &Editor) -> &'static str {
+    if let Some(h) = ed.draw_hint() {
+        return h;
+    }
     let pick = ed.object_type.is_none();
     match st.easy.tab {
         Tab::Select if ed.selected.is_some() => "",

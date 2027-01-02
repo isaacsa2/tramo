@@ -258,7 +258,7 @@ impl Editor {
             Tool::Roads if self.multi.on && !self.drawing_paths() => self.multi_click(assets),
             Tool::Roads if self.bus_pocket && !self.drawing_paths() => self.bay_click(assets, lib),
             Tool::Roads if self.fork_tool && !self.drawing_paths() => self.fork_click(assets),
-            Tool::Roads if self.street_grid.on && !self.drawing_paths() => self.grid_click(assets),
+            Tool::Roads if self.drawing_grid() => self.grid_click(assets),
             Tool::Roads if self.roundabout && !self.drawing_paths() => self.ring_click(assets),
             Tool::Roads => self.road_click(assets, lib),
             Tool::Objects if self.tool == Tool::Logic && self.logic == LogicMode::Parking && self.parking_row => self.parking_click(assets, lib),
@@ -486,6 +486,10 @@ impl Editor {
                 self.ring_centre = None;
             }
             Tool::Roads if self.multi.drawing() => self.multi.stop(),
+            Tool::Roads if self.road_to.is_some() => {
+                self.road_to = None;
+                self.replan = true;
+            }
             Tool::Roads if self.road_start.is_some() => {
                 self.road_start = None;
                 self.road_plan = None;

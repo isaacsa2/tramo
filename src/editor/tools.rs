@@ -234,6 +234,7 @@ impl Editor {
             angle: self.snap_angle,
             angle_step: self.angle_step,
             rot_drag: self.rot_drag,
+            measures: self.show_measures,
         }
     }
 
@@ -250,6 +251,7 @@ impl Editor {
         self.snap_grid = s.grid;
         self.grid_step = s.grid_step;
         self.snap_angle = s.angle;
+        self.show_measures = s.measures;
         self.angle_step = s.angle_step;
         self.rot_drag = if s.rot_drag > 0.0 { s.rot_drag } else { crate::install::default_rot_drag() };
         self.align_reach = if s.align_reach > 0.0 { s.align_reach } else { crate::install::default_align_reach() };

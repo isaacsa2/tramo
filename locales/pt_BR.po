@@ -3650,6 +3650,80 @@ msgstr "Uma forma precisa de três vértices"
 msgid "Map generator: roads"
 msgstr "Gerador de mapas: vias"
 
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "Automatic"
+msgstr "Automático"
+
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "Straight"
+msgstr "Reta"
+
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "Curve"
+msgstr "Curva"
+
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "S-curve"
+msgstr "Curva em S"
+
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "Continuous"
+msgstr "Contínua"
+
+#: src/editor/draw_modes.rs src/ui/easy.rs
+msgctxt "city blocks"
+msgid "Blocks"
+msgstr "Quarteirões"
+
+#: src/editor/draw_modes.rs
+msgid "Two clicks: a straight road, or a bend that goes on smoothly from a road's end"
+msgstr "Dois cliques: uma reta, ou uma curva que continua suave a partir da ponta de uma rua"
+
+#: src/editor/draw_modes.rs
+msgid "Two clicks, always straight; from a road's end it goes straight on"
+msgstr "Dois cliques, sempre reta; a partir da ponta de uma rua, segue em frente"
+
+#: src/editor/draw_modes.rs
+msgid "Three clicks: where it starts, which way it sets off, where it ends. From a road's end the way is known: two clicks"
+msgstr "Três cliques: onde começa, para que lado sai e onde termina. Da ponta de uma rua o lado já é conhecido: dois cliques"
+
+#: src/editor/draw_modes.rs
+msgid "Four clicks: where it starts, which way it sets off, where it ends, which way it arrives. Into a road's end the last one is not needed"
+msgstr "Quatro cliques: onde começa, para que lado sai, onde termina e para que lado chega. Na ponta de uma rua o último não é preciso"
+
+#: src/editor/draw_modes.rs
+msgid "Each click goes on from the end of the last road, with smooth bends. Right-click stops"
+msgstr "Cada clique continua do fim da última rua, com curvas suaves. O botão direito para"
+
+#: src/editor/draw_modes.rs
+msgid "Three clicks: a corner, the end of the front street, how deep the blocks go"
+msgstr "Três cliques: um canto, o fim da rua da frente e até onde vão os quarteirões"
+
+#: src/editor/draw_modes.rs
+msgid "Too tight a bend for a bus"
+msgstr "Curva fechada demais para um ônibus"
+
+#: src/editor/draw_modes.rs
+msgid "Too steep for a bus"
+msgstr "Íngreme demais para um ônibus"
+
+#: src/editor/draw_modes.rs
+msgid "Too sharp an angle for a junction"
+msgstr "Ângulo fechado demais para um cruzamento"
+
+#: src/editor/draw_modes.rs
+msgid "Click which way the road sets off"
+msgstr "Clique para que lado a rua sai"
+
+#: src/editor/draw_modes.rs
+msgid "Click which way the road arrives"
+msgstr "Clique para que lado a rua chega"
+
 #: src/editor/dry.rs
 msgid "There is no water here"
 msgstr "Não tem água aqui"
@@ -7542,11 +7616,6 @@ msgstr "Intensidade"
 msgid "One by one"
 msgstr "Um por um"
 
-#: src/ui/easy.rs
-msgctxt "city blocks"
-msgid "Blocks"
-msgstr "Quarteirões"
-
 #: src/ui/easy.rs src/ui_palette.rs
 msgid "Roundabout"
 msgstr "Rotatória"
@@ -8442,6 +8511,14 @@ msgid "Go on drawing from the end of the road just built"
 msgstr "Continuar desenhando a partir do fim da estrada recém-construída"
 
 #: src/ui/left_panel.rs
+msgid "Show the road's measures at the cursor"
+msgstr "Mostrar as medidas da rua junto ao cursor"
+
+#: src/ui/left_panel.rs
+msgid "Length, radius, turn, angle to the road it meets and steepest climb; red where a bus could not go"
+msgstr "Comprimento, raio, giro, ângulo com a rua encontrada e maior inclinação; em vermelho onde um ônibus não passaria"
+
+#: src/ui/left_panel.rs
 msgid "Join road ends, roads and junction pieces near the cursor"
 msgstr "Unir a pontas de estrada, estradas e peças de cruzamento perto do cursor"
 
@@ -9154,10 +9231,6 @@ msgstr "Espelhado"
 #: src/ui/right_panel.rs src/ui_edit.rs
 msgid "Covered sides"
 msgstr "Laterais tampadas"
-
-#: src/ui/right_panel.rs src/ui_edit.rs src/ui_palette.rs
-msgid "Viaduct"
-msgstr "Viaduto"
 
 #: src/ui/right_panel.rs
 msgid "Skew"
@@ -12995,6 +13068,10 @@ msgstr "Voltar a rua comum"
 #: src/ui_edit.rs
 msgid "The deck, the pillars and the walls are taken away; the road stays where it is"
 msgstr "O tabuleiro, os pilares e os muros são retirados; a rua fica onde está"
+
+#: src/ui_edit.rs src/ui_palette.rs
+msgid "Viaduct"
+msgstr "Viaduto"
 
 #: src/ui_edit.rs
 msgid "Click where it starts and where it ends: it climbs at a grade a bus can take, clears the roads it crosses and comes down again, with deck, parapets and pillars"

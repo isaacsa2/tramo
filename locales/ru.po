@@ -3650,6 +3650,80 @@ msgstr "Для формы нужны три вершины"
 msgid "Map generator: roads"
 msgstr "Генератор карты: дороги"
 
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "Automatic"
+msgstr "Автоматически"
+
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "Straight"
+msgstr "Прямая"
+
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "Curve"
+msgstr "Кривая"
+
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "S-curve"
+msgstr "S-образная"
+
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "Continuous"
+msgstr "Непрерывно"
+
+#: src/editor/draw_modes.rs src/ui/easy.rs
+msgctxt "city blocks"
+msgid "Blocks"
+msgstr "Кварталы"
+
+#: src/editor/draw_modes.rs
+msgid "Two clicks: a straight road, or a bend that goes on smoothly from a road's end"
+msgstr "Два щелчка: прямая дорога или плавный поворот от конца дороги"
+
+#: src/editor/draw_modes.rs
+msgid "Two clicks, always straight; from a road's end it goes straight on"
+msgstr "Два щелчка, всегда прямо; от конца дороги идёт прямо дальше"
+
+#: src/editor/draw_modes.rs
+msgid "Three clicks: where it starts, which way it sets off, where it ends. From a road's end the way is known: two clicks"
+msgstr "Три щелчка: где начинается, куда направлена, где заканчивается. От конца дороги направление известно: два щелчка"
+
+#: src/editor/draw_modes.rs
+msgid "Four clicks: where it starts, which way it sets off, where it ends, which way it arrives. Into a road's end the last one is not needed"
+msgstr "Четыре щелчка: где начинается, куда направлена, где заканчивается, как приходит. К концу дороги последний не нужен"
+
+#: src/editor/draw_modes.rs
+msgid "Each click goes on from the end of the last road, with smooth bends. Right-click stops"
+msgstr "Каждый щелчок продолжает последнюю дорогу плавными поворотами. Правый щелчок останавливает"
+
+#: src/editor/draw_modes.rs
+msgid "Three clicks: a corner, the end of the front street, how deep the blocks go"
+msgstr "Три щелчка: угол, конец передней улицы, глубина кварталов"
+
+#: src/editor/draw_modes.rs
+msgid "Too tight a bend for a bus"
+msgstr "Слишком крутой поворот для автобуса"
+
+#: src/editor/draw_modes.rs
+msgid "Too steep for a bus"
+msgstr "Слишком крутой уклон для автобуса"
+
+#: src/editor/draw_modes.rs
+msgid "Too sharp an angle for a junction"
+msgstr "Слишком острый угол для перекрёстка"
+
+#: src/editor/draw_modes.rs
+msgid "Click which way the road sets off"
+msgstr "Щёлкните, куда направлена дорога"
+
+#: src/editor/draw_modes.rs
+msgid "Click which way the road arrives"
+msgstr "Щёлкните, как дорога приходит"
+
 #: src/editor/dry.rs
 msgid "There is no water here"
 msgstr "Здесь нет воды"
@@ -7542,11 +7616,6 @@ msgstr "Сила"
 msgid "One by one"
 msgstr "По одному"
 
-#: src/ui/easy.rs
-msgctxt "city blocks"
-msgid "Blocks"
-msgstr "Кварталы"
-
 #: src/ui/easy.rs src/ui_palette.rs
 msgid "Roundabout"
 msgstr "Кольцо"
@@ -8442,6 +8511,14 @@ msgid "Go on drawing from the end of the road just built"
 msgstr "Продолжать рисовать с конца построенной дороги"
 
 #: src/ui/left_panel.rs
+msgid "Show the road's measures at the cursor"
+msgstr "Показывать размеры дороги у курсора"
+
+#: src/ui/left_panel.rs
+msgid "Length, radius, turn, angle to the road it meets and steepest climb; red where a bus could not go"
+msgstr "Длина, радиус, поворот, угол к встречной дороге и наибольший уклон; красным, где автобус не пройдёт"
+
+#: src/ui/left_panel.rs
 msgid "Join road ends, roads and junction pieces near the cursor"
 msgstr "Пристыковывать к концам дорог, дорогам и деталям перекрёстков у курсора"
 
@@ -9154,10 +9231,6 @@ msgstr "Зеркально"
 #: src/ui/right_panel.rs src/ui_edit.rs
 msgid "Covered sides"
 msgstr "Закрытые бока"
-
-#: src/ui/right_panel.rs src/ui_edit.rs src/ui_palette.rs
-msgid "Viaduct"
-msgstr "Эстакада"
 
 #: src/ui/right_panel.rs
 msgid "Skew"
@@ -12995,6 +13068,10 @@ msgstr "Снова обычная дорога"
 #: src/ui_edit.rs
 msgid "The deck, the pillars and the walls are taken away; the road stays where it is"
 msgstr "Пролёт, опоры и стенки убираются; дорога остаётся на месте"
+
+#: src/ui_edit.rs src/ui_palette.rs
+msgid "Viaduct"
+msgstr "Эстакада"
 
 #: src/ui_edit.rs
 msgid "Click where it starts and where it ends: it climbs at a grade a bus can take, clears the roads it crosses and comes down again, with deck, parapets and pillars"
