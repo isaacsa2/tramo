@@ -288,6 +288,49 @@ fn a_proposal_goes_and_comes_back() {
 }
 
 #[test]
+fn a_proposal_cannot_write_outside_the_map() {
+    use std::io::Write as _;
+    let _map = crate::doc::one_map();
+    let (roots, repo) = setup("patch-outside");
+    let first = repo.head().unwrap();
+    let h = repo.put(b"x").unwrap();
+    let good = patch::Manifest {
+        format: 1,
+        base: first.id.clone(),
+        message: String::new(),
+        author: "someone".into(),
+        branch: "b".into(),
+        time: 0,
+        files: BTreeMap::from([("note.txt".to_string(), Some(h.clone()))]),
+        base_files: BTreeMap::new(),
+        case: BTreeMap::new(),
+    };
+    let file = roots.content.join("b.ompatch");
+    let import = |m: &patch::Manifest| {
+        let mut z = zip::ZipWriter::new(std::fs::File::create(&file).unwrap());
+        let opts = zip::write::SimpleFileOptions::default();
+        z.start_file("manifest.json", opts).unwrap();
+        z.write_all(&serde_json::to_vec(m).unwrap()).unwrap();
+        z.start_file(format!("objects/{h}"), opts).unwrap();
+        z.write_all(b"x").unwrap();
+        z.finish().unwrap();
+        patch::import(&repo, &file)
+    };
+    assert!(import(&good).is_ok());
+    let out = "../../out.txt".to_string();
+    assert!(import(&patch::Manifest { files: BTreeMap::from([(out.clone(), Some(h.clone()))]), ..good.clone() }).is_err());
+    assert!(import(&patch::Manifest { case: BTreeMap::from([("note.txt".to_string(), out.clone())]), ..good.clone() }).is_err());
+    assert!(import(&patch::Manifest { base: format!("../commits/{}", first.id), ..good.clone() }).is_err());
+    // one taken in before this was looked at is not written either
+    let mut files = first.files.clone();
+    files.insert(out, h.clone());
+    repo.record(files, first.case.clone(), vec![first.id.clone()], "old", "old", "someone").unwrap();
+    assert!(repo.switch("old", "tester").is_err());
+    assert!(!roots.content.join("out.txt").exists());
+    let _ = std::fs::remove_dir_all(&roots.content);
+}
+
+#[test]
 fn blame_finds_who_added_and_changed() {
     let _map = crate::doc::one_map();
     let (roots, repo) = setup("blame");
