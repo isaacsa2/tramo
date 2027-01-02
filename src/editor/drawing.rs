@@ -450,12 +450,12 @@ impl Editor {
                     disc(&mut x.overlay, cam, c, dw * 3.0, GREEN);
                 }
                 if let Some(rel) = &self.road_type {
-                    if let Some((segs, z0, z1, _)) = &self.road_plan {
+                    if let Some((segs, z0, z1, end)) = &self.road_plan {
                         let (pieces, profile) = match &self.viaduct_plan {
                             Some(c) => (c.pieces.clone(), c.joints.clone()),
                             None => {
                                 let pieces = roads::split(segs, 50.0);
-                                let profile = self.road_heights(assets, doc, &pieces, *z0, *z1);
+                                let profile = self.planned_heights(assets, doc, &pieces, *z0, *z1, *end);
                                 (pieces, profile)
                             }
                         };

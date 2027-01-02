@@ -414,6 +414,27 @@ pub(super) fn even_profile(pieces: &[Seg], z0: f64, z1: f64) -> Vec<(f64, f64)> 
     out
 }
 
+/// One smooth ramp over a planned road, from (height, gradient %) at its start to those at its
+/// end: at the joints of its pieces, each of which then climbs as its part of the same cubic.
+pub(super) fn ramp_profile(pieces: &[Seg], from: (f64, f64), to: (f64, f64)) -> Vec<(f64, f64)> {
+    let total = roads::total_length(pieces).max(0.1);
+    let (a, b) = (from.1 / 100.0 * total, to.1 / 100.0 * total);
+    let d = to.0 - from.0;
+    let at = |s: f64| {
+        let t = s / total;
+        let z = from.0 + a * t + (3.0 * d - 2.0 * a - b) * t * t + (a + b - 2.0 * d) * t * t * t;
+        let slope = a + 2.0 * (3.0 * d - 2.0 * a - b) * t + 3.0 * (a + b - 2.0 * d) * t * t;
+        (z, slope / total * 100.0)
+    };
+    let mut acc = 0.0;
+    let mut out = vec![at(0.0)];
+    for p in pieces {
+        acc += p.length;
+        out.push(at(acc));
+    }
+    out
+}
+
 /// The topmost surface under `p`: an object's face, or a road's ribbon (and the reach beside
 /// its edge), else the ground. A wall, a fence and an AI path are not a surface.
 pub(super) fn cover_z(doc: &Document, assets: &mut Assets, hide_roads: bool, p: DVec2) -> f64 {

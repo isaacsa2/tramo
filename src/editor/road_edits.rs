@@ -794,7 +794,14 @@ impl Editor {
             self.history.touch_tile(doc, k);
         }
         self.history.touch_global(doc);
-        let Some(c) = climb else { return self.lay_road(assets, rel, &pieces, z0, z1, start, end, half) };
+        let Some(c) = climb else {
+            let Some(joints) = self.ramp_joints(Some(start), end, &pieces) else { return self.lay_road(assets, rel, &pieces, z0, z1, start, end, half) };
+            let made = self.lay_road_with(assets, rel, &pieces, z0, z1, start, end, half, Some(joints))?;
+            if !self.keep_height && !self.snap_surface {
+                self.ground_to_low(assets, &made);
+            }
+            return Some(made);
+        };
         let made = self.lay_road_with(assets, rel, &c.pieces, z0, z1, start, end, half, Some(c.joints))?;
         // (what it goes on from was perhaps left open there: its end wall goes)
         let pieces = match self.viaduct_along(assets, &made, true, true) {
@@ -809,16 +816,48 @@ impl Editor {
         Some(pieces.iter().map(|p| (p.0, p.1)).collect())
     }
 
+    /// The joints of a smooth ramp along `pieces` from road end `start` to road end `end` (None:
+    /// the two are not both roads' ends, or less than a metre apart in height; or it is off).
+    pub(super) fn ramp_joints(&self, start: Option<Anchor>, end: Option<Anchor>, pieces: &[Seg]) -> Option<Vec<(f64, f64)>> {
+        let (a, b) = (start?, end?);
+        if !self.smooth_ramp || (a.pos.z - b.pos.z).abs() < 1.0 {
+            return None;
+        }
+        // (the gradient of the road there, going out of it past that end)
+        let out = |(k, id, at_end): (TileKey, i64, bool)| {
+            let s = self.doc.as_ref()?.spline(k, id)?;
+            let c = omsi_geometry::SplineCurve::from_map(s, tile_origin(k));
+            Some(if at_end { c.slope_at(s.length) } else { -c.slope_at(0.0) } * 100.0)
+        };
+        Some(ramp_profile(pieces, (a.pos.z, out(a.spline?)?), (b.pos.z, -out(b.spline?)?)))
+    }
+
+    /// The heights of the road being drawn at the joints of `pieces`, as it will be laid.
+    pub(super) fn planned_heights(&self, assets: &mut Assets, doc: &Document, pieces: &[Seg], z0: f64, z1: f64, end: Option<Anchor>) -> Vec<(f64, f64)> {
+        self.ramp_joints(self.road_start.map(|s| s.0), end, pieces).unwrap_or_else(|| self.road_heights(assets, doc, pieces, z0, z1))
+    }
+
     /// The ground brought to the pieces of a viaduct that lie on it, as to any road.
     fn ground_to_plain(&mut self, assets: &mut Assets, pieces: &[crate::viaduct::Piece]) {
+        self.ground_to_pieces(assets, pieces.iter().filter(|p| p.3.is_none()).map(|p| (p.0, p.1)), false);
+    }
+
+    /// The ground brought to a ramp where it runs low over it (or in it); where it is up in the
+    /// air it is a bridge.
+    fn ground_to_low(&mut self, assets: &mut Assets, made: &[(TileKey, i64)]) {
+        self.ground_to_pieces(assets, made.iter().copied(), true);
+    }
+
+    fn ground_to_pieces(&mut self, assets: &mut Assets, pieces: impl Iterator<Item = (TileKey, i64)>, low: bool) {
         if !self.follow_ground || !self.auto_terrain {
             return;
         }
         let Some(doc) = self.doc.as_mut() else { return };
-        let beds: Vec<_> = pieces.iter().filter(|p| p.3.is_none()).filter_map(|p| {
-            let s = doc.spline(p.0, p.1)?;
+        let beds: Vec<_> = pieces.filter_map(|(k, id)| {
+            let s = doc.spline(k, id)?;
             let e = assets.spline_wait(&s.file, 1000).filter(|m| crate::road_edges::is_road(m)).and_then(|m| crate::road_edges::Edges::of(&m))?;
-            Some(super::road_ground::bed(&e, s, tile_origin(p.0)))
+            let org = tile_origin(k);
+            (!low || !crate::road_edges::off_ground(doc, &e.along(s, org))).then(|| super::road_ground::bed(&e, s, org))
         }).collect();
         if !beds.is_empty() {
             super::road_ground::ground_to_beds(doc, &mut self.history, &beds, &Default::default());

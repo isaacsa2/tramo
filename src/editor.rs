@@ -678,6 +678,9 @@ pub struct Editor {
     /// Roads keep their height (bridges, embankments): an even gradient from end to end,
     /// the ground left as it is.
     pub keep_height: bool,
+    /// A road drawn from one road's end to another's at a different height climbs between them
+    /// in one smooth ramp, level with either road where it joins it.
+    pub smooth_ramp: bool,
     /// Draw roads as viaducts: up from the ground, over what is in the way, and down again
     /// (`crate::viaduct`); how high, and whether they come down at the end drawn to.
     pub viaduct: bool,
@@ -1042,6 +1045,7 @@ impl Default for Editor {
             street_grid: Default::default(),
             bulldozer: false,
             keep_height: false,
+            smooth_ramp: true,
             viaduct: false,
             viaduct_height: 6.0,
             viaduct_down: true,
