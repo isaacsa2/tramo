@@ -23,6 +23,8 @@ notes from 0.3.15 down are that program's own.
 - **How much of a big map to show** is asked as it opens: one live tile (the one you look at), the region
   around the camera, or the whole map. The last choice is marked, the question can be switched off, and
   View and Settings change it at any time. Only the picture changes: the map is always saved whole.
+- **Undo no longer fills the memory**: the steps kept hold about 512 MB at most (128 MB on a phone), the
+  oldest are forgotten past that. The last one can always be undone. Up to 100 steps, as before.
 
 The idea for the first three came from [Feditor](https://github.com/FelixAyram/Feditor-OMSI-2) by FelixAyram.
 
