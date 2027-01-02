@@ -6,6 +6,9 @@
 name: Release
 
 on:
+  # (this test branch only: a push builds the Windows package, nothing is published)
+  push:
+    branches: [test/package-stages-4-5]
   workflow_dispatch:
     inputs:
       publish:
@@ -30,6 +33,7 @@ env:
 
 jobs:
   test:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -50,7 +54,6 @@ jobs:
       - run: cargo test --release --locked
 
   package:
-    needs: test
     strategy:
       fail-fast: false
       matrix:
@@ -59,24 +62,6 @@ jobs:
             os: windows-latest
             target: x86_64-pc-windows-msvc
             run: pwsh -File tools/package-windows.ps1 -Target x86_64-pc-windows-msvc
-          # ARM64 (Snapdragon laptops): built on the x64 runner with its ARM64 tools
-          - name: windows-arm64
-            os: windows-latest
-            target: aarch64-pc-windows-msvc
-            run: pwsh -File tools/package-windows.ps1 -Target aarch64-pc-windows-msvc
-          # (the oldest runners: a program needs the glibc it was built with, or a newer one)
-          - name: linux-x64
-            os: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-            run: sh tools/package-linux.sh
-          - name: linux-arm64
-            os: ubuntu-22.04-arm
-            target: aarch64-unknown-linux-gnu
-            run: sh tools/package-linux.sh
-          - name: android
-            os: ubuntu-latest
-            target: aarch64-linux-android
-            run: sh tools/package-android.sh
     name: package (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
     steps:
