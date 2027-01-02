@@ -4,7 +4,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, test/open-progress]
   pull_request:
 
 concurrency:
