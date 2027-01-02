@@ -451,10 +451,14 @@ impl Editor {
                 }
                 if let Some(rel) = &self.road_type {
                     if let Some((segs, z0, z1, _)) = &self.road_plan {
-                        let pieces = roads::split(segs, 50.0);
-                        let total = roads::total_length(&pieces).max(0.1);
-                        let _ = total;
-                        let profile = self.road_heights(assets, doc, &pieces, *z0, *z1);
+                        let (pieces, profile) = match &self.viaduct_plan {
+                            Some(c) => (c.pieces.clone(), c.joints.clone()),
+                            None => {
+                                let pieces = roads::split(segs, 50.0);
+                                let profile = self.road_heights(assets, doc, &pieces, *z0, *z1);
+                                (pieces, profile)
+                            }
+                        };
                         for (i, p) in pieces.iter().enumerate() {
                             let mut s = piece_spline(rel, p, &profile, i, DVec2::ZERO);
                             // (the guide is the road's own height, surface included, not the ground under it)
@@ -467,9 +471,6 @@ impl Editor {
                             }
                             s.pos[2] += 0.02;
                             x.ghost_splines.push((rel.clone(), s, [0.35, 0.85, 0.45, 0.25]));
-                        }
-                        if total > 1.0 {
-                            let _ = total;
                         }
                     }
                 }

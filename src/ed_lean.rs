@@ -500,7 +500,7 @@ mod tests {
                 ..Default::default()
             },
             materials: Vec::new(),
-            half_width: 4.0,
+            half_width: 4.0, extra: Vec::new(),
         };
         assets.splines.insert("splines/road.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(road)));
         assert_eq!(ed.lean_objects_to_surface(&mut assets), 1);
@@ -575,7 +575,7 @@ mod tests {
                     ..Default::default()
                 },
                 materials: Vec::new(),
-                half_width: 4.0,
+                half_width: 4.0, extra: Vec::new(),
             };
             assets.splines.insert("splines/road.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(road)));
             let before = crate::selection::attachment_first(ed.doc.as_ref().unwrap(), (0, 0), 50).unwrap();

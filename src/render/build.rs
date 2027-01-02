@@ -430,7 +430,7 @@ mod tests {
                 ..Default::default()
             },
             materials: Vec::new(),
-            half_width: 4.0,
+            half_width: 4.0, extra: Vec::new(),
         };
         let s = MapSpline { file: "Splines\\road.sli".into(), id: 1, pos: [150.0, 100.0, 0.0], length: 100.0, terrain_align_flag: true, ..Default::default() };
         let e = make_entry(&model, &s, DVec2::ZERO, Vec3::ZERO, 0);

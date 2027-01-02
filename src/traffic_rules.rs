@@ -850,7 +850,7 @@ mod tests {
                 ..Default::default()
             },
             materials: Vec::new(),
-            half_width: 4.0,
+            half_width: 4.0, extra: Vec::new(),
         }
     }
 

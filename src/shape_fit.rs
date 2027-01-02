@@ -203,7 +203,7 @@ mod tests {
                 ..Default::default()
             },
             materials: Vec::new(),
-            half_width: 4.5,
+            half_width: 4.5, extra: Vec::new(),
         };
         assets.splines.insert("splines/road.sli".into(), Slot::Ready(std::sync::Arc::new(road)));
     }

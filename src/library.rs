@@ -551,7 +551,8 @@ fn describe(root: &Path, path: &Path, kind: Kind, from_content: bool) -> Option<
             a.lanes = (st, sw, rl);
             a.spline_paths = sli.paths.iter().map(|p| (p.kind, p.direction)).collect();
             let visible = sli.profiles.iter().any(|p| p.points.len() >= 2) && !sli.only_editor;
-            a.category = if !visible {
+            a.category = if !visible || crate::viaduct::base_of(&rel).is_some() {
+                // (a viaduct's own types are made where they are needed, never picked)
                 Category::Technical
             } else if rl > 0 {
                 Category::Tracks

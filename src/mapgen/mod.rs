@@ -367,6 +367,8 @@ fn stops(ev: &Evidence) -> Vec<StopPlan> {
 #[derive(Debug, Default, Clone)]
 pub struct Report {
     pub roads: usize,
+    /// Of them, the pieces up in the air that were made viaducts.
+    pub viaducts: usize,
     pub junctions: usize,
     /// Of them, of a standard shape.
     pub templates: usize,

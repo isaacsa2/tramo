@@ -622,6 +622,7 @@ pub fn group_properties(ui: &mut egui::Ui, ed: &mut Editor, lib: &Library, paren
             if crate::ui::check(ui, &mut covered, tr("Covered sides")).on_hover_text(cover_help()).changed() {
                 actions.push(crate::ui::Action::CoverRoads(covered));
             }
+            viaduct_buttons(ui, viaduct_selected(ed), actions);
             if ui.button(icons::labelled(Icon::Ground, tr("Lay them on the ground"))).on_hover_text(lay_help()).clicked() {
                 ed.lay_selected_on_ground();
             }
@@ -953,6 +954,50 @@ pub(crate) fn lean_surface_help() -> &'static str {
     tr("Tilted to the nearest object or spline surface underneath (adjusts X, Y and Z rotation to match a sloped road, bridge or deck)")
 }
 
+pub(crate) fn viaduct_help() -> &'static str {
+    tr("Where the selected roads are up in the air they get a deck with parapets, pillars that stand clear of the roads below, and ramps between walls. Press it again after moving them: the pillars are set anew")
+}
+
+/// Whether one of the selected roads is a viaduct.
+pub(crate) fn viaduct_selected(ed: &Editor) -> bool {
+    ed.doc.as_ref().is_some_and(|doc| ed.selection().iter().any(|s| matches!(s, Sel::Spline(k, id) if doc.spline(*k, *id).is_some_and(|s| crate::viaduct::base_of(&s.file).is_some()))))
+}
+
+/// The selected roads made viaducts, or plain roads again (`some`: one of them is one).
+pub(crate) fn viaduct_buttons(ui: &mut egui::Ui, some: bool, actions: &mut Vec<crate::ui::Action>) {
+    ui.horizontal_wrapped(|ui| {
+        if ui.button(icons::labelled(Icon::Bridge, if some { tr("Build the viaduct anew") } else { tr("Make it a viaduct") })).on_hover_text(viaduct_help()).clicked() {
+            actions.push(crate::ui::Action::Viaduct(true));
+        }
+        if some && ui.button(icons::labelled(Icon::Delete, tr("Plain road again"))).on_hover_text(tr("The deck, the pillars and the walls are taken away; the road stays where it is")).clicked() {
+            actions.push(crate::ui::Action::Viaduct(false));
+        }
+    });
+}
+
+/// The Roads tool draws viaducts.
+pub(crate) fn viaduct_tick(ui: &mut egui::Ui, ed: &mut Editor) {
+    let r = check(ui, &mut ed.viaduct, icons::labelled(Icon::Bridge, tr("Viaduct")));
+    r.on_hover_text(tr("Click where it starts and where it ends: it climbs at a grade a bus can take, clears the roads it crosses and comes down again, with deck, parapets and pillars"));
+}
+
+/// How high they are drawn, whether they come down again, and how steep the one being drawn
+/// gets.
+pub(crate) fn viaduct_options(ui: &mut egui::Ui, ed: &mut Editor) {
+    ui.label(tr("Height:"));
+    ui.add(egui::DragValue::new(&mut ed.viaduct_height).range(4.0..=40.0).speed(0.1).fixed_decimals(1).suffix(" m")).on_hover_text(tr("How high it runs over the ground. Over a road it is raised to leave room for a bus"));
+    check(ui, &mut ed.viaduct_down, tr("Come down at the end")).on_hover_text(tr("Off: it ends up there, to be drawn on from"));
+    if let Some(c) = &ed.viaduct_plan {
+        let text = format!("{} {:.1} m · {} {:.0} %", tr("Highest point:"), c.top, tr("Slope:"), c.steepest);
+        let p = pal();
+        if c.short || c.steepest > 10.5 {
+            ui.label(RichText::new(format!("{text} · {}", tr("draw it longer"))).color(p.warn));
+        } else {
+            ui.label(RichText::new(text).color(p.text_dim));
+        }
+    }
+}
+
 pub(crate) fn cover_help() -> &'static str {
     tr("A face from both edges of the road down into the ground, and a wall across its open ends, so that the void under it is never seen. The road type itself is not changed; bridges, tunnels and tracks get none")
 }
@@ -1204,7 +1249,11 @@ pub fn road_options(ui: &mut egui::Ui, ed: &mut Editor) {
     let r = check(ui, &mut ed.roundabout, tr("Roundabout: click the centre, then the ring"));
     r.on_hover_text(tr("A one-way ring of the chosen road type (pick a one-way road); roads inside are cut back to it and joined with junctions"));
     let r = check(ui, &mut ed.keep_height, tr("Keep the height (bridge, embankment)"));
-    r.on_hover_text(tr("An even gradient from end to end, the ground left as it is; the rise to the end can be typed while drawing. Pillars: select the road and put them along it as objects."));
+    r.on_hover_text(tr("An even gradient from end to end, the ground left as it is; the rise to the end can be typed while drawing."));
+    viaduct_tick(ui, ed);
+    if ed.viaduct {
+        ui.horizontal_wrapped(|ui| viaduct_options(ui, ed));
+    }
     check(ui, &mut ed.snap_surface, tr("Snap to road edges and surfaces")).on_hover_text(tr("What is drawn beside a road starts on its edge; over an object it starts on the object's own face, at that height"));
 }
 

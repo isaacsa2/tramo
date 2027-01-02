@@ -104,6 +104,10 @@ impl Editor {
         for s in &sels {
             let Sel::Spline(k, id) = *s else { continue };
             let Some(sp) = doc.spline(k, id).filter(|s| s.length > 1e-3) else { continue };
+            if crate::viaduct::base_of(&sp.file).is_some() {
+                bridges += 1;
+                continue;
+            }
             let Some(m) = assets.spline_wait(&sp.file, 2000) else {
                 loading += 1;
                 continue;
@@ -205,7 +209,7 @@ mod tests {
             height_profiles: vec![HeightProfile { x0: -7.9, x1: 7.9, z0: 0.1, z1: 0.1 }],
             ..Default::default()
         };
-        a.splines.insert("splines/road.sli".into(), Slot::Ready(std::sync::Arc::new(SplineModel { def, materials: Vec::new(), half_width: 6.2 })));
+        a.splines.insert("splines/road.sli".into(), Slot::Ready(std::sync::Arc::new(SplineModel { def, materials: Vec::new(), half_width: 6.2, extra: Vec::new() })));
         a
     }
 

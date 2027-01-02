@@ -268,6 +268,9 @@ impl Server {
             "snap_angle" => e.snap_angle = flag()?,
             "angle_step" => e.angle_step = num()?.max(0.1),
             "keep_height" => e.keep_height = flag()?,
+            "viaduct" => e.viaduct = flag()?,
+            "viaduct_height" => e.viaduct_height = num()?.clamp(4.0, 40.0),
+            "viaduct_down" => e.viaduct_down = flag()?,
             "straight_lock" => e.straight_lock = flag()?,
             "show_lanes" => e.show_lanes = flag()?,
             _ => return Err(format!("no setting {key} (see the tool's description)")),
@@ -712,6 +715,8 @@ impl Server {
                     "auto_switches" => self.ed.auto_switches,
                     "snap_roads" => self.ed.snap_roads,
                     "inherit_type" => self.ed.inherit_type,
+                    "viaduct" => self.ed.viaduct,
+                    "viaduct_down" => self.ed.viaduct_down,
                     _ => {
                         self.restore(old);
                         return Err(format!("no road option {k}"));

@@ -300,7 +300,7 @@ mod tests {
                 ..Default::default()
             },
             materials: Vec::new(),
-            half_width: 0.05,
+            half_width: 0.05, extra: Vec::new(),
         };
         assets.splines.insert("splines/road.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(model)));
         let face = DVec3::new(80.0, 120.0, 0.0);

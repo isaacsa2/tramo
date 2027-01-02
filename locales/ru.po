@@ -266,7 +266,7 @@ msgstr "Готово к укладке на карте"
 msgid "Save the .sli inside your OMSI Splines folder to place it on the map"
 msgstr "Сохраните .sli в папку Splines OMSI, чтобы уложить его на карте"
 
-#: src/app/actions.rs src/ctx_menu/items.rs src/editor/road_ground.rs src/road_cover.rs
+#: src/app/actions.rs src/ctx_menu/items.rs src/editor/road_ground.rs src/road_cover.rs src/viaduct.rs
 msgid "The models are not loaded yet"
 msgstr "Модели ещё не загружены"
 
@@ -4145,6 +4145,14 @@ msgstr "присоединено к дорогам:"
 #: src/editor/road_edits.rs
 msgid "Switch made"
 msgstr "Стрелка создана"
+
+#: src/editor/road_edits.rs src/viaduct.rs
+msgid "Build a viaduct"
+msgstr "Построить эстакаду"
+
+#: src/editor/road_edits.rs src/viaduct.rs
+msgid "Viaduct built. Pillars:"
+msgstr "Эстакада построена. Опор:"
 
 #: src/editor/road_edits.rs
 msgid "Roads from OpenStreetMap"
@@ -9147,6 +9155,10 @@ msgstr "Зеркально"
 msgid "Covered sides"
 msgstr "Закрытые бока"
 
+#: src/ui/right_panel.rs src/ui_edit.rs src/ui_palette.rs
+msgid "Viaduct"
+msgstr "Эстакада"
+
 #: src/ui/right_panel.rs
 msgid "Skew"
 msgstr "Скос"
@@ -12965,6 +12977,58 @@ msgid "Tilted to the nearest object or spline surface underneath (adjusts X, Y a
 msgstr "Наклон по ближайшей поверхности объекта или сплайна под ним (подстраивает повороты X, Y и Z под уклон дороги, моста или площадки)"
 
 #: src/ui_edit.rs
+msgid "Where the selected roads are up in the air they get a deck with parapets, pillars that stand clear of the roads below, and ramps between walls. Press it again after moving them: the pillars are set anew"
+msgstr "Там, где выбранные дороги подняты над землёй, они получают пролёт с парапетами, опоры в стороне от дорог внизу и пандусы между стенками. После перемещения нажмите ещё раз: опоры будут расставлены заново"
+
+#: src/ui_edit.rs
+msgid "Build the viaduct anew"
+msgstr "Перестроить эстакаду"
+
+#: src/ui_edit.rs
+msgid "Make it a viaduct"
+msgstr "Сделать эстакадой"
+
+#: src/ui_edit.rs
+msgid "Plain road again"
+msgstr "Снова обычная дорога"
+
+#: src/ui_edit.rs
+msgid "The deck, the pillars and the walls are taken away; the road stays where it is"
+msgstr "Пролёт, опоры и стенки убираются; дорога остаётся на месте"
+
+#: src/ui_edit.rs
+msgid "Click where it starts and where it ends: it climbs at a grade a bus can take, clears the roads it crosses and comes down again, with deck, parapets and pillars"
+msgstr "Щёлкните начало и конец: она поднимается с уклоном, посильным автобусу, проходит над пересекаемыми дорогами и спускается, с пролётом, парапетами и опорами"
+
+#: src/ui_edit.rs
+msgid "Height:"
+msgstr "Высота:"
+
+#: src/ui_edit.rs
+msgid "How high it runs over the ground. Over a road it is raised to leave room for a bus"
+msgstr "Высота над землёй. Над дорогой поднимается настолько, чтобы внизу прошёл автобус"
+
+#: src/ui_edit.rs
+msgid "Come down at the end"
+msgstr "Спуститься в конце"
+
+#: src/ui_edit.rs
+msgid "Off: it ends up there, to be drawn on from"
+msgstr "Выключено: заканчивается наверху, чтобы продолжить оттуда"
+
+#: src/ui_edit.rs
+msgid "Highest point:"
+msgstr "Высшая точка:"
+
+#: src/ui_edit.rs
+msgid "Slope:"
+msgstr "Уклон:"
+
+#: src/ui_edit.rs
+msgid "draw it longer"
+msgstr "нарисуйте длиннее"
+
+#: src/ui_edit.rs
 msgid "A face from both edges of the road down into the ground, and a wall across its open ends, so that the void under it is never seen. The road type itself is not changed; bridges, tunnels and tracks get none"
 msgstr "Грань от обоих краёв дороги вниз до земли и стенка на открытых концах, чтобы пустота под дорогой не была видна. Сам тип дороги не меняется; мосты, туннели и рельсовые пути остаются без неё"
 
@@ -13113,8 +13177,8 @@ msgid "Keep the height (bridge, embankment)"
 msgstr "Держать высоту (мост, насыпь)"
 
 #: src/ui_edit.rs
-msgid "An even gradient from end to end, the ground left as it is; the rise to the end can be typed while drawing. Pillars: select the road and put them along it as objects."
-msgstr "Ровный уклон от начала до конца, земля не меняется; подъём к концу можно ввести при рисовании. Опоры: выберите дорогу и расставьте их вдоль неё как объекты."
+msgid "An even gradient from end to end, the ground left as it is; the rise to the end can be typed while drawing."
+msgstr "Равномерный уклон от конца до конца, земля не меняется; подъём к концу можно ввести во время рисования."
 
 #: src/ui_edit.rs
 msgid "Snap to road edges and surfaces"
@@ -23823,3 +23887,15 @@ msgstr "Версия, от которой сделано предложение 
 #: src/vcs/patch.rs
 msgid "Proposal"
 msgstr "Предложение"
+
+#: src/viaduct.rs
+msgid "No viaduct can be made of this type:"
+msgstr "Из этого типа нельзя сделать эстакаду:"
+
+#: src/viaduct.rs
+msgid "Take the viaduct away"
+msgstr "Убрать эстакаду"
+
+#: src/viaduct.rs
+msgid "No selected road is above the ground: raise it first, or draw it with Viaduct on"
+msgstr "Ни одна выбранная дорога не поднята над землёй: сначала поднимите её или рисуйте с включённой «Эстакадой»"

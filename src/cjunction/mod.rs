@@ -719,7 +719,7 @@ mod tests {
         let def = omsi_scenery::sli::Spline::parse(&cfg);
         let half = def.profiles.iter().flat_map(|p| p.points.iter()).map(|p| p.x.abs()).fold(0.0, f32::max);
         let materials = def.textures.iter().map(|t| crate::assets::Material { texture: Some(PathBuf::from(&t.file)), color: [1.0; 4], alpha: crate::assets::Alpha::Opaque, glow: None }).collect();
-        SplineModel { def, materials, half_width: half }
+        SplineModel { def, materials, half_width: half, extra: Vec::new() }
     }
 
     #[test]

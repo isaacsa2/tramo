@@ -34,6 +34,7 @@ icons! {
     // tools and what they make
     Select = "arrow_selector_tool" 0xf82f,
     Road = "road" 0xf472,
+    Bridge = "flyover" 0xf478,
     /// The complex junction editor's tools: a line, an arc, an arm; a saved object; a side view.
     Line = "polyline" 0xebbb,
     Arc = "line_curve" 0xf757,

@@ -266,7 +266,7 @@ msgstr "Pronto para colocar no mapa"
 msgid "Save the .sli inside your OMSI Splines folder to place it on the map"
 msgstr "Salve o arquivo .sli na pasta Splines do OMSI para colocá-lo no mapa"
 
-#: src/app/actions.rs src/ctx_menu/items.rs src/editor/road_ground.rs src/road_cover.rs
+#: src/app/actions.rs src/ctx_menu/items.rs src/editor/road_ground.rs src/road_cover.rs src/viaduct.rs
 msgid "The models are not loaded yet"
 msgstr "Os modelos ainda não foram carregados"
 
@@ -4145,6 +4145,14 @@ msgstr "ligados a estradas:"
 #: src/editor/road_edits.rs
 msgid "Switch made"
 msgstr "Desvio criado"
+
+#: src/editor/road_edits.rs src/viaduct.rs
+msgid "Build a viaduct"
+msgstr "Construir viaduto"
+
+#: src/editor/road_edits.rs src/viaduct.rs
+msgid "Viaduct built. Pillars:"
+msgstr "Viaduto construído. Pilares:"
 
 #: src/editor/road_edits.rs
 msgid "Roads from OpenStreetMap"
@@ -9147,6 +9155,10 @@ msgstr "Espelhado"
 msgid "Covered sides"
 msgstr "Laterais tampadas"
 
+#: src/ui/right_panel.rs src/ui_edit.rs src/ui_palette.rs
+msgid "Viaduct"
+msgstr "Viaduto"
+
 #: src/ui/right_panel.rs
 msgid "Skew"
 msgstr "Esconsidade"
@@ -12965,6 +12977,58 @@ msgid "Tilted to the nearest object or spline surface underneath (adjusts X, Y a
 msgstr "Inclinado conforme a superfície de objeto ou spline mais próxima abaixo (ajusta a rotação X, Y e Z para acompanhar estrada, ponte ou piso inclinado)"
 
 #: src/ui_edit.rs
+msgid "Where the selected roads are up in the air they get a deck with parapets, pillars that stand clear of the roads below, and ramps between walls. Press it again after moving them: the pillars are set anew"
+msgstr "Onde as ruas selecionadas estão no alto, elas ganham tabuleiro com guarda-corpo, pilares que desviam das ruas de baixo e rampas entre muros. Aperte de novo depois de mover: os pilares são refeitos"
+
+#: src/ui_edit.rs
+msgid "Build the viaduct anew"
+msgstr "Refazer o viaduto"
+
+#: src/ui_edit.rs
+msgid "Make it a viaduct"
+msgstr "Transformar em viaduto"
+
+#: src/ui_edit.rs
+msgid "Plain road again"
+msgstr "Voltar a rua comum"
+
+#: src/ui_edit.rs
+msgid "The deck, the pillars and the walls are taken away; the road stays where it is"
+msgstr "O tabuleiro, os pilares e os muros são retirados; a rua fica onde está"
+
+#: src/ui_edit.rs
+msgid "Click where it starts and where it ends: it climbs at a grade a bus can take, clears the roads it crosses and comes down again, with deck, parapets and pillars"
+msgstr "Clique onde começa e onde termina: ele sobe numa inclinação que ônibus aguenta, passa por cima das ruas que cruza e desce de novo, com tabuleiro, guarda-corpo e pilares"
+
+#: src/ui_edit.rs
+msgid "Height:"
+msgstr "Altura:"
+
+#: src/ui_edit.rs
+msgid "How high it runs over the ground. Over a road it is raised to leave room for a bus"
+msgstr "A altura sobre o terreno. Por cima de uma rua, sobe o que for preciso para passar um ônibus embaixo"
+
+#: src/ui_edit.rs
+msgid "Come down at the end"
+msgstr "Descer no final"
+
+#: src/ui_edit.rs
+msgid "Off: it ends up there, to be drawn on from"
+msgstr "Desligado: termina lá em cima, para continuar desenhando"
+
+#: src/ui_edit.rs
+msgid "Highest point:"
+msgstr "Ponto mais alto:"
+
+#: src/ui_edit.rs
+msgid "Slope:"
+msgstr "Inclinação:"
+
+#: src/ui_edit.rs
+msgid "draw it longer"
+msgstr "desenhe mais comprido"
+
+#: src/ui_edit.rs
 msgid "A face from both edges of the road down into the ground, and a wall across its open ends, so that the void under it is never seen. The road type itself is not changed; bridges, tunnels and tracks get none"
 msgstr "Uma face das duas bordas da via até dentro do chão, e uma parede nas pontas abertas, para nunca aparecer o vazio embaixo. O tipo de via em si não muda; pontes, túneis e trilhos ficam sem"
 
@@ -13113,8 +13177,8 @@ msgid "Keep the height (bridge, embankment)"
 msgstr "Manter a altura (ponte, aterro)"
 
 #: src/ui_edit.rs
-msgid "An even gradient from end to end, the ground left as it is; the rise to the end can be typed while drawing. Pillars: select the road and put them along it as objects."
-msgstr "Uma inclinação uniforme de ponta a ponta, terreno deixado como está; a subida até o fim pode ser digitada ao desenhar. Pilares: selecione a estrada e ponha-os ao longo dela como objetos."
+msgid "An even gradient from end to end, the ground left as it is; the rise to the end can be typed while drawing."
+msgstr "Uma inclinação constante de ponta a ponta, sem mexer no terreno; dá para digitar a subida até o final enquanto desenha."
 
 #: src/ui_edit.rs
 msgid "Snap to road edges and surfaces"
@@ -23823,3 +23887,15 @@ msgstr "A versão em que a proposta se baseia (como a tinha)"
 #: src/vcs/patch.rs
 msgid "Proposal"
 msgstr "Proposta"
+
+#: src/viaduct.rs
+msgid "No viaduct can be made of this type:"
+msgstr "Não dá para fazer viaduto com este tipo:"
+
+#: src/viaduct.rs
+msgid "Take the viaduct away"
+msgstr "Tirar o viaduto"
+
+#: src/viaduct.rs
+msgid "No selected road is above the ground: raise it first, or draw it with Viaduct on"
+msgstr "Nenhuma rua selecionada está acima do terreno: suba ela primeiro, ou desenhe com Viaduto ligado"

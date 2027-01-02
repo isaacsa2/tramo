@@ -215,6 +215,10 @@ fn menus() -> Vec<Command> {
         cmd!(Icon::Rotate, "Rotate handles", "gizmo ring turn гизмо кольцо повернуть", "C", |_, ed, _| toggle_xform(ed, crate::editor::Xform::Rotate)),
         cmd!(Icon::Scale, "Scale handles", "gizmo size resize гизмо размер", "X", |_, ed, _| toggle_xform(ed, crate::editor::Xform::Scale)),
         cmd!(Icon::Road, "Roads", "tool draw street track rail spline инструмент рисовать улица рельсы сплайн", "2", |_, ed, _| ed.set_tool(Tool::Roads)),
+        cmd!(Icon::Bridge, "Viaduct", "bridge flyover overpass pillars ramp raise ponte elevado pilares rampa viaduto мост эстакада путепровод", "", |_, ed, _| {
+            ed.set_tool(Tool::Roads);
+            ed.viaduct = true;
+        }),
         cmd!(Icon::Objects, "Objects", "tool place building house инструмент поставить здание дом", "3", |_, ed, _| ed.set_tool(Tool::Objects)),
         cmd!(Icon::Sensors, "Game logic", "tool инструмент игровая логика", "4", |_, ed, _| ed.set_tool(Tool::Logic)),
         cmd!(Icon::Terrain, "Terrain", "tool raise lower smooth flatten hill инструмент поднять опустить сгладить холм", "5", |_, ed, _| ed.set_tool(Tool::Terrain)),

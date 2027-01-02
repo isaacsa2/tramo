@@ -389,6 +389,38 @@ impl Editor {
     }
 
     pub(super) fn plan_road(&mut self, assets: &mut Assets) {
+        self.viaduct_plan = None;
+        self.plan_road_flat(assets);
+        if !self.drawing_viaduct() {
+            return;
+        }
+        // (as a viaduct it has heights of its own; an end it runs into keeps that end's)
+        let (Some(rel), Some((segs, z0, _, end))) = (self.road_type.as_deref(), self.road_plan.as_ref()) else { return };
+        let c = self.viaduct_climb(assets, rel, segs, *z0, self.road_start.map(|s| s.0), *end, false);
+        if let (Some(c), Some(plan)) = (&c, self.road_plan.as_mut()) {
+            plan.2 = c.joints.last().map_or(plan.2, |j| j.0);
+        }
+        self.viaduct_plan = c;
+    }
+
+    /// How a viaduct along `segs` climbs, clear of what it crosses (`wait` for the types of
+    /// that which are not read yet).
+    #[allow(clippy::too_many_arguments)]
+    fn viaduct_climb(&self, assets: &mut Assets, rel: &str, segs: &[Seg], z0: f64, start: Option<Anchor>, end: Option<Anchor>, wait: bool) -> Option<crate::viaduct::Climb> {
+        let doc = self.doc.as_ref()?;
+        let e = crate::road_edges::Edges::of(&*assets.spline(rel)?)?;
+        let met: Vec<i64> = [start.and_then(|s| s.spline), end.and_then(|e| e.spline)].into_iter().flatten().map(|s| s.1).collect();
+        let over = crate::viaduct::crossings(doc, assets, segs, e.left.1.min(e.right.1) - e.sag, e.left.0.abs().max(e.right.0), &met, wait);
+        let wish = crate::viaduct::Wish { height: self.viaduct_height, down: self.viaduct_down, end: end.map(|e| e.pos.z).or(self.road_plate_end.map(|p| p.1.z)) };
+        crate::viaduct::climb(segs, z0, wish, &|p| doc.ground(p), &over)
+    }
+
+    /// The Roads tool draws a viaduct: a road or a track, along the cursor.
+    pub(crate) fn drawing_viaduct(&self) -> bool {
+        self.viaduct && !self.drawing_paths() && !self.bus_pocket && !self.roundabout && !self.fork_tool && !self.multi.on && !self.street_grid.on && !self.insert_crossing.on
+    }
+
+    fn plan_road_flat(&mut self, assets: &mut Assets) {
         self.road_plan = None;
         self.bay_plan = None;
         if self.bus_pocket && !self.drawing_paths() {
@@ -554,7 +586,9 @@ impl Editor {
             // a road started from another one goes on with its type
             if self.inherit_type && !self.picked_stays && !self.drawing_paths() {
                 if let (Some(_), Some(f)) = (self.road_snap, self.road_snap_file.clone()) {
-                    if lib.find(&f).is_some() && assets.spline(&f).is_some() {
+                    // (from a viaduct's end: with the road itself, not its deck)
+                    let f = crate::viaduct::plain(&f);
+                    if lib.find(&f).is_some() && assets.spline_wait(&f, 1000).is_some() {
                         self.road_type = Some(f);
                     }
                 }
@@ -709,6 +743,8 @@ impl Editor {
 
     /// Make the splines of a planned road. Returns the last one.
     pub(super) fn build_road(&mut self, assets: &mut Assets, rel: &str, segs: &[Seg], z0: f64, z1: f64, start: Anchor, end: Option<Anchor>, half: f64) -> Option<Vec<(TileKey, i64)>> {
+        let planned = self.viaduct_plan.take().is_some() && self.drawing_viaduct();
+        let climb = if planned { self.viaduct_climb(assets, rel, segs, z0, Some(start), end, true) } else { None };
         let doc = self.doc.as_mut()?;
         let pieces = roads::split(segs, 50.0);
         for p in &pieces {
@@ -717,13 +753,41 @@ impl Editor {
                 return None;
             }
         }
-        self.history.begin(tr("Build road"));
+        self.history.begin(if climb.is_some() { tr("Build a viaduct") } else { tr("Build road") });
         let keys: Vec<TileKey> = doc.tiles.keys().copied().collect();
         for k in keys {
             self.history.touch_tile(doc, k);
         }
         self.history.touch_global(doc);
-        self.lay_road(assets, rel, &pieces, z0, z1, start, end, half)
+        let Some(c) = climb else { return self.lay_road(assets, rel, &pieces, z0, z1, start, end, half) };
+        let made = self.lay_road_with(assets, rel, &c.pieces, z0, z1, start, end, half, Some(c.joints))?;
+        // (what it goes on from was perhaps left open there: its end wall goes)
+        let pieces = match self.viaduct_along(assets, &made, true, true) {
+            Ok(p) => p,
+            Err(e) => {
+                self.error(format!("{e}"));
+                return Some(made);
+            }
+        };
+        self.ground_to_plain(assets, &pieces);
+        self.toast(format!("{} {}", tr("Viaduct built. Pillars:"), crate::viaduct::pillars_on(self.doc.as_ref(), &pieces)));
+        Some(pieces.iter().map(|p| (p.0, p.1)).collect())
+    }
+
+    /// The ground brought to the pieces of a viaduct that lie on it, as to any road.
+    fn ground_to_plain(&mut self, assets: &mut Assets, pieces: &[crate::viaduct::Piece]) {
+        if !self.follow_ground || !self.auto_terrain {
+            return;
+        }
+        let Some(doc) = self.doc.as_mut() else { return };
+        let beds: Vec<_> = pieces.iter().filter(|p| p.3.is_none()).filter_map(|p| {
+            let s = doc.spline(p.0, p.1)?;
+            let e = assets.spline_wait(&s.file, 1000).filter(|m| crate::road_edges::is_road(m)).and_then(|m| crate::road_edges::Edges::of(&m))?;
+            Some(super::road_ground::bed(&e, s, tile_origin(p.0)))
+        }).collect();
+        if !beds.is_empty() {
+            super::road_ground::ground_to_beds(doc, &mut self.history, &beds, &Default::default());
+        }
     }
 
     /// The splines of a road, cut into pieces (`roads::split`), put into the map, linked to

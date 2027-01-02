@@ -31,6 +31,8 @@ pub struct DesignLooks {
 #[derive(Default)]
 pub struct DesignReport {
     pub streets: usize,
+    /// The pieces of the streets lifted over others, a chain each.
+    pub lifted: Vec<(TileKey, i64)>,
     pub pieces: usize,
     pub junctions: usize,
     pub rings: usize,
@@ -794,6 +796,9 @@ impl Editor {
                 rep.streets += 1;
                 rep.pieces += laid.len();
                 laid_of.entry(st.street).or_default().extend(laid.iter().copied());
+                if lift.iter().any(|l| l.1 > 0.5) {
+                    rep.lifted.extend(laid.iter().copied());
+                }
                 if let Some(b) = &beside {
                     // (the end first: joining the start may cut its first piece)
                     let l = laid[laid.len() - 1];

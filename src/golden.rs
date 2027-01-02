@@ -133,7 +133,7 @@ fn junction_files(name: &str) -> BTreeMap<String, String> {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: 4.0,
+        half_width: 4.0, extra: Vec::new(),
     };
     assets.splines.insert("splines\\road.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(road)));
     let centre = DVec2::new(100.0, 100.0);

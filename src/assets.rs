@@ -153,9 +153,21 @@ pub struct SplineModel {
     pub def: Spline,
     pub materials: Vec<Material>,
     pub half_width: f32,
+    /// Drawn with it, but no part of the road: the deck and parapets of a viaduct.
+    pub extra: Vec<omsi_scenery::sli::SplineProfile>,
 }
 
 impl SplineModel {
+    /// The type with all that is drawn of it.
+    pub fn whole(&self) -> std::borrow::Cow<'_, Spline> {
+        if self.extra.is_empty() {
+            return std::borrow::Cow::Borrowed(&self.def);
+        }
+        let mut def = self.def.clone();
+        def.profiles.extend(self.extra.iter().cloned());
+        std::borrow::Cow::Owned(def)
+    }
+
     /// A road one can see and join: drawn (a profile, not `[onlyeditor]`), and either
     /// carrying a street lane or drawn across its centre line. The invisible AI splines that
     /// maps lay under their roads are not.
@@ -462,6 +474,11 @@ fn read<T>(path: &Path, load: impl FnOnce() -> Option<T>) -> Option<Arc<T>> {
 }
 
 impl Assets {
+    /// Where the files are read from.
+    pub fn roots(&self) -> crate::install::Roots {
+        crate::install::Roots { omsi: self.omsi.clone(), content: self.content.clone() }
+    }
+
     pub fn new(omsi: PathBuf, content: PathBuf) -> Assets {
         let (tx, wrx) = mpsc::channel::<Req>();
         let (wtx, rx) = mpsc::channel::<Resp>();
@@ -659,7 +676,6 @@ impl Assets {
     /// Every object and spline model of a map asked for and waited for (at most `ms`): what
     /// looks at all of them at once (a check) must not take one still loading for none.
     pub fn load_map_models(&mut self, doc: &crate::doc::Document, ms: u64) {
-        let start = std::time::Instant::now();
         let mut objects = std::collections::HashSet::new();
         let mut splines = std::collections::HashSet::new();
         for t in doc.tiles.values() {
@@ -670,15 +686,21 @@ impl Assets {
                 splines.insert(s.file.to_lowercase());
             }
         }
+        self.load_models(&objects, &splines, ms);
+    }
+
+    /// These object and spline types asked for and waited for (at most `ms`).
+    pub fn load_models(&mut self, objects: &std::collections::HashSet<String>, splines: &std::collections::HashSet<String>, ms: u64) {
+        let start = std::time::Instant::now();
         loop {
             let mut waiting = false;
             // (a file that is not there is failed under its name with the slashes turned: looked
             // for under the name as written, it was never seen to have failed, and every map
             // with a missing model waited the whole time - a minute for the street check)
-            for f in &objects {
+            for f in objects {
                 waiting |= self.object(f).is_none() && !self.object_failed(f);
             }
-            for f in &splines {
+            for f in splines {
                 waiting |= self.spline(f).is_none() && !self.spline_failed(f);
             }
             if !waiting || start.elapsed().as_millis() as u64 > ms {
@@ -1214,7 +1236,8 @@ pub fn is_tree_object(path: &Path, friendly_name: &str, groups: &[String]) -> bo
 }
 
 fn load_spline(path: &Path, omsi: &Path, content: &Path) -> Option<SplineModel> {
-    let def = Spline::load(path).ok()?;
+    let mut def = Spline::load(path).ok()?;
+    let extra = crate::viaduct::take_out(&mut def);
     let dir = path.parent()?.to_path_buf();
     let dirs = texture_dirs(omsi, content, &dir);
     let materials = def
@@ -1233,7 +1256,7 @@ fn load_spline(path: &Path, omsi: &Path, content: &Path) -> Option<SplineModel> 
         .collect();
     let half_width = def.profiles.iter().flat_map(|p| p.points.iter()).map(|q| q.x.abs()).fold(0.0, f32::max);
     omsi_geometry::register_half_cant_width(&path.to_string_lossy(), &def);
-    Some(SplineModel { def, materials, half_width })
+    Some(SplineModel { def, materials, half_width, extra })
 }
 
 fn load_texture(path: &Path, omsi: &Path, content: &Path) -> Option<TextureImage> {
@@ -1699,7 +1722,7 @@ mod tests {
             let def = Spline::load(&path).expect("the spline reads");
             // (as `load_spline` measures it)
             let half_width = def.profiles.iter().flat_map(|p| p.points.iter()).map(|q| q.x.abs()).fold(0.0, f32::max);
-            SplineModel { def, materials: Vec::new(), half_width }
+            SplineModel { def, materials: Vec::new(), half_width, extra: Vec::new() }
         };
         // (3 m of wall on its line, nothing across)
         let wall = load("wall.sli", "[profile]\n0\n[profilepnt]\n0.0\n0.0\n0\n0.3\n[profilepnt]\n0.0\n3.0\n1\n0.3\n");

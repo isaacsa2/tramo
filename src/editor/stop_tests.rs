@@ -17,7 +17,7 @@ fn road(lanes: &[(f32, i32)], heights: &[(f32, f32, f32)]) -> SplineModel {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: 9.0,
+        half_width: 9.0, extra: Vec::new(),
     }
 }
 

@@ -6,6 +6,15 @@ Releases are started by hand from `main` as a beta, and tested betas are promote
 this file. Tramo was made from [openMapper](https://github.com/turbo-devv/openMapper) 0.3.15: the
 notes from 0.3.15 down are that program's own.
 
+## Unreleased
+
+- **Viaducts**: tick Viaduct in the Roads tool, click where it starts and where it ends, and it climbs
+  at a grade a bus can take, clears the roads and tracks it crosses and comes down again, with deck,
+  parapets and pillars that keep off the roads below; drawn on from an end up there, it goes on. Or
+  select roads that are up in the air and make them one. Moved or reshaped, the concrete goes along.
+  The map generator builds the streets OpenStreetMap carries over others this way too. Plain OMSI
+  files, for OMSI 2 and openOMSI.
+
 ## 0.1.1 - 2027-01-02
 
 > **Beta, for testing.** Keep a copy of the maps you care about.

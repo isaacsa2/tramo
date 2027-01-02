@@ -566,7 +566,7 @@ fn a_long_spline_is_picked_far_past_its_own_tile() {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: 4.0,
+        half_width: 4.0, extra: Vec::new(),
     };
     assets.splines.insert("splines\\road.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(road)));
     // (straight down onto it 550 m from where it starts, two tiles on)
@@ -603,7 +603,7 @@ fn a_spline_in_front_of_an_object_is_picked_and_an_object_on_the_road_keeps_its_
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: 4.0,
+        half_width: 4.0, extra: Vec::new(),
     };
     assets.splines.insert("splines\\road.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(road)));
     let quad = |z0: f32, z1: f32| omsi_geometry::MeshData {
@@ -813,7 +813,7 @@ fn a_footpath_is_drawn_to_a_free_end_without_joining_the_road() {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: 4.0,
+        half_width: 4.0, extra: Vec::new(),
     };
     let foot = crate::assets::SplineModel {
         def: omsi_scenery::Spline {
@@ -827,7 +827,7 @@ fn a_footpath_is_drawn_to_a_free_end_without_joining_the_road() {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: 0.2,
+        half_width: 0.2, extra: Vec::new(),
     };
     assert!(!foot.joinable());
     assert!(road.joinable());
@@ -883,7 +883,7 @@ fn a_kerbs_end_is_caught_where_it_is_drawn() {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: x0.abs().max(x1.abs()),
+        half_width: x0.abs().max(x1.abs()), extra: Vec::new(),
     };
     assert!(!model(3.0, 3.4).joinable());
     assets.splines.insert("splines\\kerb.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(model(3.0, 3.4))));
@@ -1053,7 +1053,7 @@ fn a_spline_end_is_laid_on_the_edge_of_the_road_beside_it() {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: 4.0,
+        half_width: 4.0, extra: Vec::new(),
     };
     assets.splines.insert("splines\\road.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(model)));
     let lib = crate::library::Library::default();
@@ -2096,7 +2096,7 @@ fn an_object_stands_on_the_spline_that_was_clicked() {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: 4.0,
+        half_width: 4.0, extra: Vec::new(),
     };
     assets.splines.insert("splines\\road.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(road)));
     ed.sample = Some(Sample::Attach);
@@ -2170,7 +2170,7 @@ fn the_dropper_reads_the_spline_under_the_cursor() {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: 4.0,
+        half_width: 4.0, extra: Vec::new(),
     };
     assets.splines.insert("splines\\road.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(road)));
     ed.sample = Some(Sample::Spline);
@@ -2280,7 +2280,7 @@ fn a_stop_far_from_a_road_is_warned_of() {
     add_spline(&mut doc, (0, 0), 3, 100.0, 20.0, 0.0, 200.0, 0, 0);
     let mut assets = Assets::new(std::path::PathBuf::new(), std::path::PathBuf::new());
     let def = omsi_scenery::Spline { paths: vec![omsi_scenery::PathDef { width: 3.5, ..Default::default() }], ..Default::default() };
-    assets.splines.insert("splines\\road.sli".into(), Slot::Ready(std::sync::Arc::new(SplineModel { def, materials: Vec::new(), half_width: 3.0 })));
+    assets.splines.insert("splines\\road.sli".into(), Slot::Ready(std::sync::Arc::new(SplineModel { def, materials: Vec::new(), half_width: 3.0, extra: Vec::new() })));
     let mut lib = crate::library::roads_for_tests(&[("stop.sco", 0.0)]);
     lib.assets[0].is_bus_stop = true;
     let mut ed = Editor::default();
@@ -2940,7 +2940,7 @@ fn ctrl_while_grabbing_snaps_a_path_and_f9_takes_the_next() {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: 2.0,
+        half_width: 2.0, extra: Vec::new(),
     };
     assets.splines.insert("splines\\road.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(road)));
     ed.set_selection(vec![Sel::Spline((0, 0), 2)]);
@@ -3661,7 +3661,7 @@ fn a_road_on_a_surface_keeps_that_height_along_its_length() {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: 4.0,
+        half_width: 4.0, extra: Vec::new(),
     };
     assets.splines.insert("splines\\bridge.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(model)));
     let seg = roads::straight(DVec2::new(200.0, 110.0), DVec2::new(200.0, 210.0)).unwrap();
@@ -4130,7 +4130,7 @@ fn rail_lanes_are_drawn_and_a_rail_path_stays_one() {
     let rail = crate::assets::SplineModel {
         def: omsi_scenery::Spline { only_editor: true, paths: vec![omsi_scenery::PathDef { kind: 2, width: 1.435, direction: 2, ..Default::default() }], ..Default::default() },
         materials: Vec::new(),
-        half_width: 0.0,
+        half_width: 0.0, extra: Vec::new(),
     };
     let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
     assets.splines.insert("splines\\road.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(rail)));
@@ -4175,7 +4175,7 @@ fn the_brush_raises_the_ground_at_a_road_only_when_that_is_turned_off() {
                 ..Default::default()
             },
             materials: Vec::new(),
-            half_width: 4.0,
+            half_width: 4.0, extra: Vec::new(),
         };
         assets.splines.insert("splines\\road.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(road)));
         for _ in 0..10 {
@@ -4684,7 +4684,7 @@ fn a_road_into_a_wide_one_sided_road_stops_at_its_kerb() {
     let model = crate::assets::SplineModel {
         def: omsi_scenery::Spline { profiles: vec![omsi_scenery::SplineProfile { texture: 0, points: vec![pt(-8.3, 0.995), pt(4.55, 0.005)] }], paths: vec![lane(-5.625), lane(-1.875), lane(1.875)], ..Default::default() },
         materials: Vec::new(),
-        half_width: 8.3,
+        half_width: 8.3, extra: Vec::new(),
     };
     let mut assets = Assets::new(content.join("no-omsi"), content.clone());
     assets.splines.insert(rel.to_lowercase(), crate::assets::Slot::Ready(std::sync::Arc::new(model)));
@@ -5401,7 +5401,7 @@ fn vertex_and_edge_snap_hit_a_spline_profile() {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: 2.0,
+        half_width: 2.0, extra: Vec::new(),
     };
     assets.splines.insert("splines/road.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(model)));
     // heading 0 runs north: the right profile point at 20 m is (102, 120, 1)
@@ -5605,7 +5605,7 @@ fn a_spline_snaps_to_a_vertex_and_an_edge() {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: 2.0,
+        half_width: 2.0, extra: Vec::new(),
     };
     assets.splines.insert("splines/road.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(model)));
 

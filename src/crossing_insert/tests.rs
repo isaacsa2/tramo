@@ -20,7 +20,7 @@ fn street() -> SplineModel {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: 6.0,
+        half_width: 6.0, extra: Vec::new(),
     }
 }
 

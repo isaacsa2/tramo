@@ -11,7 +11,7 @@ fn road(median: bool) -> SplineModel {
     } else {
         (vec![profile(pt(-4.0, 0.0), pt(4.0, 0.0))], vec![lane(2.0, 0), lane(-2.0, 1)])
     };
-    SplineModel { def: omsi_scenery::Spline { profiles, paths, ..Default::default() }, materials: Vec::new(), half_width: if median { 7.0 } else { 4.0 } }
+    SplineModel { def: omsi_scenery::Spline { profiles, paths, ..Default::default() }, materials: Vec::new(), half_width: if median { 7.0 } else { 4.0 }, extra: Vec::new() }
 }
 
 /// A map with four roads of type `model` out of (100, 100) (north, east, south, west), each

@@ -678,6 +678,13 @@ pub struct Editor {
     /// Roads keep their height (bridges, embankments): an even gradient from end to end,
     /// the ground left as it is.
     pub keep_height: bool,
+    /// Draw roads as viaducts: up from the ground, over what is in the way, and down again
+    /// (`crate::viaduct`); how high, and whether they come down at the end drawn to.
+    pub viaduct: bool,
+    pub viaduct_height: f64,
+    pub viaduct_down: bool,
+    /// The one being drawn, as it will climb.
+    pub viaduct_plan: Option<crate::viaduct::Climb>,
     /// The ruler, when on: its first point and, once clicked, its second.
     pub ruler: Option<(Option<DVec3>, Option<DVec3>)>,
     /// The corners of an outline the ruler measures (Shift + clicks; see `ruler_area`).
@@ -1024,6 +1031,10 @@ impl Default for Editor {
             street_grid: Default::default(),
             bulldozer: false,
             keep_height: false,
+            viaduct: false,
+            viaduct_height: 6.0,
+            viaduct_down: true,
+            viaduct_plan: None,
             snap_grid: false,
             grid_step: 1.0,
             snap_angle: false,

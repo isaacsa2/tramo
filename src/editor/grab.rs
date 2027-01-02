@@ -556,7 +556,7 @@ impl Editor {
         let with_rows = splines.iter().any(|(k, id)| {
             let Some(t) = doc.tiles.get(k) else { return false };
             let idx = t.tile.splines.iter().position(|s| s.id == *id && !s.deleted);
-            idx.map(|i| t.tile.spline_attachments.iter().any(|a| a.spline_index == i as i32 && !crate::road_cover::is_cap(&a.file))).unwrap_or(false)
+            idx.map(|i| t.tile.spline_attachments.iter().any(|a| a.spline_index == i as i32 && !crate::road_cover::is_cap(&a.file) && !crate::viaduct::is_end(&a.file))).unwrap_or(false)
         });
         if with_rows {
             self.error(tr("Remove the rows of objects along it first (they are measured from its start)"));

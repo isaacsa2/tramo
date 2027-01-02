@@ -70,7 +70,7 @@ mod tests {
                 ..Default::default()
             },
             materials: Vec::new(),
-            half_width: x0.abs().max(x1.abs()),
+            half_width: x0.abs().max(x1.abs()), extra: Vec::new(),
         }
     }
 

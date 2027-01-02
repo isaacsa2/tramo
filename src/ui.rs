@@ -222,6 +222,8 @@ pub enum Action {
     BuildRoad,
     /// The sides of the selected roads covered down to the ground (or no longer).
     CoverRoads(bool),
+    /// The selected roads made viaducts where they are up in the air (or plain roads again).
+    Viaduct(bool),
     /// Tilt selected objects to match the nearest object or spline surface underneath.
     LeanToSurface,
     /// The ground brought to the edges of the selected roads.

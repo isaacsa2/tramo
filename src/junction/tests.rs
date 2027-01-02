@@ -168,7 +168,7 @@ fn test_road() -> SplineModel {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: 4.0,
+        half_width: 4.0, extra: Vec::new(),
     }
 }
 
@@ -770,7 +770,7 @@ fn a_bridge_plate_lies_at_its_lanes_not_under_its_deck() {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: 4.95,
+        half_width: 4.95, extra: Vec::new(),
     };
     let g = arm_geo_of(&model, false, false, DVec3::ZERO, 0.0, 0.0);
     assert!((g.road_z - 0.1).abs() < 1e-6, "the plate at the lanes' height, not the deck's underside: {}", g.road_z);
@@ -823,7 +823,7 @@ fn two_arm_bend() -> [(SplineModel, PlateArm); 2] {
                 ..Default::default()
             },
             materials: Vec::new(),
-            half_width,
+            half_width, extra: Vec::new(),
         }
     };
     [

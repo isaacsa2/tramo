@@ -398,7 +398,7 @@ mod tests {
                 ..Default::default()
             },
             materials: Vec::new(),
-            half_width: 4.0,
+            half_width: 4.0, extra: Vec::new(),
         };
         assets.splines.insert("splines/road.sli".into(), crate::assets::Slot::Ready(std::sync::Arc::new(road)));
         ed.brush_terrain(&mut assets, DVec2::new(100.0, 120.0), 0.1);

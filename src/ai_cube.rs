@@ -246,7 +246,7 @@ mod tests {
 
     fn road() -> SplineModel {
         let lane = |x: f32, direction: i32| omsi_scenery::PathDef { kind: 0, start: [x, 0.0, 0.0], width: 3.0, direction, ..Default::default() };
-        SplineModel { def: omsi_scenery::Spline { paths: vec![lane(2.0, 0), lane(-2.0, 1)], ..Default::default() }, materials: Vec::new(), half_width: 4.0 }
+        SplineModel { def: omsi_scenery::Spline { paths: vec![lane(2.0, 0), lane(-2.0, 1)], ..Default::default() }, materials: Vec::new(), half_width: 4.0, extra: Vec::new() }
     }
 
     fn curve(radius: f64, length: f64, grad: (f64, f64), dh: Option<f64>) -> SplineCurve {

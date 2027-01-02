@@ -1164,7 +1164,7 @@ pub fn build_spline(model: &SplineModel, s: &MapSpline, origin: DVec2) -> Option
         return None;
     }
     let curve = SplineCurve::from_map(s, origin);
-    let m = omsi_geometry::build_spline_mesh(&model.def, &curve, s.mirror, DVec3::new(origin.x, origin.y, 0.0));
+    let m = omsi_geometry::build_spline_mesh(&model.whole(), &curve, s.mirror, DVec3::new(origin.x, origin.y, 0.0));
     (!m.is_empty()).then_some(m)
 }
 

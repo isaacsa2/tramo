@@ -503,6 +503,9 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
                         chip_row(ui, st, ed);
                         search(ui, st);
                     });
+                    if ed.drawing_viaduct() {
+                        row(ui, |ui| crate::ui_edit::viaduct_options(ui, ed));
+                    }
                     pictures(ui, st, ed, shelf, actions);
                 }
                 Tab::Buildings | Tab::Nature | Tab::Stops => {
@@ -661,6 +664,9 @@ fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
                 ed.road_type = Some(a.rel.clone());
             }
         }
+    }
+    if now == Lay::Road {
+        crate::ui_edit::viaduct_tick(ui, ed);
     }
     if ed.street_grid.on {
         let (w, d) = &mut ed.street_grid.block;
@@ -982,6 +988,7 @@ fn selection_card(ctx: &egui::Context, view: egui::Rect, st: &mut UiState, ed: &
                 if ui.add(egui::Button::new(icons::labelled(Icon::Road, trc("subject of a sentence", "The whole road"))).min_size(wide)).clicked() {
                     ed.select_chain(k, id);
                 }
+                crate::ui_edit::viaduct_buttons(ui, crate::ui_edit::viaduct_selected(ed), actions);
             }
             if ui.add(egui::Button::new(icons::labelled(Icon::Tune, tr("All its settings"))).min_size(wide)).on_hover_text(tr("Goes to the Advanced mode with it selected")).clicked() {
                 actions.push(Action::SetEasy(false));

@@ -131,6 +131,7 @@ mod street_model;
 #[allow(dead_code)]
 mod mapgen;
 mod road_cover;
+mod viaduct;
 mod road_ends;
 mod street_check;
 mod ed_author;

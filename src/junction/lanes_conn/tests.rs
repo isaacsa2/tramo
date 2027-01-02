@@ -16,7 +16,7 @@ fn road(one: bool) -> SplineModel {
             ..Default::default()
         },
         materials: Vec::new(),
-        half_width: half,
+        half_width: half, extra: Vec::new(),
     }
 }
 

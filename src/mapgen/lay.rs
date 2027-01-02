@@ -42,6 +42,7 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
     let mut cover = crate::editor::PlateCover::default();
     let mut top = Default::default();
     let mut posts: Vec<crate::editor::Post> = Vec::new();
+    let mut lifted = Vec::new();
     // 3. roads and junctions: the design laid as it is (each street's type made from its
     // cross-section, every street from one junction arm's end to the other's)
     if let Some(r) = &plan.roads {
@@ -61,7 +62,7 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
                 ed.lay_only = plan.only.clone();
                 let dr = ed.build_design(assets, roots, &r.design, &looks);
                 ed.lay_only = None;
-                (cover, top, posts) = (dr.cover, dr.top, dr.posts);
+                (cover, top, posts, lifted) = (dr.cover, dr.top, dr.posts, dr.lifted);
                 rep.roads = dr.pieces;
                 rep.junctions = dr.junctions;
                 rep.templates = dr.rings;
@@ -233,6 +234,11 @@ pub fn lay(ed: &mut Editor, assets: &mut Assets, roots: &crate::install::Roots, 
                 }
             }
         }
+    }
+    // (the streets that were lifted over others: decks, pillars, ramps between walls)
+    match ed.viaducts_for(assets, &lifted) {
+        Ok(n) => rep.viaducts = n,
+        Err(e) => log::warn!("the bridges stay bare: {e}"),
     }
     ed.history.commit();
     // the ground painted by land use, each kind on its own layer

@@ -13,7 +13,7 @@ from fontTools.varLib import instancer
 from fontTools import subset
 
 ICONS = """
-arrow_selector_tool road polyline line_curve call_made deployed_code height home_work
+arrow_selector_tool road flyover polyline line_curve call_made deployed_code height home_work
 landscape format_paint grid_on sensors open_with rotate_right rotate_left open_in_full
 colorize adjust brush ink_eraser arrow_upward arrow_downward waves horizontal_rule
 water trending_up elevation roundabout_right content_cut link link_off

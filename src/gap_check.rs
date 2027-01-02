@@ -26,7 +26,7 @@ fn shape(path: &Path) -> Option<Shape> {
     let points = || def.profiles.iter().flat_map(|p| &p.points);
     let half_width = points().map(|q| q.x.abs()).fold(0.0, f32::max);
     let foot = |edge: (f64, f64)| points().filter(|q| (q.x as f64 - edge.0).abs() < 0.05).map(|q| edge.1 - q.z as f64).fold(0.0, f64::max);
-    let m = SplineModel { def: def.clone(), materials: Vec::new(), half_width };
+    let m = SplineModel { def: def.clone(), materials: Vec::new(), half_width, extra: Vec::new() };
     let e = Edges::of(&m).filter(|_| is_road(&m))?;
     Some((e, foot(e.left), foot(e.right)))
 }
@@ -58,7 +58,8 @@ pub fn issues(doc: &Document, roots: &[PathBuf], out: &mut Vec<Issue>) {
     let mut shapes: HashMap<String, Option<Shape>> = HashMap::new();
     let mut found: Vec<(f64, f64, DVec2, TileKey, i64, &str)> = Vec::new();
     for (k, t) in &doc.tiles {
-        for s in t.tile.splines.iter().filter(|s| !s.deleted && s.length > 1e-3) {
+        // (a viaduct closes its own sides)
+        for s in t.tile.splines.iter().filter(|s| !s.deleted && s.length > 1e-3 && crate::viaduct::base_of(&s.file).is_none()) {
             // (one that cuts its own hole in the ground has the game close it)
             if s.terrain_align.map(|v| v as u8).unwrap_or(s.terrain_align_flag as u8) > 0 {
                 continue;

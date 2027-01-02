@@ -1757,6 +1757,11 @@ impl App {
                     self.ed.detach_lanes(a, r);
                 }
             }
+            Action::Viaduct(on) => {
+                if let Some(a) = self.assets.as_mut() {
+                    self.ed.viaduct_selected(a, on);
+                }
+            }
             Action::CoverRoads(on) => {
                 if let (Some(a), Some(r)) = (self.assets.as_mut(), &self.roots) {
                     self.ed.cover_roads(a, r, on);

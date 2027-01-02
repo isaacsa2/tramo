@@ -560,6 +560,7 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                 {
                     toggle_edge_snap = true;
                 }
+                crate::ui_edit::viaduct_buttons(ui, crate::viaduct::base_of(&s.file).is_some(), actions);
                 ui.horizontal_wrapped(|ui| {
                     if ui.small_button(icons::labelled(Icon::Ground, tr("Lay on the ground"))).on_hover_text(crate::ui_edit::lay_help()).clicked() {
                         lay = true;

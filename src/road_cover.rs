@@ -164,6 +164,7 @@ fn goes_on(doc: &Document, s: &omsi_map::MapSpline, start: bool) -> bool {
 /// Put the walls across the open ends of these splines as they should be now: none on one
 /// without a cover. Inside an open history step.
 pub fn recap(doc: &mut Document, hist: &mut History, ids: &[i64]) {
+    crate::viaduct::recap(doc, hist, ids);
     for &id in ids {
         let Some((k, s)) = doc.find_spline(id).map(|(k, s)| (k, s.clone())) else { continue };
         let old: Vec<usize> = rows::rows_on(doc, k, id).into_iter().filter(|i| is_cap(&doc.tiles[&k].tile.spline_attachments[*i].file)).collect();
@@ -209,6 +210,10 @@ impl Editor {
             let base = base_of(&sp.file);
             if !on {
                 roads.extend(base.map(|b| (k, id, b, 0.0)));
+                continue;
+            }
+            if crate::viaduct::base_of(&sp.file).is_some() {
+                bridges += 1;
                 continue;
             }
             let Some(m) = assets.spline(&sp.file) else {
