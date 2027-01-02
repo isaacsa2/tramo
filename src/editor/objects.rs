@@ -20,39 +20,40 @@ impl Editor {
             pos = DVec3::new(q.x, q.y, self.doc.as_ref().map(|d| d.ground(q)).unwrap_or(c.z));
         }
         // a start point, a car park or a bus stop stands in the traffic's way on its side of
-        // the road: a start point on the lane itself, a car park and a stop at the kerb
+        // the road: a start point on the lane itself, a car park at the kerb, a stop on the
+        // footway behind it
         let (entry, park, stop) = lib.find(&rel).map(|a| (a.is_entry_point, a.is_car_park, a.is_bus_stop)).unwrap_or((false, false, false));
-        if self.align_to_road && !self.shift_held && (entry || park || stop) {
+        if self.align_to_road && !self.shift_held && stop {
+            if let Some(doc) = self.doc.as_ref() {
+                // (the lane within half the reach: 12 m of the 25 set first)
+                if let Some(s) = kerb_spot(doc, assets, c.truncate(), self.align_reach * 0.48, None) {
+                    let z = doc.ground(s.at.truncate());
+                    self.align_guide = Some((DVec3::new(s.lane.x, s.lane.y, z), s.at));
+                    self.ghost_pos = Some((s.at, roads::norm_deg(s.flow + self.place_heading)));
+                    // the stop across the road: at the kerb of the nearest lane going the
+                    // other way
+                    if self.stop_both_sides {
+                        let back = roads::norm_deg(s.flow + 180.0);
+                        self.stop_twin = kerb_spot(doc, assets, s.lane, 15.0, Some(back)).filter(|t| turn(t.flow, back) < 45.0).map(|t| (t.at, roads::norm_deg(t.flow + self.place_heading)));
+                    }
+                    return;
+                }
+            }
+        }
+        if self.align_to_road && !self.shift_held && (entry || park) {
             if let Some(doc) = self.doc.as_ref() {
                 let lht = doc.global.left_hand_traffic;
-                // (the lane within half the reach: 12 m of the 25 set first)
                 let (lanes, _) = crate::lanes::near(doc, assets, c.truncate(), self.align_reach.max(25.0));
                 let best = lanes.iter().filter(|l| l.kind == 0).filter_map(|l| l.nearest(c.truncate()).map(|n| (n, l.direction))).filter(|(n, _)| n.2 < self.align_reach * 0.48).min_by(|a, b| a.0 .2.total_cmp(&b.0 .2));
                 if let Some(((q, h, _, _), dir)) = best {
                     let flow = if dir == 1 { roads::norm_deg(h + 180.0) } else { h };
                     // (the kerb: right of the traffic where it keeps right)
                     let kerb = roads::right(flow) * if lht { -1.0 } else { 1.0 };
-                    let at = if entry { q.truncate() } else if park { q.truncate() + kerb * 2.6 } else { q.truncate() + kerb * 3.2 };
+                    let at = if entry { q.truncate() } else { q.truncate() + kerb * 2.6 };
                     let z = doc.ground(at);
                     let pos = DVec3::new(at.x, at.y, z);
                     self.align_guide = Some((DVec3::new(q.x, q.y, z), pos));
                     self.ghost_pos = Some((pos, roads::norm_deg(flow + self.place_heading)));
-                    // the stop across the road: at the kerb of the nearest lane going the
-                    // other way
-                    if stop && self.stop_both_sides {
-                        let back = |h: f64| ((h - flow + 540.0).rem_euclid(360.0) - 180.0).abs() > 135.0;
-                        let twin = lanes
-                            .iter()
-                            .filter(|l| l.kind == 0 && l.direction != 2)
-                            .filter_map(|l| l.nearest(q.truncate()).map(|n| (n, if l.direction == 1 { roads::norm_deg(n.1 + 180.0) } else { n.1 })))
-                            .filter(|((_, _, d, _), f)| *d > 0.5 && *d < 15.0 && back(*f))
-                            .min_by(|a, b| a.0 .2.total_cmp(&b.0 .2));
-                        if let Some(((q2, _, _, _), flow2)) = twin {
-                            let kerb2 = roads::right(flow2) * if lht { -1.0 } else { 1.0 };
-                            let at2 = q2.truncate() + kerb2 * 3.2;
-                            self.stop_twin = Some((DVec3::new(at2.x, at2.y, doc.ground(at2)), roads::norm_deg(flow2 + self.place_heading)));
-                        }
-                    }
                     return;
                 }
             }
@@ -328,11 +329,12 @@ impl Editor {
         let id = doc.new_id();
         let org = tile_origin(k);
         let abs = asset.as_ref().map(|a| a.abs_height).unwrap_or(false);
+        // (height above the ground, which an object on a raised road needs)
+        let height = |doc: &Document, p: DVec3| if abs { p.z } else { let up = p.z - doc.ground(p.truncate()); if up.abs() > 0.05 { up } else { 0.0 } };
         let mut o = MapObject {
             file: rel.clone(),
             id,
-            // (height above the ground, which an object on a raised road needs)
-            pos: [pos.x - org.x, pos.y - org.y, if abs { pos.z } else { let up = pos.z - doc.ground(pos.truncate()); if up.abs() > 0.05 { up } else { 0.0 } }],
+            pos: [pos.x - org.x, pos.y - org.y, height(doc, pos)],
             rot: [heading, 0.0, 0.0],
             ..Default::default()
         };
@@ -377,7 +379,7 @@ impl Editor {
             if doc.tiles.contains_key(&k2) {
                 self.history.touch_tile(doc, k2);
                 let org2 = tile_origin(k2);
-                let twin = MapObject { id: doc.new_id(), pos: [p2.x - org2.x, p2.y - org2.y, if abs { p2.z } else { 0.0 }], rot: [h2, 0.0, 0.0], ..o };
+                let twin = MapObject { id: doc.new_id(), pos: [p2.x - org2.x, p2.y - org2.y, height(doc, p2)], rot: [h2, 0.0, 0.0], ..o };
                 let t2 = doc.tiles.get_mut(&k2).unwrap();
                 t2.tile.objects.push(twin);
                 t2.touch_content();
@@ -650,10 +652,11 @@ impl Editor {
         let mut n = 0;
         for (p, name) in stops {
             let Some(doc) = self.doc.as_ref() else { break };
-            let Some((at, flow)) = kerb_spot(doc, assets, *p, 25.0, None) else {
+            let Some(Kerb { at, flow, .. }) = kerb_spot(doc, assets, *p, 25.0, None) else {
                 log::debug!("osm stop {name} at {p:?}: no lane near");
                 continue;
             };
+            let at = at.truncate();
             if stood.iter().any(|s| (*s - at).length() < 10.0) {
                 continue;
             }
@@ -684,7 +687,7 @@ impl Editor {
 
     /// Where a stop for `p` stands at the kerb of the lane nearest to it (see [`kerb_spot`]).
     pub fn stop_spot(&self, assets: &mut Assets, p: DVec2, reach: f64, travel: Option<f64>) -> Option<(DVec2, f64)> {
-        kerb_spot(self.doc.as_ref()?, assets, p, reach, travel)
+        kerb_spot(self.doc.as_ref()?, assets, p, reach, travel).map(|s| (s.at.truncate(), s.flow))
     }
 
     /// A car park click with rows on: the first click starts a row, the second fills it to
@@ -737,24 +740,45 @@ impl Editor {
     }
 }
 
-/// Where a stop for `p` stands, as one placed by hand: 3.2 m to the kerb side of the car
-/// lane nearest to it within `reach`, facing the way the traffic goes there (spot, heading).
-/// With `travel` (a heading) only traffic going within a quarter turn of it counts, so a
-/// stop of trips going one way lands on that side of the road.
-fn kerb_spot(doc: &Document, assets: &mut Assets, p: DVec2, reach: f64, travel: Option<f64>) -> Option<(DVec2, f64)> {
-    let lht = doc.global.left_hand_traffic;
-    let (lanes, _) = crate::lanes::near(doc, assets, p, reach);
-    let turn = |a: f64, b: f64| ((a - b + 540.0).rem_euclid(360.0) - 180.0).abs();
-    let mut best: Option<(f64, DVec2, f64)> = None;
-    for l in lanes.iter().filter(|l| l.kind == 0) {
+/// Where a stop stands (see [`kerb_spot`]).
+struct Kerb {
+    /// The point of its lane beside it.
+    lane: DVec2,
+    at: DVec3,
+    /// The way the traffic goes there, which the stop faces.
+    flow: f64,
+}
+
+/// How far two headings are apart (degrees, 0 to 180).
+fn turn(a: f64, b: f64) -> f64 {
+    ((a - b + 540.0).rem_euclid(360.0) - 180.0).abs()
+}
+
+/// How far behind the kerb a stop stands (m), as the bus bay's does.
+const BEHIND_KERB: f32 = 1.0;
+/// How far from the middle of a lane without a kerb of its own a stop stands (m).
+const BESIDE_LANE: f64 = 3.2;
+
+/// Where a stop for `p` stands, as one placed by hand: on the footway on the kerb side of the
+/// car lane nearest to it within `reach`, facing the way the traffic goes there. On a lane
+/// driven both ways that is the side `p` is on. With `travel` (a heading) only traffic going
+/// within a quarter turn of it counts, so a stop of trips going one way lands on that side of
+/// the road.
+fn kerb_spot(doc: &Document, assets: &mut Assets, p: DVec2, reach: f64, travel: Option<f64>) -> Option<Kerb> {
+    let side = if doc.global.left_hand_traffic { -1.0 } else { 1.0 };
+    let (lanes, _) = crate::lanes::near(doc, assets, p, reach.max(25.0));
+    let mut best: Option<(f64, usize, f64)> = None;
+    for (i, l) in lanes.iter().enumerate().filter(|(_, l)| l.kind == 0) {
         let Some((q, h, d, _)) = l.nearest(p) else { continue };
         if d >= reach || best.map(|b| d >= b.0).unwrap_or(false) {
             continue;
         }
         // (the ways its traffic goes: along it, against it, or both)
+        let against = roads::norm_deg(h + 180.0);
         let flows: &[f64] = match l.direction {
-            1 => &[roads::norm_deg(h + 180.0)],
-            2 => &[h, roads::norm_deg(h + 180.0)],
+            1 => &[against],
+            2 if (p - q.truncate()).dot(roads::right(h)) * side < 0.0 => &[against, h],
+            2 => &[h, against],
             _ => &[h],
         };
         let flow = match travel {
@@ -762,10 +786,75 @@ fn kerb_spot(doc: &Document, assets: &mut Assets, p: DVec2, reach: f64, travel: 
             None => flows.first().copied(),
         };
         if let Some(f) = flow {
-            best = Some((d, q.truncate(), f));
+            best = Some((d, i, f));
         }
     }
-    let (_, q, flow) = best?;
-    let kerb = roads::right(flow) * if lht { -1.0 } else { 1.0 };
-    Some((q + kerb * 3.2, flow))
+    let (_, mut i, mut flow) = best?;
+    let mut spot = beside_lane(doc, assets, &lanes[i], p, flow, side)?;
+    // (a carriageway laid of several roads side by side: on over the lanes going the same way,
+    // out to the last one's kerb)
+    for _ in 0..4 {
+        let at = spot.at.truncate();
+        let next = lanes.iter().enumerate().filter(|(k, l)| *k != i && l.kind == 0 && (l.spline.map(|s| s.1), l.object) != (lanes[i].spline.map(|s| s.1), lanes[i].object)).find_map(|(k, l)| {
+            let (_, h, d, _) = l.nearest(at)?;
+            let f = if l.direction == 1 || (l.direction == 2 && turn(h, flow) > 90.0) { roads::norm_deg(h + 180.0) } else { h };
+            (d < 1.3 && turn(f, flow) < 30.0).then_some((k, f))
+        });
+        let Some((k, f)) = next else { break };
+        let Some(s) = beside_lane(doc, assets, &lanes[k], at, f, side) else { break };
+        (i, flow, spot) = (k, f, s);
+    }
+    Some(spot)
+}
+
+/// The stop for `p` beside lane `l`, whose traffic goes `flow`: on the footway where its road
+/// type has a kerb there, else [`BESIDE_LANE`] from it. `side`: 1 where traffic keeps right.
+fn beside_lane(doc: &Document, assets: &mut Assets, l: &crate::lanes::Lane, p: DVec2, flow: f64, side: f64) -> Option<Kerb> {
+    let (q, h, _, along) = l.nearest(p)?;
+    let lane = q.truncate();
+    let mut on_footway = || {
+        let (k, id, _) = l.spline?;
+        let s = doc.spline(k, id)?;
+        let m = assets.spline(&s.file)?;
+        // (across the road as it is laid, then as its type is drawn)
+        let out = if turn(h, flow) < 90.0 { side } else { -side };
+        let mirror = if s.mirror { -1.0 } else { 1.0 };
+        let across = (out * mirror) as f32;
+        let x = kerb_of(&m.def, m.def.paths.get(l.index)?.start[0], across)? + across * BEHIND_KERB;
+        let curve = omsi_geometry::SplineCurve::from_map(s, tile_origin(k));
+        let top = height_across(&m.def, x);
+        let at = curve.offset_point(along?, x as f64 * mirror, top.unwrap_or(0.0) as f64);
+        Some(if top.is_some() { at } else { DVec3::new(at.x, at.y, doc.ground(at.truncate())) })
+    };
+    let at = on_footway().unwrap_or_else(|| {
+        let at = lane + roads::right(flow) * side * BESIDE_LANE;
+        DVec3::new(at.x, at.y, doc.ground(at))
+    });
+    Some(Kerb { lane, at, flow })
+}
+
+/// How high a road type is at `x` across (its `[heightprofile]`s).
+fn height_across(def: &omsi_scenery::Spline, x: f32) -> Option<f32> {
+    def.height_profiles.iter().filter(|h| x >= h.x0.min(h.x1) && x <= h.x0.max(h.x1)).map(|h| if (h.x1 - h.x0).abs() < 1e-4 { h.z0.max(h.z1) } else { h.z0 + (h.z1 - h.z0) * (x - h.x0) / (h.x1 - h.x0) }).reduce(f32::max)
+}
+
+/// Where the kerb of a road type is, going from its lane at `x` to the side `out` (+1 right,
+/// -1 left): where the roadway steps up or ends, at most 4 m past the last car lane on the way
+/// (a yard's width of asphalt is no lane). None without a roadway under the lane.
+fn kerb_of(def: &omsi_scenery::Spline, x: f32, out: f32) -> Option<f32> {
+    const STEP: f32 = 0.05;
+    let mut h = height_across(def, x)?;
+    let mut edge = x;
+    for i in 1..=400 {
+        let next = x + out * STEP * i as f32;
+        // (looked at in the middle of each step: where two profiles meet both are there)
+        match height_across(def, next - out * STEP / 2.0) {
+            Some(z) if (z - h).abs() < 0.02 => (edge, h) = (next, z),
+            _ => break,
+        }
+    }
+    let past = |v: f32| (v - x) * out;
+    let lanes = def.paths.iter().filter(|q| q.kind == 0 && past(q.start[0]) >= 0.0 && past(q.start[0]) <= past(edge)).map(|q| past(q.start[0]) + q.width / 2.0).fold(0.0, f32::max);
+    let wide = past(edge).min(lanes + 4.0);
+    (wide > 0.5).then_some(x + out * wide)
 }

@@ -526,6 +526,8 @@ impl Editor {
                         x.ghosts.push(Ghost { rel: rel.clone(), world: p, rot: [h, 0.0, 0.0], tint: if ok { [0.35, 0.85, 0.45, 0.35] } else { [1.0, 0.3, 0.3, 0.5] } });
                         if let Some((p2, h2)) = self.stop_twin {
                             x.ghosts.push(Ghost { rel: rel.clone(), world: p2, rot: [h2, 0.0, 0.0], tint: [0.35, 0.85, 0.45, 0.25] });
+                            let d = roads::dir(h2);
+                            line(&mut x.overlay, cam, p2 + DVec3::Z * 0.3, p2 + DVec3::new(d.x * 6.0, d.y * 6.0, 0.3), w, GREEN);
                         }
                         // an arrow for the front
                         let d = roads::dir(h);
