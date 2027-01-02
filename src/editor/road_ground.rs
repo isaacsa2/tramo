@@ -191,7 +191,8 @@ mod tests {
     use super::*;
     use crate::assets::{Slot, SplineModel};
     use crate::selection::tests::{add_spline, flat_map};
-    use omsi_scenery::{HeightProfile, PathDef, Spline, SplineProfile, SplineProfilePoint};
+    use omsi_scenery::sli::HeightProfile;
+    use omsi_scenery::{PathDef, Spline, SplineProfile, SplineProfilePoint};
 
     /// Assets that know `Splines\road.sli`, drawn 5.78 m to the left of its line and 6.2 m to
     /// the right with a roadway 0.1 m under its edges, its lane of this kind (0: a road).
