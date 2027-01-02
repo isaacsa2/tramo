@@ -145,8 +145,7 @@ impl Reader {
         let (tram, rail) = track_types(lib);
         self.cat.tram_track = tram;
         self.cat.rail_track = rail;
-        self.cat.asphalt = crate::junction::asphalt_texture(omsi).or_else(|| find_texture(omsi, &["asph", "asfalt", "asphalt", "tarmac", "bitum", "асфальт"]));
-        self.cat.paving = find_texture(omsi, super::ground::Ground::Paving.words());
+        (self.cat.asphalt, self.cat.paving) = road_pictures(omsi);
         let deco = |words: Words| -> Option<String> {
             let mut v: Vec<(i32, &str)> = lib.assets.iter().filter(|a| a.kind == Kind::Spline && a.category == Category::Decoration).map(|a| (-worth(a, words, home), a.rel.as_str())).filter(|x| x.0 < 0).collect();
             v.sort_unstable();
@@ -305,6 +304,12 @@ pub fn track_types(lib: &Library) -> (Option<String>, Option<String>) {
     let tram = v.iter().find(|r| has(r, TRAM)).map(|r| r.to_string());
     let rail = v.iter().find(|r| !has(r, TRAM)).map(|r| r.to_string());
     (tram.clone().or_else(|| rail.clone()), rail.or(tram))
+}
+
+/// The installation's pictures of asphalt and of paving the road types are made with.
+pub fn road_pictures(omsi: &std::path::Path) -> (Option<PathBuf>, Option<PathBuf>) {
+    let asphalt = crate::junction::asphalt_texture(omsi).or_else(|| find_texture(omsi, &["asph", "asfalt", "asphalt", "tarmac", "bitum", "асфальт"]));
+    (asphalt, find_texture(omsi, super::ground::Ground::Paving.words()))
 }
 
 /// A texture of the installation's `Texture` folder whose name has one of the words.

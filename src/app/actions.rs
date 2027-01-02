@@ -1585,6 +1585,21 @@ impl App {
                 }
             }
             Action::RoadTypes => self.road_types.open = !self.road_types.open,
+            Action::RoadParts => self.road_parts.open = !self.road_parts.open,
+            Action::RoadMade(rel) => {
+                if let Some(r) = &self.roots {
+                    self.lib.apply_changes(r, &[(omsi_cfg::resolve_path(&r.content, &rel), true)]);
+                }
+                if let Some(a) = self.assets.as_mut() {
+                    a.forget_failed();
+                }
+                self.ed.set_tool(Tool::Roads);
+                if self.ed.line_tool.on {
+                    self.ed.set_line_tool(false);
+                }
+                self.ed.road_type = Some(rel);
+                self.ed.toast(tr("Road type made: draw with it"));
+            }
             Action::SplineNew => self.spline_ed.new_spline(),
             Action::SplineEditor(rel) => {
                 if let Some(rel) = rel {

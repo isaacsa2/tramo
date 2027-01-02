@@ -502,6 +502,9 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
                 Tab::Roads => {
                     row(ui, |ui| {
                         road_ways(ui, st, ed, shelf.lib);
+                        if ui.button(icons::labelled(Icon::Construction, tr("Build a road from its parts…"))).clicked() {
+                            actions.push(Action::RoadParts);
+                        }
                         chip_row(ui, st, ed);
                         search(ui, st);
                     });

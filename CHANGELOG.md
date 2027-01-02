@@ -26,6 +26,10 @@ notes from 0.3.15 down are that program's own.
   where one comes in and a ring where one goes out. Click a dot, then the rings it is to lead to; again
   takes a way away. The same as "Lanes through the junction" in its properties, in both modes, one undo
   step each. Red dots lead nowhere.
+- **Build a road from its parts**: drag lanes, a bus lane, cycle lanes, parking, grass, footways and a middle
+  strip onto a picture of the road from the side, and it is made a road type to draw with at once, its
+  lines painted and its bus lanes for buses only (Roads panel, Easy mode's Roads, Tools menu). The spline
+  editor stays for everything finer.
 - **Paint lines on the road**: "Paint lines" in the bar over the view, in both modes. Click where a line
   starts and where it ends: it goes along the edge of the lane, round bends and up climbs, or in a smooth
   curve through a junction, where dots show the lanes' edges. Solid, dashed, double, solid and dashed, and

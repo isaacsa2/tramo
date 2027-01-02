@@ -255,6 +255,10 @@ msgid "The look could not be deleted"
 msgstr ""
 
 #: src/app/actions.rs
+msgid "Road type made: draw with it"
+msgstr ""
+
+#: src/app/actions.rs
 msgid "Spline saved and reloaded"
 msgstr ""
 
@@ -5131,7 +5135,7 @@ msgstr ""
 msgid "Import the files still to come at once, each with the options last used for its kind of file"
 msgstr ""
 
-#: src/import3d/dialog.rs src/ui/quick_dialog.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_cjunction/panel.rs src/ui_construct.rs src/ui_crossing/lights_panel.rs src/ui_extras.rs src/ui_geo.rs src/ui_hof.rs src/ui_mesh.rs src/ui_multispline.rs src/ui_path_rules.rs src/ui_script.rs src/ui_shape.rs src/ui_toolbox.rs src/ui_traffic.rs src/ui_trolley.rs src/ui_trolley_set.rs
+#: src/import3d/dialog.rs src/ui/quick_dialog.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_cjunction/panel.rs src/ui_construct.rs src/ui_crossing/lights_panel.rs src/ui_extras.rs src/ui_geo.rs src/ui_hof.rs src/ui_mesh.rs src/ui_multispline.rs src/ui_path_rules.rs src/ui_road_parts.rs src/ui_script.rs src/ui_shape.rs src/ui_toolbox.rs src/ui_traffic.rs src/ui_trolley.rs src/ui_trolley_set.rs
 msgid "Name"
 msgstr ""
 
@@ -7818,6 +7822,10 @@ msgstr ""
 
 #: src/ui/easy.rs src/ui/quick_bar.rs
 msgid "openOMSI was not found: install it to test maps"
+msgstr ""
+
+#: src/ui/easy.rs src/ui/editor_view.rs src/ui/left_panel.rs src/ui_palette.rs
+msgid "Build a road from its parts…"
 msgstr ""
 
 #: src/ui/easy.rs src/ui/left_panel.rs
@@ -18822,6 +18830,89 @@ msgstr ""
 
 #: src/ui_road_kinds.rs
 msgid "Put the lane into the cross-section (Ctrl+Z takes it back)"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Lane"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Bus lane"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Cycle lane"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Parking"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Grass strip"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Footway"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Middle strip"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "Build a road from its parts"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "Drag a part onto the side of the road it goes on, or click it for both sides. Drag one off the road, or click it there, to take it away."
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "given by itself"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "Make it and build with it"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "A road type of its own in Splines\\Tramo of the content folder, chosen in the Roads tool"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "Click to take it away, drag it to the other side"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "A road needs a lane"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "Yellow line in the middle"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "As in Brazil; else white"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "No asphalt texture was found in the installation's Texture folder"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "Choose another name"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "There is a road type of that name already: choose another name"
 msgstr ""
 
 #: src/ui_road_rules.rs

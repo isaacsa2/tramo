@@ -209,6 +209,11 @@ impl Looks {
     }
 }
 
+/// As `spec_of`, for a road type made by hand (its pictures found in the installation).
+pub(crate) fn road_of_section(sec: &Section, looks: &DesignLooks, roots: &crate::install::Roots, left_hand: bool) -> RoadSpec {
+    spec_of(sec, &Looks::new(looks, &roots.omsi, &roots.content), left_hand)
+}
+
 /// The road type of a cross-section (its name sums it up so equal sections share one type).
 pub(crate) fn spec_of(sec: &Section, looks: &Looks, left_hand: bool) -> RoadSpec {
     let two_way = sec.lanes_fwd > 0 && sec.lanes_back > 0;

@@ -225,6 +225,7 @@ fn menus() -> Vec<Command> {
         cmd!(Icon::Paint, "Paint", "tool ground texture инструмент текстура земли", "6", |_, ed, _| ed.set_tool(Tool::Paint)),
         cmd!(Icon::Tiles, "Tiles", "tool add remove grow инструмент добавить удалить", "7", |_, ed, _| ed.set_tool(Tool::Tiles)),
         cmd!(Icon::Road, "Road types and junctions…", "road types spline editor preview junctions сплайн редактор просмотр", "", |_, _, a| a.push(Action::RoadTypes)),
+        cmd!(Icon::Construction, "Build a road from its parts…", "road type lanes bus lane cycle parking footway median drag montar rua peças faixa ônibus ciclovia calçada canteiro дорога из частей полоса автобус тротуар", "", |_, _, a| a.push(Action::RoadParts)),
         cmd!(Icon::Profile, "Spline editor…", "sli profile road type cross section профиль тип дороги поперечное сечение", "", |_, _, a| a.push(Action::SplineEditor(None))),
         cmd!(Icon::Crossing, "Crossing editor…", "crossing paths lights blocks object перекрёсток пути светофор блокировки объект", "", |_, _, a| a.push(Action::CrossingPaths)),
         cmd!(Icon::Junction, "Complex junction editor…", "custom junction top view splines markings кастомный перекрёсток вид сверху разметка", "", |_, _, a| a.push(Action::ComplexJunctions)),
