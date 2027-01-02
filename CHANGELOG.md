@@ -22,6 +22,10 @@ notes from 0.3.15 down are that program's own.
 - **Free**: one button (in the bar over the view, the Easy mode's Road tray and the command search) that
   lets go of the grid, the angle step, road ends, surfaces and the nearest road all at once; pressed
   again, they are as they were.
+- **Join a junction's lanes on the map**: select one of Tramo's junctions and its lanes show on it, a dot
+  where one comes in and a ring where one goes out. Click a dot, then the rings it is to lead to; again
+  takes a way away. The same as "Lanes through the junction" in its properties, in both modes, one undo
+  step each. Red dots lead nowhere.
 - **Mirrored the other way**: a road piece whose footways, widths or lanes change sides where it meets
   the next one is named in the map check, with a button that mirrors the shorter part of that road.
   The properties of such a piece say so too, and so does the Roads tool when it joins two that differ.

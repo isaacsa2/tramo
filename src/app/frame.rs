@@ -422,6 +422,9 @@ impl App {
             // (the pictures taken of the view are clean of them)
             if !self.snapshot {
                 crate::ui_edit::lane_legend(&ctx, &mut self.ed, self.view);
+                if !self.crossing.open && !self.cj.open {
+                    crate::ui_lane_conn::paint_on_map(&ctx, &self.ed, &self.cam, self.view);
+                }
                 if !self.crossing.open {
                     self.cj.paint_nodes(&ctx, &self.ed, &self.cam, self.view, self.mouse.pos);
                 }
