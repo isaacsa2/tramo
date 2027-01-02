@@ -377,13 +377,19 @@ pub(super) fn catalogue_of(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor,
         if ui.button(icons::labelled(Icon::Road, tr("Road types and junctions…"))).clicked() {
             actions.push(Action::RoadTypes);
         }
+        if ui.button(icons::labelled(Icon::Construction, tr("Build a road from its parts…"))).clicked() {
+            actions.push(Action::RoadParts);
+        }
         check(ui, &mut ed.follow_ground, tr("Shape the ground under the road"));
         crate::ui_edit::road_options(ui, ed);
         crate::ui_edit::pocket_options(ui, ed);
         crate::ui_edit::fork_options(ui, ed);
+        super::draw_bar::brush_option(ui, ed);
+        super::draw_bar::lines_option(ui, ed);
         crate::ui_crossing_insert::options(ui, ed);
         crate::ui_multispline::tool_options(ui, ed, lib, &mut st.multi_look);
         check(ui, &mut ed.keep_drawing, tr("Go on drawing from the end of the road just built"));
+        check(ui, &mut ed.show_measures, tr("Show the road's measures at the cursor")).on_hover_text(tr("Length, radius, turn, angle to the road it meets and steepest climb; red where a bus could not go"));
         check(ui, &mut ed.snap_roads, tr("Join road ends, roads and junction pieces near the cursor"));
         ui.label(RichText::new(tr("Hold Ctrl while drawing to join nothing. Cables, fences and footpaths never join roads or junctions.")).small().color(pal().text_dim));
         check(ui, &mut ed.auto_junctions, tr("Make junctions where roads meet"));

@@ -100,6 +100,8 @@ enum Lay {
     Grid,
     Ring,
     Bay,
+    Brush,
+    Lines,
 }
 
 #[derive(Default)]
@@ -287,7 +289,7 @@ fn segmented<T: PartialEq + Copy>(ui: &mut egui::Ui, now: T, all: &[(T, Option<I
     chosen
 }
 
-fn pill(ui: &mut egui::Ui, icon: Option<Icon>, text: &str, on: bool, height: f32) -> egui::Response {
+pub(super) fn pill(ui: &mut egui::Ui, icon: Option<Icon>, text: &str, on: bool, height: f32) -> egui::Response {
     let p = pal();
     let color = if on { p.accent } else { p.text };
     let galley = ui.painter().layout_no_wrap(text.to_string(), egui::FontId::proportional(13.0), color);
@@ -500,9 +502,15 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
                 Tab::Roads => {
                     row(ui, |ui| {
                         road_ways(ui, st, ed, shelf.lib);
+                        if ui.button(icons::labelled(Icon::Construction, tr("Build a road from its parts…"))).clicked() {
+                            actions.push(Action::RoadParts);
+                        }
                         chip_row(ui, st, ed);
                         search(ui, st);
                     });
+                    if ed.line_tool.on {
+                        super::draw_bar::line_options(ui, ed);
+                    }
                     if ed.drawing_viaduct() {
                         row(ui, |ui| crate::ui_edit::viaduct_options(ui, ed));
                     }
@@ -634,6 +642,8 @@ fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
         ed.street_grid.on = false;
         ed.roundabout = false;
         ed.bus_pocket = false;
+        ed.road_brush.on = false;
+        ed.line_tool.on = false;
         return;
     }
     let now = if ed.street_grid.on {
@@ -642,6 +652,10 @@ fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
         Lay::Ring
     } else if ed.bus_pocket {
         Lay::Bay
+    } else if ed.road_brush.on {
+        Lay::Brush
+    } else if ed.line_tool.on {
+        Lay::Lines
     } else {
         Lay::Road
     };
@@ -650,12 +664,16 @@ fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
         (Lay::Grid, Some(Icon::Grid), trc("city blocks", "Blocks")),
         (Lay::Ring, Some(Icon::Roundabout), tr("Roundabout")),
         (Lay::Bay, Some(Icon::Bus), tr("Bus bay")),
+        (Lay::Brush, Some(Icon::Brush), tr("Change roads")),
+        (Lay::Lines, Some(Icon::Edit), tr("Paint lines")),
     ];
     if let Some(l) = segmented(ui, now, &all) {
         ed.cancel();
         ed.street_grid.on = l == Lay::Grid;
         ed.roundabout = l == Lay::Ring;
         ed.bus_pocket = l == Lay::Bay;
+        ed.road_brush.on = l == Lay::Brush;
+        ed.line_tool.on = l == Lay::Lines;
         ed.fork_tool = false;
         ed.multi.on = false;
         // (a ring goes one way round: a road type that does, when there is one)
@@ -666,7 +684,12 @@ fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
         }
     }
     if now == Lay::Road {
+        super::draw_bar::modes(ui, ed, false, false);
+        super::draw_bar::free_button(ui, ed, true);
         crate::ui_edit::viaduct_tick(ui, ed);
+    }
+    if now == Lay::Brush {
+        super::draw_bar::brush_changes(ui, ed);
     }
     if ed.street_grid.on {
         let (w, d) = &mut ed.street_grid.block;
@@ -825,11 +848,15 @@ fn hint(ctx: &egui::Context, view: egui::Rect, st: &UiState, ed: &mut Editor) {
 }
 
 fn what_now(st: &UiState, ed: &Editor) -> &'static str {
+    if let Some(h) = ed.draw_hint() {
+        return h;
+    }
     let pick = ed.object_type.is_none();
     match st.easy.tab {
         Tab::Select if ed.selected.is_some() => "",
         Tab::Select => tr("Choose below what to build, or click something on the map to change it"),
         Tab::Roads if ed.road_type.is_none() => tr("Choose a road below"),
+        Tab::Roads if ed.road_brush.on => tr("Click a road to change that piece, or drag along it for a stretch"),
         Tab::Roads if ed.street_grid.on => match ed.street_grid.corners.len() {
             0 => tr("Click the first corner of the blocks"),
             1 => tr("Click where their front street ends"),

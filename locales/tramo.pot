@@ -255,6 +255,10 @@ msgid "The look could not be deleted"
 msgstr ""
 
 #: src/app/actions.rs
+msgid "Road type made: draw with it"
+msgstr ""
+
+#: src/app/actions.rs
 msgid "Spline saved and reloaded"
 msgstr ""
 
@@ -971,6 +975,10 @@ msgid "Gaps between a road and the ground"
 msgstr ""
 
 #: src/check.rs
+msgid "Road pieces mirrored the other way"
+msgstr ""
+
+#: src/check.rs
 msgid "The map uses an object (.sco) that is not installed. The game leaves it out. Install the mod it comes from, or delete the object. A junction of Tramo's whose file is gone (the map was moved without it) is made again for its roads with \"Fix\"."
 msgstr ""
 
@@ -1084,6 +1092,10 @@ msgstr ""
 
 #: src/check.rs
 msgid "An edge of the road hangs over the ground beside it, so the void under it is seen, or the ground comes up over the road. \"Fix\" selects that piece and brings the ground to its edges, and changes nothing else; or choose \"cut away under it\" for it in its properties (Ground), and the game itself cuts the ground to it. Bridges and tunnels are not listed."
+msgstr ""
+
+#: src/check.rs
+msgid "A road piece is mirrored the other way than the road it goes on from: its footways, widths or lanes change sides at the joint. \"Fix\" mirrors the shorter part of that road."
 msgstr ""
 
 #: src/check.rs
@@ -3446,7 +3458,7 @@ msgstr ""
 msgid "New stop"
 msgstr ""
 
-#: src/editor/city.rs src/editor/road_edits.rs src/editor/tools.rs
+#: src/editor/city.rs src/editor/road_brush.rs src/editor/road_edits.rs src/editor/tools.rs
 msgid "Pick a road type in the catalogue first"
 msgstr ""
 
@@ -3650,6 +3662,80 @@ msgstr ""
 msgid "Map generator: roads"
 msgstr ""
 
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "Automatic"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "Straight"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "Curve"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "S-curve"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgctxt "a way to draw roads"
+msgid "Continuous"
+msgstr ""
+
+#: src/editor/draw_modes.rs src/ui/easy.rs
+msgctxt "city blocks"
+msgid "Blocks"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Two clicks: a straight road, or a bend that goes on smoothly from a road's end"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Two clicks, always straight; from a road's end it goes straight on"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Three clicks: where it starts, which way it sets off, where it ends. From a road's end the way is known: two clicks"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Four clicks: where it starts, which way it sets off, where it ends, which way it arrives. Into a road's end the last one is not needed"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Each click goes on from the end of the last road, with smooth bends. Right-click stops"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Three clicks: a corner, the end of the front street, how deep the blocks go"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Too tight a bend for a bus"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Too steep for a bus"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Too sharp an angle for a junction"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Click which way the road sets off"
+msgstr ""
+
+#: src/editor/draw_modes.rs
+msgid "Click which way the road arrives"
+msgstr ""
+
 #: src/editor/dry.rs
 msgid "There is no water here"
 msgstr ""
@@ -3810,7 +3896,7 @@ msgstr ""
 msgid "Change height"
 msgstr ""
 
-#: src/editor/grab.rs
+#: src/editor/grab.rs src/editor/road_brush.rs
 msgid "Change road type"
 msgstr ""
 
@@ -4006,6 +4092,160 @@ msgstr ""
 msgid "Move junction node"
 msgstr ""
 
+#: src/editor/line_tool.rs
+msgctxt "a painted line"
+msgid "Solid"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "a painted line"
+msgid "Dashed"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "a painted line"
+msgid "Double"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "a painted line"
+msgid "Solid and dashed"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "painted lines"
+msgid "Whole road"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "painted lines"
+msgid "Hatching"
+msgstr ""
+
+#: src/editor/line_tool.rs src/ui_cjunction/panel.rs
+msgid "Stop line"
+msgstr ""
+
+#: src/editor/line_tool.rs src/ui_cjunction/panel.rs
+msgid "Zebra crossing"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "painted on a lane"
+msgid "Arrow"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "painted on a lane"
+msgid "Word"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "painted lines"
+msgid "Erase"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click a painted line to take it away"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click a lane: the stop line goes across the lanes of its way"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click a road: the crossing goes across it"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click a lane: it is painted in the middle, facing its traffic"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click where the lines end along this road"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click a road where its lines start"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click where the line ends"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click where the line starts. Shift+click a painted line gives it this look"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "painted on a bus lane"
+msgid "BUS"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Both ends must be on one road"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click farther along the road"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "This road has no lanes to paint lines between"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "The bend is too tight for a line there"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click farther away"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Too far: click along the road, or nearer"
+msgstr ""
+
+#: src/editor/line_tool.rs src/editor/road_brush.rs
+msgid "Point at a road"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Choose which ways the arrow shows first"
+msgstr ""
+
+#: src/editor/line_tool.rs src/editor/tools.rs
+msgid "The road is too short for that"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "There is no painted line there"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "There is no content folder to write the line into"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "The line leaves the map"
+msgstr ""
+
+#: src/editor/line_tool.rs src/ui/draw_bar.rs src/ui/easy.rs
+msgid "Paint lines"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Erase a painted line"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Choose a kind of line, then Shift+click a painted line"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Repaint a line"
+msgstr ""
+
 #: src/editor/menu_ops.rs
 msgid "Its ends are too close together"
 msgstr ""
@@ -4142,8 +4382,20 @@ msgstr ""
 msgid "joined to roads:"
 msgstr ""
 
+#: src/editor/road_brush.rs
+msgid "It is of that road type already"
+msgstr ""
+
+#: src/editor/road_brush.rs src/traffic_rules.rs
+msgid "Road pieces changed:"
+msgstr ""
+
 #: src/editor/road_edits.rs
 msgid "Switch made"
+msgstr ""
+
+#: src/editor/road_edits.rs
+msgid "The road it runs into is mirrored the other way: its sides change places at the joint. Map > Check map puts it right"
 msgstr ""
 
 #: src/editor/road_edits.rs src/viaduct.rs
@@ -4280,10 +4532,6 @@ msgstr ""
 
 #: src/editor/tools.rs
 msgid "Pick an object in the Objects tool's catalogue first"
-msgstr ""
-
-#: src/editor/tools.rs
-msgid "The road is too short for that"
 msgstr ""
 
 #: src/editor/tools.rs src/ui_edit.rs
@@ -4887,7 +5135,7 @@ msgstr ""
 msgid "Import the files still to come at once, each with the options last used for its kind of file"
 msgstr ""
 
-#: src/import3d/dialog.rs src/ui/quick_dialog.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_cjunction/panel.rs src/ui_construct.rs src/ui_crossing/lights_panel.rs src/ui_extras.rs src/ui_geo.rs src/ui_hof.rs src/ui_mesh.rs src/ui_multispline.rs src/ui_path_rules.rs src/ui_script.rs src/ui_shape.rs src/ui_toolbox.rs src/ui_traffic.rs src/ui_trolley.rs src/ui_trolley_set.rs
+#: src/import3d/dialog.rs src/ui/quick_dialog.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_cjunction/panel.rs src/ui_construct.rs src/ui_crossing/lights_panel.rs src/ui_extras.rs src/ui_geo.rs src/ui_hof.rs src/ui_mesh.rs src/ui_multispline.rs src/ui_path_rules.rs src/ui_road_parts.rs src/ui_script.rs src/ui_shape.rs src/ui_toolbox.rs src/ui_traffic.rs src/ui_trolley.rs src/ui_trolley_set.rs
 msgid "Name"
 msgstr ""
 
@@ -5247,7 +5495,7 @@ msgstr ""
 msgid "A sign or billboard stands up; a decal lies on the ground (markings, a manhole); a standee is cut to the picture's see-through outline and has a thickness"
 msgstr ""
 
-#: src/import3d/dialog.rs src/ui/easy.rs src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_crossing/paths_panel.rs src/ui_mesh.rs src/ui_road_kinds.rs src/ui_spline/look.rs src/ui_spline/panel.rs
+#: src/import3d/dialog.rs src/ui/draw_bar.rs src/ui/easy.rs src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_crossing/paths_panel.rs src/ui_mesh.rs src/ui_road_kinds.rs src/ui_spline/look.rs src/ui_spline/panel.rs
 msgid "Width"
 msgstr ""
 
@@ -5983,6 +6231,10 @@ msgstr ""
 msgid "nothing is left: the objects do not overlap that way"
 msgstr ""
 
+#: src/mirror_check.rs
+msgid "pieces:"
+msgstr ""
+
 #: src/multispline/align.rs
 msgid "No room between the reference and the farthest spline for those between"
 msgstr ""
@@ -6463,11 +6715,11 @@ msgstr ""
 msgid "Select the road whose sides to cover"
 msgstr ""
 
-#: src/road_cover.rs
+#: src/road_cover.rs src/ui/draw_bar.rs
 msgid "Cover the sides"
 msgstr ""
 
-#: src/road_cover.rs
+#: src/road_cover.rs src/ui/draw_bar.rs
 msgid "Take the cover off"
 msgstr ""
 
@@ -6846,10 +7098,6 @@ msgstr ""
 
 #: src/traffic_rules.rs
 msgid "The road has that already"
-msgstr ""
-
-#: src/traffic_rules.rs
-msgid "Road pieces changed:"
 msgstr ""
 
 #: src/traffic_rules.rs
@@ -7402,6 +7650,92 @@ msgstr ""
 msgid "Don't save"
 msgstr ""
 
+#: src/ui/draw_bar.rs src/ui_edit.rs
+msgctxt "building without snapping"
+msgid "Free"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Build without any snapping: the grid, the angle step, road ends and junctions, surfaces and the nearest road all let go at once. Press again and they are as they were"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Paint the road itself: lines along the lanes' edges and through junctions, stop lines, zebra crossings, hatching, arrows and words. Click where a line starts and where it ends; it follows the road between"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Yellow in the middle"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Yellow where the two ways of a road part, white everywhere else, as in Brazil"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgctxt "a paint"
+msgid "White"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgctxt "a paint"
+msgid "Yellow"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Dash"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Gap"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Overtaking allowed"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "One dashed line in the middle; else a double solid one"
+msgstr ""
+
+#: src/ui/draw_bar.rs src/ui/easy.rs src/ui/left_panel.rs src/ui_edit.rs src/ui_mesh.rs
+msgid "Depth"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgctxt "an arrow's way"
+msgid "Left"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgctxt "an arrow's way"
+msgid "Straight on"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgctxt "an arrow's way"
+msgid "Right"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Change the type"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "To the road type chosen in the catalogue"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Change roads with a brush"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Click a road to change that piece, or drag along it to change only the stretch you go over. The rest of the road stays as it is, and one undo takes a stroke back"
+msgstr ""
+
+#: src/ui/draw_bar.rs src/ui/easy.rs
+msgid "Change roads"
+msgstr ""
+
 #: src/ui/easy.rs src/ui_mapgen.rs src/ui_toolbox.rs
 msgid "Nature"
 msgstr ""
@@ -7490,6 +7824,10 @@ msgstr ""
 msgid "openOMSI was not found: install it to test maps"
 msgstr ""
 
+#: src/ui/easy.rs src/ui/editor_view.rs src/ui/left_panel.rs src/ui_palette.rs
+msgid "Build a road from its parts…"
+msgstr ""
+
 #: src/ui/easy.rs src/ui/left_panel.rs
 msgid "On both sides of the road"
 msgstr ""
@@ -7504,10 +7842,6 @@ msgstr ""
 
 #: src/ui/easy.rs
 msgid "A shelter or a station put together on a grid: floor, walls, doors, windows and a roof"
-msgstr ""
-
-#: src/ui/easy.rs src/ui/left_panel.rs src/ui_edit.rs src/ui_mesh.rs
-msgid "Depth"
 msgstr ""
 
 #: src/ui/easy.rs
@@ -7540,11 +7874,6 @@ msgstr ""
 
 #: src/ui/easy.rs
 msgid "One by one"
-msgstr ""
-
-#: src/ui/easy.rs
-msgctxt "city blocks"
-msgid "Blocks"
 msgstr ""
 
 #: src/ui/easy.rs src/ui_palette.rs
@@ -7581,6 +7910,10 @@ msgstr ""
 
 #: src/ui/easy.rs
 msgid "Choose a road below"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Click a road to change that piece, or drag along it for a stretch"
 msgstr ""
 
 #: src/ui/easy.rs
@@ -8442,6 +8775,14 @@ msgid "Go on drawing from the end of the road just built"
 msgstr ""
 
 #: src/ui/left_panel.rs
+msgid "Show the road's measures at the cursor"
+msgstr ""
+
+#: src/ui/left_panel.rs
+msgid "Length, radius, turn, angle to the road it meets and steepest climb; red where a bus could not go"
+msgstr ""
+
+#: src/ui/left_panel.rs
 msgid "Join road ends, roads and junction pieces near the cursor"
 msgstr ""
 
@@ -9151,12 +9492,16 @@ msgstr ""
 msgid "Mirrored"
 msgstr ""
 
-#: src/ui/right_panel.rs src/ui_edit.rs
-msgid "Covered sides"
+#: src/ui/right_panel.rs
+msgid "not as the road joined to it"
 msgstr ""
 
-#: src/ui/right_panel.rs src/ui_edit.rs src/ui_palette.rs
-msgid "Viaduct"
+#: src/ui/right_panel.rs
+msgid "Its footways, widths or lanes change sides where the two meet. Tick or untick this, or let Map > Check map put the whole road right"
+msgstr ""
+
+#: src/ui/right_panel.rs src/ui_edit.rs
+msgid "Covered sides"
 msgstr ""
 
 #: src/ui/right_panel.rs
@@ -11050,10 +11395,6 @@ msgid "A zebra crossing over this arm, joining the footways either side (drag it
 msgstr ""
 
 #: src/ui_cjunction/panel.rs
-msgid "Stop line"
-msgstr ""
-
-#: src/ui_cjunction/panel.rs
 msgid "A stop line across the lanes coming in; the ways through begin at it"
 msgstr ""
 
@@ -11371,10 +11712,6 @@ msgstr ""
 
 #: src/ui_cjunction/panel.rs
 msgid "crossing and stop line"
-msgstr ""
-
-#: src/ui_cjunction/panel.rs
-msgid "Zebra crossing"
 msgstr ""
 
 #: src/ui_cjunction/panel.rs
@@ -12996,6 +13333,10 @@ msgstr ""
 msgid "The deck, the pillars and the walls are taken away; the road stays where it is"
 msgstr ""
 
+#: src/ui_edit.rs src/ui_palette.rs
+msgid "Viaduct"
+msgstr ""
+
 #: src/ui_edit.rs
 msgid "Click where it starts and where it ends: it climbs at a grade a bus can take, clears the roads it crosses and comes down again, with deck, parapets and pillars"
 msgstr ""
@@ -13178,6 +13519,14 @@ msgstr ""
 
 #: src/ui_edit.rs
 msgid "An even gradient from end to end, the ground left as it is; the rise to the end can be typed while drawing."
+msgstr ""
+
+#: src/ui_edit.rs
+msgid "Smooth ramp between road ends of different heights"
+msgstr ""
+
+#: src/ui_edit.rs
+msgid "Drawn from one road's end to another's at least 1 m higher or lower, the road takes the slope of each where it joins it, with no step or kink between. The ground is shaped under it where it runs low; higher up it is left as it is"
 msgstr ""
 
 #: src/ui_edit.rs
@@ -14971,11 +15320,23 @@ msgid "No routes: the IBIS knows the destinations' codes only. Add them from the
 msgstr ""
 
 #: src/ui_lane_conn.rs
+msgid "Now click the lanes it leads to (the rings); again takes a way away"
+msgstr ""
+
+#: src/ui_lane_conn.rs
 msgid "Lanes through the junction"
 msgstr ""
 
 #: src/ui_lane_conn.rs
 msgid "Click a lane coming in (a dot), then a lane going out (a ring) to join them, or to take the way between them away. The lanes coming in get painted arrows to match."
+msgstr ""
+
+#: src/ui_lane_conn.rs
+msgid "Join them on the map too"
+msgstr ""
+
+#: src/ui_lane_conn.rs
+msgid "The same dots and rings on the junction itself, to click there"
 msgstr ""
 
 #: src/ui_lane_conn.rs
@@ -17455,6 +17816,14 @@ msgid "Crossing editor…"
 msgstr ""
 
 #: src/ui_palette.rs
+msgid "Paint lines on the road"
+msgstr ""
+
+#: src/ui_palette.rs
+msgid "Free: no snapping"
+msgstr ""
+
+#: src/ui_palette.rs
 msgid "Line up the selected objects"
 msgstr ""
 
@@ -18461,6 +18830,89 @@ msgstr ""
 
 #: src/ui_road_kinds.rs
 msgid "Put the lane into the cross-section (Ctrl+Z takes it back)"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Lane"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Bus lane"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Cycle lane"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Parking"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Grass strip"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Footway"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgctxt "a part of a road"
+msgid "Middle strip"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "Build a road from its parts"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "Drag a part onto the side of the road it goes on, or click it for both sides. Drag one off the road, or click it there, to take it away."
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "given by itself"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "Make it and build with it"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "A road type of its own in Splines\\Tramo of the content folder, chosen in the Roads tool"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "Click to take it away, drag it to the other side"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "A road needs a lane"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "Yellow line in the middle"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "As in Brazil; else white"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "No asphalt texture was found in the installation's Texture folder"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "Choose another name"
+msgstr ""
+
+#: src/ui_road_parts.rs
+msgid "There is a road type of that name already: choose another name"
 msgstr ""
 
 #: src/ui_road_rules.rs

@@ -99,6 +99,9 @@ pub enum Action {
     BinMap(PathBuf),
     /// The Road types window (road maker, junction styles).
     RoadTypes,
+    /// The window that puts a road together from its parts; and a road type it made, to build with.
+    RoadParts,
+    RoadMade(String),
     /// The native `.sli` Spline Editor window (optionally opening a specific spline rel path).
     SplineEditor(Option<String>),
     /// The spline editor open on a new spline.
@@ -742,6 +745,7 @@ fn theme_choice(ui: &mut egui::Ui, actions: &mut Vec<Action>) {
 
 // (the interface's parts)
 mod dialogs;
+pub mod draw_bar;
 pub(crate) mod easy;
 mod editor_view;
 mod left_panel;

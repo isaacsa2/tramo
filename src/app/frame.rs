@@ -255,6 +255,10 @@ impl App {
             self.ed.detach_lanes(assets, roots);
             self.ed.pick_ai_path_near(assets, at);
         }
+        if let (Some(on), Some(assets), Some(roots)) = (self.ed.cover_request.take(), self.assets.as_mut(), &self.roots) {
+            self.ed.cover_roads(assets, roots, on);
+            self.ed.set_selection(Vec::new());
+        }
         // (the roads just built get their road type's traffic rules)
         if let Some(assets) = self.assets.as_mut() {
             let lib = &self.lib;
@@ -418,6 +422,9 @@ impl App {
             // (the pictures taken of the view are clean of them)
             if !self.snapshot {
                 crate::ui_edit::lane_legend(&ctx, &mut self.ed, self.view);
+                if !self.crossing.open && !self.cj.open {
+                    crate::ui_lane_conn::paint_on_map(&ctx, &self.ed, &self.cam, self.view);
+                }
                 if !self.crossing.open {
                     self.cj.paint_nodes(&ctx, &self.ed, &self.cam, self.view, self.mouse.pos);
                 }
@@ -432,6 +439,10 @@ impl App {
             crate::ui_edit::paint_ruler(&ctx, &self.ed, &self.cam, self.view);
             crate::ruler_area::paint(&ctx, &self.ed, &self.cam, self.view);
             crate::ui_edit::paint_cut(&ctx, &self.ed, &self.cam, self.view);
+            ui::draw_bar::paint_measures(&ctx, &self.ed, &self.cam, self.view);
+            if !self.prefs.easy() {
+                ui::draw_bar::show(&ctx, &mut self.ed, self.view);
+            }
             if let Some(a) = self.assets.as_mut() {
                 crate::ui_traffic_rules::paint(&ctx, &mut self.ed, a, &self.cam, self.view);
             }
@@ -457,6 +468,7 @@ impl App {
                 self.retex.window(&ctx, &self.ed, &mut actions);
                 let mut shelf = crate::ui_spline::pick::Shelf { lib: &self.lib, thumbs: &g.renderer.thumbs, wanted: &mut wanted_thumbs, favourites: &self.ui.favourites, recent: &self.ui.recent_assets, roots: self.roots.as_ref() };
                 self.road_types.window(&ctx, &mut self.ed, &mut shelf, &mut actions);
+                self.road_parts.window(&ctx, &mut self.ed, self.roots.as_ref(), &mut actions);
                 self.cj.window(&ctx, &mut self.ed, &self.lib, self.roots.as_ref(), self.assets.as_mut(), self.cam.target.truncate(), &mut actions);
                 self.construct.window(&ctx, &mut actions);
                 self.crossing.window(&ctx, &mut self.ed, &self.lib, self.roots.as_ref(), self.assets.as_mut(), &mut actions);

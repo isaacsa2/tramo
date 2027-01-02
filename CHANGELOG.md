@@ -6,6 +6,40 @@ Releases are started by hand from `main` as a beta, and tested betas are promote
 this file. Tramo was made from [openMapper](https://github.com/turbo-devv/openMapper) 0.3.15: the
 notes from 0.3.15 down are that program's own.
 
+## Unreleased
+
+- **Ways to draw a road**: a bar over the view (in the Easy mode, over the pictures) with Automatic (as
+  before), Straight, Curve (start, direction, end), S-curve (the way it arrives too), Continuous and
+  Blocks. The road's length, tightest bend, turn, angle to the road it meets and steepest climb stand
+  beside the cursor, red where a bus could not go; the Roads tool's panel can switch them off.
+- **Change roads with a brush**: with "Change roads" on in that bar, a click gives the piece of road under
+  the cursor the road type chosen, and a drag only the stretch gone over, cut out of its road. Its
+  junctions are made again for the new type and a taper joins another width. The same brush covers the
+  sides of a road or takes the cover off, piece by piece. One undo step a stroke.
+- **Smooth ramps**: a road drawn from one road's end to another's at a different height climbs in one
+  curve that takes the slope of each where it joins it, with no step or kink. The ground is shaped under
+  it where it runs low. It can be switched off in the Roads tool's panel.
+- **Free**: one button (in the bar over the view, the Easy mode's Road tray and the command search) that
+  lets go of the grid, the angle step, road ends, surfaces and the nearest road all at once; pressed
+  again, they are as they were.
+- **Join a junction's lanes on the map**: select one of Tramo's junctions and its lanes show on it, a dot
+  where one comes in and a ring where one goes out. Click a dot, then the rings it is to lead to; again
+  takes a way away. The same as "Lanes through the junction" in its properties, in both modes, one undo
+  step each. Red dots lead nowhere.
+- **Build a road from its parts**: drag lanes, a bus lane, cycle lanes, parking, grass, footways and a middle
+  strip onto a picture of the road from the side, and it is made a road type to draw with at once, its
+  lines painted and its bus lanes for buses only (Roads panel, Easy mode's Roads, Tools menu). The spline
+  editor stays for everything finer.
+- **Paint lines on the road**: "Paint lines" in the bar over the view, in both modes. Click where a line
+  starts and where it ends: it goes along the edge of the lane, round bends and up climbs, or in a smooth
+  curve through a junction, where dots show the lanes' edges. Solid, dashed, double, solid and dashed, and
+  hatching; stop lines, zebra crossings, arrows and words with one click; "Whole road" paints every line of
+  a stretch. Yellow in the middle and white elsewhere, as in Brazil, or a colour of your own. An eraser takes
+  a line away, Shift+click gives it another look. Plain splines with no lanes, for OMSI 2 and openOMSI.
+- **Mirrored the other way**: a road piece whose footways, widths or lanes change sides where it meets
+  the next one is named in the map check, with a button that mirrors the shorter part of that road.
+  The properties of such a piece say so too, and so does the Roads tool when it joins two that differ.
+
 ## 0.1.2 - 2027-01-02
 
 > **Beta, for testing.** Keep a copy of the maps you care about.

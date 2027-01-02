@@ -454,7 +454,7 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
             }
             Sel::Spline(k, id) => {
                 let Some(s) = doc.spline(k, id) else { return };
-                let a = lib.find(&s.file);
+                let (a, odd) = (lib.find(&s.file), ed.mirror_odd);
                 ui.label(RichText::new(a.map(|a| a.name.clone()).unwrap_or_else(|| s.file.clone())).strong().color(pal().text_strong));
                 ui.label(RichText::new(&s.file).small().color(pal().text_dim));
                 if parallel_with > 0 {
@@ -503,6 +503,9 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                         let mut m = s.mirror;
                         if check(ui, &mut m, "").changed() {
                             spline_change = Some((None, Some(m)));
+                        }
+                        if odd {
+                            ui.label(RichText::new(tr("not as the road joined to it")).small().color(pal().error)).on_hover_text(tr("Its footways, widths or lanes change sides where the two meet. Tick or untick this, or let Map > Check map put the whole road right"));
                         }
                     });
                     prop_row(ui, tr("Covered sides"), |ui| {

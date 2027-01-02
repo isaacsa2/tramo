@@ -225,12 +225,18 @@ fn menus() -> Vec<Command> {
         cmd!(Icon::Paint, "Paint", "tool ground texture инструмент текстура земли", "6", |_, ed, _| ed.set_tool(Tool::Paint)),
         cmd!(Icon::Tiles, "Tiles", "tool add remove grow инструмент добавить удалить", "7", |_, ed, _| ed.set_tool(Tool::Tiles)),
         cmd!(Icon::Road, "Road types and junctions…", "road types spline editor preview junctions сплайн редактор просмотр", "", |_, _, a| a.push(Action::RoadTypes)),
+        cmd!(Icon::Construction, "Build a road from its parts…", "road type lanes bus lane cycle parking footway median drag montar rua peças faixa ônibus ciclovia calçada canteiro дорога из частей полоса автобус тротуар", "", |_, _, a| a.push(Action::RoadParts)),
         cmd!(Icon::Profile, "Spline editor…", "sli profile road type cross section профиль тип дороги поперечное сечение", "", |_, _, a| a.push(Action::SplineEditor(None))),
         cmd!(Icon::Crossing, "Crossing editor…", "crossing paths lights blocks object перекрёсток пути светофор блокировки объект", "", |_, _, a| a.push(Action::CrossingPaths)),
         cmd!(Icon::Junction, "Complex junction editor…", "custom junction top view splines markings кастомный перекрёсток вид сверху разметка", "", |_, _, a| a.push(Action::ComplexJunctions)),
         cmd!(Icon::Construction, "Build a shelter or a station…", "construct building bus stop terminal wall roof floor door window column construir abrigo ponto terminal parede telhado остановка павильон вокзал стена крыша", "", |_, _, a| a.push(Action::Construct(crate::ui_construct::Ask::Toggle))),
         cmd!(Icon::Texture, "PBR maps for a picture…", "normal roughness нормали", "", |_, _, a| a.push(Action::PbrMaker)),
         cmd!(Icon::Cut, "Knife: cut roads", "cut split knife road spline разрезать разделить дорогу сплайн", "K", |_, ed, _| ed.toggle_cutting()),
+        cmd!(Icon::Edit, "Paint lines on the road", "marking stop line zebra crossing hatching arrow yellow white dashed pintar linhas faixa retenção zebrado seta sinalização разметка линия стоп зебра стрелка", "", |_, ed, _| {
+            ed.set_tool(Tool::Roads);
+            ed.set_line_tool(true);
+        }),
+        cmd!(Icon::LinkOff, "Free: no snapping", "free snap grid angle anywhere livre encaixe grade ângulo свободно привязка сетка угол", "", |_, ed, _| ed.toggle_free()),
         cmd!(Icon::LineUp, "Line up the selected objects", "align straight row equal spacing distribute выровнять ряд прямая равный шаг", "", |_, ed, _| {
             ed.line_up(true);
         }),

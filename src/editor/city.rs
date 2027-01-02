@@ -193,7 +193,7 @@ impl Editor {
                 }
             }
         }
-        if self.street_grid.on && self.acts_as() == Tool::Roads && self.cursor_in_view {
+        if self.drawing_grid() && self.acts_as() == Tool::Roads && self.cursor_in_view {
             const STREET: [f32; 4] = [0.97, 0.5, 0.2, 0.9];
             for street in self.grid_preview(assets) {
                 let mut pts: Vec<DVec3> = Vec::new();

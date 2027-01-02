@@ -254,11 +254,13 @@ impl Editor {
                 });
                 self.drag = Drag::Brush;
             }
+            Tool::Roads if self.painting_lines() => self.line_click(assets, shift),
+            Tool::Roads if self.brushing_roads() => self.brush_press(assets),
             Tool::Roads if self.insert_crossing.on && !self.drawing_paths() => self.insert_crossing_click(assets),
             Tool::Roads if self.multi.on && !self.drawing_paths() => self.multi_click(assets),
             Tool::Roads if self.bus_pocket && !self.drawing_paths() => self.bay_click(assets, lib),
             Tool::Roads if self.fork_tool && !self.drawing_paths() => self.fork_click(assets),
-            Tool::Roads if self.street_grid.on && !self.drawing_paths() => self.grid_click(assets),
+            Tool::Roads if self.drawing_grid() => self.grid_click(assets),
             Tool::Roads if self.roundabout && !self.drawing_paths() => self.ring_click(assets),
             Tool::Roads => self.road_click(assets, lib),
             Tool::Objects if self.tool == Tool::Logic && self.logic == LogicMode::Parking && self.parking_row => self.parking_click(assets, lib),
@@ -390,6 +392,10 @@ impl Editor {
         if self.cordon_release(dragged) {
             return;
         }
+        if self.brushing_roads() {
+            self.brush_release(assets);
+            return;
+        }
         if self.acts_as() == Tool::Roads && self.roundabout && dragged && self.ring_centre.is_some() {
             self.ring_click(assets);
             return;
@@ -412,7 +418,7 @@ impl Editor {
         if self.placing.take().is_some() {
             return false;
         }
-        if self.shape_draw_back() {
+        if self.shape_draw_back() || self.brush_back() || self.line_back() {
             return false;
         }
         if let Some(snap) = &mut self.vertex_snap {
@@ -486,6 +492,10 @@ impl Editor {
                 self.ring_centre = None;
             }
             Tool::Roads if self.multi.drawing() => self.multi.stop(),
+            Tool::Roads if self.road_to.is_some() => {
+                self.road_to = None;
+                self.replan = true;
+            }
             Tool::Roads if self.road_start.is_some() => {
                 self.road_start = None;
                 self.road_plan = None;
@@ -636,7 +646,7 @@ impl Editor {
             || self.ruler.is_some()
             || self.sample.is_some()
             || match self.acts_as() {
-                Tool::Roads => !self.street_grid.corners.is_empty() || self.ring_centre.is_some() || self.multi.drawing() || self.road_start.is_some(),
+                Tool::Roads => self.line_started() || !self.street_grid.corners.is_empty() || self.ring_centre.is_some() || self.multi.drawing() || self.road_start.is_some(),
                 Tool::Terrain => self.ramp_start.is_some() || !self.water_pts.is_empty(),
                 Tool::Objects => self.poly_draw || !self.plant_outline.is_empty() || self.parking_start.is_some(),
                 _ => false,

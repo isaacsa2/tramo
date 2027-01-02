@@ -391,6 +391,11 @@ impl Editor {
     pub(super) fn plan_road(&mut self, assets: &mut Assets) {
         self.viaduct_plan = None;
         self.plan_road_flat(assets);
+        self.plan_viaduct(assets);
+        self.measure_plan(assets);
+    }
+
+    fn plan_viaduct(&mut self, assets: &mut Assets) {
         if !self.drawing_viaduct() {
             return;
         }
@@ -426,14 +431,19 @@ impl Editor {
         if self.bus_pocket && !self.drawing_paths() {
             return self.plan_bay(assets);
         }
-        // (the crossing tool lays no road: a click cuts its crossing in)
-        if self.insert_crossing.on && !self.drawing_paths() {
+        if self.painting_lines() {
+            self.road_snap = None;
+            return self.plan_lines(assets);
+        }
+        // (the crossing tool lays no road: a click cuts its crossing in; nor does the brush)
+        if (self.insert_crossing.on || self.road_brush.on) && !self.drawing_paths() {
             return;
         }
         if self.multi.on && !self.drawing_paths() {
             return self.plan_multi(assets);
         }
-        let Some(c) = self.cursor else { return };
+        // (an S-curve's end stays where it was clicked while the way it arrives is shown)
+        let Some(c) = self.road_to.map(|t| t.0).or(self.cursor) else { return };
         // (an end pulls the cursor only from close by: aimed at a road a little way from its
         // end, the road is joined there, not bent round to the end)
         if self.drawing_paths() && self.road_start.is_none() {
@@ -458,10 +468,15 @@ impl Editor {
         let snap = snap.filter(|a| self.road_start.as_ref().map(|(s, _)| (s.pos - a.pos).length() > 1.0).unwrap_or(true));
         self.road_snap = snap;
         let Some((mut start, fixed)) = self.road_start else { return };
+        if self.wants_direction() {
+            self.road_snap = None;
+            return;
+        }
+        let face = self.road_to.map_or(self.surface, |t| t.1);
         // (the face of an object under the cursor: a road laid over a bridge's deck, a platform
         // or a ramp takes its height there, and the face its edge. A road end or a junction it
         // is to join comes first.)
-        let surface = (self.snap_surface && snap.is_none()).then_some(self.surface).flatten();
+        let surface = (self.snap_surface && snap.is_none()).then_some(face).flatten();
         // (not joined into the road: the end is the place the new one is drawn to. One of its
         // own kind keeps that end's direction and is linked; a road's end does not, so the new
         // one is not bent round onto the road and does not take the road's link)
@@ -548,23 +563,37 @@ impl Editor {
         }
         // leaving a road from its middle: from its centre line (a junction) or its edge
         if let (Some((_, _, _, hw)), false, false, false) = (start.mid, self.auto_junctions, self.drawing_paths(), track) {
-            let d = (target - start.pos.truncate()).normalize_or_zero();
+            let d = if fixed { roads::dir(start.heading) } else { (target - start.pos.truncate()).normalize_or_zero() };
             start.pos += DVec3::new(d.x, d.y, 0.0) * hw;
         }
         let typed = self.typed();
         let z0 = start.pos.z;
+        let straight = self.bend_mode() == draw_modes::DrawMode::Straight;
         // numbers typed or the straight lock: the road is drawn by them, not to what the
         // cursor is near
-        if (typed.any() || self.straight_lock) && !self.drawing_paths() {
-            let Some(segs) = crate::draw::plan(start.pos.truncate(), fixed.then_some(start.heading), self.snap_point(c.truncate()), &typed, self.straight_lock) else { return };
+        if (typed.any() || self.straight_lock || (straight && fixed)) && !self.drawing_paths() {
+            let Some(segs) = crate::draw::plan(start.pos.truncate(), fixed.then_some(start.heading), self.snap_point(c.truncate()), &typed, self.straight_lock || straight) else { return };
             self.road_snap = None;
             let end = segs.last().unwrap().end();
             let z1 = if self.keep_height { z0 + self.typed_rise() } else if !self.auto_terrain { z0 } else { self.doc.as_ref().map(|d| d.ground(end)).unwrap_or(c.z) };
             self.road_plan = Some((segs, z0, z1, None));
             return;
         }
+        let mut snap = snap;
+        let segs = if self.road_to.is_some() {
+            self.arriving(&start, target)
+        } else if let (true, Some(e)) = (straight, end_anchor) {
+            // (straight into a road's end: joined to it where the two are in line)
+            let s = roads::straight(start.pos.truncate(), e.pos.truncate());
+            if s.is_none_or(|s| heading_apart(s.heading + 180.0, e.heading) > 1.0) {
+                snap = Some(Anchor { spline: None, ..e });
+            }
+            s.map(|s| vec![s])
+        } else {
+            roads::plan(&start, fixed, target, end_anchor.as_ref())
+        };
         // (a cursor on the plane far beyond the map, looking at the horizon: no road there)
-        let Some(segs) = roads::plan(&start, fixed, target, end_anchor.as_ref()).filter(|s| roads::total_length(s) <= crate::draw::MAX_LENGTH) else { return };
+        let Some(segs) = segs.filter(|s| roads::total_length(s) <= crate::draw::MAX_LENGTH) else { return };
         let z1 = match snap {
             _ if self.road_plate_end.is_some() => self.road_plate_end.unwrap().1.z,
             Some(a) => a.pos.z,
@@ -613,6 +642,15 @@ impl Editor {
                     self.road_start = Some((Anchor { pos, ..Default::default() }, false));
                 }
             }
+            return;
+        }
+        if self.wants_direction() {
+            self.set_direction();
+            return;
+        }
+        if self.wants_arrival() {
+            self.road_to = Some((c, self.surface));
+            self.replan = true;
             return;
         }
         let Some((segs, z0, z1, end)) = self.road_plan.clone() else {
@@ -685,9 +723,15 @@ impl Editor {
             self.finish_step();
         }
         let made = if end.is_none() { last } else { made.and_then(|m| m.last().copied()) };
+        if let (Some(doc), Some(_), Some((k, id))) = (self.doc.as_ref(), end, made) {
+            if crate::mirror_check::odd(doc, assets, k, id) {
+                self.error(tr("The road it runs into is mirrored the other way: its sides change places at the joint. Map > Check map puts it right"));
+            }
+        }
         let _ = lib;
+        self.road_to = None;
         match (made, end) {
-            (Some(last), None) if self.keep_drawing => {
+            (Some(last), None) if self.goes_on_drawing() => {
                 // go on from the end just made
                 let (k, id) = last;
                 let doc = self.doc.as_ref().unwrap();
@@ -759,7 +803,14 @@ impl Editor {
             self.history.touch_tile(doc, k);
         }
         self.history.touch_global(doc);
-        let Some(c) = climb else { return self.lay_road(assets, rel, &pieces, z0, z1, start, end, half) };
+        let Some(c) = climb else {
+            let Some(joints) = self.ramp_joints(Some(start), end, &pieces) else { return self.lay_road(assets, rel, &pieces, z0, z1, start, end, half) };
+            let made = self.lay_road_with(assets, rel, &pieces, z0, z1, start, end, half, Some(joints))?;
+            if !self.keep_height && !self.snap_surface {
+                self.ground_to_low(assets, &made);
+            }
+            return Some(made);
+        };
         let made = self.lay_road_with(assets, rel, &c.pieces, z0, z1, start, end, half, Some(c.joints))?;
         // (what it goes on from was perhaps left open there: its end wall goes)
         let pieces = match self.viaduct_along(assets, &made, true, true) {
@@ -774,16 +825,48 @@ impl Editor {
         Some(pieces.iter().map(|p| (p.0, p.1)).collect())
     }
 
+    /// The joints of a smooth ramp along `pieces` from road end `start` to road end `end` (None:
+    /// the two are not both roads' ends, or less than a metre apart in height; or it is off).
+    pub(super) fn ramp_joints(&self, start: Option<Anchor>, end: Option<Anchor>, pieces: &[Seg]) -> Option<Vec<(f64, f64)>> {
+        let (a, b) = (start?, end?);
+        if !self.smooth_ramp || (a.pos.z - b.pos.z).abs() < 1.0 {
+            return None;
+        }
+        // (the gradient of the road there, going out of it past that end)
+        let out = |(k, id, at_end): (TileKey, i64, bool)| {
+            let s = self.doc.as_ref()?.spline(k, id)?;
+            let c = omsi_geometry::SplineCurve::from_map(s, tile_origin(k));
+            Some(if at_end { c.slope_at(s.length) } else { -c.slope_at(0.0) } * 100.0)
+        };
+        Some(ramp_profile(pieces, (a.pos.z, out(a.spline?)?), (b.pos.z, -out(b.spline?)?)))
+    }
+
+    /// The heights of the road being drawn at the joints of `pieces`, as it will be laid.
+    pub(super) fn planned_heights(&self, assets: &mut Assets, doc: &Document, pieces: &[Seg], z0: f64, z1: f64, end: Option<Anchor>) -> Vec<(f64, f64)> {
+        self.ramp_joints(self.road_start.map(|s| s.0), end, pieces).unwrap_or_else(|| self.road_heights(assets, doc, pieces, z0, z1))
+    }
+
     /// The ground brought to the pieces of a viaduct that lie on it, as to any road.
     fn ground_to_plain(&mut self, assets: &mut Assets, pieces: &[crate::viaduct::Piece]) {
+        self.ground_to_pieces(assets, pieces.iter().filter(|p| p.3.is_none()).map(|p| (p.0, p.1)), false);
+    }
+
+    /// The ground brought to a ramp where it runs low over it (or in it); where it is up in the
+    /// air it is a bridge.
+    fn ground_to_low(&mut self, assets: &mut Assets, made: &[(TileKey, i64)]) {
+        self.ground_to_pieces(assets, made.iter().copied(), true);
+    }
+
+    fn ground_to_pieces(&mut self, assets: &mut Assets, pieces: impl Iterator<Item = (TileKey, i64)>, low: bool) {
         if !self.follow_ground || !self.auto_terrain {
             return;
         }
         let Some(doc) = self.doc.as_mut() else { return };
-        let beds: Vec<_> = pieces.iter().filter(|p| p.3.is_none()).filter_map(|p| {
-            let s = doc.spline(p.0, p.1)?;
+        let beds: Vec<_> = pieces.filter_map(|(k, id)| {
+            let s = doc.spline(k, id)?;
             let e = assets.spline_wait(&s.file, 1000).filter(|m| crate::road_edges::is_road(m)).and_then(|m| crate::road_edges::Edges::of(&m))?;
-            Some(super::road_ground::bed(&e, s, tile_origin(p.0)))
+            let org = tile_origin(k);
+            (!low || !crate::road_edges::off_ground(doc, &e.along(s, org))).then(|| super::road_ground::bed(&e, s, org))
         }).collect();
         if !beds.is_empty() {
             super::road_ground::ground_to_beds(doc, &mut self.history, &beds, &Default::default());

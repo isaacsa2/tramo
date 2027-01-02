@@ -450,12 +450,12 @@ impl Editor {
                     disc(&mut x.overlay, cam, c, dw * 3.0, GREEN);
                 }
                 if let Some(rel) = &self.road_type {
-                    if let Some((segs, z0, z1, _)) = &self.road_plan {
+                    if let Some((segs, z0, z1, end)) = &self.road_plan {
                         let (pieces, profile) = match &self.viaduct_plan {
                             Some(c) => (c.pieces.clone(), c.joints.clone()),
                             None => {
                                 let pieces = roads::split(segs, 50.0);
-                                let profile = self.road_heights(assets, doc, &pieces, *z0, *z1);
+                                let profile = self.planned_heights(assets, doc, &pieces, *z0, *z1, *end);
                                 (pieces, profile)
                             }
                         };
@@ -477,6 +477,9 @@ impl Editor {
                 if let Some((s, _)) = &self.road_start {
                     disc(&mut x.overlay, cam, s.pos, dw * 1.5, GREEN);
                 }
+                self.direction_extras(&mut x, cam, w);
+                self.brush_extras(&mut x, assets);
+                self.line_extras(&mut x, cam, assets, w);
                 // free ends near the camera, so the user sees where roads connect (not those
                 // that already join a junction object). Not the whole map: a map of tens of
                 // thousands of splines was a curve and a dot for every one of them, every frame.

@@ -189,6 +189,7 @@ pub struct App {
     pbr: crate::ui_pbr::PbrWindow,
     retex: crate::ui_retexture::RetextureWindow,
     road_types: crate::ui_roads::RoadTypes,
+    road_parts: crate::ui_road_parts::RoadParts,
     spline_ed: crate::ui_spline::SplineEditor,
     cj: crate::ui_cjunction::ComplexJunctions,
     construct: crate::ui_construct::Builder,
@@ -329,6 +330,7 @@ impl App {
             pbr: Default::default(),
             retex: Default::default(),
             road_types: Default::default(),
+            road_parts: Default::default(),
             spline_ed: Default::default(),
             cj: Default::default(),
             construct: Default::default(),
@@ -792,6 +794,7 @@ impl ApplicationHandler for App {
                             self.fresh_hover();
                         }
                         if (!pressed && self.cj.finish_node(&mut self.ed, &self.cam, self.view, self.mouse.pos, self.roots.as_ref(), self.assets.as_mut()))
+                            || (pressed && !over_ui && !self.keys.alt && !self.crossing.open && !self.cj.open && crate::ui_lane_conn::press_on_map(&mut self.ed, &self.cam, self.view, self.mouse.pos))
                             || (pressed && !over_ui && !self.keys.alt && !self.crossing.open && self.cj.begin_node(&self.ed, &self.cam, self.view, self.mouse.pos))
                         {
                             // The handle owns this gesture, including release outside the map.

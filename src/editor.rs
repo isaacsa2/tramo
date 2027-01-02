@@ -615,6 +615,8 @@ pub struct Editor {
     pub junction_options: std::collections::HashMap<i64, crate::junction::Options>,
     /// The lanes of the junction whose lane connector the properties show.
     pub lane_links: crate::ui_lane_conn::Lanes,
+    /// The road in the properties is mirrored the other way than one it is joined to.
+    pub mirror_odd: bool,
     /// The first IDCode of this session: junction files numbered from it on were made now,
     /// and undo may still need them.
     session_first_id: i64,
@@ -678,6 +680,9 @@ pub struct Editor {
     /// Roads keep their height (bridges, embankments): an even gradient from end to end,
     /// the ground left as it is.
     pub keep_height: bool,
+    /// A road drawn from one road's end to another's at a different height climbs between them
+    /// in one smooth ramp, level with either road where it joins it.
+    pub smooth_ramp: bool,
     /// Draw roads as viaducts: up from the ground, over what is in the way, and down again
     /// (`crate::viaduct`); how high, and whether they come down at the end drawn to.
     pub viaduct: bool,
@@ -706,6 +711,8 @@ pub struct Editor {
     pub snap_surface: bool,
     /// Where the cursor meets the surface of an object this frame (the nearest face it draws).
     pub surface: Option<DVec3>,
+    /// What snapped when the Free button was pressed (`free`).
+    free: Option<free::Snaps>,
     /// The open history step is the properties panel's.
     panel_step: bool,
     pub cursor: Option<DVec3>,
@@ -754,6 +761,19 @@ pub struct Editor {
     pub road_type: Option<String>,
     road_start: Option<(Anchor, bool)>,
     road_plan: Option<(Vec<Seg>, f64, f64, Option<Anchor>)>,
+    /// How its clicks make a road (the grid of blocks is `street_grid`'s), and where an S-curve
+    /// ends (with the face there) while the way it arrives is still to be clicked.
+    way_to_draw: draw_modes::DrawMode,
+    road_to: Option<(DVec3, Option<DVec3>)>,
+    /// The road planned is measured at the cursor.
+    pub show_measures: bool,
+    road_measures: Option<draw_modes::Measures>,
+    /// The Roads tool's brush that changes the roads it goes over, and the cover the app is to
+    /// put on the selected ones or take off (it has the folders).
+    pub road_brush: road_brush::RoadBrush,
+    pub cover_request: Option<bool>,
+    /// The Roads tool's painted lines, put down on the map.
+    pub line_tool: line_tool::LineTool,
     /// A whole street design is being laid: the ground under all of it is seen to at its end.
     designing: bool,
     /// The tiles a generated plan is laid on (None: the whole map): land added to a map that
@@ -997,6 +1017,7 @@ impl Default for Editor {
             reshape_plate: None,
             junction_options: Default::default(),
             lane_links: Default::default(),
+            mirror_odd: false,
             session_first_id: i64::MAX,
             row_params: Default::default(),
             ruler: None,
@@ -1031,6 +1052,7 @@ impl Default for Editor {
             street_grid: Default::default(),
             bulldozer: false,
             keep_height: false,
+            smooth_ramp: true,
             viaduct: false,
             viaduct_height: 6.0,
             viaduct_down: true,
@@ -1042,6 +1064,7 @@ impl Default for Editor {
             rot_drag: crate::install::default_rot_drag(),
             snap_surface: false,
             surface: None,
+            free: None,
             panel_step: false,
             cursor: None,
             cursor_in_view: false,
@@ -1069,6 +1092,13 @@ impl Default for Editor {
             road_type: None,
             road_start: None,
             road_plan: None,
+            way_to_draw: Default::default(),
+            road_to: None,
+            show_measures: true,
+            road_measures: None,
+            road_brush: Default::default(),
+            cover_request: None,
+            line_tool: Default::default(),
             designing: false,
             lay_only: None,
             grown: Vec::new(),
@@ -1775,6 +1805,8 @@ impl Editor {
             }
         }
         self.road_start = None;
+        self.road_to = None;
+        self.line_back();
         self.road_plan = None;
         self.multi.stop();
         self.parking_start = None;
@@ -2046,6 +2078,10 @@ mod custom_shape;
 mod multi_grips;
 pub use multi_grips::MULTI_GRIPS;
 mod clipboard;
+pub mod draw_modes;
+pub mod road_brush;
+mod free;
+pub mod line_tool;
 mod drawing;
 mod dry;
 mod frame;
@@ -2073,6 +2109,7 @@ mod design_build;
 mod design_join;
 mod design_paths;
 pub use design_build::{DesignLooks, Post, PostKind};
+pub(crate) use design_build::road_of_section;
 pub use road_top::RoadTop;
 mod street_rings;
 pub use streets::*;

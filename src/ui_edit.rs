@@ -408,8 +408,11 @@ pub fn snap_controls(ui: &mut egui::Ui, ed: &mut Editor, room: f32) {
     // (the knife and the ruler are switched on from the toolbar, the Tools menu or their keys;
     // while one is on, a click does something else than usual, so it says so here and a click
     // switches it off)
-    if ed.cutting || ed.ruler.is_some() {
+    if ed.cutting || ed.ruler.is_some() || ed.is_free() {
         ui.separator();
+    }
+    if ed.is_free() && chip(ui, true, Icon::LinkOff, trc("building without snapping", "Free"), false).on_hover_text(crate::ui::draw_bar::free_help()).clicked() {
+        ed.toggle_free();
     }
     if ed.cutting && chip(ui, true, Icon::Cut, tr("Knife"), false).on_hover_text(knife_help()).clicked() {
         ed.toggle_cutting();
@@ -1250,6 +1253,7 @@ pub fn road_options(ui: &mut egui::Ui, ed: &mut Editor) {
     r.on_hover_text(tr("A one-way ring of the chosen road type (pick a one-way road); roads inside are cut back to it and joined with junctions"));
     let r = check(ui, &mut ed.keep_height, tr("Keep the height (bridge, embankment)"));
     r.on_hover_text(tr("An even gradient from end to end, the ground left as it is; the rise to the end can be typed while drawing."));
+    check(ui, &mut ed.smooth_ramp, tr("Smooth ramp between road ends of different heights")).on_hover_text(tr("Drawn from one road's end to another's at least 1 m higher or lower, the road takes the slope of each where it joins it, with no step or kink between. The ground is shaped under it where it runs low; higher up it is left as it is"));
     viaduct_tick(ui, ed);
     if ed.viaduct {
         ui.horizontal_wrapped(|ui| viaduct_options(ui, ed));
@@ -1387,16 +1391,8 @@ pub fn junction_section(ui: &mut egui::Ui, ed: &mut Editor, k: TileKey, id: i64)
     if !crate::editor::is_own_junction(&o.file) {
         return;
     }
-    let file = o.file.clone();
     let arms = ed.junction_arms(k, id);
-    let opts = match ed.junction_options.get(&id) {
-        Some(o) => o.clone(),
-        None => {
-            let o = ed.content_dir.as_ref().map(|c| crate::junction::Options::read(&omsi_cfg::resolve_path(c, &file))).unwrap_or_default();
-            ed.junction_options.insert(id, o.clone());
-            o
-        }
-    };
+    let Some(opts) = ed.options_of_junction(k, id) else { return };
     section(ui, Icon::Junction, tr("Junction"));
     let mut new = opts.clone();
     let mut apply = false;
