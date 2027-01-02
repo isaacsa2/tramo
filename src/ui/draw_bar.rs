@@ -4,6 +4,36 @@
 use super::easy::pill;
 use super::*;
 use crate::editor::draw_modes::DrawMode;
+use crate::editor::road_brush::Change;
+
+/// What the brush does, while it is on.
+pub(super) fn brush_changes(ui: &mut egui::Ui, ed: &mut Editor) {
+    ui.horizontal(|ui| {
+        let c = &mut ed.road_brush.change;
+        ui.selectable_value(c, Change::Type, tr("Change the type")).on_hover_text(tr("To the road type chosen in the catalogue"));
+        ui.selectable_value(c, Change::Cover, tr("Cover the sides")).on_hover_text(crate::ui_edit::cover_help());
+        ui.selectable_value(c, Change::Uncover, tr("Take the cover off"));
+    });
+}
+
+/// The brush's tick in the Roads panel: it gives way when another of the tool's tools is ticked.
+pub(super) fn brush_option(ui: &mut egui::Ui, ed: &mut Editor) {
+    let others = |ed: &Editor| ed.bus_pocket || ed.fork_tool || ed.roundabout || ed.multi.on || ed.insert_crossing.on;
+    let mut on = ed.road_brush.on;
+    if check(ui, &mut on, icons::labelled(Icon::Brush, tr("Change roads with a brush"))).on_hover_text(brush_help()).changed() {
+        ed.set_road_brush(on);
+    } else if on && others(ed) && !ed.road_brush.others_were {
+        ed.road_brush.on = false;
+    }
+    ed.road_brush.others_were = others(ed);
+    if ed.road_brush.on {
+        brush_changes(ui, ed);
+    }
+}
+
+fn brush_help() -> &'static str {
+    tr("Click a road to change that piece, or drag along it to change only the stretch you go over. The rest of the road stays as it is, and one undo takes a stroke back")
+}
 
 /// The ways to draw as a row of buttons (`names`: with their names, else the icon alone with the
 /// name under the mouse; `grid`: the blocks among them).
@@ -33,7 +63,20 @@ pub fn show(ctx: &egui::Context, ed: &mut Editor, view: egui::Rect) {
     egui::Area::new(Id::new("draw modes")).order(egui::Order::Middle).pivot(egui::Align2::CENTER_TOP).fixed_pos(egui::pos2(view.center().x, view.top() + 10.0)).show(ctx, |ui| {
         Frame::new().fill(pal().overlay).corner_radius(CornerRadius::same(10)).inner_margin(Margin::same(4)).stroke(Stroke::new(1.0, pal().border)).show(ui, |ui| {
             ui.vertical(|ui| {
-                modes(ui, ed, true, view.width() > 900.0);
+                let wide = view.width() > 900.0;
+                ui.horizontal(|ui| {
+                    modes(ui, ed, true, wide);
+                    let on = ed.road_brush.on;
+                    let name = tr("Change roads");
+                    let r = pill(ui, Some(Icon::Brush), if wide || on { name } else { "" }, on, 28.0);
+                    r.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Checkbox, true, on, name));
+                    if r.on_hover_text(format!("{name}\n{}", brush_help())).clicked() {
+                        ed.set_road_brush(!on);
+                    }
+                });
+                if ed.road_brush.on {
+                    brush_changes(ui, ed);
+                }
                 if let Some(h) = ed.draw_hint() {
                     ui.label(RichText::new(h).small().color(pal().text_strong));
                 }

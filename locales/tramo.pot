@@ -3446,7 +3446,7 @@ msgstr ""
 msgid "New stop"
 msgstr ""
 
-#: src/editor/city.rs src/editor/road_edits.rs src/editor/tools.rs
+#: src/editor/city.rs src/editor/road_brush.rs src/editor/road_edits.rs src/editor/tools.rs
 msgid "Pick a road type in the catalogue first"
 msgstr ""
 
@@ -3884,7 +3884,7 @@ msgstr ""
 msgid "Change height"
 msgstr ""
 
-#: src/editor/grab.rs
+#: src/editor/grab.rs src/editor/road_brush.rs
 msgid "Change road type"
 msgstr ""
 
@@ -4214,6 +4214,18 @@ msgstr ""
 
 #: src/editor/preset_tool.rs
 msgid "joined to roads:"
+msgstr ""
+
+#: src/editor/road_brush.rs
+msgid "Point at a road"
+msgstr ""
+
+#: src/editor/road_brush.rs
+msgid "It is of that road type already"
+msgstr ""
+
+#: src/editor/road_brush.rs src/traffic_rules.rs
+msgid "Road pieces changed:"
 msgstr ""
 
 #: src/editor/road_edits.rs
@@ -6537,11 +6549,11 @@ msgstr ""
 msgid "Select the road whose sides to cover"
 msgstr ""
 
-#: src/road_cover.rs
+#: src/road_cover.rs src/ui/draw_bar.rs
 msgid "Cover the sides"
 msgstr ""
 
-#: src/road_cover.rs
+#: src/road_cover.rs src/ui/draw_bar.rs
 msgid "Take the cover off"
 msgstr ""
 
@@ -6920,10 +6932,6 @@ msgstr ""
 
 #: src/traffic_rules.rs
 msgid "The road has that already"
-msgstr ""
-
-#: src/traffic_rules.rs
-msgid "Road pieces changed:"
 msgstr ""
 
 #: src/traffic_rules.rs
@@ -7476,6 +7484,26 @@ msgstr ""
 msgid "Don't save"
 msgstr ""
 
+#: src/ui/draw_bar.rs
+msgid "Change the type"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "To the road type chosen in the catalogue"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Change roads with a brush"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Click a road to change that piece, or drag along it to change only the stretch you go over. The rest of the road stays as it is, and one undo takes a stroke back"
+msgstr ""
+
+#: src/ui/draw_bar.rs src/ui/easy.rs
+msgid "Change roads"
+msgstr ""
+
 #: src/ui/easy.rs src/ui_mapgen.rs src/ui_toolbox.rs
 msgid "Nature"
 msgstr ""
@@ -7650,6 +7678,10 @@ msgstr ""
 
 #: src/ui/easy.rs
 msgid "Choose a road below"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Click a road to change that piece, or drag along it for a stretch"
 msgstr ""
 
 #: src/ui/easy.rs

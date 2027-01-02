@@ -3446,7 +3446,7 @@ msgstr "Не удалось разрезать дорогу там, где на�
 msgid "New stop"
 msgstr "Новая остановка"
 
-#: src/editor/city.rs src/editor/road_edits.rs src/editor/tools.rs
+#: src/editor/city.rs src/editor/road_brush.rs src/editor/road_edits.rs src/editor/tools.rs
 msgid "Pick a road type in the catalogue first"
 msgstr "Сначала выберите тип дороги в каталоге"
 
@@ -3884,7 +3884,7 @@ msgstr "Изменение объекта"
 msgid "Change height"
 msgstr "Изменение высоты"
 
-#: src/editor/grab.rs
+#: src/editor/grab.rs src/editor/road_brush.rs
 msgid "Change road type"
 msgstr "Смена типа дороги"
 
@@ -4215,6 +4215,18 @@ msgstr "остальное за картой"
 #: src/editor/preset_tool.rs
 msgid "joined to roads:"
 msgstr "присоединено к дорогам:"
+
+#: src/editor/road_brush.rs
+msgid "Point at a road"
+msgstr "Укажите на дорогу"
+
+#: src/editor/road_brush.rs
+msgid "It is of that road type already"
+msgstr "Она уже этого типа"
+
+#: src/editor/road_brush.rs src/traffic_rules.rs
+msgid "Road pieces changed:"
+msgstr "Изменено кусков дороги:"
 
 #: src/editor/road_edits.rs
 msgid "Switch made"
@@ -6537,11 +6549,11 @@ msgstr "Этот тип дороги нельзя закрыть:"
 msgid "Select the road whose sides to cover"
 msgstr "Выберите дорогу, бока которой закрыть"
 
-#: src/road_cover.rs
+#: src/road_cover.rs src/ui/draw_bar.rs
 msgid "Cover the sides"
 msgstr "Закрыть бока"
 
-#: src/road_cover.rs
+#: src/road_cover.rs src/ui/draw_bar.rs
 msgid "Take the cover off"
 msgstr "Снять закрытие боков"
 
@@ -6921,10 +6933,6 @@ msgstr "У этой дороги нет полос для машин"
 #: src/traffic_rules.rs
 msgid "The road has that already"
 msgstr "У дороги это уже есть"
-
-#: src/traffic_rules.rs
-msgid "Road pieces changed:"
-msgstr "Изменено кусков дороги:"
 
 #: src/traffic_rules.rs
 msgid "The arm has that sign already"
@@ -7476,6 +7484,26 @@ msgstr "На карте есть несохранённые изменения. 
 msgid "Don't save"
 msgstr "Не сохранять"
 
+#: src/ui/draw_bar.rs
+msgid "Change the type"
+msgstr "Сменить тип"
+
+#: src/ui/draw_bar.rs
+msgid "To the road type chosen in the catalogue"
+msgstr "На тип дороги, выбранный в каталоге"
+
+#: src/ui/draw_bar.rs
+msgid "Change roads with a brush"
+msgstr "Менять дороги кистью"
+
+#: src/ui/draw_bar.rs
+msgid "Click a road to change that piece, or drag along it to change only the stretch you go over. The rest of the road stays as it is, and one undo takes a stroke back"
+msgstr "Щёлкните по дороге, чтобы изменить этот участок, или проведите вдоль неё, чтобы изменить только пройденный отрезок. Остальная дорога не меняется, одна отмена возвращает проход"
+
+#: src/ui/draw_bar.rs src/ui/easy.rs
+msgid "Change roads"
+msgstr "Менять дороги"
+
 #: src/ui/easy.rs src/ui_mapgen.rs src/ui_toolbox.rs
 msgid "Nature"
 msgstr "Природа"
@@ -7651,6 +7679,10 @@ msgstr "Выберите внизу, что строить, или щёлкни�
 #: src/ui/easy.rs
 msgid "Choose a road below"
 msgstr "Выберите дорогу внизу"
+
+#: src/ui/easy.rs
+msgid "Click a road to change that piece, or drag along it for a stretch"
+msgstr "Щёлкните по дороге, чтобы изменить участок, или проведите вдоль неё для отрезка"
 
 #: src/ui/easy.rs
 msgid "Click the first corner of the blocks"

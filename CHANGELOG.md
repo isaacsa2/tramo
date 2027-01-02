@@ -12,6 +12,10 @@ notes from 0.3.15 down are that program's own.
   before), Straight, Curve (start, direction, end), S-curve (the way it arrives too), Continuous and
   Blocks. The road's length, tightest bend, turn, angle to the road it meets and steepest climb stand
   beside the cursor, red where a bus could not go; the Roads tool's panel can switch them off.
+- **Change roads with a brush**: with "Change roads" on in that bar, a click gives the piece of road under
+  the cursor the road type chosen, and a drag only the stretch gone over, cut out of its road. Its
+  junctions are made again for the new type and a taper joins another width. The same brush covers the
+  sides of a road or takes the cover off, piece by piece. One undo step a stroke.
 
 ## 0.1.2 - 2027-01-02
 
