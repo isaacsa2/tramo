@@ -21,6 +21,38 @@ fn a_click_on_the_drawn_surface_meets_it_and_the_centre_line_does_not() {
     assert!(kerb.0 <= 0.05, "the kerb's own surface");
 }
 
+/// A road drawn from one road's end to another 6 m higher climbs in one curve: as steep as each
+/// of them where it joins it, no step at any joint; switched off, it is as before.
+#[test]
+fn two_ends_at_different_heights_are_joined_by_a_smooth_ramp() {
+    let mut doc = flat_map(1);
+    add_spline(&mut doc, (0, 0), 1, 100.0, 20.0, 0.0, 30.0, 0, 0);
+    add_spline(&mut doc, (0, 0), 2, 100.0, 170.0, 0.0, 30.0, 0, 0);
+    for s in &mut doc.tiles.get_mut(&(0, 0)).unwrap().tile.splines {
+        if s.id == 2 {
+            (s.pos[2], s.grad_start, s.grad_end) = (6.0, 2.0, 2.0);
+        }
+    }
+    let mut assets = Assets::new(std::env::temp_dir().join("tramo-no-omsi"), std::env::temp_dir().join("tramo-no-content"));
+    let mut ed = Editor::default();
+    ed.open(doc);
+    let a = Anchor { pos: DVec3::new(100.0, 50.0, 0.0), heading: 0.0, spline: Some(((0, 0), 1, true)), ..Default::default() };
+    let b = Anchor { pos: DVec3::new(100.0, 170.0, 6.0), heading: 180.0, spline: Some(((0, 0), 2, false)), ..Default::default() };
+    let seg = [Seg { start: DVec2::new(100.0, 50.0), heading: 0.0, length: 120.0, radius: 0.0 }];
+    let made = ed.build_road(&mut assets, "Splines\\road.sli", &seg, 0.0, 6.0, a, Some(b), 4.0).expect("it is built");
+    assert!(made.len() >= 3);
+    let curve = |id: i64| ed.doc.as_ref().unwrap().spline((0, 0), id).map(|s| omsi_geometry::SplineCurve::from_map(s, tile_origin((0, 0)))).unwrap();
+    let chain: Vec<_> = [1].into_iter().chain(made.iter().map(|m| m.1)).chain([2]).map(curve).collect();
+    for w in chain.windows(2) {
+        assert!((w[0].end_point() - w[1].point_at(0.0)).length() < 1e-6, "a step");
+        assert!((w[0].slope_at(w[0].length) - w[1].slope_at(0.0)).abs() < 1e-6, "a kink");
+    }
+    ed.smooth_ramp = false;
+    assert!(ed.ramp_joints(Some(a), Some(b), &seg).is_none());
+    ed.smooth_ramp = true;
+    assert!(ed.ramp_joints(Some(a), None, &seg).is_none(), "only between two roads");
+}
+
 /// Chevrons are drawn along a line, one for a line shorter than the step, and only the ways
 /// asked for (a one-way lane gets one direction, a two-way one both).
 #[test]

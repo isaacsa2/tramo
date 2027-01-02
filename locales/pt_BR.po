@@ -13290,6 +13290,14 @@ msgid "An even gradient from end to end, the ground left as it is; the rise to t
 msgstr "Uma inclinação constante de ponta a ponta, sem mexer no terreno; dá para digitar a subida até o final enquanto desenha."
 
 #: src/ui_edit.rs
+msgid "Smooth ramp between road ends of different heights"
+msgstr "Rampa suave entre pontas de rua com alturas diferentes"
+
+#: src/ui_edit.rs
+msgid "Drawn from one road's end to another's at least 1 m higher or lower, the road takes the slope of each where it joins it, with no step or kink between. The ground is shaped under it where it runs low; higher up it is left as it is"
+msgstr "Desenhada da ponta de uma rua até outra pelo menos 1 m mais alta ou mais baixa, a rua pega a inclinação de cada uma na emenda, sem degrau nem quebra. O chão é moldado embaixo dela onde ela passa baixa; onde passa alta, fica como está"
+
+#: src/ui_edit.rs
 msgid "Snap to road edges and surfaces"
 msgstr "Ajustar às bordas da estrada e às superfícies"
 

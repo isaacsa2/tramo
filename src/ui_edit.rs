@@ -1250,6 +1250,7 @@ pub fn road_options(ui: &mut egui::Ui, ed: &mut Editor) {
     r.on_hover_text(tr("A one-way ring of the chosen road type (pick a one-way road); roads inside are cut back to it and joined with junctions"));
     let r = check(ui, &mut ed.keep_height, tr("Keep the height (bridge, embankment)"));
     r.on_hover_text(tr("An even gradient from end to end, the ground left as it is; the rise to the end can be typed while drawing."));
+    check(ui, &mut ed.smooth_ramp, tr("Smooth ramp between road ends of different heights")).on_hover_text(tr("Drawn from one road's end to another's at least 1 m higher or lower, the road takes the slope of each where it joins it, with no step or kink between. The ground is shaped under it where it runs low; higher up it is left as it is"));
     viaduct_tick(ui, ed);
     if ed.viaduct {
         ui.horizontal_wrapped(|ui| viaduct_options(ui, ed));

@@ -16,6 +16,9 @@ notes from 0.3.15 down are that program's own.
   the cursor the road type chosen, and a drag only the stretch gone over, cut out of its road. Its
   junctions are made again for the new type and a taper joins another width. The same brush covers the
   sides of a road or takes the cover off, piece by piece. One undo step a stroke.
+- **Smooth ramps**: a road drawn from one road's end to another's at a different height climbs in one
+  curve that takes the slope of each where it joins it, with no step or kink. The ground is shaped under
+  it where it runs low. It can be switched off in the Roads tool's panel.
 
 ## 0.1.2 - 2027-01-02
 
