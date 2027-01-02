@@ -6,7 +6,9 @@ Releases are started by hand from `main` as a beta, and tested betas are promote
 this file. Tramo was made from [openMapper](https://github.com/turbo-devv/openMapper) 0.3.15: the
 notes from 0.3.15 down are that program's own.
 
-## Unreleased
+## 0.1.2 - 2027-01-02
+
+> **Beta, for testing.** Keep a copy of the maps you care about.
 
 - **Viaducts**: tick Viaduct in the Roads tool, click where it starts and where it ends, and it climbs
   at a grade a bus can take, clears the roads and tracks it crosses and comes down again, with deck,
