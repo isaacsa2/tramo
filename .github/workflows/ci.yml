@@ -4,7 +4,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, test/stop-warnings]
   pull_request:
 
 concurrency:
@@ -26,8 +26,24 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Linux libraries
         run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libxkbcommon-dev libwayland-dev
-      - run: cargo build --release --locked
-      - run: cargo test --release --locked
+      - name: cargo build --release --locked
+        shell: bash
+        run: |
+          set +e
+          cargo build --release --locked > out.txt 2>&1; r=$?
+          tail -n 60 out.txt
+          grep -nE -A14 "^error|panicked at|^test result|^failures:" out.txt | head -c 30000 | split -b 3500 - part_ 
+          if [ $r != 0 ]; then for f in part_*; do echo "::error::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' $f)"; done; fi
+          exit $r
+      - name: cargo test --release --locked
+        shell: bash
+        run: |
+          set +e
+          cargo test --release --locked > out.txt 2>&1; r=$?
+          tail -n 60 out.txt
+          grep -nE -A14 "^error|panicked at|^test result|^failures:" out.txt | head -c 30000 | split -b 3500 - part_ 
+          if [ $r != 0 ]; then for f in part_*; do echo "::error::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' $f)"; done; fi
+          exit $r
 
   windows:
     runs-on: windows-latest
