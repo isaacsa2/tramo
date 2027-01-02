@@ -955,6 +955,10 @@ msgid "Traffic light conflicts"
 msgstr "Конфликты светофоров"
 
 #: src/check.rs
+msgid "Gaps between a road and the ground"
+msgstr "Просветы между дорогой и землёй"
+
+#: src/check.rs
 msgid "The map uses an object (.sco) that is not installed. The game leaves it out. Install the mod it comes from, or delete the object. A junction of Tramo's whose file is gone (the map was moved without it) is made again for its roads with \"Fix\"."
 msgstr "Карта использует объект (.sco), которого нет. Игра его пропустит. Установите мод, из которого он, или удалите объект. Перекрёсток Tramo, файл которого пропал (карту перенесли без него), «Исправить» построит заново для его дорог."
 
@@ -1065,6 +1069,10 @@ msgstr "Ряд объектов вдоль дороги (фонари, стол�
 #: src/check.rs
 msgid "The lanes through one of Tramo's junctions are chosen by hand, and a lane coming in leads on to no lane going out: the traffic on it stops dead at the junction. Select the junction and join the lane to a lane going out under \"Lanes through the junction\", or reset them to automatic."
 msgstr "Полосы через перекрёсток Tramo выбраны вручную, и полоса въезда не ведёт ни к одной полосе выезда: движение по ней встаёт на перекрёстке. Выделите перекрёсток и соедините полосу с полосой выезда в разделе «Полосы через перекрёсток» или сбросьте их на автоматически."
+
+#: src/check.rs
+msgid "An edge of the road hangs over the ground beside it, so the void under it is seen, or the ground comes up over the road. \"Fix\" selects that piece and brings the ground to its edges, and changes nothing else; or choose \"cut away under it\" for it in its properties (Ground), and the game itself cuts the ground to it. Bridges and tunnels are not listed."
+msgstr "Край дороги висит над землёй рядом, и под ней видна пустота, или земля поднимается поверх дороги. «Исправить» выбирает этот участок и подводит землю к его краям, больше ничего не меняя; или выберите для него «вырезать под ним» в его свойствах (Земля), и игра сама вырежет землю по нему. Мосты и туннели в список не входят."
 
 #: src/check.rs
 msgid "A crossing's light program lets streams that cross go at the same time, leaves too little time between one stream's green and a crossing one's, or never lets a stream go. Select the junction and look at its signal plan, or open the crossing in the crossing editor: its timeline marks where."
@@ -4372,6 +4380,14 @@ msgstr "Игра ничего не сказала о карте"
 #: src/gamecheck.rs
 msgid "The game's whole output"
 msgstr "Весь вывод игры"
+
+#: src/gap_check.rs
+msgid "over the ground:"
+msgstr "над землёй:"
+
+#: src/gap_check.rs
+msgid "ground over it:"
+msgstr "земля поверх неё:"
 
 #: src/geo/fetch.rs
 msgid "no key entered"

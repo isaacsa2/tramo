@@ -955,6 +955,10 @@ msgid "Traffic light conflicts"
 msgstr "Conflitos de semáforos"
 
 #: src/check.rs
+msgid "Gaps between a road and the ground"
+msgstr "Brechas entre a via e o chão"
+
+#: src/check.rs
 msgid "The map uses an object (.sco) that is not installed. The game leaves it out. Install the mod it comes from, or delete the object. A junction of Tramo's whose file is gone (the map was moved without it) is made again for its roads with \"Fix\"."
 msgstr "O mapa usa um objeto (.sco) que não está instalado. O jogo o ignora. Instale o mod de onde ele vem ou exclua o objeto. Um cruzamento do Tramo cujo arquivo sumiu (o mapa foi movido sem ele) é refeito para suas estradas com \"Corrigir\"."
 
@@ -1065,6 +1069,10 @@ msgstr "Uma fileira de objetos ao longo de uma estrada (luminárias, balizadores
 #: src/check.rs
 msgid "The lanes through one of Tramo's junctions are chosen by hand, and a lane coming in leads on to no lane going out: the traffic on it stops dead at the junction. Select the junction and join the lane to a lane going out under \"Lanes through the junction\", or reset them to automatic."
 msgstr "As faixas por um cruzamento do Tramo foram escolhidas à mão, e uma faixa de entrada não leva a nenhuma faixa de saída: o trânsito nela para no cruzamento. Selecione o cruzamento e ligue a faixa a uma de saída em “Faixas pelo cruzamento”, ou volte ao automático."
+
+#: src/check.rs
+msgid "An edge of the road hangs over the ground beside it, so the void under it is seen, or the ground comes up over the road. \"Fix\" selects that piece and brings the ground to its edges, and changes nothing else; or choose \"cut away under it\" for it in its properties (Ground), and the game itself cuts the ground to it. Bridges and tunnels are not listed."
+msgstr "Uma borda da via fica acima do chão ao lado, e o vazio embaixo aparece, ou o chão sobe por cima da via. \"Corrigir\" seleciona esse trecho e leva o chão até as bordas dele, sem mudar mais nada; ou escolha para ele \"recortar sob ele\" nas propriedades (Terreno), e o próprio jogo corta o chão por ele. Pontes e túneis não entram na lista."
 
 #: src/check.rs
 msgid "A crossing's light program lets streams that cross go at the same time, leaves too little time between one stream's green and a crossing one's, or never lets a stream go. Select the junction and look at its signal plan, or open the crossing in the crossing editor: its timeline marks where."
@@ -4372,6 +4380,14 @@ msgstr "O jogo não disse nada sobre o mapa"
 #: src/gamecheck.rs
 msgid "The game's whole output"
 msgstr "Toda a saída do jogo"
+
+#: src/gap_check.rs
+msgid "over the ground:"
+msgstr "acima do chão:"
+
+#: src/gap_check.rs
+msgid "ground over it:"
+msgstr "chão por cima:"
 
 #: src/geo/fetch.rs
 msgid "no key entered"

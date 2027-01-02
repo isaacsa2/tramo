@@ -84,6 +84,8 @@ pub enum Fix {
     ParkSpace(TileKey, i64, [f64; 2], f64),
     /// Give the map the parking list of OMSI 2's own maps (the roots, the installation last).
     StockParked(Vec<PathBuf>),
+    /// Bring the ground to the edges of this road piece, and of no other.
+    CloseGap(TileKey, i64),
 }
 
 #[derive(Debug, Clone)]
@@ -137,6 +139,7 @@ pub enum Kind {
     SwitchBranch,
     SwitchData,
     BranchNoSwitch,
+    RoadGap,
 }
 
 impl Kind {
@@ -176,6 +179,7 @@ impl Kind {
             Kind::ParkingList => crate::parking_check::list_label(),
             Kind::SignalConflict => tr("Traffic light conflicts"),
             Kind::RailEnd | Kind::SwitchBranch | Kind::SwitchData | Kind::BranchNoSwitch => crate::rail_check::label(self),
+            Kind::RoadGap => tr("Gaps between a road and the ground"),
         }
     }
 
@@ -213,6 +217,7 @@ impl Kind {
             Kind::ParkingSpace => crate::parking_check::space_help(),
             Kind::ParkingList => crate::parking_check::list_help(),
             Kind::RailEnd | Kind::SwitchBranch | Kind::SwitchData | Kind::BranchNoSwitch => crate::rail_check::help(self),
+            Kind::RoadGap => tr("An edge of the road hangs over the ground beside it, so the void under it is seen, or the ground comes up over the road. \"Fix\" selects that piece and brings the ground to its edges, and changes nothing else; or choose \"cut away under it\" for it in its properties (Ground), and the game itself cuts the ground to it. Bridges and tunnels are not listed."),
             Kind::SignalConflict => tr("A crossing's light program lets streams that cross go at the same time, leaves too little time between one stream's green and a crossing one's, or never lets a stream go. Select the junction and look at its signal plan, or open the crossing in the crossing editor: its timeline marks where."),
             Kind::TrolleyWire => tr("openOMSI makes a switch only where exactly three spans of the overhead wire meet, and a switch set where none meet any more is left out; a span in a section the network lacks has no substation. Open Map > Trolleybus wire to put it right."),
             Kind::SignalRouteBroken => tr("A signal route names a signal or track pieces no longer on the map: the signal may never clear. Open Map > Signal routes and take the track again, or delete the route."),
@@ -243,8 +248,10 @@ struct Snapshot {
     var_links: Vec<(TileKey, i64, DVec2, i64)>,
     /// Every object's IDCode, the chrono scenarios' too.
     object_ids: HashSet<i64>,
-    /// The map for the timetable's and the rails' checks (routes are found on it).
+    /// The map for the checks of the ground, the timetable and the rails (routes are found on it).
     tt_doc: Option<Document>,
+    /// It has lines, traffic or tracks to look at.
+    runs: bool,
     /// The map has tracks (their ends and switches are checked).
     rail: bool,
     /// The bus stops, with the tile each is on.
@@ -386,7 +393,8 @@ fn snapshot(doc: &Document, lib: &Library) -> Snapshot {
             })
             .collect(),
         parking: crate::parking_check::input(doc, lib),
-        tt_doc: (rail || !doc.timetable.lines.is_empty() || !doc.timetable.trips.is_empty() || !doc.traffic.veh_groups.is_empty()).then(|| doc.for_reading()),
+        tt_doc: Some(doc.for_reading()),
+        runs: rail || !doc.timetable.lines.is_empty() || !doc.timetable.trips.is_empty() || !doc.traffic.veh_groups.is_empty(),
         rail,
     }
 }
@@ -749,7 +757,10 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
     }
 
     if let Some(d) = &s.tt_doc {
-        timetable_issues(d, &roots, &mut out);
+        crate::gap_check::issues(d, &roots, &mut out);
+        if s.runs {
+            timetable_issues(d, &roots, &mut out);
+        }
         if s.rail {
             crate::rail_check::issues(d, &roots, &mut out);
         }
@@ -1181,7 +1192,8 @@ pub fn apply(ed: &mut Editor, fix: &Fix) -> bool {
                 _ => false,
             }
         }
-        Fix::RemakeJunction(_) => false,
+        // (`CloseGap` is the window's: it needs the road models)
+        Fix::RemakeJunction(_) | Fix::CloseGap(..) => false,
         Fix::MakeDepot(name) | Fix::OwnDepot(name) => {
             let before = crate::history::Snapshot { traffic: Some(doc.traffic.clone()), ..Default::default() };
             let file = crate::ui_hof::make_named(doc, if matches!(fix, Fix::OwnDepot(_)) { "" } else { name });
@@ -1372,7 +1384,8 @@ impl Checker {
                         }
                         ui.label(icon.text(15.0).color(color));
                         let fixable: Vec<usize> = group.clone().filter(|n| list[*n].fix.is_some() && !self.fixed.contains(n)).collect();
-                        if fixable.len() > 1 && ui.small_button(icons::labelled(Icon::Build, tr("Fix all"))).clicked() {
+                        // (gaps are closed piece by piece, never over the whole map)
+                        if fixable.len() > 1 && kind != Kind::RoadGap && ui.small_button(icons::labelled(Icon::Build, tr("Fix all"))).clicked() {
                             for n in fixable {
                                 fix_now.push((n, list[n].fix.clone().unwrap()));
                             }
@@ -1420,6 +1433,12 @@ impl Checker {
         let mut n_done = 0;
         for (n, f) in fix_now {
             if self.fixed.contains(&n) {
+                continue;
+            }
+            if let Fix::CloseGap(k, id) = f {
+                ed.select(Some(Sel::Spline(k, id)));
+                actions.push(Action::CloseGaps);
+                self.fixed.insert(n);
                 continue;
             }
             if apply(ed, &f) {
@@ -1512,7 +1531,7 @@ mod tests {
     fn snap(splines: Vec<SplineRec>) -> Snapshot {
         let mut kinds = HashMap::new();
         kinds.insert("splines\\road.sli".to_string(), KindRec { cat: Category::Roads, half_width: 4.0, bus_stop: false, lanes: true, abs_height: false, lamp: false, light_head: false });
-        Snapshot { objects: Vec::new(), splines, chrono_lanes: Vec::new(), kinds, entries: Vec::new(), next_id: 100, listed_missing: Vec::new(), no_terrain: Vec::new(), unlit: HashSet::new(), ground: Vec::new(), map_dir: PathBuf::new(), tiles: HashSet::new(), parents: HashSet::new(), var_links: Vec::new(), object_ids: HashSet::new(), tt_doc: None, rail: false, stops: Vec::new(), refused_rows: Vec::new(), parking: Default::default() }
+        Snapshot { objects: Vec::new(), splines, chrono_lanes: Vec::new(), kinds, entries: Vec::new(), next_id: 100, listed_missing: Vec::new(), no_terrain: Vec::new(), unlit: HashSet::new(), ground: Vec::new(), map_dir: PathBuf::new(), tiles: HashSet::new(), parents: HashSet::new(), var_links: Vec::new(), object_ids: HashSet::new(), tt_doc: None, runs: false, rail: false, stops: Vec::new(), refused_rows: Vec::new(), parking: Default::default() }
     }
 
     #[test]

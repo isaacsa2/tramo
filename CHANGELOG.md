@@ -72,6 +72,9 @@ The idea for these three came from [Feditor](https://github.com/FelixAyram/Fedit
   ground to just under both of their real edges, also where the road leans, is mirrored or is wider
   on one side. Nothing else on the map changes, bridges and tunnels are left alone, and it is one
   undo step. Roads you draw or move with "Shape the ground" on get the same ground.
+- **The map check finds gaps between roads and the ground**: it lists the road pieces whose edge
+  hangs over the ground or that have ground over them, the worst first. "Fix" closes the gap of that
+  one piece and changes nothing else.
 
 - **Covered sides for roads**: a tick for the selected roads closes each from the edge of its
   roadway or footway down into the ground, and across its open ends, so that the void under it is
