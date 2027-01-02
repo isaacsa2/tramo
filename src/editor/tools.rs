@@ -219,19 +219,20 @@ impl Editor {
 
     /// The status bar's switches, to be kept for the next time the program opens.
     pub fn snap_settings(&self) -> crate::install::SnapBar {
+        let [grid, angle, _, surface, auto_align] = self.snaps_to_keep();
         crate::install::SnapBar {
-            auto_align: self.align_to_road,
+            auto_align,
             align_reach: self.align_reach,
             auto_adapt: self.auto_adapt,
             auto_junction: self.auto_junctions,
             auto_switch: self.auto_switches,
             auto_terrain: self.auto_terrain,
-            surface: self.snap_surface,
+            surface,
             knife: self.cutting,
             ruler: self.ruler.is_some(),
-            grid: self.snap_grid,
+            grid,
             grid_step: self.grid_step,
-            angle: self.snap_angle,
+            angle,
             angle_step: self.angle_step,
             rot_drag: self.rot_drag,
             measures: self.show_measures,

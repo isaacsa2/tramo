@@ -673,6 +673,7 @@ fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
     }
     if now == Lay::Road {
         super::draw_bar::modes(ui, ed, false, false);
+        super::draw_bar::free_button(ui, ed, true);
         crate::ui_edit::viaduct_tick(ui, ed);
     }
     if now == Lay::Brush {

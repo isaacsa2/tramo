@@ -7500,6 +7500,15 @@ msgstr "O mapa tem alterações não salvas. Salvá-las antes?"
 msgid "Don't save"
 msgstr "Não salvar"
 
+#: src/ui/draw_bar.rs src/ui_edit.rs
+msgctxt "building without snapping"
+msgid "Free"
+msgstr "Livre"
+
+#: src/ui/draw_bar.rs
+msgid "Build without any snapping: the grid, the angle step, road ends and junctions, surfaces and the nearest road all let go at once. Press again and they are as they were"
+msgstr "Construir sem nenhum encaixe: a grade, o passo do ângulo, as pontas de rua e cruzamentos, as superfícies e a rua mais próxima soltam de uma vez. Aperte de novo e voltam como estavam"
+
 #: src/ui/draw_bar.rs
 msgid "Change the type"
 msgstr "Trocar o tipo"
@@ -17594,6 +17603,10 @@ msgstr "Objetos do mapa por pasta"
 #: src/ui_palette.rs
 msgid "Crossing editor…"
 msgstr "Crossing editor…"
+
+#: src/ui_palette.rs
+msgid "Free: no snapping"
+msgstr "Livre: sem encaixes"
 
 #: src/ui_palette.rs
 msgid "Line up the selected objects"

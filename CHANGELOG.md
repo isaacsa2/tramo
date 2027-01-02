@@ -19,6 +19,9 @@ notes from 0.3.15 down are that program's own.
 - **Smooth ramps**: a road drawn from one road's end to another's at a different height climbs in one
   curve that takes the slope of each where it joins it, with no step or kink. The ground is shaped under
   it where it runs low. It can be switched off in the Roads tool's panel.
+- **Free**: one button (in the bar over the view, the Easy mode's Road tray and the command search) that
+  lets go of the grid, the angle step, road ends, surfaces and the nearest road all at once; pressed
+  again, they are as they were.
 - **Mirrored the other way**: a road piece whose footways, widths or lanes change sides where it meets
   the next one is named in the map check, with a button that mirrors the shorter part of that road.
   The properties of such a piece say so too, and so does the Roads tool when it joins two that differ.
