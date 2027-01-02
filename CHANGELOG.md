@@ -43,6 +43,10 @@ The idea for the first three came from [Feditor](https://github.com/FelixAyram/F
   How to measure opening and frame times on your own map: docs/MEASURING.md.
 
 The idea for the first three came from [Feditor](https://github.com/FelixAyram/Feditor-OMSI-2) by FelixAyram.
+- **Undo no longer fills the memory**: the steps kept hold about 512 MB at most (128 MB on a phone), the
+  oldest are forgotten past that. The last one can always be undone. Up to 100 steps, as before.
+
+The idea for the first three came from [Feditor](https://github.com/FelixAyram/Feditor-OMSI-2) by FelixAyram.
 
 ## 0.1.0 - 2026-12-30
 
