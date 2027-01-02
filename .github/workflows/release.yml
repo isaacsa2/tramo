@@ -185,7 +185,8 @@ jobs:
       - name: Publish the beta
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          awk -v v="$version" '$0 ~ "^## " v " " {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          # (the first section of that number: the program Tramo was made from had one too)
+          awk -v v="$version" 'on && /^## / {exit} on {print} index($0, "## " v " ") == 1 {on=1}' CHANGELOG.md > notes.md
           [ -s notes.md ] || { echo "::error::no notes for $version in CHANGELOG.md"; exit 1; }
           # (an artifact keeps the folders its files came from)
           mkdir files && find packages -type f -exec mv -t files {} +
