@@ -8,15 +8,15 @@ notes from 0.3.15 down are that program's own.
 
 ## Unreleased
 
-- **Covered sides for roads**: a tick for the selected roads closes each from the edge of its
-  roadway or footway down into the ground, and across its open ends, so that the void under it is
-  never seen. It is made of plain OMSI files in the content folder, for OMSI 2 and openOMSI, and
-  goes along when the road is moved or reshaped; the road type itself is not changed.
 - **Speed humps from OpenStreetMap**: the map generator builds the humps, bumps and raised
   crossings OSM has, painted as in the country, each with its warning sign for both ways. The
   wheels feel them, and the traffic slows down for them.
 - **Speed limits from OpenStreetMap**: the traffic keeps to each street's limit, and the signs
   stand where it begins or changes. Both have one tick in the generator, on by default.
+- **Covered sides for roads**: a tick for the selected roads closes each from the edge of its
+  roadway or footway down into the ground, and across its open ends, so that the void under it is
+  never seen. It is made of plain OMSI files in the content folder, for OMSI 2 and openOMSI, and
+  goes along when the road is moved or reshaped; the road type itself is not changed.
 - **Generate a map again without losing your work**: the generator remembers what it made. Generated
   again, with newer map data or other options, its own streets, buildings and trees follow the new
   plan; what you added, moved, changed or deleted stays as you left it, and so do the ground and the
