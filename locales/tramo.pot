@@ -4503,7 +4503,7 @@ msgid "Tiles chosen:"
 msgstr ""
 
 #: src/editor/tiles.rs
-msgid "Shift+click adds another. Right-click removes a tile from the map."
+msgid "Shift+click adds another. Right-click one for its menu: export it, put it back as saved, remove it."
 msgstr ""
 
 #: src/editor/tiles.rs src/mapgen/mod.rs src/plan/style.rs src/ui/easy.rs src/ui/right_panel.rs src/ui_mapgen.rs src/ui_osm.rs
@@ -4536,6 +4536,10 @@ msgstr ""
 
 #: src/editor/tiles.rs
 msgid "Remove tile"
+msgstr ""
+
+#: src/editor/tiles.rs
+msgid "Tile taken off the map (Undo brings it back):"
 msgstr ""
 
 #: src/editor/tools.rs
@@ -8661,7 +8665,7 @@ msgid "Primitives and lamps"
 msgstr ""
 
 #: src/ui/left_panel.rs
-msgid "Click beside the map to add a 300 × 300 m tile. Right-click a tile to remove it."
+msgid "Click beside the map to add a 300 × 300 m tile. Right-click a tile for its menu: export, put back as saved, remove."
 msgstr ""
 
 #: src/ui/left_panel.rs src/ui_geo.rs
@@ -21471,6 +21475,18 @@ msgstr ""
 
 #: src/ui_sync.rs
 msgid "Keep mine"
+msgstr ""
+
+#: src/ui_sync.rs
+msgid "Tiles would leave the map"
+msgstr ""
+
+#: src/ui_sync.rs
+msgid "Another program wrote the map's files without some of the tiles this map has here. Changed there:"
+msgstr ""
+
+#: src/ui_sync.rs
+msgid "Keep mine: the next save puts those tiles in the map again. Reload: they leave it, as the other program has it."
 msgstr ""
 
 #: src/ui_sync.rs

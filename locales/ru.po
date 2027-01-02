@@ -4503,8 +4503,8 @@ msgid "Tiles chosen:"
 msgstr "Тайлов выбрано:"
 
 #: src/editor/tiles.rs
-msgid "Shift+click adds another. Right-click removes a tile from the map."
-msgstr "Shift+клик добавляет ещё. Правый клик удаляет тайл с карты."
+msgid "Shift+click adds another. Right-click one for its menu: export it, put it back as saved, remove it."
+msgstr "Shift+клик добавляет ещё один. Правый клик по тайлу открывает меню: экспорт, вернуть как сохранено, удалить."
 
 #: src/editor/tiles.rs src/mapgen/mod.rs src/plan/style.rs src/ui/easy.rs src/ui/right_panel.rs src/ui_mapgen.rs src/ui_osm.rs
 msgid "Water"
@@ -4537,6 +4537,10 @@ msgstr "Добавление тайлов"
 #: src/editor/tiles.rs
 msgid "Remove tile"
 msgstr "Удаление тайла"
+
+#: src/editor/tiles.rs
+msgid "Tile taken off the map (Undo brings it back):"
+msgstr "Тайл убран с карты (отмена вернёт его):"
 
 #: src/editor/tools.rs
 msgid "Pick an object in the Objects tool's catalogue first"
@@ -8661,8 +8665,8 @@ msgid "Primitives and lamps"
 msgstr "Примитивы и светильники"
 
 #: src/ui/left_panel.rs
-msgid "Click beside the map to add a 300 × 300 m tile. Right-click a tile to remove it."
-msgstr "Клик рядом с картой: добавить тайл 300 × 300 м. Правый клик по тайлу: удалить."
+msgid "Click beside the map to add a 300 × 300 m tile. Right-click a tile for its menu: export, put back as saved, remove."
+msgstr "Щёлкните рядом с картой, чтобы добавить тайл 300 × 300 м. Правый клик по тайлу открывает меню: экспорт, вернуть как сохранено, удалить."
 
 #: src/ui/left_panel.rs src/ui_geo.rs
 msgctxt "before a number"
@@ -21472,6 +21476,18 @@ msgstr "Остальные изменения с диска уже загруж�
 #: src/ui_sync.rs
 msgid "Keep mine"
 msgstr "Оставить мои"
+
+#: src/ui_sync.rs
+msgid "Tiles would leave the map"
+msgstr "Тайлы исчезнут с карты"
+
+#: src/ui_sync.rs
+msgid "Another program wrote the map's files without some of the tiles this map has here. Changed there:"
+msgstr "Другая программа записала файлы карты без некоторых тайлов, которые есть здесь. Изменено там:"
+
+#: src/ui_sync.rs
+msgid "Keep mine: the next save puts those tiles in the map again. Reload: they leave it, as the other program has it."
+msgstr "Оставить мои: следующее сохранение вернёт эти тайлы на карту. Перезагрузить: они исчезнут, как в другой программе."
 
 #: src/ui_sync.rs
 msgid "The map changed in OMSI 2's folder"

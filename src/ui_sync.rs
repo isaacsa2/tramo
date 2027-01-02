@@ -41,6 +41,8 @@ struct Scanned {
 pub enum Ask {
     /// Changed outside and here too.
     Conflict(Changes),
+    /// Read in, what another program wrote would take tiles off the map open here.
+    Dropped(Changes),
     /// The installation's map changed: these files.
     Twin { twin: PathBuf, files: Vec<String>, stamp: Stamp },
 }
@@ -148,7 +150,10 @@ impl MapSync {
                 w.settling = None;
                 let changes = sync::classify(doc, &files);
                 if !changes.is_empty() {
-                    let mine = sync::conflicts(doc, &changes, &w.global_base);
+                    let mut mine = sync::conflicts(doc, &changes, &w.global_base);
+                    let gone = sync::dropped(doc, &w.dir, &changes);
+                    mine.global |= gone.global;
+                    mine.tiles.extend(&gone.tiles);
                     let wanted = changes.without(&mine);
                     let done = sync::reload(doc, &w.dir, &wanted, false);
                     if let Some(now) = &mut w.base {
@@ -158,7 +163,7 @@ impl MapSync {
                         w.global_base = crate::doc::global_text(doc);
                     }
                     if !mine.is_empty() {
-                        self.ask = Some(Ask::Conflict(mine));
+                        self.ask = Some(if gone.is_empty() { Ask::Conflict(mine) } else { Ask::Dropped(mine) });
                     }
                     out = (!done.is_empty()).then_some(done);
                 }
@@ -186,8 +191,9 @@ impl MapSync {
     pub fn answer(&mut self, doc: Option<&mut Document>, yes: bool) -> Answered {
         let (Some(ask), Some(doc)) = (self.ask.take(), doc) else { return Answered::Nothing };
         match ask {
-            Ask::Conflict(changes) => {
+            Ask::Conflict(changes) | Ask::Dropped(changes) => {
                 if !yes {
+                    sync::keep_mine(doc, &changes);
                     return Answered::Nothing;
                 }
                 let Some(w) = self.watched.as_mut() else { return Answered::Nothing };
@@ -226,6 +232,13 @@ pub fn window(ctx: &egui::Context, sync: &MapSync) -> Option<bool> {
             tr("The map changed on disk"),
             format!("{} {}.", tr("Another program changed the map's files where it has changes here not saved yet:"), c.describe()),
             tr("The other changes made on disk were read in already."),
+            tr("Reload from disk"),
+            tr("Keep mine"),
+        ),
+        Ask::Dropped(c) => (
+            tr("Tiles would leave the map"),
+            format!("{} {}.", tr("Another program wrote the map's files without some of the tiles this map has here. Changed there:"), c.describe()),
+            tr("Keep mine: the next save puts those tiles in the map again. Reload: they leave it, as the other program has it."),
             tr("Reload from disk"),
             tr("Keep mine"),
         ),

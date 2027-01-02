@@ -449,6 +449,10 @@ impl Timer {
 
     /// Now, and not in a while.
     pub fn now(&mut self, doc: Option<&Document>, content: Option<&Path>) {
+        // (one still being written holds older changes)
+        if let Some(h) = self.running.take() {
+            let _ = h.join();
+        }
         self.last = Instant::now().checked_sub(every()).unwrap_or(self.last);
         self.tick(doc, content, false);
         if let Some(h) = self.running.take() {

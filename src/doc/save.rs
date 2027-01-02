@@ -327,7 +327,13 @@ pub fn tile_file(k: TileKey) -> String {
 /// The file a tile is kept in: the one global.cfg named when the map was read (a tile not
 /// edited is not written again, and chrono folders name it so), else `tile_x_y.map`.
 pub(crate) fn file_of(doc: &Document, k: TileKey) -> String {
-    doc.global.tiles.iter().find(|t| (t.x, t.y) == k).map(|t| t.file.clone()).unwrap_or_else(|| tile_file(k))
+    let listed = &doc.global.tiles;
+    if let Some(t) = listed.iter().find(|t| (t.x, t.y) == k) {
+        return t.file.clone();
+    }
+    // (never one that a tile elsewhere is kept in: a new tile was written over that one)
+    let free = |f: &String| !listed.iter().any(|t| t.file.eq_ignore_ascii_case(f));
+    std::iter::once(tile_file(k)).chain((2..).map(|n| format!("tile_{}_{}_{n}.map", k.0, k.1))).find(free).unwrap()
 }
 
 /// Copy a folder's files that are not at the destination yet.
@@ -494,6 +500,12 @@ pub(crate) fn global_text_known(doc: &Document, has_tile: &dyn Fn(&TileKey) -> b
         } else if let Some(t) = g.tiles.iter().find(|t| (t.x, t.y) == *k) {
             kw(&mut s, "map", &[k.0.to_string(), k.1.to_string(), t.file.clone()]);
         }
+    }
+    // (a tile the list lost sight of is part of the map all the same: written but not listed,
+    // it was gone when the map was next opened)
+    for k in doc.tiles.keys().filter(|k| !doc.order.contains(k)) {
+        log::warn!("tile {}, {} was missing from the map's list", k.0, k.1);
+        kw(&mut s, "map", &[k.0.to_string(), k.1.to_string(), file_of(doc, *k)]);
     }
     // (what followed a block no longer written: at the end)
     for (b, u) in extra.iter().zip(&used) {
@@ -795,6 +807,20 @@ pub(crate) fn attachment_at(s: &mut String, a: &SplineAttachment, spline_index: 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Maps put together from others keep tiles under other places' names: a new tile took the
+    /// file of one of those, and a tile the list had lost was written but never listed.
+    #[test]
+    fn every_tile_has_its_own_file_and_is_listed() {
+        let mut doc = crate::selection::tests::flat_map(1);
+        doc.global.tiles = vec![omsi_map::MapTileRef { x: 0, y: 0, file: "Tile_1_0.map".into(), index: 0 }];
+        doc.add_tile((1, 0));
+        doc.tiles.insert((2, 0), crate::doc::TileDoc::new_flat(0.0));
+        assert_eq!(file_of(&doc, (0, 0)), "Tile_1_0.map");
+        assert_eq!(file_of(&doc, (1, 0)), "tile_1_0_2.map");
+        let again = omsi_map::GlobalCfg::parse(&omsi_cfg::CfgFile::from_str("global.cfg", &global_text(&doc)));
+        assert_eq!(again.tiles.iter().map(|t| (t.x, t.file.as_str())).collect::<Vec<_>>(), [(0, "Tile_1_0.map"), (1, "tile_1_0_2.map"), (2, "tile_2_0.map")]);
+    }
 
     /// A measurement, not a check: how long a whole big map's save takes, the part on the
     /// window's thread (the copy) and the writing (`TRAMO_BIG_MAP=<a map folder, copied

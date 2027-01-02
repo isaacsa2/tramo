@@ -926,6 +926,18 @@ impl App {
         self.ed.toast(format!("{} {}", tr("Read in again, changed on disk by another program:"), done.describe()));
     }
 
+    /// The program is ending in an error: what is not saved goes into the autosave, without
+    /// the edit that was under way.
+    pub fn keep_changes(&mut self) {
+        if self.recover.is_some() {
+            return;
+        }
+        if let Some(doc) = self.ed.doc.as_mut() {
+            self.ed.history.rollback(doc);
+        }
+        self.autosave.now(self.ed.doc.as_ref(), self.roots.as_ref().map(|r| r.content.as_path()));
+    }
+
     /// Bring an autosave's changes back (or drop them).
     pub(super) fn recover_autosave(&mut self, yes: bool, meta: &crate::doc::autosave::Meta) {
         let Some(roots) = &self.roots else { return };

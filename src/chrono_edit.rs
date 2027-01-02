@@ -247,7 +247,7 @@ pub fn end(doc: &mut Document, s: Session) -> anyhow::Result<usize> {
                 t.attach_objects.clear();
                 (f.clone(), t)
             }
-            None => (doc.global.tiles.iter().find(|t| (t.x, t.y) == k).map(|t| t.file.clone()).unwrap_or_else(|| crate::doc::save::tile_file(k)), Tile { version: 14, ..Default::default() }),
+            None => (crate::doc::save::file_of(doc, k), Tile { version: 14, ..Default::default() }),
         };
         if let Some((_, mine)) = by_tile.iter().find(|b| b.0 == k) {
             n += mine.objects.len() + mine.attach_objects.len() + mine.splines.len();
@@ -352,7 +352,7 @@ pub fn by_tile(doc: &Document, sels: &[Sel]) -> Vec<(TileKey, String, Vec<Sel>)>
         let k = match *s {
             Sel::Object(k, _) | Sel::Spline(k, _) | Sel::Attached(k, _) => k,
         };
-        let file = doc.global.tiles.iter().find(|t| (t.x, t.y) == k).map(|t| t.file.clone()).unwrap_or_else(|| crate::doc::save::tile_file(k));
+        let file = crate::doc::save::file_of(doc, k);
         match out.iter_mut().find(|o| o.0 == k) {
             Some(o) => o.2.push(*s),
             None => out.push((k, file, vec![*s])),

@@ -521,11 +521,9 @@ impl Editor {
                 self.object_type = None;
                 self.ghost_pos = None;
             }
-            Tool::Tiles => {
-                if let Some(k) = self.hover_tile {
-                    self.remove_tile(k);
-                }
-            }
+            // (the view's menu, which has "Remove the tile": a right click alone took 300 m of map
+            // away with all that stood there, and said nothing)
+            Tool::Tiles => return true,
             // (Select, and Game logic on a thing of its own: what is under the cursor is
             // selected, its group with it, and the view's menu opens)
             Tool::Select => {

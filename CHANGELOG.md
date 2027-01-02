@@ -45,6 +45,15 @@ notes from 0.3.15 down are that program's own.
 - **Mirrored the other way**: a road piece whose footways, widths or lanes change sides where it meets
   the next one is named in the map check, with a button that mirrors the shorter part of that road.
   The properties of such a piece say so too, and so does the Roads tool when it joins two that differ.
+- **Tiles no longer go missing**: with the Tiles tool a right click took the whole tile under it
+  off the map, without a word; it opens the tile's menu now, and a tile taken away is said. When
+  another program (OMSI 2's editor, say) writes the map without tiles you have, Tramo asks instead
+  of dropping them. A tile the map's list had lost is listed again on the next save, and a new tile
+  is never written into the file another tile is kept in.
+- **Saving holds out against a file held for a moment** by a virus scanner or a backup: it tries
+  again for a second and a half before it gives up.
+- **A crash loses less**: the changes since the last autosave are kept as Tramo goes down, and offered
+  at the next start. A pillar on a very short piece of a viaduct no longer stops the program.
 
 ## 0.1.2 - 2027-01-02
 
