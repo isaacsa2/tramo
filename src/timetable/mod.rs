@@ -6,6 +6,7 @@
 
 pub mod caruse;
 pub mod network;
+pub mod new_line;
 pub mod profile;
 pub mod route;
 pub mod way;

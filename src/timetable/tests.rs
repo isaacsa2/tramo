@@ -791,3 +791,80 @@ fn a_junction_put_in_by_a_chrono_scenario_has_lanes() {
     assert!((lane.length() - 10.0).abs() < 0.1, "{}", lane.length());
     let _ = std::fs::remove_dir_all(&root);
 }
+
+/// As many buses as it takes for one to be back in time, each driving there and back.
+#[test]
+fn the_buses_of_a_new_line_take_turns() {
+    use super::new_line::NewLine;
+    let mut l = NewLine { there: vec![1, 2], back: vec![3, 4], minutes: [20, 25], first: 360, last: 480, every: 30, pause: 5, ..Default::default() };
+    // (20 + 5 + 25 + 5 = 55 minutes round: two buses)
+    let buses = l.buses();
+    assert_eq!(buses.len(), 2);
+    assert_eq!(buses[0], [(0, 360), (1, 385), (0, 420), (1, 445), (0, 480), (1, 505)]);
+    assert_eq!(buses[1], [(0, 390), (1, 415), (0, 450), (1, 475)]);
+    // past midnight, one way
+    (l.back, l.first, l.last) = (Vec::new(), 23 * 60, 30);
+    assert_eq!(l.buses(), [[(0, 1380), (0, 1410), (0, 1440), (0, 1470)]]);
+    // never more buses than departures
+    (l.minutes[0], l.last) = (500, 23 * 60);
+    assert_eq!(l.buses().len(), 1);
+}
+
+#[test]
+fn the_way_back_calls_at_the_stops_across_the_road() {
+    let stop = |id: i64, name: &str, x: f64, y: f64| crate::stops::Found { id, name: name.into(), at: glam::DVec2::new(x, y) };
+    let all = [stop(1, "A", 0.0, 0.0), stop(2, "B", 500.0, 0.0), stop(3, "B", 500.0, 12.0), stop(4, "C", 900.0, 0.0), stop(5, "A", 0.0, 12.0), stop(6, "A", 30.0, 12.0)];
+    assert_eq!(super::new_line::way_back(&all, &[1, 2, 4]), [4, 3, 5]);
+}
+
+/// A new line over the stops and the way of an old one: the old one's files and its station
+/// link stay as they were, and an undo leaves only them.
+#[test]
+fn a_new_line_leaves_the_old_ones_as_they_are() {
+    use super::new_line::NewLine;
+    let link = |from: i64, to: i64, ids: &[i64]| StnLink {
+        length: 100.0,
+        from_id: from,
+        to_id: to,
+        params: [0.0; 6],
+        entries: ids.iter().map(|&i| StnLinkEntry { values: [i as f64, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0] }).collect(),
+    };
+    let (net, _) = junction_net();
+    let mut doc = crate::selection::tests::flat_map(1);
+    let out = scratch("beside");
+    let tt = &mut doc.timetable;
+    let old = tt.add_line("7");
+    let trip = tt.add_trip(&old, "7_B", vec![11, 12]);
+    // (by the detour, path 4, not the straight way the search would find)
+    tt.set_route(&trip, vec![TrackEntry { values: vec![1.0, 0.0, 0.0, 0.0, 100.0, 0.0] }], vec![link(11, 12, &[1, 2, 4, 5])]);
+    tt.lines[0].tours.push(omsi_timetable::Tour { number: "1".into(), trips: vec![omsi_timetable::TourTrip { trip, profile: 0, departure: 400.0 }], ..Default::default() });
+    let order = doc.order.clone();
+    save_to(&mut doc.timetable, &out, &order).unwrap();
+    let files = |out: &Path| ["7.ttl", "7_B.ttp", "7_B.ttr"].map(|f| std::fs::read(out.join("TTData").join(f)).unwrap());
+    let (was, before) = (files(&out), doc.timetable.clone());
+
+    let new = NewLine { name: "7".into(), there: vec![11, 12, 13], back: vec![13, 11], signs: ["C".into(), "A".into()], ..Default::default() };
+    let (name, trips) = new.add_to(&mut doc.timetable, |id| (id == 12) as i32).unwrap();
+    assert_eq!((name.as_str(), trips.len()), ("7 2", 2), "a name taken is not taken over");
+    let links = route::keep_shared(&doc, &net, &trips[0], vec![link(11, 12, &[1, 2, 3, 5]), link(12, 13, &[5])]);
+    assert_eq!(links.iter().map(|l| (l.from_id, l.to_id)).collect::<Vec<_>>(), [(12, 13)], "the old line's link is driven as it is");
+    doc.timetable.set_route(&trips[0], Vec::new(), links);
+    save_to(&mut doc.timetable, &out, &order).unwrap();
+    assert_eq!(files(&out), was);
+    let back = TimetableData::load(&out);
+    assert_eq!((back.lines.len(), back.trips.len(), back.stn_links.len()), (2, 3, 2));
+    let kept = back.stn_links.iter().find(|l| (l.from_id, l.to_id) == (11, 12)).unwrap();
+    assert_eq!(kept.entries.iter().map(|e| e.values[0]).collect::<Vec<_>>(), [1.0, 2.0, 4.0, 5.0]);
+    assert_eq!(back.trip(&trips[0]).unwrap().profiles[0].other_stopping, [(1, 1)]);
+
+    // a link over a road that is gone is found again
+    doc.timetable.links.iter_mut().find(|l| l.to_id == 12).unwrap().entries[0].values[0] = 99.0;
+    assert_eq!(route::keep_shared(&doc, &net, &trips[0], vec![link(11, 12, &[1, 2, 3, 5])]).len(), 1);
+
+    let made = std::mem::replace(&mut doc.timetable, before);
+    doc.timetable.restored(&made);
+    save_to(&mut doc.timetable, &out, &order).unwrap();
+    assert_eq!(files(&out), was);
+    assert_eq!(TimetableData::load(&out).lines.len(), 1);
+    let _ = std::fs::remove_dir_all(&out);
+}

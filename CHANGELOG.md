@@ -17,6 +17,10 @@ notes from 0.3.15 down are that program's own.
 - **Speed humps from OpenStreetMap**: the map generator builds the humps, bumps and raised
   crossings OSM has, painted as in the country, each with its warning sign for both ways. The
   wheels feel them, and the traffic slows down for them.
+- **New bus line, step by step**: click the stops on the map in order, and the way there, the way
+  back over the stops across the road, the times, the number of buses and their signs are made for
+  you (the Easy mode's menu and its Bus stops, or the Lines window). The line comes beside those the
+  map has: none of them is changed, and one undo takes it back.
 - **Speed limits from OpenStreetMap**: the traffic keeps to each street's limit, and the signs
   stand where it begins or changes. Both have one tick in the generator, on by default.
 - **Generate a map again without losing your work**: the generator remembers what it made. Generated

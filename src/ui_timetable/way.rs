@@ -80,6 +80,7 @@ impl TimetableUi {
                 self.picking = false;
             }
             if hand && ui.button(icons::labelled(Icon::Route, tr("Find the way automatically"))).on_hover_text(tr("Forget the paths picked: the way is found along the roads again")).clicked() {
+                self.beside.remove(&lower(name));
                 doc.timetable.set_by_hand(name, None);
                 self.way_edit = false;
                 self.shown = None;
