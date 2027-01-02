@@ -615,6 +615,8 @@ pub struct Editor {
     pub junction_options: std::collections::HashMap<i64, crate::junction::Options>,
     /// The lanes of the junction whose lane connector the properties show.
     pub lane_links: crate::ui_lane_conn::Lanes,
+    /// The road in the properties is mirrored the other way than one it is joined to.
+    pub mirror_odd: bool,
     /// The first IDCode of this session: junction files numbered from it on were made now,
     /// and undo may still need them.
     session_first_id: i64,
@@ -1011,6 +1013,7 @@ impl Default for Editor {
             reshape_plate: None,
             junction_options: Default::default(),
             lane_links: Default::default(),
+            mirror_odd: false,
             session_first_id: i64::MAX,
             row_params: Default::default(),
             ruler: None,

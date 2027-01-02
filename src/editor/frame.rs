@@ -141,6 +141,10 @@ impl Editor {
         self.learn(assets);
         self.multi_learn(assets);
         self.lane_links_tick(assets);
+        self.mirror_odd = match (self.selected, self.doc.as_ref()) {
+            (Some(Sel::Spline(k, id)), Some(doc)) => crate::mirror_check::odd(doc, assets, k, id),
+            _ => false,
+        };
         if let Some((k, id, length, radius)) = self.shape_request.take() {
             self.set_spline_shape(assets, k, id, length, radius);
         }
