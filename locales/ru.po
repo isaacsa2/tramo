@@ -5310,6 +5310,22 @@ msgstr "У этой дороги нет приподнятой разделит�
 msgid "The road is too short before the junction for the turning lane"
 msgstr "Дорога перед перекрёстком слишком короткая для полосы поворота"
 
+#: src/lanes.rs src/ui/left_panel.rs src/ui_traffic.rs
+msgid "Cars"
+msgstr "Машины"
+
+#: src/lanes.rs src/road_rules.rs src/ui_edit.rs
+msgid "Buses only"
+msgstr "Только автобусы"
+
+#: src/lanes.rs src/signal_plan.rs src/ui_signal_wizard.rs
+msgid "Pedestrians"
+msgstr "Пешеходы"
+
+#: src/lanes.rs src/ui/left_panel.rs
+msgid "Trains"
+msgstr "Поезда"
+
 #: src/library.rs src/plan/style.rs src/ui/editor_view.rs src/ui_mapgen.rs
 msgid "Trees"
 msgstr "Деревья"
@@ -6310,10 +6326,6 @@ msgstr "Без грузовиков"
 msgid "No cars"
 msgstr "Без легковых"
 
-#: src/road_rules.rs src/ui_edit.rs
-msgid "Buses only"
-msgstr "Только автобусы"
-
 #: src/road_rules.rs
 msgid "Traffic rules of a road type"
 msgstr "Правила движения типа дороги"
@@ -6493,10 +6505,6 @@ msgstr "Второстепенные дороги"
 #: src/signal_plan.rs src/timetable/caruse.rs src/ui_gtfs.rs src/ui_road_rules.rs src/ui_timetable.rs
 msgid "Vehicles"
 msgstr "Транспорт"
-
-#: src/signal_plan.rs src/ui_signal_wizard.rs
-msgid "Pedestrians"
-msgstr "Пешеходы"
 
 #: src/stops.rs
 msgid "Compulsory stop"
@@ -7673,7 +7681,7 @@ msgstr "Вид"
 msgid "What the game does not show"
 msgstr "То, чего не видно в игре"
 
-#: src/ui/editor_view.rs src/ui_palette.rs
+#: src/ui/editor_view.rs src/ui_edit.rs src/ui_palette.rs
 msgid "AI lanes"
 msgstr "Полосы ИИ"
 
@@ -8205,16 +8213,8 @@ msgid "Connect to"
 msgstr "Соединить с"
 
 #: src/ui/left_panel.rs src/ui_traffic.rs
-msgid "Cars"
-msgstr "Машины"
-
-#: src/ui/left_panel.rs src/ui_traffic.rs
 msgid "People"
 msgstr "Люди"
-
-#: src/ui/left_panel.rs
-msgid "Trains"
-msgstr "Поезда"
 
 #: src/ui/left_panel.rs
 msgid "An invisible rail lane for the AI's trains: it joins the rail lanes of tracks and points where they end"
@@ -12203,6 +12203,14 @@ msgstr "Со светофором по вызову"
 #: src/ui_crossing_insert.rs
 msgid "Lights that stay green for the vehicles until somebody waiting at the crossing asks, with heads for the cars and for the people on both kerbs"
 msgstr "Светофор, который горит зелёным для транспорта, пока ожидающий у перехода не вызовет, с головками для машин и для людей на обоих бордюрах"
+
+#: src/ui_edit.rs
+msgid "Joined end"
+msgstr "Соединённый конец"
+
+#: src/ui_edit.rs
+msgid "Loose end: joins no other lane"
+msgstr "Свободный конец: ни с чем не соединён"
 
 #: src/ui_edit.rs
 msgid "start"

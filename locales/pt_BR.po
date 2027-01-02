@@ -5310,6 +5310,22 @@ msgstr "Esta via não tem canteiro central elevado que possa terminar em ilha"
 msgid "The road is too short before the junction for the turning lane"
 msgstr "A via antes do cruzamento é curta demais para a faixa de conversão"
 
+#: src/lanes.rs src/ui/left_panel.rs src/ui_traffic.rs
+msgid "Cars"
+msgstr "Carros"
+
+#: src/lanes.rs src/road_rules.rs src/ui_edit.rs
+msgid "Buses only"
+msgstr "Só ônibus"
+
+#: src/lanes.rs src/signal_plan.rs src/ui_signal_wizard.rs
+msgid "Pedestrians"
+msgstr "Pedestres"
+
+#: src/lanes.rs src/ui/left_panel.rs
+msgid "Trains"
+msgstr "Trens"
+
 #: src/library.rs src/plan/style.rs src/ui/editor_view.rs src/ui_mapgen.rs
 msgid "Trees"
 msgstr "Árvores"
@@ -6310,10 +6326,6 @@ msgstr "Sem caminhões"
 msgid "No cars"
 msgstr "Sem carros"
 
-#: src/road_rules.rs src/ui_edit.rs
-msgid "Buses only"
-msgstr "Só ônibus"
-
 #: src/road_rules.rs
 msgid "Traffic rules of a road type"
 msgstr "Regras de trânsito de um tipo de via"
@@ -6493,10 +6505,6 @@ msgstr "Estradas secundárias"
 #: src/signal_plan.rs src/timetable/caruse.rs src/ui_gtfs.rs src/ui_road_rules.rs src/ui_timetable.rs
 msgid "Vehicles"
 msgstr "Veículos"
-
-#: src/signal_plan.rs src/ui_signal_wizard.rs
-msgid "Pedestrians"
-msgstr "Pedestres"
 
 #: src/stops.rs
 msgid "Compulsory stop"
@@ -7673,7 +7681,7 @@ msgstr "Exibir"
 msgid "What the game does not show"
 msgstr "O que o jogo não mostra"
 
-#: src/ui/editor_view.rs src/ui_palette.rs
+#: src/ui/editor_view.rs src/ui_edit.rs src/ui_palette.rs
 msgid "AI lanes"
 msgstr "Faixas de IA"
 
@@ -8205,16 +8213,8 @@ msgid "Connect to"
 msgstr "Ligar a"
 
 #: src/ui/left_panel.rs src/ui_traffic.rs
-msgid "Cars"
-msgstr "Carros"
-
-#: src/ui/left_panel.rs src/ui_traffic.rs
 msgid "People"
 msgstr "Pessoas"
-
-#: src/ui/left_panel.rs
-msgid "Trains"
-msgstr "Trens"
 
 #: src/ui/left_panel.rs
 msgid "An invisible rail lane for the AI's trains: it joins the rail lanes of tracks and points where they end"
@@ -12203,6 +12203,14 @@ msgstr "Com semáforo a pedido"
 #: src/ui_crossing_insert.rs
 msgid "Lights that stay green for the vehicles until somebody waiting at the crossing asks, with heads for the cars and for the people on both kerbs"
 msgstr "Um semáforo que fica verde para os veículos até que alguém esperando na travessia peça, com focos para os carros e para os pedestres nos dois meios-fios"
+
+#: src/ui_edit.rs
+msgid "Joined end"
+msgstr "Ponta ligada"
+
+#: src/ui_edit.rs
+msgid "Loose end: joins no other lane"
+msgstr "Ponta solta: não liga com outra faixa"
 
 #: src/ui_edit.rs
 msgid "start"

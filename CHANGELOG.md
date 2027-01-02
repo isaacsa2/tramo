@@ -21,6 +21,10 @@ notes from 0.3.15 down are that program's own.
 
 The idea for all three came from [Feditor](https://github.com/FelixAyram/Feditor-OMSI-2) by FelixAyram.
 
+- **AI lanes by colour**: cars, buses only, pedestrians and trains each have a colour of their own,
+  with a legend on the view that hides the kinds you do not want to see. An end that joins no other
+  lane, where traffic stops, is marked with a big red dot.
+
 ## 0.1.0 - 2026-12-30
 
 > **Beta, for testing.** The first version of Tramo. Keep a copy of the maps you care about, and

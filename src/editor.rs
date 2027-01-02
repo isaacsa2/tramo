@@ -865,6 +865,8 @@ pub struct Editor {
     pub hammer: hammer::HammerState,
     /// The AI's lanes are drawn as arrows (always with the Logic tool).
     pub show_lanes: bool,
+    /// The lanes left out of them, by `LaneUse`.
+    pub hide_lanes: [bool; 4],
     /// The names of bus stops and start points float over them in the view.
     pub show_names: bool,
     /// Contour lines over the terrain (View > Contour lines).
@@ -1096,6 +1098,7 @@ impl Default for Editor {
             view_marks: Default::default(),
             hammer: Default::default(),
             show_lanes: false,
+            hide_lanes: [false; 4],
             show_names: true,
             contours: Default::default(),
             pick_mode: false,

@@ -4112,6 +4112,9 @@ fn rail_lanes_are_drawn_and_a_rail_path_stays_one() {
     let without = ed.extras(&cam, &mut assets).overlay.len();
     ed.show_lanes = true;
     assert!(ed.extras(&cam, &mut assets).overlay.len() > without);
+    // (the legend's tick takes them, and their loose ends, off the view)
+    ed.hide_lanes[crate::lanes::LaneUse::Trains as usize] = true;
+    assert_eq!(ed.extras(&cam, &mut assets).overlay.len(), without);
     ed.path_type = Some("Splines\\road.sli".into());
     ed.follow_lane_kind(&mut assets, DVec2::new(100.0, 100.0));
     assert_eq!(ed.path_type.as_deref(), Some("Splines\\road.sli"));
