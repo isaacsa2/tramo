@@ -203,6 +203,8 @@ pub enum Action {
     Chrono,
     /// The Lines window opened.
     OpenLines,
+    /// A new bus line made step by step.
+    NewLine,
     /// The Traffic and AI window opened.
     OpenTraffic,
     /// The Traffic and AI window opened on the depot files.

@@ -26,6 +26,7 @@ use crate::theme::pal;
 mod times;
 mod trips;
 mod way;
+mod wizard;
 
 const ROUTE: [f32; 4] = [0.25, 0.75, 1.0, 0.95];
 
@@ -95,6 +96,11 @@ pub struct TimetableUi {
     trip_filter: String,
     /// The trip's time profile shown (its place in the list).
     profile: usize,
+    /// The new line being made step by step (New bus line).
+    wizard: Option<wizard::Wizard>,
+    /// The trips made that way (lower-case names): beside the map's lines, whose station links
+    /// they leave as they are.
+    beside: std::collections::HashSet<String>,
 }
 
 fn lower(s: &str) -> String {
@@ -135,6 +141,23 @@ fn coloured(mut job: egui::text::LayoutJob, c: Color32) -> egui::text::LayoutJob
     }
     job.wrap.max_width = 420.0;
     job
+}
+
+/// What is wrong with a way, in words.
+fn problem_text(p: &Problem, rail: bool, name_of: impl Fn(usize) -> String) -> String {
+    match p {
+        Problem::NoObject(i) => format!("{} «{}» {}", tr("Stop"), name_of(*i), tr("is not on the map")),
+        Problem::OffWay(i) => format!("«{}»: {}", name_of(*i), tr("the paths picked do not pass this stop")),
+        Problem::NoRoad(i) if rail => format!("«{}»: {}", name_of(*i), tr("no track within 15 m")),
+        Problem::NoRoad(i) => format!("«{}»: {}", name_of(*i), tr("no road with car lanes within 15 m")),
+        Problem::NoWay(i) if rail => format!("{} «{}» – «{}»: {}", tr("No way"), name_of(*i), name_of(*i + 1), tr("the tracks are not joined, or run the other way (see View > AI lanes)")),
+        Problem::NoWay(i) => format!("{} «{}» – «{}»: {}", tr("No way"), name_of(*i), name_of(*i + 1), tr("the roads are not joined, or run the other way (see View > AI lanes)")),
+    }
+}
+
+/// A trip's time guessed from its way (m) at the pace of a town bus (minutes).
+fn guess_minutes(length: f64, stops: usize) -> f64 {
+    ((length / 1000.0 / BUS_SPEED * 60.0) + 0.4 * stops as f64).ceil().max(1.0)
 }
 
 fn heading(ui: &mut egui::Ui, text: &str) {
@@ -283,7 +306,10 @@ impl TimetableUi {
             let r = route::find(net, &pos, doc.global.left_hand_traffic, ways_for(&self.ways, doc, net, &name));
             if r.ok() {
                 let track = r.track(net, &doc.order);
-                let links = r.links(net, &doc.order, &trip.stations);
+                let mut links = r.links(net, &doc.order, &trip.stations);
+                if self.beside.contains(&name) {
+                    links = route::keep_shared(doc, net, &name, links);
+                }
                 doc.timetable.set_route(&trip.name, track, links);
                 self.problems.remove(&name);
             } else {
@@ -318,6 +344,11 @@ impl TimetableUi {
             }
         }
         self.reroute(doc);
+        self.sync_stops(doc);
+    }
+
+    /// The stop list brought in line with the map's stops.
+    fn sync_stops(&self, doc: &mut Document) {
         let ids: Vec<(TileKey, i64)> = self.stops.iter().map(|s| (s.tile, s.id)).collect();
         let entries = timetable::stop_entries(doc, &ids);
         doc.timetable.sync_stops(entries);
@@ -326,7 +357,7 @@ impl TimetableUi {
     /// The trip being edited, drawn in the view: its route and its stops (the first one
     /// green, the last one red).
     pub fn overlay(&self, ed: &Editor, cam: &crate::camera::Camera, x: &mut FrameExtras) {
-        if !self.open {
+        if !self.open && self.wizard.is_none() {
             return;
         }
         let (Some(doc), Some(net)) = (&ed.doc, &self.net) else { return };
@@ -373,6 +404,10 @@ impl TimetableUi {
             // another map: start afresh
             let (open, want_line, tours_tab, holidays_open) = (self.open, self.want_line.take(), self.tours_tab, self.holidays_open);
             *self = TimetableUi { open, want_line, tours_tab, holidays_open, map: Some(dir), ..TimetableUi::new() };
+        }
+        if self.wizard.is_some() {
+            self.wizard_window(ctx, ed, roots, actions);
+            return;
         }
         if !self.open {
             self.picking = false;
@@ -434,18 +469,8 @@ impl TimetableUi {
             self.click_path(ed);
             return;
         }
-        let Some((hit, at)) = ed.picked.take() else { return };
+        let Some(id) = self.picked_stop(ed) else { return };
         let Some(trip) = self.trip.clone() else { return };
-        let hit = match hit {
-            Some(Sel::Object(_, id) | Sel::Attached(_, id)) if self.stops.iter().any(|s| s.id == id) => Some(id),
-            _ => at.and_then(|p| {
-                self.stops.iter().map(|s| (s.id, (s.pos - p).truncate().length())).filter(|(_, d)| *d < PICK_REACH).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(id, _)| id)
-            }),
-        };
-        let Some(id) = hit else {
-            ed.toast(tr("No bus stop there: click one of the orange marks"));
-            return;
-        };
         let Some(doc) = ed.doc.as_mut() else { return };
         let terminus = self.stop_name(&doc.timetable, id);
         if let Some(t) = doc.timetable.trip_mut(&trip) {
@@ -456,6 +481,22 @@ impl TimetableUi {
             t.terminus = terminus;
         }
         doc.timetable.touch_route(&trip);
+    }
+
+    /// The stop clicked in the view since the last frame: the one under the cursor, else the
+    /// one nearest it.
+    fn picked_stop(&self, ed: &mut Editor) -> Option<i64> {
+        let (hit, at) = ed.picked.take()?;
+        let hit = match hit {
+            Some(Sel::Object(_, id) | Sel::Attached(_, id)) if self.stops.iter().any(|s| s.id == id) => Some(id),
+            _ => at.and_then(|p| {
+                self.stops.iter().map(|s| (s.id, (s.pos - p).truncate().length())).filter(|(_, d)| *d < PICK_REACH).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(id, _)| id)
+            }),
+        };
+        if hit.is_none() {
+            ed.toast(tr("No bus stop there: click one of the orange marks"));
+        }
+        hit
     }
 
     /// The route of the trip being edited, found again when it or the roads changed.
@@ -495,7 +536,7 @@ impl TimetableUi {
             ui.vertical(|ui| {
                 ui.set_width(150.0);
                 heading(ui, tr("Lines"));
-                egui::ScrollArea::vertical().id_salt("tt lines").max_height(ui.available_height() - 34.0).show(ui, |ui| {
+                egui::ScrollArea::vertical().id_salt("tt lines").max_height(ui.available_height() - 60.0).show(ui, |ui| {
                     let mut names: Vec<String> = doc.timetable.lines.iter().map(|l| l.name.clone()).collect();
                     names.sort_by_key(|n| (n.len(), n.to_lowercase()));
                     if names.is_empty() {
@@ -517,6 +558,9 @@ impl TimetableUi {
                     let n = (1..).map(|i| i.to_string()).find(|n| !doc.timetable.lines.iter().any(|l| l.name.eq_ignore_ascii_case(n))).unwrap();
                     let name = doc.timetable.add_line(&n);
                     self.select_line(&doc.timetable, Some(name));
+                }
+                if ui.button(icons::labelled(Icon::Route, tr("Step by step…"))).on_hover_text(tr("Click the stops, and the way back, the times and the buses are made for you")).clicked() {
+                    actions.push(Action::NewLine);
                 }
             });
             ui.separator();
@@ -679,6 +723,9 @@ impl TimetableUi {
                     Some(n) => {
                         if let Some(k) = self.routed.remove(&lower(trip)) {
                             self.routed.insert(lower(&n), k);
+                        }
+                        if self.beside.remove(&lower(trip)) {
+                            self.beside.insert(lower(&n));
                         }
                         if let Some(w) = self.ways.remove(&lower(trip)) {
                             self.ways.insert(lower(&n), w);
@@ -860,17 +907,8 @@ impl TimetableUi {
                 }
             }
             Some(r) => {
-                let rail = r.ways == Some(Ways::Rail);
                 for p in &r.problems {
-                    let name_of = |i: usize| stations.get(i).map(|id| self.stop_name(tt, *id)).unwrap_or_default();
-                    let text = match p {
-                        Problem::NoObject(i) => format!("{} «{}» {}", tr("Stop"), name_of(*i), tr("is not on the map")),
-                        Problem::OffWay(i) => format!("«{}»: {}", name_of(*i), tr("the paths picked do not pass this stop")),
-                        Problem::NoRoad(i) if rail => format!("«{}»: {}", name_of(*i), tr("no track within 15 m")),
-                        Problem::NoRoad(i) => format!("«{}»: {}", name_of(*i), tr("no road with car lanes within 15 m")),
-                        Problem::NoWay(i) if rail => format!("{} «{}» – «{}»: {}", tr("No way"), name_of(*i), name_of(*i + 1), tr("the tracks are not joined, or run the other way (see View > AI lanes)")),
-                        Problem::NoWay(i) => format!("{} «{}» – «{}»: {}", tr("No way"), name_of(*i), name_of(*i + 1), tr("the roads are not joined, or run the other way (see View > AI lanes)")),
-                    };
+                    let text = problem_text(p, r.ways == Some(Ways::Rail), |i| stations.get(i).map(|id| self.stop_name(tt, *id)).unwrap_or_default());
                     ui.label(coloured(icons::labelled(Icon::Warning, &text), pal().warn)).on_hover_text(tr("The trip is saved, but its way is not until this is mended"));
                 }
             }
@@ -1355,13 +1393,7 @@ const DEPOT: &str = "Tramo";
 /// buses get the map's own depot file, made from the lines, where there are trips (else
 /// Grundorf's: its destinations are not the map's).
 pub(crate) fn add_depot(doc: &mut Document) {
-    let name = doc.traffic.unique_name(DEPOT);
-    let mut group = crate::traffic::stock_depot(&name);
-    if doc.timetable.trips.iter().any(|t| t.stations.len() >= 2) {
-        group.hof = Some(crate::ui_hof::make_named(doc, ""));
-    }
-    doc.traffic.groups.push(group);
-    doc.traffic.touch(crate::traffic::File::AiLists);
+    let name = new_depot(doc);
     let tt = &mut doc.timetable;
     let mut touched = Vec::new();
     for l in &mut tt.lines {
@@ -1374,6 +1406,18 @@ pub(crate) fn add_depot(doc: &mut Document) {
         tt.touch_line(&l);
     }
     tt.mark();
+}
+
+/// A depot of OMSI 2's MAN buses added to the map's traffic, no tour changed: its name.
+fn new_depot(doc: &mut Document) -> String {
+    let name = doc.traffic.unique_name(DEPOT);
+    let mut group = crate::traffic::stock_depot(&name);
+    if doc.timetable.trips.iter().any(|t| t.stations.len() >= 2) {
+        group.hof = Some(crate::ui_hof::make_named(doc, ""));
+    }
+    doc.traffic.groups.push(group);
+    doc.traffic.touch(crate::traffic::File::AiLists);
+    name
 }
 
 /// Minutes as m:ss.

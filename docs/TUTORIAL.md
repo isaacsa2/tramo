@@ -100,6 +100,9 @@ A **roundabout** is a Roads tool option: click its centre, then its ring.
 
 ## 6. A line and its timetable
 
+The quick way is **New bus line…** (the Easy mode's menu, or **Step by step…** in the Lines window):
+click the stops in order and go through its four steps. By hand:
+
 1. Press `L` (Lines and timetable) and make a **New line**.
 2. Add a trip and pick its stops on the map, in order. The way along the roads is found by
    itself and drawn in blue; a problem (a stop away from a lane, a gap in the roads) is

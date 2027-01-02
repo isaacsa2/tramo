@@ -2010,6 +2010,7 @@ impl App {
             Action::Trolley => self.trolley.open = true,
             Action::Chrono => self.chrono.open = true,
             Action::OpenLines => self.tt.open = true,
+            Action::NewLine => self.tt.new_line(&mut self.ed),
             Action::OpenTraffic => self.traffic.open = true,
             Action::Depots => self.traffic.open_at("depots"),
             Action::SetMapCamera => {
