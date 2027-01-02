@@ -6,6 +6,21 @@ use super::*;
 use crate::editor::draw_modes::DrawMode;
 use crate::editor::road_brush::Change;
 
+/// The Free button (`name`: with its name even while it is off).
+pub(super) fn free_button(ui: &mut egui::Ui, ed: &mut Editor, name: bool) {
+    let on = ed.is_free();
+    let text = trc("building without snapping", "Free");
+    let r = pill(ui, Some(Icon::LinkOff), if name || on { text } else { "" }, on, 28.0);
+    r.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Checkbox, true, on, text));
+    if r.on_hover_text(format!("{text}\n{}", free_help())).clicked() {
+        ed.toggle_free();
+    }
+}
+
+pub(crate) fn free_help() -> &'static str {
+    tr("Build without any snapping: the grid, the angle step, road ends and junctions, surfaces and the nearest road all let go at once. Press again and they are as they were")
+}
+
 /// What the brush does, while it is on.
 pub(super) fn brush_changes(ui: &mut egui::Ui, ed: &mut Editor) {
     ui.horizontal(|ui| {
@@ -73,6 +88,7 @@ pub fn show(ctx: &egui::Context, ed: &mut Editor, view: egui::Rect) {
                     if r.on_hover_text(format!("{name}\n{}", brush_help())).clicked() {
                         ed.set_road_brush(!on);
                     }
+                    free_button(ui, ed, wide);
                 });
                 if ed.road_brush.on {
                     brush_changes(ui, ed);

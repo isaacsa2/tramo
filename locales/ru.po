@@ -7500,6 +7500,15 @@ msgstr "На карте есть несохранённые изменения. 
 msgid "Don't save"
 msgstr "Не сохранять"
 
+#: src/ui/draw_bar.rs src/ui_edit.rs
+msgctxt "building without snapping"
+msgid "Free"
+msgstr "Свободно"
+
+#: src/ui/draw_bar.rs
+msgid "Build without any snapping: the grid, the angle step, road ends and junctions, surfaces and the nearest road all let go at once. Press again and they are as they were"
+msgstr "Строить без привязок: сетка, шаг угла, концы дорог и перекрёстки, поверхности и ближайшая дорога отпускают сразу. Нажмите ещё раз, и всё станет как было"
+
 #: src/ui/draw_bar.rs
 msgid "Change the type"
 msgstr "Сменить тип"
@@ -17594,6 +17603,10 @@ msgstr "Объекты карты по папкам"
 #: src/ui_palette.rs
 msgid "Crossing editor…"
 msgstr "Редактор перекрёстков…"
+
+#: src/ui_palette.rs
+msgid "Free: no snapping"
+msgstr "Свободно: без привязок"
 
 #: src/ui_palette.rs
 msgid "Line up the selected objects"
