@@ -10,6 +10,13 @@ notes from 0.3.15 down are that program's own.
 
 - **Security**: a map or a change proposal (`.ompatch`) can no longer make Tramo write files outside
   the map's folder. Until you update, open only maps and proposals from people you trust.
+- **Parts of a map that stayed missing**: one object, road or picture the reader choked on ended the
+  thread that loads them, and with the last thread nothing more of the map came in. Such a file is
+  now left out alone, its name in the log. A road that could not be built no longer keeps the
+  ground around it from being cut.
+- **Only a part of the tiles loaded**: they now lie where you look, also from far out, where they used
+  to lie under the camera behind the picture. Looking farther than they reach, the view says how
+  many of the map's tiles are shown, with a button for all of them.
 - **Damaged or locked map files are no longer saved over empty**: a ground, water or paint file that
   is there but cannot be read is named when the map opens, and a save leaves it as it is unless you
   make that part anew. A tile another program holds while it is read again stays in the map, and

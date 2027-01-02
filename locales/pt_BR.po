@@ -7593,6 +7593,18 @@ msgstr "Vai para o modo Avançado com ele selecionado"
 msgid "loading"
 msgstr "carregando"
 
+#: src/ui/editor_view.rs
+msgid "tiles shown"
+msgstr "blocos à vista"
+
+#: src/ui/editor_view.rs src/ui_outliner.rs
+msgid "Show all"
+msgstr "Mostrar tudo"
+
+#: src/ui/editor_view.rs
+msgid "Load every tile of the map at once: takes more graphics memory. View > Load all tiles at once switches back"
+msgstr "Carrega todos os blocos do mapa de uma vez: usa mais memória gráfica. Exibir > Carregar todos os blocos de uma vez volta como estava"
+
 #: src/ui/editor_view.rs src/ui/welcome.rs src/ui_hof.rs src/ui_palette.rs
 msgid "File"
 msgstr "Arquivo"
@@ -16800,10 +16812,6 @@ msgstr "coisas no mapa"
 #: src/ui_outliner.rs
 msgid "hidden"
 msgstr "oculto"
-
-#: src/ui_outliner.rs
-msgid "Show all"
-msgstr "Mostrar tudo"
 
 #: src/ui_outliner.rs src/ui_toolbox.rs
 msgid "Groups"

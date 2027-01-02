@@ -263,6 +263,11 @@ enum Done {
 
 type Work = Box<dyn FnOnce() -> Done + Send>;
 
+/// A spline that could not be built: nothing of it is drawn, and it cuts no ground.
+fn no_entry(hash: u64) -> SplineEntry {
+    SplineEntry { hash, mesh: None, cpu: None, bounds: [0.0; 4], bbox: Aabb::EMPTY, cuts: false, drivable: false, technical: false, hidden: false, rims: Vec::new(), trough: None, materials: Vec::new(), instance: 0, in_chunk: false }
+}
+
 pub struct Builder {
     tx: mpsc::Sender<Work>,
     rx: mpsc::Receiver<Done>,
@@ -289,12 +294,7 @@ impl Builder {
             std::thread::spawn(move || loop {
                 let job = { jobs.lock().unwrap_or_else(|e| e.into_inner()).recv() };
                 let Ok(work) = job else { break };
-                // (a panic on an odd spline or tile leaves it out, it does not end the thread)
-                let Ok(d) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(work)) else {
-                    log::warn!("a spline mesh or ground cut could not be made");
-                    continue;
-                };
-                if done.send(d).is_err() {
+                if done.send(work()).is_err() {
                     break;
                 }
             });
@@ -310,7 +310,10 @@ impl Builder {
         self.pending.insert(key, hash);
         let generation = self.generation;
         let spline = spline.clone();
-        let _ = self.tx.send(Box::new(move || Done::Spline(key, hash, generation, make_entry(&model, &spline, org, corner, hash))));
+        let _ = self.tx.send(Box::new(move || {
+            let e = crate::logging::or_else(&spline.file, || make_entry(&model, &spline, org, corner, hash), || no_entry(hash));
+            Done::Spline(key, hash, generation, e)
+        }));
     }
 
     /// Ask for a tile's ground cut. One at a time for a tile: while its roads are still
@@ -322,7 +325,10 @@ impl Builder {
         }
         self.cuts.insert(input.key, input.hash);
         let generation = self.generation;
-        let _ = self.tx.send(Box::new(move || Done::Cut(input.key, input.hash, generation, make_cut(&input))));
+        let _ = self.tx.send(Box::new(move || {
+            let cut = crate::logging::or_else(&format!("the ground cut of tile {:?}", input.key), || make_cut(&input), || CutDone { rgba: vec![255u8; super::CUT * super::CUT * 4], fitted: None });
+            Done::Cut(input.key, input.hash, generation, cut)
+        }));
     }
 
     /// Whether a cut of this tile is on its way.
@@ -400,6 +406,16 @@ mod tests {
         slope.positions[0].z = 30.0;
         assert!(!hole_is_buried(&slope, &at(0.0), ground));
         assert!(!hole_is_buried(&square(0.0), &at(-50.0), |_, _| None));
+    }
+
+    /// What cannot be built is left out and answered all the same: one waited for for ever kept
+    /// its tile's ground cut, and the whole scene, from ever being finished.
+    #[test]
+    fn what_cannot_be_built_is_still_answered() {
+        assert_eq!(crate::logging::or_else("x", || 1, || 2), 1);
+        assert_eq!(crate::logging::or_else("x", || panic!("an odd file"), || 2), 2);
+        let e = no_entry(7);
+        assert!(e.hash == 7 && e.cpu.is_none() && !e.cuts && e.bbox.is_empty());
     }
 
     /// A cut of tile (0, 0) with one aligned road 8 m wide running north across it at height

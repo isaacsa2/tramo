@@ -68,6 +68,26 @@ fn advanced(root: &mut egui::Ui, st: &mut UiState, u: EditorUi, actions: &mut Ve
     view
 }
 
+/// At the view's top left, looking farther than the tiles loaded round the camera reach: how
+/// many of the map's are shown, and all of them with a click. (The rest looked lost.)
+fn tiles_shown(ctx: &egui::Context, view: egui::Rect, ed: &Editor, prefs: &Prefs, status: &Status, actions: &mut Vec<Action>) {
+    let (Some(doc), Some(cam)) = (&ed.doc, status.cam) else { return };
+    let (n, all) = (crate::app::stream_count(prefs.stream_tiles), doc.tiles.len());
+    if prefs.tile_streaming != Some(true) || all <= n || !view.is_positive() || !crate::app::sees_past(cam.distance, n) {
+        return;
+    }
+    egui::Area::new(Id::new("tiles shown")).fixed_pos(view.left_top() + Vec2::splat(12.0)).order(egui::Order::Middle).show(ctx, |ui| {
+        Frame::window(ui.style()).show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(format!("{n} / {all} {}", tr("tiles shown")));
+                if ui.button(tr("Show all")).on_hover_text(tr("Load every tile of the map at once: takes more graphics memory. View > Load all tiles at once switches back")).clicked() {
+                    actions.push(Action::SetTileStreaming(false));
+                }
+            });
+        });
+    });
+}
+
 /// The editor's interface; returns the 3D view's rectangle and whether the mouse is over
 /// it (and not over a window on top of it).
 pub fn editor(root: &mut egui::Ui, st: &mut UiState, u: EditorUi, actions: &mut Vec<Action>) -> (egui::Rect, bool) {
@@ -83,6 +103,7 @@ pub fn editor(root: &mut egui::Ui, st: &mut UiState, u: EditorUi, actions: &mut 
         advanced(root, st, EditorUi { ed: &mut *ed, lib, thumbs, wanted: &mut *wanted, swatches, wanted_swatches: &mut *wanted_swatches, can_undo, can_redo, game_found, texture_files, prefs, status: status.clone() }, actions)
     };
     let ctx = root.ctx().clone();
+    tiles_shown(&ctx, view.0, ed, prefs, &status, actions);
     texture_picker(&ctx, st, texture_files, swatches, wanted_swatches, actions);
     controls(&ctx, st, prefs, actions);
     about(&ctx, st);

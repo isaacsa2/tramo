@@ -7593,6 +7593,18 @@ msgstr ""
 msgid "loading"
 msgstr ""
 
+#: src/ui/editor_view.rs
+msgid "tiles shown"
+msgstr ""
+
+#: src/ui/editor_view.rs src/ui_outliner.rs
+msgid "Show all"
+msgstr ""
+
+#: src/ui/editor_view.rs
+msgid "Load every tile of the map at once: takes more graphics memory. View > Load all tiles at once switches back"
+msgstr ""
+
 #: src/ui/editor_view.rs src/ui/welcome.rs src/ui_hof.rs src/ui_palette.rs
 msgid "File"
 msgstr ""
@@ -16799,10 +16811,6 @@ msgstr ""
 
 #: src/ui_outliner.rs
 msgid "hidden"
-msgstr ""
-
-#: src/ui_outliner.rs
-msgid "Show all"
 msgstr ""
 
 #: src/ui_outliner.rs src/ui_toolbox.rs

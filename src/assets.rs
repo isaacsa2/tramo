@@ -455,6 +455,12 @@ pub(crate) fn norm_asset_key(rel: &str) -> String {
     rel.replace('\\', "/").to_lowercase()
 }
 
+/// A file read on a loader thread. A reader that panics on an odd file counts as one that cannot
+/// be read: it ended the thread, and with the last of them nothing more of the map came in.
+fn read<T>(path: &Path, load: impl FnOnce() -> Option<T>) -> Option<Arc<T>> {
+    crate::logging::or_else(&path.to_string_lossy(), load, || None).map(Arc::new)
+}
+
 impl Assets {
     pub fn new(omsi: PathBuf, content: PathBuf) -> Assets {
         let (tx, wrx) = mpsc::channel::<Req>();
@@ -469,10 +475,10 @@ impl Assets {
                 let req = { wrx.lock().unwrap_or_else(|e| e.into_inner()).recv() };
                 let Ok(req) = req else { break };
                 let resp = match req {
-                    Req::Object(k, p, n) => Resp::Object(k, load_object(&p, &omsi, &content).map(Arc::new), n),
-                    Req::Spline(k, p, n) => Resp::Spline(k, load_spline(&p, &omsi, &content).map(Arc::new), n),
+                    Req::Object(k, p, n) => Resp::Object(k, read(&p, || load_object(&p, &omsi, &content)), n),
+                    Req::Spline(k, p, n) => Resp::Spline(k, read(&p, || load_spline(&p, &omsi, &content)), n),
                     Req::Texture(p, n) => {
-                        let t = load_texture(&p, &omsi, &content).map(Arc::new);
+                        let t = read(&p, || load_texture(&p, &omsi, &content));
                         Resp::Texture(p, t, n)
                     }
                 };

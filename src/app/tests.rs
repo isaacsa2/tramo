@@ -24,6 +24,21 @@ fn turning_the_view_keeps_the_tiles_under_the_camera() {
     assert!(stream_window(&doc, true, 4, &mut at, &cam, Some(first.1)).is_none(), "turning does not load another window");
 }
 
+/// From far out the tiles loaded lie where the view looks, not under the camera behind it.
+#[test]
+fn from_far_out_the_tiles_are_those_looked_at() {
+    let doc = crate::selection::tests::flat_map(40);
+    let mut cam = Camera::default();
+    cam.jump_to(DVec3::new(6150.0, 150.0, 0.0), 1800.0);
+    (cam.pitch, cam.yaw) = (35.0, 90.0);
+    cam.snap();
+    let (eye, seen) = (crate::doc::tile_of(cam.wanted_eye().truncate()), crate::doc::tile_of(cam.target.truncate()));
+    assert!((eye.0 - seen.0).abs() >= 4, "{eye:?} {seen:?}");
+    let set = stream_window(&doc, true, 4, &mut None, &cam, None).and_then(|w| w.0).expect("streaming a large map");
+    assert!(set.contains(&seen), "{seen:?} not in {set:?}");
+    assert!(sees_past(cam.distance, 25) && !sees_past(150.0, 25) && !sees_past(1800.0, 576));
+}
+
 /// A green end gathered on the map is handed to the paths in the object's frame: where it
 /// is and the way it runs both turned back. Taken as it stands (the map's frame), a joint
 /// is millions of metres from the paths, and the join made from it lands out there.

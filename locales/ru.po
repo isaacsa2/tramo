@@ -7593,6 +7593,18 @@ msgstr "Переходит в полный режим, выделение ост
 msgid "loading"
 msgstr "загрузка"
 
+#: src/ui/editor_view.rs
+msgid "tiles shown"
+msgstr "тайлов показано"
+
+#: src/ui/editor_view.rs src/ui_outliner.rs
+msgid "Show all"
+msgstr "Показать всё"
+
+#: src/ui/editor_view.rs
+msgid "Load every tile of the map at once: takes more graphics memory. View > Load all tiles at once switches back"
+msgstr "Загрузить сразу все тайлы карты: нужно больше графической памяти. Вернуть: Вид > Загружать все тайлы сразу"
+
 #: src/ui/editor_view.rs src/ui/welcome.rs src/ui_hof.rs src/ui_palette.rs
 msgid "File"
 msgstr "Файл"
@@ -16800,10 +16812,6 @@ msgstr "объектов на карте"
 #: src/ui_outliner.rs
 msgid "hidden"
 msgstr "скрыто"
-
-#: src/ui_outliner.rs
-msgid "Show all"
-msgstr "Показать всё"
 
 #: src/ui_outliner.rs src/ui_toolbox.rs
 msgid "Groups"

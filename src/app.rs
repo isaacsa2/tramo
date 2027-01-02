@@ -1123,21 +1123,27 @@ impl ApplicationHandler for App {
 const STREAM_TILES: usize = 100;
 
 /// How many tiles a window of streaming holds, as the settings say (0: the usual 100).
-fn stream_count(setting: u32) -> usize {
+pub(crate) fn stream_count(setting: u32) -> usize {
     if setting == 0 { STREAM_TILES } else { setting.clamp(4, 2000) as usize }
 }
 
-/// Where the camera itself stands, on the map. Turning the view swings the point looked at
-/// and leaves the eye where it is; tiles and aerial photos follow the eye, not that point.
+/// The place tiles and aerial photos are loaded round. Close by it is where the camera stands:
+/// turning the view swings the point looked at, and what lies under the camera stays. From far
+/// out it goes along with the view, to a tile short of the point looked at: the ground under a
+/// camera high up lies behind the picture.
 pub(crate) fn camera_on_map(cam: &Camera) -> DVec2 {
-    let e = cam.wanted_eye();
-    DVec2::new(e.x, e.y)
+    let (eye, at) = (cam.wanted_eye().truncate(), cam.target.truncate());
+    let way = at - eye;
+    eye + way * (1.0 - tile_size() / way.length().max(tile_size()))
 }
 
-/// The tiles to load, when that changed: the nearest `count` to where the camera stands, so
-/// they lie in a circle round the eye and move when the eye does. Turning the view does not
-/// move the eye, so the tiles under it stay. The window recentres when the eye enters
-/// another tile. `Some((None, _))`: everything (streaming off, or a map that small).
+/// Whether a view from so far off reaches farther than the `count` tiles loaded round the camera do.
+pub(crate) fn sees_past(distance: f64, count: usize) -> bool {
+    distance > (count as f64 / std::f64::consts::PI).sqrt() * tile_size() * 0.6
+}
+
+/// The tiles to load, when that changed: the nearest `count` to `camera_on_map`, in a circle
+/// round it. The window recentres when that enters another tile. `Some((None, _))`: everything (streaming off, or a map that small).
 fn stream_window(doc: &Document, on: bool, count: usize, at: &mut Option<DVec2>, cam: &Camera, seen: Option<(usize, u64, u64)>) -> Option<(Option<std::collections::HashSet<crate::doc::TileKey>>, (usize, u64, u64))> {
     if on {
         let cam_at = camera_on_map(cam);
