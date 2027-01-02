@@ -270,7 +270,7 @@ msgstr ""
 msgid "The models are not loaded yet"
 msgstr ""
 
-#: src/app/actions.rs
+#: src/app/actions.rs src/app_construct.rs
 msgid "Choose the OMSI installation first"
 msgstr ""
 
@@ -476,6 +476,18 @@ msgstr ""
 
 #: src/app/opening.rs
 msgid "Could not open the map"
+msgstr ""
+
+#: src/app_construct.rs
+msgid "it was not made in the Build mode"
+msgstr ""
+
+#: src/app_construct.rs
+msgid "Saved as an object: click where it goes"
+msgstr ""
+
+#: src/app_construct.rs
+msgid "Saved: every copy of it on the map shows the change"
 msgstr ""
 
 #: src/app_mesh.rs
@@ -790,7 +802,7 @@ msgstr ""
 msgid "The chosen layer painted over the whole map where the ground is so steep (and so high)"
 msgstr ""
 
-#: src/autopaint.rs src/ui_crossing/paths_panel.rs
+#: src/autopaint.rs src/ui_construct.rs src/ui_crossing/paths_panel.rs
 msgid "Slope"
 msgstr ""
 
@@ -1602,6 +1614,59 @@ msgstr ""
 msgid "Complete to"
 msgstr ""
 
+#: src/construct/look.rs
+msgid "Plaster"
+msgstr ""
+
+#: src/construct/look.rs
+msgid "Brick"
+msgstr ""
+
+#: src/construct/look.rs src/ui_shape.rs src/ui_spline/files.rs
+msgid "Concrete"
+msgstr ""
+
+#: src/construct/look.rs
+msgctxt "a material"
+msgid "Wood"
+msgstr ""
+
+#: src/construct/look.rs src/ui_pbr.rs
+msgid "Metal"
+msgstr ""
+
+#: src/construct/look.rs
+msgid "Floor tiles"
+msgstr ""
+
+#: src/construct/look.rs
+msgid "Paving"
+msgstr ""
+
+#: src/construct/look.rs src/ui_shape.rs src/ui_spline/files.rs
+msgid "Asphalt"
+msgstr ""
+
+#: src/construct/look.rs
+msgid "Roof tiles"
+msgstr ""
+
+#: src/construct/look.rs
+msgid "Glass"
+msgstr ""
+
+#: src/construct/look.rs src/ui_construct.rs
+msgid "Door"
+msgstr ""
+
+#: src/construct/mod.rs
+msgid "There is nothing built yet: draw a floor first"
+msgstr ""
+
+#: src/construct/mod.rs src/ui_construct.rs
+msgid "Shelter"
+msgstr ""
+
 #: src/controls.rs
 msgid "OMSI 2's editor"
 msgstr ""
@@ -1630,15 +1695,15 @@ msgstr ""
 msgid "Turn the camera right"
 msgstr ""
 
-#: src/controls.rs src/ui/easy.rs src/ui/editor_view.rs src/ui/quick_bar.rs src/ui_mesh.rs src/ui_palette.rs
+#: src/controls.rs src/ui/easy.rs src/ui/editor_view.rs src/ui/quick_bar.rs src/ui_construct.rs src/ui_mesh.rs src/ui_palette.rs
 msgid "Undo"
 msgstr ""
 
-#: src/controls.rs src/ui/easy.rs src/ui/editor_view.rs src/ui_mesh.rs src/ui_palette.rs
+#: src/controls.rs src/ui/easy.rs src/ui/editor_view.rs src/ui_construct.rs src/ui_mesh.rs src/ui_palette.rs
 msgid "Redo"
 msgstr ""
 
-#: src/controls.rs src/ui/dialogs.rs src/ui/easy.rs src/ui/editor_view.rs src/ui/quick_bar.rs src/ui_cjunction/mod.rs src/ui_crossing/window.rs src/ui_palette.rs src/ui_spline/mod.rs src/ui_toolbox.rs src/ui_trolley_set.rs src/ui_vcs.rs
+#: src/controls.rs src/ui/dialogs.rs src/ui/easy.rs src/ui/editor_view.rs src/ui/quick_bar.rs src/ui_cjunction/mod.rs src/ui_construct.rs src/ui_crossing/window.rs src/ui_palette.rs src/ui_spline/mod.rs src/ui_toolbox.rs src/ui_trolley_set.rs src/ui_vcs.rs
 msgid "Save"
 msgstr ""
 
@@ -1926,7 +1991,7 @@ msgstr ""
 msgid "What can be done to what is selected"
 msgstr ""
 
-#: src/ctx_menu/draw.rs src/import3d/dialog.rs src/ui_find.rs src/ui_weight.rs
+#: src/ctx_menu/draw.rs src/import3d/dialog.rs src/ui_construct.rs src/ui_find.rs src/ui_weight.rs
 msgid "Object"
 msgstr ""
 
@@ -3104,7 +3169,7 @@ msgstr ""
 msgid "Terrain"
 msgstr ""
 
-#: src/editor.rs src/ui/easy.rs src/ui_palette.rs
+#: src/editor.rs src/ui/easy.rs src/ui_construct.rs src/ui_palette.rs
 msgid "Paint"
 msgstr ""
 
@@ -4814,7 +4879,7 @@ msgstr ""
 msgid "Import the files still to come at once, each with the options last used for its kind of file"
 msgstr ""
 
-#: src/import3d/dialog.rs src/ui/quick_dialog.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_cjunction/panel.rs src/ui_crossing/lights_panel.rs src/ui_extras.rs src/ui_geo.rs src/ui_hof.rs src/ui_mesh.rs src/ui_multispline.rs src/ui_path_rules.rs src/ui_script.rs src/ui_shape.rs src/ui_toolbox.rs src/ui_traffic.rs src/ui_trolley.rs src/ui_trolley_set.rs
+#: src/import3d/dialog.rs src/ui/quick_dialog.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_cjunction/panel.rs src/ui_construct.rs src/ui_crossing/lights_panel.rs src/ui_extras.rs src/ui_geo.rs src/ui_hof.rs src/ui_mesh.rs src/ui_multispline.rs src/ui_path_rules.rs src/ui_script.rs src/ui_shape.rs src/ui_toolbox.rs src/ui_traffic.rs src/ui_trolley.rs src/ui_trolley_set.rs
 msgid "Name"
 msgstr ""
 
@@ -5354,7 +5419,7 @@ msgstr ""
 msgid "Imported:"
 msgstr ""
 
-#: src/import3d/preview.rs
+#: src/import3d/preview.rs src/ui_construct.rs
 msgid "front"
 msgstr ""
 
@@ -7425,6 +7490,14 @@ msgstr ""
 msgid "Click the stops, and the way back, the times and the buses are made for you"
 msgstr ""
 
+#: src/ui/easy.rs
+msgid "Build your own…"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "A shelter or a station put together on a grid: floor, walls, doors, windows and a roof"
+msgstr ""
+
 #: src/ui/easy.rs src/ui/left_panel.rs src/ui_edit.rs src/ui_mesh.rs
 msgid "Depth"
 msgstr ""
@@ -7999,6 +8072,10 @@ msgstr ""
 
 #: src/ui/editor_view.rs src/ui/left_panel.rs src/ui_palette.rs src/ui_traffic_rules.rs
 msgid "Complex junction editor…"
+msgstr ""
+
+#: src/ui/editor_view.rs src/ui_palette.rs
+msgid "Build a shelter or a station…"
 msgstr ""
 
 #: src/ui/editor_view.rs
@@ -8633,7 +8710,7 @@ msgctxt "verb"
 msgid "Paint"
 msgstr ""
 
-#: src/ui/left_panel.rs
+#: src/ui/left_panel.rs src/ui_construct.rs
 msgid "Erase"
 msgstr ""
 
@@ -11797,6 +11874,170 @@ msgstr ""
 msgid "Leave"
 msgstr ""
 
+#: src/ui_construct.rs
+msgid "Floor"
+msgstr ""
+
+#: src/ui_construct.rs src/ui_mesh.rs
+msgid "Wall"
+msgstr ""
+
+#: src/ui_construct.rs
+msgctxt "in a wall"
+msgid "Window"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Column"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Drag over the grid to lay the floor"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Drag to pull a wall along the grid. Hold Shift for the four walls of a room"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Click a wall to put a door there. Click the door again to take it out"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Click a wall to put a window there. Click the window again to take it out"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Click where the grid's lines cross to put a column. Click it again to take it out"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Choose a material, then click a wall or the floor. Hold Shift to paint one metre only"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Click a thing to take it away, or drag over several"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "This object's mesh or materials were changed by hand. Saving it here makes them anew."
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Show the roof"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "From above"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Right drag (or Alt + drag): turn the view, middle drag: move it, wheel: zoom"
+msgstr ""
+
+#: src/ui_construct.rs
+msgctxt "a template"
+msgid "Start from"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Simple shelter"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "A shelter ready to use, to change as you like"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Empty"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Wall material"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Floor material"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Roof"
+msgstr ""
+
+#: src/ui_construct.rs
+msgctxt "a roof"
+msgid "Flat"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Two slopes"
+msgstr ""
+
+#: src/ui_construct.rs
+msgctxt "a roof"
+msgid "None"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Overhang"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Ridge the other way"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "The roof covers the floor: draw a floor first"
+msgstr ""
+
+#: src/ui_construct.rs src/ui_lidar.rs
+msgid "Heights"
+msgstr ""
+
+#: src/ui_construct.rs src/ui_stops.rs
+msgid "Platform"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Walls"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Buses and cars collide with it"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Every copy of it on the maps changes"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Save as a new object"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "The one it came from stays as it is. Click on the map where the new one goes"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Save and put on the map"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "It becomes an object of the catalogue, for any map. Click on the map where it goes"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Build mode"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Go on building it…"
+msgstr ""
+
+#: src/ui_construct.rs
+msgid "Opens it in the Build mode: its floor, walls, doors, windows and roof"
+msgstr ""
+
 #: src/ui_contours.rs src/ui_palette.rs
 msgid "Contour lines"
 msgstr ""
@@ -14827,10 +15068,6 @@ msgid "Blend at the edges"
 msgstr ""
 
 #: src/ui_lidar.rs
-msgid "Heights"
-msgstr ""
-
-#: src/ui_lidar.rs
 msgid "The map's (base taken off)"
 msgstr ""
 
@@ -16019,10 +16256,6 @@ msgstr ""
 
 #: src/ui_mesh.rs
 msgid "Opening"
-msgstr ""
-
-#: src/ui_mesh.rs
-msgid "Wall"
 msgstr ""
 
 #: src/ui_mesh.rs
@@ -17458,10 +17691,6 @@ msgid "Bright parts smoother"
 msgstr ""
 
 #: src/ui_pbr.rs
-msgid "Metal"
-msgstr ""
-
-#: src/ui_pbr.rs
 msgid "Back to the defaults"
 msgstr ""
 
@@ -18788,14 +19017,6 @@ msgstr ""
 
 #: src/ui_script.rs
 msgid "Double-click puts it into the script at the cursor."
-msgstr ""
-
-#: src/ui_shape.rs src/ui_spline/files.rs
-msgid "Asphalt"
-msgstr ""
-
-#: src/ui_shape.rs src/ui_spline/files.rs
-msgid "Concrete"
 msgstr ""
 
 #: src/ui_shape.rs src/ui_spline/files.rs
@@ -20574,10 +20795,6 @@ msgstr ""
 
 #: src/ui_stops.rs
 msgid "How far along the stop people wait and a bus may stand"
-msgstr ""
-
-#: src/ui_stops.rs
-msgid "Platform"
 msgstr ""
 
 #: src/ui_stops.rs

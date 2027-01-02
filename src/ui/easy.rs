@@ -518,6 +518,9 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
                             }
                             _ => {}
                         }
+                        if tab != Tab::Nature && ui.button(icons::labelled(Icon::Construction, tr("Build your own…"))).on_hover_text(tr("A shelter or a station put together on a grid: floor, walls, doors, windows and a roof")).clicked() {
+                            actions.push(Action::Construct(crate::ui_construct::Ask::Toggle));
+                        }
                         search(ui, st);
                     });
                     pictures(ui, st, ed, shelf, actions);
@@ -974,6 +977,7 @@ fn selection_card(ctx: &egui::Context, view: egui::Rect, st: &mut UiState, ed: &
                 if ui.add(egui::Button::new(icons::labelled(Icon::Copy, tr("Duplicate"))).min_size(wide)).clicked() {
                     actions.push(Action::Duplicate);
                 }
+                crate::ui_construct::object_section(ui, ed, actions);
             } else if let Sel::Spline(k, id) = sel {
                 if ui.add(egui::Button::new(icons::labelled(Icon::Road, trc("subject of a sentence", "The whole road"))).min_size(wide)).clicked() {
                     ed.select_chain(k, id);

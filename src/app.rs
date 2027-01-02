@@ -29,6 +29,8 @@ use crate::ui::{self, Action, UiState};
 pub(crate) mod mesh;
 #[path = "app_shape.rs"]
 mod shape;
+#[path = "app_construct.rs"]
+mod construct;
 pub use mesh::bring_picture;
 
 struct Gfx {
@@ -189,6 +191,7 @@ pub struct App {
     road_types: crate::ui_roads::RoadTypes,
     spline_ed: crate::ui_spline::SplineEditor,
     cj: crate::ui_cjunction::ComplexJunctions,
+    construct: crate::ui_construct::Builder,
     crossing: crate::ui_crossing::CrossingPaths,
     scripts: crate::ui_script::ScriptsUi,
     map_settings: crate::ui_mapsettings::MapSettings,
@@ -328,6 +331,7 @@ impl App {
             road_types: Default::default(),
             spline_ed: Default::default(),
             cj: Default::default(),
+            construct: Default::default(),
             crossing: Default::default(),
             scripts: Default::default(),
             map_settings: Default::default(),

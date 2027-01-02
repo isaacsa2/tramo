@@ -191,7 +191,7 @@ impl App {
     /// until the files were read again.)
     /// `stay`: the session is kept (out of the edit mode) when it was written, as a Tab out of
     /// the edit mode keeps the object's mesh at hand; else it is let go.
-    fn drop_mesh_session(&mut self, stay: bool) {
+    pub(super) fn drop_mesh_session(&mut self, stay: bool) {
         let Some(mut m) = self.ed.mesh.take() else { return };
         if let (Some(rel), false) = (m.made.clone(), m.dirty) {
             // (the map object never pointed at that copy, so there is nothing to undo either)

@@ -454,6 +454,9 @@ pub(super) fn menu_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, c
                 if menu_item(ui, Icon::Junction, tr("Complex junction editor…"), "", true) {
                     actions.push(Action::ComplexJunctions);
                 }
+                if menu_item(ui, Icon::Construction, tr("Build a shelter or a station…"), "", true) {
+                    actions.push(Action::Construct(crate::ui_construct::Ask::Toggle));
+                }
                 if menu_item(ui, Icon::Crossing, tr("Paths through a junction object…"), "", true) {
                     actions.push(Action::CrossingPaths);
                 }

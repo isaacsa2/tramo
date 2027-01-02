@@ -78,6 +78,11 @@ The idea for these three came from [Feditor](https://github.com/FelixAyram/Fedit
   roadway or footway down into the ground, and across its open ends, so that the void under it is
   never seen. It is made of plain OMSI files in the content folder, looks the same in OMSI 2 and
   openOMSI, and goes along when the road is moved or reshaped; the road type itself is not changed.
+- **Build mode**: shelters and small station buildings put together on a grid of metres, without
+  any modelling: lay the floor, pull the walls, click doors, windows and columns onto them, and the
+  roof (flat or with two slopes) follows the floor by itself. Materials go on with one click, and a
+  simple shelter is there to start from. What you build is saved as an object for any map, and opens
+  again to go on building. In the Tools menu, and in the Easy mode's Buildings and Stops.
 
 ## 0.1.0 - 2026-12-30
 

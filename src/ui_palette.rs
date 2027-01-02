@@ -224,6 +224,7 @@ fn menus() -> Vec<Command> {
         cmd!(Icon::Profile, "Spline editor…", "sli profile road type cross section профиль тип дороги поперечное сечение", "", |_, _, a| a.push(Action::SplineEditor(None))),
         cmd!(Icon::Crossing, "Crossing editor…", "crossing paths lights blocks object перекрёсток пути светофор блокировки объект", "", |_, _, a| a.push(Action::CrossingPaths)),
         cmd!(Icon::Junction, "Complex junction editor…", "custom junction top view splines markings кастомный перекрёсток вид сверху разметка", "", |_, _, a| a.push(Action::ComplexJunctions)),
+        cmd!(Icon::Construction, "Build a shelter or a station…", "construct building bus stop terminal wall roof floor door window column construir abrigo ponto terminal parede telhado остановка павильон вокзал стена крыша", "", |_, _, a| a.push(Action::Construct(crate::ui_construct::Ask::Toggle))),
         cmd!(Icon::Texture, "PBR maps for a picture…", "normal roughness нормали", "", |_, _, a| a.push(Action::PbrMaker)),
         cmd!(Icon::Cut, "Knife: cut roads", "cut split knife road spline разрезать разделить дорогу сплайн", "K", |_, ed, _| ed.toggle_cutting()),
         cmd!(Icon::LineUp, "Line up the selected objects", "align straight row equal spacing distribute выровнять ряд прямая равный шаг", "", |_, ed, _| {
