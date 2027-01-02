@@ -8,6 +8,9 @@ notes from 0.3.15 down are that program's own.
 
 ## Unreleased
 
+- **Warnings for bus stops**: the Easy mode names a stop and says when another stop far off has the
+  same name (with a button that makes it different), and both modes say when a stop is too far from a
+  road for a bus to call at it, before and after it is placed.
 - **Speed humps from OpenStreetMap**: the map generator builds the humps, bumps and raised
   crossings OSM has, painted as in the country, each with its warning sign for both ways. The
   wheels feel them, and the traffic slows down for them.
