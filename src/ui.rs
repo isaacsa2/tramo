@@ -746,6 +746,7 @@ fn theme_choice(ui: &mut egui::Ui, actions: &mut Vec<Action>) {
 // (the interface's parts)
 mod dialogs;
 pub mod draw_bar;
+pub mod place_options;
 pub(crate) mod easy;
 mod editor_view;
 mod left_panel;

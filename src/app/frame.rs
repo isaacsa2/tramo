@@ -443,6 +443,7 @@ impl App {
             if !self.prefs.easy() {
                 ui::draw_bar::show(&ctx, &mut self.ed, self.view);
             }
+            ui::place_options::show(&ctx, &mut self.ed, self.view);
             if let Some(a) = self.assets.as_mut() {
                 crate::ui_traffic_rules::paint(&ctx, &mut self.ed, a, &self.cam, self.view);
             }

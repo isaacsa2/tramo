@@ -3900,7 +3900,7 @@ msgstr "Изменение высоты"
 msgid "Change road type"
 msgstr "Смена типа дороги"
 
-#: src/editor/grab.rs
+#: src/editor/grab.rs src/editor/place_options.rs
 msgid "The selected roads are not one chain (they branch or leave gaps)"
 msgstr "Выбранные дороги не одна цепочка (ветвятся или с разрывами)"
 
@@ -3948,7 +3948,7 @@ msgstr "На дорогу можно поставить только свобо�
 msgid "An object hanging on another cannot go onto a road"
 msgstr "Объект, висящий на другом, нельзя поставить на дорогу"
 
-#: src/editor/grab.rs src/editor/objects.rs
+#: src/editor/grab.rs src/editor/objects.rs src/reshape.rs
 msgid "The road is gone"
 msgstr "Дороги уже нет"
 
@@ -4357,6 +4357,14 @@ msgstr "Установка парковок"
 #: src/editor/objects.rs
 msgid "Car parks placed:"
 msgstr "Парковок поставлено:"
+
+#: src/editor/place_options.rs src/ui/place_options.rs
+msgid "Smoother bends"
+msgstr "Плавнее повороты"
+
+#: src/editor/place_options.rs src/ui/place_options.rs
+msgid "Smoother climb"
+msgstr "Плавнее подъём"
 
 #: src/editor/preset_tool.rs
 msgid "files missing on this install:"
@@ -6707,6 +6715,22 @@ msgstr "Высокое"
 msgid "This end belongs to a junction: select the junction and move it, the road follows"
 msgstr "Этот конец принадлежит перекрёстку: выберите перекрёсток и двигайте его, дорога последует"
 
+#: src/reshape.rs
+msgid "Select two or more pieces that follow one another"
+msgstr "Выделите два или больше участков, идущих друг за другом"
+
+#: src/reshape.rs
+msgid "No smooth bend fits between its two ends"
+msgstr "Между её концами не помещается плавный поворот"
+
+#: src/reshape.rs
+msgid "It is as smooth as its two ends allow: select a longer stretch"
+msgstr "Плавнее её концы не позволяют: выделите участок длиннее"
+
+#: src/reshape.rs
+msgid "That would take the road too far from where it runs: select a shorter stretch"
+msgstr "Дорога ушла бы слишком далеко от своего места: выделите участок короче"
+
 #: src/road_cover.rs
 msgid "This road type can't be covered:"
 msgstr "Этот тип дороги нельзя закрыть:"
@@ -8102,7 +8126,7 @@ msgstr "Двигать вид, когда указатель у края окн�
 msgid "Drag it to move it"
 msgstr "Тяните, чтобы двигать"
 
-#: src/ui/easy.rs
+#: src/ui/easy.rs src/ui/place_options.rs
 msgctxt "subject of a sentence"
 msgid "The whole road"
 msgstr "Вся дорога"
@@ -8766,11 +8790,11 @@ msgstr "Показывать это и в других инструментах"
 msgid "Show the AI's lanes in the other tools too"
 msgstr "Показывать полосы ИИ и в других инструментах"
 
-#: src/ui/left_panel.rs
+#: src/ui/left_panel.rs src/ui/place_options.rs
 msgid "Shape the ground under the road"
 msgstr "Подгонять землю под дорогу"
 
-#: src/ui/left_panel.rs
+#: src/ui/left_panel.rs src/ui/place_options.rs
 msgid "Go on drawing from the end of the road just built"
 msgstr "Продолжать рисовать с конца построенной дороги"
 
@@ -8790,7 +8814,7 @@ msgstr "Пристыковывать к концам дорог, дорогам 
 msgid "Hold Ctrl while drawing to join nothing. Cables, fences and footpaths never join roads or junctions."
 msgstr "Удерживайте Ctrl при рисовании, чтобы ничего не присоединять. Кабели, заборы и тропы никогда не присоединяются к дорогам и перекрёсткам."
 
-#: src/ui/left_panel.rs src/ui_edit.rs
+#: src/ui/left_panel.rs src/ui/place_options.rs src/ui_edit.rs
 msgid "Make junctions where roads meet"
 msgstr "Делать перекрёстки, где дороги встречаются"
 
@@ -9066,6 +9090,122 @@ msgstr "Стирать"
 #: src/ui/left_panel.rs
 msgid "Remove ground texture"
 msgstr "Удаление текстуры земли"
+
+#: src/ui/place_options.rs src/ui_palette.rs
+msgid "Placing options"
+msgstr "Параметры размещения"
+
+#: src/ui/place_options.rs
+msgid "Where roads, walls and objects go, what pulls them, how they follow the ground, an exact turn, and gentler bends and climbs for roads that are there"
+msgstr "Куда ставятся дороги, стены и объекты, что их притягивает, как они следуют рельефу, точный поворот, а также более плавные повороты и подъёмы для готовых дорог"
+
+#: src/ui/place_options.rs
+msgid "The object about to be placed"
+msgstr "Объект, который будет поставлен"
+
+#: src/ui/place_options.rs
+msgid "Height over the ground"
+msgstr "Высота над землёй"
+
+#: src/ui/place_options.rs
+msgid "Select a road or an object to turn it or make it gentler"
+msgstr "Выделите дорогу или объект, чтобы повернуть или сделать плавнее"
+
+#: src/ui/place_options.rs
+msgid "What pulls it"
+msgstr "Что притягивает"
+
+#: src/ui/place_options.rs
+msgid "Nothing: exactly where I click"
+msgstr "Ничего: точно туда, куда щёлкну"
+
+#: src/ui/place_options.rs
+msgid "Ends of roads and walls, junctions"
+msgstr "Концы дорог и стен, перекрёстки"
+
+#: src/ui/place_options.rs
+msgid "Objects to the nearest road, within"
+msgstr "Объекты к ближайшей дороге, в пределах"
+
+#: src/ui/place_options.rs
+msgid "A grid of"
+msgstr "Сетка с шагом"
+
+#: src/ui/place_options.rs
+msgid "Directions in steps of"
+msgstr "Направления с шагом"
+
+#: src/ui/place_options.rs
+msgid "Road edges and the faces of objects"
+msgstr "Края дорог и грани объектов"
+
+#: src/ui/place_options.rs
+msgid "How it is drawn"
+msgstr "Как она рисуется"
+
+#: src/ui/place_options.rs
+msgid "Corners: each piece in any direction"
+msgstr "Углы: каждый участок в любом направлении"
+
+#: src/ui/place_options.rs
+msgid "The next piece of a wall or a road goes straight to where you click, at any angle to the one before. Off, it goes on the way that one ran, in a bend"
+msgstr "Следующий участок стены или дороги идёт прямо туда, куда вы щёлкнете, под любым углом к предыдущему. Если выключено, он продолжает его направление, изгибаясь"
+
+#: src/ui/place_options.rs
+msgid "The ground"
+msgstr "Рельеф"
+
+#: src/ui/place_options.rs
+msgid "It follows the ground"
+msgstr "Следует рельефу"
+
+#: src/ui/place_options.rs
+msgid "Off: it runs level from where it starts"
+msgstr "Если выключено: идёт ровно от своего начала"
+
+#: src/ui/place_options.rs src/ui_edit.rs
+msgid "Keep the height (bridge, embankment)"
+msgstr "Держать высоту (мост, насыпь)"
+
+#: src/ui/place_options.rs src/ui_edit.rs
+msgid "Smooth ramp between road ends of different heights"
+msgstr "Плавный подъём между концами дорог на разной высоте"
+
+#: src/ui/place_options.rs src/ui_crossing/paths_panel.rs
+msgid "Direction"
+msgstr "Направление движения"
+
+#: src/ui/place_options.rs
+msgid "Click to type it. Lined up with a road, it is counted from the road"
+msgstr "Щёлкните, чтобы ввести. Если объект выровнен по дороге, отсчёт идёт от дороги"
+
+#: src/ui/place_options.rs
+msgid "Click to type it: degrees from north, clockwise"
+msgstr "Щёлкните, чтобы ввести: градусы от севера по часовой стрелке"
+
+#: src/ui/place_options.rs
+msgid "What is selected"
+msgstr "Что выделено"
+
+#: src/ui/place_options.rs
+msgid "Make the road gentler"
+msgstr "Сделать дорогу плавнее"
+
+#: src/ui/place_options.rs
+msgid "Selects every piece of it, for what is below"
+msgstr "Выделяет все её участки для того, что ниже"
+
+#: src/ui/place_options.rs src/ui_edit.rs
+msgid "Lay them on the ground"
+msgstr "Положить их на землю"
+
+#: src/ui/place_options.rs
+msgid "The selected pieces become one gentle bend between their two ends, which stay where they are"
+msgstr "Выделенные участки становятся одним плавным поворотом между двумя концами, которые остаются на месте"
+
+#: src/ui/place_options.rs
+msgid "The selected pieces climb in one even curve from end to end, with no bumps nor kinks; the ground is shaped to them"
+msgstr "Выделенные участки поднимаются одной ровной линией от конца до конца, без бугров и изломов; рельеф подстраивается под них"
 
 #: src/ui/quick_bar.rs src/ui_newmap.rs
 msgid "New map"
@@ -12701,10 +12841,6 @@ msgid "Several"
 msgstr "Несколько"
 
 #: src/ui_crossing/paths_panel.rs
-msgid "Direction"
-msgstr "Направление движения"
-
-#: src/ui_crossing/paths_panel.rs
 msgid "Turn signal"
 msgstr "Поворот"
 
@@ -13152,10 +13288,6 @@ msgid "The road type chosen in the Roads tool's catalogue"
 msgstr "Тип дороги, выбранный в каталоге инструмента «Дороги»"
 
 #: src/ui_edit.rs
-msgid "Lay them on the ground"
-msgstr "Положить их на землю"
-
-#: src/ui_edit.rs
 msgid "Reverse their direction"
 msgstr "Развернуть их направление"
 
@@ -13514,16 +13646,8 @@ msgid "A one-way ring of the chosen road type (pick a one-way road); roads insid
 msgstr "Одностороннее кольцо выбранного типа дороги (выберите одностороннюю); дороги внутри обрезаются по кольцу и соединяются перекрёстками"
 
 #: src/ui_edit.rs
-msgid "Keep the height (bridge, embankment)"
-msgstr "Держать высоту (мост, насыпь)"
-
-#: src/ui_edit.rs
 msgid "An even gradient from end to end, the ground left as it is; the rise to the end can be typed while drawing."
 msgstr "Равномерный уклон от конца до конца, земля не меняется; подъём к концу можно ввести во время рисования."
-
-#: src/ui_edit.rs
-msgid "Smooth ramp between road ends of different heights"
-msgstr "Плавный подъём между концами дорог на разной высоте"
 
 #: src/ui_edit.rs
 msgid "Drawn from one road's end to another's at least 1 m higher or lower, the road takes the slope of each where it joins it, with no step or kink between. The ground is shaped under it where it runs low; higher up it is left as it is"

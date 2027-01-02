@@ -518,6 +518,7 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
                 }
                 Tab::Buildings | Tab::Nature | Tab::Stops => {
                     row(ui, |ui| {
+                        super::place_options::button(ui, ed, true);
                         chip_row(ui, st, ed);
                         match tab {
                             Tab::Nature => brush_choice(ui, ed),
@@ -686,6 +687,7 @@ fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
     if now == Lay::Road {
         super::draw_bar::modes(ui, ed, false, false);
         super::draw_bar::free_button(ui, ed, true);
+        super::place_options::button(ui, ed, true);
         crate::ui_edit::viaduct_tick(ui, ed);
     }
     if now == Lay::Brush {
@@ -1017,6 +1019,7 @@ fn selection_card(ctx: &egui::Context, view: egui::Rect, st: &mut UiState, ed: &
                 }
                 crate::ui_edit::viaduct_buttons(ui, crate::ui_edit::viaduct_selected(ed), actions);
             }
+            super::place_options::button(ui, ed, true);
             if ui.add(egui::Button::new(icons::labelled(Icon::Tune, tr("All its settings"))).min_size(wide)).on_hover_text(tr("Goes to the Advanced mode with it selected")).clicked() {
                 actions.push(Action::SetEasy(false));
             }

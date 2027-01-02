@@ -3900,7 +3900,7 @@ msgstr "Mudar altura"
 msgid "Change road type"
 msgstr "Mudar tipo de estrada"
 
-#: src/editor/grab.rs
+#: src/editor/grab.rs src/editor/place_options.rs
 msgid "The selected roads are not one chain (they branch or leave gaps)"
 msgstr "As estradas selecionadas não formam uma cadeia (ramificam ou têm vãos)"
 
@@ -3948,7 +3948,7 @@ msgstr "Só um objeto livre pode ser colocado em uma estrada"
 msgid "An object hanging on another cannot go onto a road"
 msgstr "Um objeto pendurado em outro não pode ir para uma estrada"
 
-#: src/editor/grab.rs src/editor/objects.rs
+#: src/editor/grab.rs src/editor/objects.rs src/reshape.rs
 msgid "The road is gone"
 msgstr "A estrada não existe mais"
 
@@ -4357,6 +4357,14 @@ msgstr "Colocar estacionamentos"
 #: src/editor/objects.rs
 msgid "Car parks placed:"
 msgstr "Estacionamentos colocados:"
+
+#: src/editor/place_options.rs src/ui/place_options.rs
+msgid "Smoother bends"
+msgstr "Curvas mais suaves"
+
+#: src/editor/place_options.rs src/ui/place_options.rs
+msgid "Smoother climb"
+msgstr "Ladeira mais suave"
 
 #: src/editor/preset_tool.rs
 msgid "files missing on this install:"
@@ -6707,6 +6715,22 @@ msgstr "Alto"
 msgid "This end belongs to a junction: select the junction and move it, the road follows"
 msgstr "Esta ponta pertence a um cruzamento: selecione o cruzamento e mova-o, a estrada acompanha"
 
+#: src/reshape.rs
+msgid "Select two or more pieces that follow one another"
+msgstr "Selecione dois ou mais pedaços que seguem um ao outro"
+
+#: src/reshape.rs
+msgid "No smooth bend fits between its two ends"
+msgstr "Nenhuma curva suave cabe entre as duas pontas"
+
+#: src/reshape.rs
+msgid "It is as smooth as its two ends allow: select a longer stretch"
+msgstr "Já está tão suave quanto as duas pontas permitem: selecione um trecho maior"
+
+#: src/reshape.rs
+msgid "That would take the road too far from where it runs: select a shorter stretch"
+msgstr "Isso levaria a rua para longe demais de onde ela passa: selecione um trecho menor"
+
 #: src/road_cover.rs
 msgid "This road type can't be covered:"
 msgstr "Este tipo de via não pode ser tampado:"
@@ -8102,7 +8126,7 @@ msgstr "Mover a visão com o ponteiro na borda da janela"
 msgid "Drag it to move it"
 msgstr "Arraste para mover"
 
-#: src/ui/easy.rs
+#: src/ui/easy.rs src/ui/place_options.rs
 msgctxt "subject of a sentence"
 msgid "The whole road"
 msgstr "A estrada inteira"
@@ -8766,11 +8790,11 @@ msgstr "Mostrar isto também nas outras ferramentas"
 msgid "Show the AI's lanes in the other tools too"
 msgstr "Mostrar as faixas de IA também nas outras ferramentas"
 
-#: src/ui/left_panel.rs
+#: src/ui/left_panel.rs src/ui/place_options.rs
 msgid "Shape the ground under the road"
 msgstr "Moldar o terreno sob a estrada"
 
-#: src/ui/left_panel.rs
+#: src/ui/left_panel.rs src/ui/place_options.rs
 msgid "Go on drawing from the end of the road just built"
 msgstr "Continuar desenhando a partir do fim da estrada recém-construída"
 
@@ -8790,7 +8814,7 @@ msgstr "Unir a pontas de estrada, estradas e peças de cruzamento perto do curso
 msgid "Hold Ctrl while drawing to join nothing. Cables, fences and footpaths never join roads or junctions."
 msgstr "Segure Ctrl ao desenhar para não conectar nada. Cabos, cercas e calçadas nunca se conectam a estradas nem a cruzamentos."
 
-#: src/ui/left_panel.rs src/ui_edit.rs
+#: src/ui/left_panel.rs src/ui/place_options.rs src/ui_edit.rs
 msgid "Make junctions where roads meet"
 msgstr "Criar cruzamentos onde as estradas se encontram"
 
@@ -9066,6 +9090,122 @@ msgstr "Apagar"
 #: src/ui/left_panel.rs
 msgid "Remove ground texture"
 msgstr "Remover textura de terreno"
+
+#: src/ui/place_options.rs src/ui_palette.rs
+msgid "Placing options"
+msgstr "Opções de colocação"
+
+#: src/ui/place_options.rs
+msgid "Where roads, walls and objects go, what pulls them, how they follow the ground, an exact turn, and gentler bends and climbs for roads that are there"
+msgstr "Onde vão ruas, muros e objetos, o que os puxa, como seguem o terreno, giro exato, e curvas e ladeiras mais suaves nas ruas que já existem"
+
+#: src/ui/place_options.rs
+msgid "The object about to be placed"
+msgstr "O objeto que vai ser colocado"
+
+#: src/ui/place_options.rs
+msgid "Height over the ground"
+msgstr "Altura sobre o terreno"
+
+#: src/ui/place_options.rs
+msgid "Select a road or an object to turn it or make it gentler"
+msgstr "Selecione uma rua ou um objeto para girar ou suavizar"
+
+#: src/ui/place_options.rs
+msgid "What pulls it"
+msgstr "O que puxa"
+
+#: src/ui/place_options.rs
+msgid "Nothing: exactly where I click"
+msgstr "Nada: exatamente onde eu clicar"
+
+#: src/ui/place_options.rs
+msgid "Ends of roads and walls, junctions"
+msgstr "Pontas de ruas e muros, cruzamentos"
+
+#: src/ui/place_options.rs
+msgid "Objects to the nearest road, within"
+msgstr "Objetos à rua mais próxima, até"
+
+#: src/ui/place_options.rs
+msgid "A grid of"
+msgstr "Grade de"
+
+#: src/ui/place_options.rs
+msgid "Directions in steps of"
+msgstr "Direções em passos de"
+
+#: src/ui/place_options.rs
+msgid "Road edges and the faces of objects"
+msgstr "Bordas das ruas e faces dos objetos"
+
+#: src/ui/place_options.rs
+msgid "How it is drawn"
+msgstr "Como é desenhada"
+
+#: src/ui/place_options.rs
+msgid "Corners: each piece in any direction"
+msgstr "Quinas: cada pedaço em qualquer direção"
+
+#: src/ui/place_options.rs
+msgid "The next piece of a wall or a road goes straight to where you click, at any angle to the one before. Off, it goes on the way that one ran, in a bend"
+msgstr "O próximo pedaço de muro ou rua vai reto até onde você clicar, em qualquer ângulo com o anterior. Desligado, ele continua na direção do anterior, fazendo curva"
+
+#: src/ui/place_options.rs
+msgid "The ground"
+msgstr "O terreno"
+
+#: src/ui/place_options.rs
+msgid "It follows the ground"
+msgstr "Segue o terreno"
+
+#: src/ui/place_options.rs
+msgid "Off: it runs level from where it starts"
+msgstr "Desligado: segue nivelada desde o começo"
+
+#: src/ui/place_options.rs src/ui_edit.rs
+msgid "Keep the height (bridge, embankment)"
+msgstr "Manter a altura (ponte, aterro)"
+
+#: src/ui/place_options.rs src/ui_edit.rs
+msgid "Smooth ramp between road ends of different heights"
+msgstr "Rampa suave entre pontas de rua com alturas diferentes"
+
+#: src/ui/place_options.rs src/ui_crossing/paths_panel.rs
+msgid "Direction"
+msgstr "Sentido"
+
+#: src/ui/place_options.rs
+msgid "Click to type it. Lined up with a road, it is counted from the road"
+msgstr "Clique para digitar. Alinhado a uma rua, conta a partir da rua"
+
+#: src/ui/place_options.rs
+msgid "Click to type it: degrees from north, clockwise"
+msgstr "Clique para digitar: graus a partir do norte, no sentido horário"
+
+#: src/ui/place_options.rs
+msgid "What is selected"
+msgstr "O que está selecionado"
+
+#: src/ui/place_options.rs
+msgid "Make the road gentler"
+msgstr "Suavizar a rua"
+
+#: src/ui/place_options.rs
+msgid "Selects every piece of it, for what is below"
+msgstr "Seleciona todos os pedaços dela, para as opções abaixo"
+
+#: src/ui/place_options.rs src/ui_edit.rs
+msgid "Lay them on the ground"
+msgstr "Assentar no terreno"
+
+#: src/ui/place_options.rs
+msgid "The selected pieces become one gentle bend between their two ends, which stay where they are"
+msgstr "Os pedaços selecionados viram uma curva suave só, entre as duas pontas, que ficam onde estão"
+
+#: src/ui/place_options.rs
+msgid "The selected pieces climb in one even curve from end to end, with no bumps nor kinks; the ground is shaped to them"
+msgstr "Os pedaços selecionados sobem numa ladeira só, de ponta a ponta, sem lombadas nem quebras; o terreno se ajusta a eles"
 
 #: src/ui/quick_bar.rs src/ui_newmap.rs
 msgid "New map"
@@ -12701,10 +12841,6 @@ msgid "Several"
 msgstr "Vários"
 
 #: src/ui_crossing/paths_panel.rs
-msgid "Direction"
-msgstr "Sentido"
-
-#: src/ui_crossing/paths_panel.rs
 msgid "Turn signal"
 msgstr "Seta"
 
@@ -13152,10 +13288,6 @@ msgid "The road type chosen in the Roads tool's catalogue"
 msgstr "O tipo de estrada escolhido no catálogo da ferramenta Estradas"
 
 #: src/ui_edit.rs
-msgid "Lay them on the ground"
-msgstr "Assentar no terreno"
-
-#: src/ui_edit.rs
 msgid "Reverse their direction"
 msgstr "Inverter o sentido delas"
 
@@ -13514,16 +13646,8 @@ msgid "A one-way ring of the chosen road type (pick a one-way road); roads insid
 msgstr "Um anel de mão única do tipo de estrada escolhido (escolha uma de mão única); as estradas dentro são recortadas até ele e unidas com cruzamentos"
 
 #: src/ui_edit.rs
-msgid "Keep the height (bridge, embankment)"
-msgstr "Manter a altura (ponte, aterro)"
-
-#: src/ui_edit.rs
 msgid "An even gradient from end to end, the ground left as it is; the rise to the end can be typed while drawing."
 msgstr "Uma inclinação constante de ponta a ponta, sem mexer no terreno; dá para digitar a subida até o final enquanto desenha."
-
-#: src/ui_edit.rs
-msgid "Smooth ramp between road ends of different heights"
-msgstr "Rampa suave entre pontas de rua com alturas diferentes"
 
 #: src/ui_edit.rs
 msgid "Drawn from one road's end to another's at least 1 m higher or lower, the road takes the slope of each where it joins it, with no step or kink between. The ground is shaped under it where it runs low; higher up it is left as it is"

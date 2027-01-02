@@ -8,6 +8,12 @@ notes from 0.3.15 down are that program's own.
 
 ## Unreleased
 
+- **Placing options**: one window for roads, walls and objects, in both modes (the "Placing options" button
+  by the ways to draw, and the command search): what pulls what you build, or nothing at all; how it
+  follows the ground; the direction typed or turned by 0.1°, 1°, 10° or 90°; an object's height over the
+  ground. With "Corners" each piece of a wall goes straight to where you click, at any angle to the one
+  before (also with "Free" on, for walls and fences), instead of bending on from it. Roads that are there
+  get "Smoother bends", "Smoother climb" and "Lay them on the ground".
 - **Ways to draw a road**: a bar over the view (in the Easy mode, over the pictures) with Automatic (as
   before), Straight, Curve (start, direction, end), S-curve (the way it arrives too), Continuous and
   Blocks. The road's length, tightest bend, turn, angle to the road it meets and steepest climb stand

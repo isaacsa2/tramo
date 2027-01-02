@@ -492,6 +492,98 @@ pub fn even_chain(doc: &mut Document, chain: &[(TileKey, i64, bool)]) {
     }
 }
 
+/// Heights along a chain (`chain_order`) as one smooth climb: from the height and the slope at
+/// its first end to those at its last, so that what it goes on from and into meets no kink.
+pub fn ease_chain(doc: &mut Document, chain: &[(TileKey, i64, bool)]) {
+    // (each piece's length, and its heights and gradients the way the chain runs)
+    let ends: Vec<(f64, [f64; 4])> = chain
+        .iter()
+        .filter_map(|(k, id, fwd)| {
+            let s = doc.spline(*k, *id)?;
+            let e = ends_of(s, *k);
+            Some((s.length, if *fwd { [e.a.z, e.ga, e.b.z, e.gb] } else { [e.b.z, -e.gb, e.a.z, -e.ga] }))
+        })
+        .collect();
+    let (Some(first), Some(last)) = (ends.first(), ends.last()) else { return };
+    let total: f64 = ends.iter().map(|e| e.0).sum::<f64>().max(0.1);
+    let (z0, z1, m0, m1) = (first.1[0], last.1[2], first.1[1] / 100.0 * total, last.1[3] / 100.0 * total);
+    // (a part of a cubic is a cubic: the pieces' own, by their ends' heights and gradients)
+    let at = |t: f64| {
+        let (t2, t3) = (t * t, t * t * t);
+        let z = (2.0 * t3 - 3.0 * t2 + 1.0) * z0 + (t3 - 2.0 * t2 + t) * m0 + (3.0 * t2 - 2.0 * t3) * z1 + (t3 - t2) * m1;
+        let g = (6.0 * t2 - 6.0 * t) * (z0 - z1) + (3.0 * t2 - 4.0 * t + 1.0) * m0 + (3.0 * t2 - 2.0 * t) * m1;
+        (z, g / total * 100.0)
+    };
+    let mut done = 0.0;
+    for ((k, id, fwd), (length, _)) in chain.iter().zip(&ends) {
+        let (a, b) = (at(done / total), at((done + length) / total));
+        done += length;
+        let ((zs, gs), (ze, ge)) = if *fwd { (a, b) } else { ((b.0, -b.1), (a.0, -a.1)) };
+        set_own_end(doc, *k, *id, false, Some(zs), Some(gs));
+        set_own_end(doc, *k, *id, true, Some(ze), Some(ge));
+    }
+}
+
+/// How far (m) smoother bends may take a road from where it ran.
+const SMOOTH_REACH: f64 = 20.0;
+
+/// A chain (`chain_order`) bent as gently as its two ends, which keep their places and
+/// headings, allow: one or two arcs, shared out among its pieces.
+pub fn smooth_chain(doc: &Document, chain: &[(TileKey, i64, bool)]) -> Result<Plan, &'static str> {
+    let gone = tr("The road is gone");
+    if chain.len() < 2 {
+        return Err(tr("Select two or more pieces that follow one another"));
+    }
+    let old: Vec<(&MapSpline, Ends)> = chain.iter().map(|(k, id, _)| doc.spline(*k, *id).map(|s| (s, ends_of(s, *k)))).collect::<Option<_>>().ok_or(gone)?;
+    let (Some((_, a)), Some((_, b))) = (old.first(), old.last()) else { return Err(gone) };
+    let back = |h: f64| roads::norm_deg(h + 180.0);
+    let from = if chain[0].2 { (a.a, a.ha) } else { (a.b, back(a.hb)) };
+    let to = if chain[chain.len() - 1].2 { (b.b, b.hb) } else { (b.a, back(b.ha)) };
+    let end = |p: (DVec3, f64)| End { pos: p.0.truncate(), heading: Some(p.1) };
+    let segs = fit(end(from), end(to)).ok_or(tr("No smooth bend fits between its two ends"))?;
+    fn tightest(r: impl Iterator<Item = f64>) -> Option<f64> {
+        r.filter(|r| *r != 0.0).map(f64::abs).reduce(f64::min)
+    }
+    let (was, is) = (tightest(old.iter().map(|o| o.0.radius)), tightest(segs.iter().map(|s| s.radius)));
+    if was.zip(is).is_some_and(|(was, is)| is < was * 1.02) {
+        return Err(tr("It is as smooth as its two ends allow: select a longer stretch"));
+    }
+    let new = roads::split(&segs, 2.0);
+    let off = chain.iter().zip(&old).flat_map(|((k, ..), (s, _))| {
+        let c = SplineCurve::from_map(s, tile_origin(*k));
+        (0..=8).map(move |i| c.point_at(c.length * i as f64 / 8.0).truncate())
+    });
+    if off.map(|p| new.iter().map(|s| (s.start - p).length()).fold(f64::INFINITY, f64::min)).any(|d| d > SMOOTH_REACH) {
+        return Err(tr("That would take the road too far from where it runs: select a shorter stretch"));
+    }
+    let (total, length) = (old.iter().map(|o| o.0.length).sum::<f64>().max(0.1), roads::total_length(&segs));
+    // (a joint near where the two arcs meet goes there: no sliver of a piece)
+    let joint = |s: f64| if segs.len() > 1 && (s - segs[0].length).abs() < 1.0 { segs[0].length } else { s };
+    let mut plan = Plan::default();
+    let (mut run, mut at) = (0.0, 0.0);
+    for ((k, id, fwd), (s, e)) in chain.iter().zip(&old) {
+        run += s.length;
+        let next = if total - run < 1e-6 { length } else { joint(run / total * length) };
+        let mut begins = 0.0;
+        let mut part = Vec::new();
+        for g in &segs {
+            let (l0, l1) = ((at - begins).max(0.0), (next - begins).min(g.length));
+            if l1 - l0 > 1e-3 {
+                part.push(g.piece(l0, l1));
+            }
+            begins += g.length;
+        }
+        if part.is_empty() {
+            return Err(tr("No smooth bend fits between its two ends"));
+        }
+        at = next;
+        let p = Piece { key: *k, id: *id, segs: part, z0: e.a.z, z1: e.b.z, g0: Some(e.ga), g1: Some(e.gb) };
+        // (the shape runs as the chain does, the heights as the piece)
+        plan.pieces.push(if *fwd { p } else { Piece { segs: p.segs.iter().rev().map(roads::reverse).collect(), ..p } });
+    }
+    Ok(plan)
+}
+
 /// Set a spline's cant (%, positive: its right side lower) at its end or start; the spline
 /// linked there takes the same banking at the joint.
 pub fn set_cant(doc: &mut Document, k: TileKey, id: i64, at_end: bool, cant: f64) {

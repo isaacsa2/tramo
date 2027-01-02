@@ -404,6 +404,7 @@ pub(super) fn catalogue_of(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor,
         });
         crate::ui_roads::panel_card(ui, &mut st.road_look, ed.road_type.as_deref(), actions);
     } else {
+        super::place_options::button(ui, ed, true);
         check(ui, &mut ed.align_to_road, tr("Line up with the nearest road (Shift: put it freely)"));
         if ed.align_to_road {
             ui.horizontal(|ui| {

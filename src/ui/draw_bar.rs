@@ -169,6 +169,7 @@ pub fn show(ctx: &egui::Context, ed: &mut Editor, view: egui::Rect) {
                         ed.set_line_tool(!on);
                     }
                     free_button(ui, ed, wide);
+                    super::place_options::button(ui, ed, wide);
                 });
                 if ed.road_brush.on {
                     brush_changes(ui, ed);

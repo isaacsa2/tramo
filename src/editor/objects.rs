@@ -117,6 +117,7 @@ impl Editor {
         } else if assets.object(&rel).map(|m| m.abs_height).unwrap_or(false) {
             pos.z = c.z;
         }
+        pos.z += self.place_lift;
         self.ghost_pos = Some((pos, self.snap_heading(heading)));
     }
 

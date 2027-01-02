@@ -237,6 +237,7 @@ fn menus() -> Vec<Command> {
             ed.set_line_tool(true);
         }),
         cmd!(Icon::LinkOff, "Free: no snapping", "free snap grid angle anywhere livre encaixe grade ângulo свободно привязка сетка угол", "", |_, ed, _| ed.toggle_free()),
+        cmd!(Icon::Tune, "Placing options", "free corner angle turn exact rotate snap ground wall smooth bend climb livre canto girar exato encaixe terreno muro suavizar curva ladeira параметры размещения поворот угол стена плавный", "", |_, ed, _| ed.place_options = !ed.place_options),
         cmd!(Icon::LineUp, "Line up the selected objects", "align straight row equal spacing distribute выровнять ряд прямая равный шаг", "", |_, ed, _| {
             ed.line_up(true);
         }),

@@ -450,6 +450,13 @@ impl Editor {
             self.follow_lane_kind(assets, c.truncate());
         }
         let joins = self.joins(assets);
+        let corners = self.any_direction(assets);
+        // (drawn on from the piece just laid: from its end, but not its way)
+        if let (true, Some((a, fixed))) = (corners, self.road_start.as_mut()) {
+            if a.spline.take().is_some() {
+                *fixed = false;
+            }
+        }
         // (a cable, a fence or a footpath is not joined into a road, but with the option on its
         // end still goes to a free end near the cursor: another of its own kind is linked, a
         // road's end is only the place)
@@ -466,6 +473,8 @@ impl Editor {
         let snap = found.map(|f| f.0);
         // (the start end itself is not a target)
         let snap = snap.filter(|a| self.road_start.as_ref().map(|(s, _)| (s.pos - a.pos).length() > 1.0).unwrap_or(true));
+        // (up to the end that is there, neither bent round to it nor linked)
+        let snap = snap.map(|a| if corners && a.mid.is_none() { Anchor { spline: None, ..a } } else { a });
         self.road_snap = snap;
         let Some((mut start, fixed)) = self.road_start else { return };
         if self.wants_direction() {
@@ -482,7 +491,7 @@ impl Editor {
         // one is not bent round onto the road and does not take the road's link)
         // (a kerb's end that is not linked, the new one put beside its line, keeps its way)
         let onto_road = self.road_snap_file.as_deref().and_then(|f| assets.spline(f)).map(|m| m.joinable()).unwrap_or(true);
-        let laid_on = snap.filter(|_| !joins && !self.drawing_paths() && onto_road && snap.is_some_and(|a| a.spline.is_none()));
+        let laid_on = snap.filter(|a| (corners && a.mid.is_none()) || (!joins && !self.drawing_paths() && onto_road && a.spline.is_none()));
         let mut target = if let Some(a) = laid_on {
             a.pos.truncate()
         } else {
@@ -625,7 +634,7 @@ impl Editor {
             match self.road_snap {
                 // (from the middle of a road the heading is free)
                 Some(a) if a.mid.is_some() && !self.drawing_paths() => self.road_start = Some((a, false)),
-                Some(a) => self.road_start = Some((a, true)),
+                Some(a) => self.road_start = Some((a, !self.any_direction(assets))),
                 None => {
                     // from inside a junction plate: from its centre, as a new arm of it
                     self.road_plate_start = if self.joins(assets) { self.plate_at(assets, c.truncate()) } else { None };

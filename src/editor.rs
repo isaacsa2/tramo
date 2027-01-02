@@ -806,6 +806,10 @@ pub struct Editor {
     /// After a road is built the next one starts at its end (off: each road is drawn with
     /// two fresh clicks).
     pub keep_drawing: bool,
+    /// Each piece drawn sets off in any direction (see `any_direction`).
+    pub corners: bool,
+    /// The "Placing options" window is open.
+    pub place_options: bool,
     /// How junctions treat each road type (corners, lights, crossings by themselves).
     pub road_styles: crate::road_maker::Styles,
     /// openOMSI's content folder (junction objects are written there) and the asphalt
@@ -821,6 +825,8 @@ pub struct Editor {
     // objects
     pub object_type: Option<String>,
     pub place_heading: f64,
+    /// How far over the ground (or the road it stands on) an object is put (m).
+    pub place_lift: f64,
     pub align_to_road: bool,
     /// How far (m) from a road Auto-Align still pulls an object to it (status bar).
     pub align_reach: f64,
@@ -1112,6 +1118,8 @@ impl Default for Editor {
             auto_switches: true,
             snap_roads: true,
             keep_drawing: false,
+            corners: false,
+            place_options: false,
             road_styles: Default::default(),
             content_dir: None,
             asphalt: None,
@@ -1121,6 +1129,7 @@ impl Default for Editor {
             picked_stays: false,
             object_type: None,
             place_heading: 0.0,
+            place_lift: 0.0,
             align_to_road: true,
             align_reach: crate::install::default_align_reach(),
             align_front: true,
@@ -1651,6 +1660,7 @@ impl Editor {
                 self.cutting = false;
             }
             self.tool = t;
+            self.place_lift = 0.0;
             self.sync_path_type();
             self.leave_selection_for_paths();
         }
@@ -2081,6 +2091,7 @@ mod clipboard;
 pub mod draw_modes;
 pub mod road_brush;
 mod free;
+mod place_options;
 pub mod line_tool;
 mod drawing;
 mod dry;

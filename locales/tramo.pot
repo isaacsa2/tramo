@@ -3900,7 +3900,7 @@ msgstr ""
 msgid "Change road type"
 msgstr ""
 
-#: src/editor/grab.rs
+#: src/editor/grab.rs src/editor/place_options.rs
 msgid "The selected roads are not one chain (they branch or leave gaps)"
 msgstr ""
 
@@ -3948,7 +3948,7 @@ msgstr ""
 msgid "An object hanging on another cannot go onto a road"
 msgstr ""
 
-#: src/editor/grab.rs src/editor/objects.rs
+#: src/editor/grab.rs src/editor/objects.rs src/reshape.rs
 msgid "The road is gone"
 msgstr ""
 
@@ -4356,6 +4356,14 @@ msgstr ""
 
 #: src/editor/objects.rs
 msgid "Car parks placed:"
+msgstr ""
+
+#: src/editor/place_options.rs src/ui/place_options.rs
+msgid "Smoother bends"
+msgstr ""
+
+#: src/editor/place_options.rs src/ui/place_options.rs
+msgid "Smoother climb"
 msgstr ""
 
 #: src/editor/preset_tool.rs
@@ -6707,6 +6715,22 @@ msgstr ""
 msgid "This end belongs to a junction: select the junction and move it, the road follows"
 msgstr ""
 
+#: src/reshape.rs
+msgid "Select two or more pieces that follow one another"
+msgstr ""
+
+#: src/reshape.rs
+msgid "No smooth bend fits between its two ends"
+msgstr ""
+
+#: src/reshape.rs
+msgid "It is as smooth as its two ends allow: select a longer stretch"
+msgstr ""
+
+#: src/reshape.rs
+msgid "That would take the road too far from where it runs: select a shorter stretch"
+msgstr ""
+
 #: src/road_cover.rs
 msgid "This road type can't be covered:"
 msgstr ""
@@ -8102,7 +8126,7 @@ msgstr ""
 msgid "Drag it to move it"
 msgstr ""
 
-#: src/ui/easy.rs
+#: src/ui/easy.rs src/ui/place_options.rs
 msgctxt "subject of a sentence"
 msgid "The whole road"
 msgstr ""
@@ -8766,11 +8790,11 @@ msgstr ""
 msgid "Show the AI's lanes in the other tools too"
 msgstr ""
 
-#: src/ui/left_panel.rs
+#: src/ui/left_panel.rs src/ui/place_options.rs
 msgid "Shape the ground under the road"
 msgstr ""
 
-#: src/ui/left_panel.rs
+#: src/ui/left_panel.rs src/ui/place_options.rs
 msgid "Go on drawing from the end of the road just built"
 msgstr ""
 
@@ -8790,7 +8814,7 @@ msgstr ""
 msgid "Hold Ctrl while drawing to join nothing. Cables, fences and footpaths never join roads or junctions."
 msgstr ""
 
-#: src/ui/left_panel.rs src/ui_edit.rs
+#: src/ui/left_panel.rs src/ui/place_options.rs src/ui_edit.rs
 msgid "Make junctions where roads meet"
 msgstr ""
 
@@ -9065,6 +9089,122 @@ msgstr ""
 
 #: src/ui/left_panel.rs
 msgid "Remove ground texture"
+msgstr ""
+
+#: src/ui/place_options.rs src/ui_palette.rs
+msgid "Placing options"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "Where roads, walls and objects go, what pulls them, how they follow the ground, an exact turn, and gentler bends and climbs for roads that are there"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "The object about to be placed"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "Height over the ground"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "Select a road or an object to turn it or make it gentler"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "What pulls it"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "Nothing: exactly where I click"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "Ends of roads and walls, junctions"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "Objects to the nearest road, within"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "A grid of"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "Directions in steps of"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "Road edges and the faces of objects"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "How it is drawn"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "Corners: each piece in any direction"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "The next piece of a wall or a road goes straight to where you click, at any angle to the one before. Off, it goes on the way that one ran, in a bend"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "The ground"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "It follows the ground"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "Off: it runs level from where it starts"
+msgstr ""
+
+#: src/ui/place_options.rs src/ui_edit.rs
+msgid "Keep the height (bridge, embankment)"
+msgstr ""
+
+#: src/ui/place_options.rs src/ui_edit.rs
+msgid "Smooth ramp between road ends of different heights"
+msgstr ""
+
+#: src/ui/place_options.rs src/ui_crossing/paths_panel.rs
+msgid "Direction"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "Click to type it. Lined up with a road, it is counted from the road"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "Click to type it: degrees from north, clockwise"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "What is selected"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "Make the road gentler"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "Selects every piece of it, for what is below"
+msgstr ""
+
+#: src/ui/place_options.rs src/ui_edit.rs
+msgid "Lay them on the ground"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "The selected pieces become one gentle bend between their two ends, which stay where they are"
+msgstr ""
+
+#: src/ui/place_options.rs
+msgid "The selected pieces climb in one even curve from end to end, with no bumps nor kinks; the ground is shaped to them"
 msgstr ""
 
 #: src/ui/quick_bar.rs src/ui_newmap.rs
@@ -12701,10 +12841,6 @@ msgid "Several"
 msgstr ""
 
 #: src/ui_crossing/paths_panel.rs
-msgid "Direction"
-msgstr ""
-
-#: src/ui_crossing/paths_panel.rs
 msgid "Turn signal"
 msgstr ""
 
@@ -13152,10 +13288,6 @@ msgid "The road type chosen in the Roads tool's catalogue"
 msgstr ""
 
 #: src/ui_edit.rs
-msgid "Lay them on the ground"
-msgstr ""
-
-#: src/ui_edit.rs
 msgid "Reverse their direction"
 msgstr ""
 
@@ -13514,15 +13646,7 @@ msgid "A one-way ring of the chosen road type (pick a one-way road); roads insid
 msgstr ""
 
 #: src/ui_edit.rs
-msgid "Keep the height (bridge, embankment)"
-msgstr ""
-
-#: src/ui_edit.rs
 msgid "An even gradient from end to end, the ground left as it is; the rise to the end can be typed while drawing."
-msgstr ""
-
-#: src/ui_edit.rs
-msgid "Smooth ramp between road ends of different heights"
 msgstr ""
 
 #: src/ui_edit.rs
