@@ -121,8 +121,23 @@ impl Editor {
         }
     }
 
+    /// The stop about to be placed (Game logic > Bus stops), or the one selected, has no lane
+    /// near enough for a line to call at it.
+    pub(super) fn stop_far_from_road(&self, assets: &mut Assets) -> bool {
+        let Some(doc) = self.doc.as_ref() else { return false };
+        let at = match self.selected {
+            _ if self.tool == Tool::Logic && self.logic == LogicMode::Stops => self.ghost_pos.map(|g| g.0.truncate()),
+            Some(Sel::Object(k, id)) => doc.object(k, id).filter(|o| o.flag == 7 && o.extra.len() >= 4).map(|o| tile_origin(k) + DVec2::new(o.pos[0], o.pos[1])),
+            _ => None,
+        };
+        let reach = crate::timetable::route::REACH;
+        // (cars or a tram, not a footpath)
+        at.is_some_and(|p| !crate::lanes::near(doc, assets, p, reach).0.iter().any(|l| l.kind != 1 && l.nearest(p).is_some_and(|n| n.2 < reach)))
+    }
+
     /// Continuous work while a button is held (brushes, dragging).
     pub fn tick(&mut self, assets: &mut Assets, dt: f64, held: bool) {
+        self.stop_far = self.stop_far_from_road(assets);
         self.learn(assets);
         self.multi_learn(assets);
         self.lane_links_tick(assets);

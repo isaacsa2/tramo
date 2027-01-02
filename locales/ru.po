@@ -3441,6 +3441,10 @@ msgstr "Рельеф"
 msgid "Paint ground"
 msgstr "Покраска"
 
+#: src/editor/clicks.rs
+msgid "This stop is too far from a road: no bus can stop there. Move it beside one"
+msgstr "Эта остановка слишком далеко от дороги: автобус там не остановится. Передвиньте её к дороге"
+
 #: src/editor/clicks.rs src/ui/left_panel.rs
 msgid "Click a spline in the view"
 msgstr "Щёлкните сплайн в виде"
@@ -3685,7 +3689,7 @@ msgstr "Изменение формы дороги"
 msgid "Ground levelled under objects:"
 msgstr "Земля выровнена под объектами:"
 
-#: src/editor/grab.rs src/ui/right_panel.rs
+#: src/editor/grab.rs src/ui/easy.rs src/ui/right_panel.rs
 msgid "Edit object"
 msgstr "Изменение объекта"
 
@@ -7439,6 +7443,10 @@ msgid "Click where the road starts"
 msgstr "Щёлкните, где начинается дорога"
 
 #: src/ui/easy.rs
+msgid "No road near enough here: a bus could not stop. Go nearer to one"
+msgstr "Здесь нет дороги достаточно близко: автобус не сможет остановиться. Подойдите ближе к дороге"
+
+#: src/ui/easy.rs
 msgid "Choose a building below"
 msgstr "Выберите здание внизу"
 
@@ -7596,6 +7604,10 @@ msgstr "Все настройки"
 #: src/ui/easy.rs
 msgid "Goes to the Advanced mode with it selected"
 msgstr "Переходит в полный режим, выделение остаётся"
+
+#: src/ui/easy.rs src/ui/right_panel.rs
+msgid "Stop name"
+msgstr "Название остановки"
 
 #: src/ui/easy.rs src/ui/editor_view.rs
 msgid "loading"
@@ -8868,10 +8880,6 @@ msgstr "Пути перекрёстка или перекрёстка-объек
 #: src/ui/right_panel.rs
 msgid "Ratio"
 msgstr "Пропорции"
-
-#: src/ui/right_panel.rs
-msgid "Stop name"
-msgstr "Название остановки"
 
 #: src/ui/right_panel.rs
 msgid "This tree"
@@ -20351,6 +20359,10 @@ msgstr "Это имя носит другая остановка вдали от
 #: src/ui_stops.rs
 msgid "Make it different"
 msgstr "Сделать другим"
+
+#: src/ui_stops.rs
+msgid "Too far from a road: no bus can stop here. Move it beside one"
+msgstr "Слишком далеко от дороги: автобус здесь не остановится. Передвиньте её к дороге"
 
 #: src/ui_sync.rs
 msgid "The map changed on disk"

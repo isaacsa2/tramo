@@ -77,8 +77,8 @@ pub enum PairAction {
 
 /// Under a stop's name: whether it is a pair with the stop across the road (the two keep one
 /// name; renaming one renames the other) and the button to split it, and a warning when
-/// another stop far from it has its name.
-pub fn pair(ui: &mut egui::Ui, stops: &[crate::stops::Found], id: i64) -> Option<PairAction> {
+/// another stop far from it has its name or (`far`) no road is near it.
+pub fn pair(ui: &mut egui::Ui, stops: &[crate::stops::Found], id: i64, far: bool) -> Option<PairAction> {
     let mut out = None;
     let twins = crate::stops::pair_of(stops, id);
     if !twins.is_empty() {
@@ -97,6 +97,9 @@ pub fn pair(ui: &mut egui::Ui, stops: &[crate::stops::Found], id: i64) -> Option
                 out = Some(PairAction::MakeUnique);
             }
         });
+    }
+    if far {
+        ui.add(egui::Label::new(RichText::new(format!("{} {}", crate::icons::Icon::Warning.ch(), tr("Too far from a road: no bus can stop here. Move it beside one"))).small().color(pal().warn)).wrap());
     }
     out
 }

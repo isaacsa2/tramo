@@ -418,6 +418,9 @@ The complete list. A short overview is in the [README](../README.md).
   a bus wheel cannot climb, chained roads apart in height, start points off the road, every
   trip's way on the lanes), the game's picture of the map from your view beside what it
   found, the problems first; a place it names is a click away. A few seconds on a small map.
+* **Bus stop warnings**: a stop more than 15 m from a lane is warned of before and after it is
+  placed, a name another stop far off has gets a button that makes it different; the Easy mode shows
+  both with the stop's name when one is selected.
 * **Map check** (Map > Check map…): missing objects, roads and textures, road ends lying on
   one another but not joined, links to splines that are gone, bus stops with no lane near,
   start points away from a road, IDCodes used twice, a too low NextIDCode, objects off their

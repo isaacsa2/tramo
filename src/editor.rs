@@ -822,6 +822,8 @@ pub struct Editor {
     ghost_pos: Option<(DVec3, f64)>,
     /// A bus stop placed with "both sides": the one across the road (where, heading).
     stop_twin: Option<(DVec3, f64)>,
+    /// The bus stop in hand or selected stands too far from a road for a bus to serve it.
+    pub stop_far: bool,
     /// A bus stop goes on both sides of the road at once.
     pub stop_both_sides: bool,
     /// The junction piece picked in a road's properties, and the search in its list.
@@ -1073,6 +1075,7 @@ impl Default for Editor {
             plant_rng: crate::plants::Rng::new(0x5eed),
             ghost_pos: None,
             stop_twin: None,
+            stop_far: false,
             stop_both_sides: true,
             stop_kind: Default::default(),
             junction_piece: None,
