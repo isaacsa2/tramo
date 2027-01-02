@@ -521,10 +521,10 @@ impl App {
             crate::ui_collab::window(&ctx, &mut self.collab, &mut self.ed);
             self.importer.window(&ctx, self.roots.as_ref());
             crate::ui_newmap::dialog(&ctx, &mut self.ui.new_map, self.roots.as_ref(), &self.texture_files, &self.swatches, &mut wanted_swatches, &mut actions);
-            ui::confirm_unsaved(&ctx, &mut self.ui, &mut actions);
             if let (Some(doc), None) = (&self.ed.doc, &self.recover) {
                 ui::tile_mode::ask(&ctx, &mut self.ui, &self.prefs, doc.tiles.len(), &mut actions);
             }
+            ui::confirm_unsaved(&ctx, &mut self.ui, &mut actions);
             if let Some(m) = &self.recover {
                 recover_answer = crate::doc::autosave::offer(&ctx, m);
             }
