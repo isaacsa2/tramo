@@ -231,12 +231,18 @@ pub(super) fn settings_general(ui: &mut egui::Ui, prefs: &Prefs, actions: &mut V
     });
     ui.add_space(8.0);
     ui.label(RichText::new(tr("Big maps")).strong().color(pal().accent));
-    let mut streaming = prefs.tile_streaming == Some(true);
-    if crate::theme::tick(ui, &mut streaming, tr("Load a part of the tiles at a time (like OMSI 2's editor)")).clicked() {
-        actions.push(Action::SetTileStreaming(streaming));
+    let mode = tile_mode::TileMode::of(prefs);
+    for m in tile_mode::TileMode::ALL {
+        if radio(ui, mode == m, m.label()).on_hover_text(m.hint()).clicked() {
+            actions.push(Action::SetTileMode(m));
+        }
+    }
+    let mut ask = !prefs.tiles_ask_off;
+    if crate::theme::tick(ui, &mut ask, tr("Ask every time a big map is opened")).clicked() {
+        actions.push(Action::AskTiles(ask));
     }
     let now = if prefs.stream_tiles == 0 { 100 } else { prefs.stream_tiles };
-    ui.add_enabled_ui(streaming, |ui| {
+    ui.add_enabled_ui(mode == tile_mode::TileMode::Region, |ui| {
         ui.horizontal(|ui| {
             ui.label(tr("Tiles loaded at once"));
             for n in [9u32, 25, 49, 100, 225] {

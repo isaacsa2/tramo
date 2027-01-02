@@ -63,10 +63,6 @@ msgid "Opened Tramo's copy of this map in the content folder (the OMSI 2 folder'
 msgstr ""
 
 #: src/app/actions.rs
-msgid "Load a big map 100 tiles at a time, as OMSI 2's own editor does?\n\nOnly the 100 tiles round the camera are kept in graphics memory; the others load as you go there. It keeps very big maps light. You can change it any time in View > Load all tiles at once (off)."
-msgstr ""
-
-#: src/app/actions.rs
 msgid "Find the place in the window and build from it"
 msgstr ""
 
@@ -323,14 +319,6 @@ msgid "Objects and textures are no longer reloaded by themselves"
 msgstr ""
 
 #: src/app/actions.rs
-msgid "Only the tiles round the camera are loaded; more load as you go there"
-msgstr ""
-
-#: src/app/actions.rs
-msgid "All tiles are loaded"
-msgstr ""
-
-#: src/app/actions.rs
 msgid "OMSI 2's editor: the middle button turns, the right button held and moved zooms, a right click goes there (Shift: menu); G moves the selection, N makes a new object, Enter confirms, the tile grid is on Shift+G"
 msgstr ""
 
@@ -478,7 +466,7 @@ msgstr ""
 msgid "of"
 msgstr ""
 
-#: src/app/opening.rs src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
+#: src/app/opening.rs src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui/tile_mode.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
 msgid "tiles"
 msgstr ""
 
@@ -7125,8 +7113,8 @@ msgstr ""
 msgid "Big maps"
 msgstr ""
 
-#: src/ui/dialogs.rs
-msgid "Load a part of the tiles at a time (like OMSI 2's editor)"
+#: src/ui/dialogs.rs src/ui/tile_mode.rs
+msgid "Ask every time a big map is opened"
 msgstr ""
 
 #: src/ui/dialogs.rs src/ui/editor_view.rs
@@ -7818,11 +7806,7 @@ msgid "Blender's keys"
 msgstr ""
 
 #: src/ui/editor_view.rs
-msgid "Load all tiles at once"
-msgstr ""
-
-#: src/ui/editor_view.rs
-msgid "Off: only the tiles round the camera are loaded, as in OMSI 2's editor, and more load as you go there"
+msgid "How much of the map to show"
 msgstr ""
 
 #: src/ui/editor_view.rs
@@ -9512,6 +9496,38 @@ msgstr ""
 
 #: src/ui/terrain_more.rs
 msgid "The picked objects become the ground, as set above. One undo step"
+msgstr ""
+
+#: src/ui/tile_mode.rs
+msgid "One live tile"
+msgstr ""
+
+#: src/ui/tile_mode.rs
+msgid "The region around"
+msgstr ""
+
+#: src/ui/tile_mode.rs src/ui_plan.rs
+msgid "The whole map"
+msgstr ""
+
+#: src/ui/tile_mode.rs
+msgid "Only the tile you look at is shown: the lightest"
+msgstr ""
+
+#: src/ui/tile_mode.rs
+msgid "The tiles round the camera are shown, and more load as you go there"
+msgstr ""
+
+#: src/ui/tile_mode.rs
+msgid "Every tile is shown at once: takes the most graphics memory"
+msgstr ""
+
+#: src/ui/tile_mode.rs
+msgid "How much of the map to show?"
+msgstr ""
+
+#: src/ui/tile_mode.rs
+msgid "The map is always saved whole, whichever you choose. Change it any time in View or in Settings."
 msgstr ""
 
 #: src/ui/welcome.rs
@@ -17616,10 +17632,6 @@ msgstr ""
 
 #: src/ui_plan.rs
 msgid "Drag to draw the rectangle"
-msgstr ""
-
-#: src/ui_plan.rs
-msgid "The whole map"
 msgstr ""
 
 #: src/ui_profile.rs

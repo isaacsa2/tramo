@@ -527,6 +527,9 @@ impl App {
             crate::ui_collab::window(&ctx, &mut self.collab, &mut self.ed);
             self.importer.window(&ctx, self.roots.as_ref());
             crate::ui_newmap::dialog(&ctx, &mut self.ui.new_map, self.roots.as_ref(), &self.texture_files, &self.swatches, &mut wanted_swatches, &mut actions);
+            if let (Some(doc), None) = (&self.ed.doc, &self.recover) {
+                ui::tile_mode::ask(&ctx, &mut self.ui, &self.prefs, doc.tiles.len(), &mut actions);
+            }
             ui::confirm_unsaved(&ctx, &mut self.ui, &mut actions);
             if let (Some(m), None) = (&self.recover, &self.opening) {
                 recover_answer = crate::doc::autosave::offer(&ctx, m);
@@ -693,7 +696,9 @@ impl App {
                 self.geo.feed(&mut g.renderer.imagery, &g.gpu, &self.ed, super::camera_on_map(&self.cam));
                 g.renderer.profile.add("geo.feed", crate::render::profile::ms(t_geo));
                 g.renderer.daytime = self.ui.daytime.map(|h| crate::render::daylight::at_map(h, &doc.traffic.timezone));
-                if let Some((set, stamp)) = stream_window(doc, self.prefs.tile_streaming == Some(true), stream_count(self.prefs.stream_tiles), &mut self.stream_at, &self.cam, self.stream_set.as_ref().map(|s| s.1)) {
+                // (one tile while it is asked how much of the map to show)
+                let (on, count) = if self.ui.ask_tiles.is_some() { (true, 1) } else { stream_mode(&self.prefs) };
+                if let Some((set, stamp)) = stream_window(doc, on, count, &mut self.stream_at, &self.cam, self.stream_set.as_ref().map(|s| s.1)) {
                     g.renderer.set_live(set.clone());
                     self.stream_set = Some((set, stamp));
                 }

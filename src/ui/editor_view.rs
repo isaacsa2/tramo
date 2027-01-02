@@ -363,11 +363,14 @@ pub(super) fn menu_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, c
                     }
                 });
                 ui.separator();
-                let streaming = prefs.tile_streaming == Some(true);
-                let mut all_at_once = !streaming;
-                if check(ui, &mut all_at_once, icons::labelled(Icon::Layers, tr("Load all tiles at once"))).on_hover_text(tr("Off: only the tiles round the camera are loaded, as in OMSI 2's editor, and more load as you go there")).clicked() {
-                    actions.push(Action::SetTileStreaming(!all_at_once));
-                }
+                let streaming = tile_mode::TileMode::of(prefs) == tile_mode::TileMode::Region;
+                ui.menu_button(icons::labelled(Icon::Layers, tr("How much of the map to show")), |ui| {
+                    for m in tile_mode::TileMode::ALL {
+                        if radio(ui, tile_mode::TileMode::of(prefs) == m, m.label()).on_hover_text(m.hint()).clicked() {
+                            actions.push(Action::SetTileMode(m));
+                        }
+                    }
+                });
                 ui.menu_button(icons::labelled(Icon::Tiles, tr("Tiles loaded at once")), |ui| {
                     let now = if prefs.stream_tiles == 0 { 100 } else { prefs.stream_tiles };
                     for (n, hint) in [(9u32, tr("about 500 m round the camera")), (25, tr("about 850 m")), (49, tr("about 1.2 km")), (100, tr("about 1.7 km (the usual)")), (225, tr("about 2.5 km"))] {

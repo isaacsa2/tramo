@@ -161,7 +161,9 @@ pub enum Action {
     SetOmsiControls(bool),
     /// The set of keys to start from (Tramo's, OMSI 2's editor's or Blender's).
     SetKeySet(crate::controls::Preset),
-    SetTileStreaming(bool),
+    /// How much of the map is shown (`tile_mode`), and whether that is asked at each opening.
+    SetTileMode(tile_mode::TileMode),
+    AskTiles(bool),
     /// How many tiles the streaming window holds (it is switched on too).
     SetStreamTiles(u32),
     /// Degrees a rotation field turns by for each pixel it is dragged (#166).
@@ -316,6 +318,8 @@ pub struct UiState {
     pub maps: Vec<MapEntry>,
     /// Waiting for an answer about unsaved changes before doing this.
     pub confirm: Option<Action>,
+    /// How much of the map just opened to show is being asked; its tick "ask every time".
+    pub ask_tiles: Option<bool>,
     /// Help for what the mouse is over, shown in the status bar.
     pub status_help: Option<String>,
     pub welcome_pick: Option<PathBuf>,
@@ -413,6 +417,7 @@ impl Default for UiState {
             texture_pick_for: None,
             maps: Vec::new(),
             confirm: None,
+            ask_tiles: None,
             status_help: None,
             welcome_pick: None,
             minimap: crate::ui_minimap::Minimap::new(),
@@ -731,6 +736,7 @@ mod quick_dialog;
 mod right_panel;
 mod scatter_panel;
 mod terrain_more;
+pub(crate) mod tile_mode;
 mod welcome;
 pub use dialogs::*;
 pub use editor_view::*;
