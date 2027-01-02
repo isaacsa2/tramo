@@ -270,7 +270,7 @@ msgstr "Pronto para colocar no mapa"
 msgid "Save the .sli inside your OMSI Splines folder to place it on the map"
 msgstr "Salve o arquivo .sli na pasta Splines do OMSI para colocá-lo no mapa"
 
-#: src/app/actions.rs src/ctx_menu/items.rs
+#: src/app/actions.rs src/ctx_menu/items.rs src/editor/road_ground.rs
 msgid "The models are not loaded yet"
 msgstr "Os modelos ainda não foram carregados"
 
@@ -2175,6 +2175,10 @@ msgstr "Inclinação uniforme de ponta a ponta"
 msgid "Lay on the ground"
 msgstr "Assentar no terreno"
 
+#: src/ctx_menu/items.rs src/editor/road_ground.rs src/ui/right_panel.rs src/ui_edit.rs
+msgid "Close gaps"
+msgstr "Fechar brechas"
+
 #: src/ctx_menu/items.rs src/ui_mesh.rs src/ui_palette.rs
 msgid "From the selected splines"
 msgstr "A partir dos splines selecionados"
@@ -4036,6 +4040,22 @@ msgstr "Estradas do OpenStreetMap"
 #: src/editor/road_edits.rs
 msgid "Junctions where the roads meet"
 msgstr "Cruzamentos onde as estradas se encontram"
+
+#: src/editor/road_ground.rs
+msgid "Bridges and tunnels are left as they are"
+msgstr "Pontes e túneis ficam como estão"
+
+#: src/editor/road_ground.rs
+msgid "Select the road whose gaps to close"
+msgstr "Selecione a estrada cujas brechas devem ser fechadas"
+
+#: src/editor/road_ground.rs
+msgid "Ground brought to the edges of roads:"
+msgstr "Terreno encostado nas bordas das estradas:"
+
+#: src/editor/road_ground.rs
+msgid "Bridges and tunnels left alone:"
+msgstr "Pontes e túneis não alterados:"
 
 #: src/editor/road_type_junctions.rs
 msgid "Make the junctions of a road type again"
@@ -12550,6 +12570,10 @@ msgstr "Inclinado conforme a superfície de objeto ou spline mais próxima abaix
 #: src/ui_edit.rs
 msgid "Heights along the ground again, smoothed so it climbs a hill rather than every bump (after shaping the ground or laying a height map over it); where a road not selected joins, its height is kept"
 msgstr "Alturas de novo ao longo do terreno, suavizadas para subir um morro em vez de cada ressalto (após moldar o terreno ou aplicar um mapa de altura); onde se liga uma estrada não selecionada, a altura dela é mantida"
+
+#: src/ui_edit.rs
+msgid "The ground brought to just under both edges of the selected roads: no gap beside them, no ground over them. Bridges, tunnels, tracks and roads not selected stay as they are"
+msgstr "O terreno é levado até logo abaixo das duas bordas das estradas selecionadas: sem brecha ao lado e sem terreno por cima. Pontes, túneis, trilhos e estradas não selecionadas ficam como estão"
 
 #: src/ui_edit.rs
 msgid "Each starts where it ended: the traffic on it goes the other way (a one-way street, a track's direction), the road itself stays where it is"

@@ -108,7 +108,7 @@ fn an_object_gets_object_entries_and_a_road_road_entries() {
     // a road: its own entries; joined after it, a bend (it can be straightened)
     let on_road = DVec3::new(200.5, 60.0, 0.0);
     let road = menu(&mut ed, Some(Sel::Spline((0, 0), 10)), Some(on_road));
-    for d in [Do::WholeRoad, Do::Reverse, Do::SplitHere, Do::JoinNext, Do::JoinPrev, Do::Straighten, Do::EvenSlope, Do::LayOnGround, Do::JunctionHere, Do::BayHere, Do::Lock] {
+    for d in [Do::WholeRoad, Do::Reverse, Do::SplitHere, Do::JoinNext, Do::JoinPrev, Do::Straighten, Do::EvenSlope, Do::LayOnGround, Do::CloseGaps, Do::JunctionHere, Do::BayHere, Do::Lock] {
         assert!(has(&road, &d), "a road offers {d:?}");
     }
     assert!(has(&road, &Do::SplineEditor("Splines\\road.sli".into())));
@@ -214,6 +214,7 @@ fn the_clipboard_and_window_entries_ask_the_app() {
         (Do::SelectAll, Action::SelectAll),
         (Do::GoTo, Action::FocusSelection),
         (Do::LeanSurface, Action::LeanToSurface),
+        (Do::CloseGaps, Action::CloseGaps),
         (Do::CrossingEditor, Action::CrossingPaths),
         (Do::TileExport((0, 0)), Action::ExportTiles),
     ] {

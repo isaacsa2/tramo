@@ -77,6 +77,9 @@ impl Editor {
             let key = f.to_lowercase();
             if !self.known_half.contains_key(&key) {
                 if let Some(m) = assets.spline(&f) {
+                    if let Some(e) = crate::road_edges::Edges::of(&m).filter(|_| crate::road_edges::is_road(&m)) {
+                        self.known_edges.insert(key.clone(), e);
+                    }
                     self.known_half.insert(key, if m.joinable() { m.half_width as f64 } else { 0.0 });
                 }
             }
@@ -445,8 +448,11 @@ impl Editor {
             self.history.touch_tile(doc, t);
         }
         self.history.touch_global(doc);
-        let half = plan.pieces.first().and_then(|p| doc.spline(p.key, p.id)).map(|s| self.half_of(&s.file)).unwrap_or(0.0);
-        let curves: Vec<omsi_geometry::SplineCurve> = reshape::preview(doc, plan).iter().map(|s| omsi_geometry::SplineCurve::from_map(s, DVec2::ZERO)).collect();
+        let file = plan.pieces.first().and_then(|p| doc.spline(p.key, p.id)).map(|s| s.file.to_lowercase()).unwrap_or_default();
+        let half = self.half_of(&file);
+        let shown = reshape::preview(doc, plan);
+        let curves: Vec<omsi_geometry::SplineCurve> = shown.iter().map(|s| omsi_geometry::SplineCurve::from_map(s, DVec2::ZERO)).collect();
+        let beds: Option<Vec<super::road_ground::Bed>> = self.known_edges.get(&file).map(|e| shown.iter().map(|s| super::road_ground::bed(e, s, DVec2::ZERO)).collect());
         let follow = self.follow_ground && half > 0.0;
         if follow {
             let pts: Vec<DVec2> = curves.iter().flat_map(|c| (0..=8).map(move |i| c.point_at(c.length * i as f64 / 8.0).truncate())).collect();
@@ -454,23 +460,30 @@ impl Editor {
         }
         let Some(doc) = self.doc.as_mut() else { return };
         reshape::apply(doc, plan);
-        if follow {
-            conform_ground(doc, &curves, half);
+        match beds {
+            Some(b) if follow => super::road_ground::ground_to_beds(doc, &mut self.history, &b, &Default::default()),
+            None if follow => conform_ground(doc, &curves, half),
+            _ => {}
         }
     }
 
-    /// Bring the ground to roads ("Shape the ground" on), each type with its own width
-    /// (`half`: 0 leaves one alone). Inside an open history step.
+    /// Bring the ground to roads ("Shape the ground" on), each to its own two edges, or where
+    /// they are not known with its type's width (`half`: 0 leaves one alone). Inside an open history step.
     pub(super) fn ground_to(&mut self, splines: &[(TileKey, i64)], half: &dyn Fn(&str) -> f64) {
         if !self.follow_ground {
             return;
         }
         let Some(doc) = self.doc.as_ref() else { return };
         let mut groups: Vec<(f64, Vec<omsi_geometry::SplineCurve>)> = Vec::new();
+        let mut beds = Vec::new();
         for (k, id) in splines {
             let Some(s) = doc.spline(*k, *id) else { continue };
             let h = half(&s.file);
             if h <= 0.0 {
+                continue;
+            }
+            if let Some(e) = self.known_edges.get(&s.file.to_lowercase()) {
+                beds.push(super::road_ground::bed(e, s, tile_origin(*k)));
                 continue;
             }
             let c = omsi_geometry::SplineCurve::from_map(s, tile_origin(*k));
@@ -484,6 +497,9 @@ impl Editor {
             self.touch_around(&pts, h + 12.0);
             let Some(doc) = self.doc.as_mut() else { return };
             conform_ground(doc, &curves, h);
+        }
+        if let Some(doc) = self.doc.as_mut().filter(|_| !beds.is_empty()) {
+            super::road_ground::ground_to_beds(doc, &mut self.history, &beds, &Default::default());
         }
     }
 

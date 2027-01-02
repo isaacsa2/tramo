@@ -21,6 +21,11 @@ notes from 0.3.15 down are that program's own.
 
 The idea for all three came from [Feditor](https://github.com/FelixAyram/Feditor-OMSI-2) by FelixAyram.
 
+- **Close gaps between a road and the ground**: a new command for the selected roads brings the
+  ground to just under both of their real edges, also where the road leans, is mirrored or is wider
+  on one side. Nothing else on the map changes, bridges and tunnels are left alone, and it is one
+  undo step. Roads you draw or move with "Shape the ground" on get the same ground.
+
 ## 0.1.0 - 2026-12-30
 
 > **Beta, for testing.** The first version of Tramo. Keep a copy of the maps you care about, and

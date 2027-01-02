@@ -1727,6 +1727,11 @@ impl App {
                     }
                 }
             }
+            Action::CloseGaps => {
+                if let Some(assets) = self.assets.as_mut() {
+                    self.ed.close_gaps(assets);
+                }
+            }
             Action::ObjectsToGround => {
                 if let Some(assets) = self.assets.as_mut() {
                     match self.ed.objects_to_ground(assets) {

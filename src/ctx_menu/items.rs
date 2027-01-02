@@ -141,6 +141,7 @@ pub enum Do {
     Straighten,
     EvenSlope,
     LayOnGround,
+    CloseGaps,
     CompleteTo,
     PolygonFromSplines,
     /// The selected splines' lanes as one object of AI paths (an AI cube).
@@ -211,6 +212,7 @@ impl Do {
             Do::Straighten => Icon::Straighten,
             Do::EvenSlope => Icon::Slope,
             Do::LayOnGround => Icon::Ground,
+            Do::CloseGaps => Icon::Terrain,
             Do::CompleteTo => Icon::Complete,
             Do::PolygonFromSplines => Icon::Line,
             Do::AiPathsObject => Icon::Route,
@@ -284,6 +286,7 @@ impl Do {
             Do::Straighten => tr("Straighten").into(),
             Do::EvenSlope => tr("Even slope end to end").into(),
             Do::LayOnGround => tr("Lay on the ground").into(),
+            Do::CloseGaps => tr("Close gaps").into(),
             Do::CompleteTo => tr("Complete to").into(),
             Do::PolygonFromSplines => tr("From the selected splines").into(),
             Do::AiPathsObject => tr("AI paths object from the splines").into(),
@@ -390,6 +393,7 @@ impl Do {
             Do::Straighten => tr("A straight line between its two ends; a road joined to it keeps its own shape"),
             Do::EvenSlope => tr("Both gradients to the straight climb between the ends' heights"),
             Do::LayOnGround => crate::ui_edit::lay_help(),
+            Do::CloseGaps => crate::ui_edit::gaps_help(),
             Do::CompleteTo => crate::complete::help(),
             Do::PolygonFromSplines => tr("A flat polygon object inside the selected splines (a square, a car park)"),
             Do::AiPathsObject => tr("The lanes of the selected splines (invisible AI splines or whole roads) become the [path]s of one object of their own, an AI cube, saved as a standalone .sco and opened in the crossing editor"),
@@ -633,7 +637,7 @@ pub fn items(t: &Target, f: &Facts) -> Vec<Item> {
                 tr("Shape"),
                 Icon::Straighten,
                 tr("Straighten it, even its slope, lay it on the ground"),
-                vec![on(Do::Straighten, unless(!f.straight, tr("It is straight already"))), ok(Do::EvenSlope), ok(Do::LayOnGround), ok(Do::CompleteTo), ok(Do::PolygonFromSplines), ok(Do::AiPathsObject)],
+                vec![on(Do::Straighten, unless(!f.straight, tr("It is straight already"))), ok(Do::EvenSlope), ok(Do::LayOnGround), ok(Do::CloseGaps), ok(Do::CompleteTo), ok(Do::PolygonFromSplines), ok(Do::AiPathsObject)],
             ));
             v.push(Item::Sub(tr("Height and grade"), Icon::Slope, tr("Heights, gradients, cant and headings at its two ends"), vec![Item::Panel(Panel::Ends(k, id))]));
             v.push(Item::Sub(tr("Objects along it"), Icon::Fence, tr("Rows of lamps, posts or trees along the road"), vec![Item::Panel(Panel::Rows)]));
@@ -665,7 +669,7 @@ pub fn items(t: &Target, f: &Facts) -> Vec<Item> {
                 v.push(ok(Do::ToGround));
             }
             if f.splines > 0 {
-                let mut roads = vec![ok(Do::Reverse), ok(Do::LayOnGround), on(Do::EvenSlope, unless(f.splines > 1, tr("Needs two or more roads in one chain"))), ok(Do::CompleteTo), ok(Do::PolygonFromSplines), ok(Do::AiPathsObject)];
+                let mut roads = vec![ok(Do::Reverse), ok(Do::LayOnGround), ok(Do::CloseGaps), on(Do::EvenSlope, unless(f.splines > 1, tr("Needs two or more roads in one chain"))), ok(Do::CompleteTo), ok(Do::PolygonFromSplines), ok(Do::AiPathsObject)];
                 roads.push(Item::Sub(tr("Road type"), Icon::Swap, tr("Another road type for the selected roads: search the catalogue"), vec![Item::Panel(Panel::Retype)]));
                 v.push(Item::Sub(tr("Roads"), Icon::Road, tr("What can be done to the selected roads"), roads));
             }
