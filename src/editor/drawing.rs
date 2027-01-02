@@ -479,6 +479,7 @@ impl Editor {
                 }
                 self.direction_extras(&mut x, cam, w);
                 self.brush_extras(&mut x, assets);
+                self.line_extras(&mut x, cam, assets, w);
                 // free ends near the camera, so the user sees where roads connect (not those
                 // that already join a junction object). Not the whole map: a map of tens of
                 // thousands of splines was a curve and a dot for every one of them, every frame.

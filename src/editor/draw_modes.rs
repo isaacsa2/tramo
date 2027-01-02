@@ -130,7 +130,7 @@ impl Measures {
 impl Editor {
     /// Another of the Roads tool's own tools takes its clicks.
     fn other_road_tool(&self) -> bool {
-        self.road_brush.on || self.roundabout || self.bus_pocket || self.fork_tool || self.multi.on || self.insert_crossing.on
+        self.road_brush.on || self.line_tool.on || self.roundabout || self.bus_pocket || self.fork_tool || self.multi.on || self.insert_crossing.on
     }
 
     /// The Roads tool lays blocks.
@@ -152,6 +152,7 @@ impl Editor {
         self.multi.on = false;
         self.insert_crossing.on = false;
         self.road_brush.on = false;
+        self.line_tool.on = false;
         self.street_grid.on = m == DrawMode::Grid;
         if m != DrawMode::Grid {
             self.way_to_draw = m;
@@ -196,7 +197,9 @@ impl Editor {
 
     /// What the next click is for, where it is not simply the road's end.
     pub fn draw_hint(&self) -> Option<&'static str> {
-        if self.acts_as() != Tool::Roads || self.draw_mode().is_none_or(|m| m == DrawMode::Grid) {
+        if let Some(h) = self.line_hint() {
+            Some(h)
+        } else if self.acts_as() != Tool::Roads || self.draw_mode().is_none_or(|m| m == DrawMode::Grid) {
             None
         } else if self.wants_direction() {
             Some(tr("Click which way the road sets off"))

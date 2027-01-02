@@ -231,6 +231,10 @@ fn menus() -> Vec<Command> {
         cmd!(Icon::Construction, "Build a shelter or a station…", "construct building bus stop terminal wall roof floor door window column construir abrigo ponto terminal parede telhado остановка павильон вокзал стена крыша", "", |_, _, a| a.push(Action::Construct(crate::ui_construct::Ask::Toggle))),
         cmd!(Icon::Texture, "PBR maps for a picture…", "normal roughness нормали", "", |_, _, a| a.push(Action::PbrMaker)),
         cmd!(Icon::Cut, "Knife: cut roads", "cut split knife road spline разрезать разделить дорогу сплайн", "K", |_, ed, _| ed.toggle_cutting()),
+        cmd!(Icon::Edit, "Paint lines on the road", "marking stop line zebra crossing hatching arrow yellow white dashed pintar linhas faixa retenção zebrado seta sinalização разметка линия стоп зебра стрелка", "", |_, ed, _| {
+            ed.set_tool(Tool::Roads);
+            ed.set_line_tool(true);
+        }),
         cmd!(Icon::LinkOff, "Free: no snapping", "free snap grid angle anywhere livre encaixe grade ângulo свободно привязка сетка угол", "", |_, ed, _| ed.toggle_free()),
         cmd!(Icon::LineUp, "Line up the selected objects", "align straight row equal spacing distribute выровнять ряд прямая равный шаг", "", |_, ed, _| {
             ed.line_up(true);

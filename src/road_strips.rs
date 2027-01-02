@@ -101,7 +101,7 @@ fn blend(p: &mut image::Rgba<u8>, c: [u8; 3], k: f32) {
 
 /// A sign drawn upright on a lane `lane` metres wide, and its size on the road (across,
 /// along: drawn out, as it is read from a low seat).
-fn mask(s: &Sign, lane: f32) -> Option<(Pixmap, f32, f32)> {
+pub(crate) fn mask(s: &Sign, lane: f32) -> Option<(Pixmap, f32, f32)> {
     let mut paint = Paint::default();
     paint.set_color_rgba8(255, 255, 255, 255);
     paint.anti_alias = true;
