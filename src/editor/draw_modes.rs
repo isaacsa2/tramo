@@ -130,7 +130,7 @@ impl Measures {
 impl Editor {
     /// Another of the Roads tool's own tools takes its clicks.
     fn other_road_tool(&self) -> bool {
-        self.roundabout || self.bus_pocket || self.fork_tool || self.multi.on || self.insert_crossing.on
+        self.road_brush.on || self.roundabout || self.bus_pocket || self.fork_tool || self.multi.on || self.insert_crossing.on
     }
 
     /// The Roads tool lays blocks.
@@ -151,6 +151,7 @@ impl Editor {
         self.fork_tool = false;
         self.multi.on = false;
         self.insert_crossing.on = false;
+        self.road_brush.on = false;
         self.street_grid.on = m == DrawMode::Grid;
         if m != DrawMode::Grid {
             self.way_to_draw = m;

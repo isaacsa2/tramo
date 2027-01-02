@@ -255,6 +255,10 @@ impl App {
             self.ed.detach_lanes(assets, roots);
             self.ed.pick_ai_path_near(assets, at);
         }
+        if let (Some(on), Some(assets), Some(roots)) = (self.ed.cover_request.take(), self.assets.as_mut(), &self.roots) {
+            self.ed.cover_roads(assets, roots, on);
+            self.ed.set_selection(Vec::new());
+        }
         // (the roads just built get their road type's traffic rules)
         if let Some(assets) = self.assets.as_mut() {
             let lib = &self.lib;

@@ -3446,7 +3446,7 @@ msgstr "Não foi possível cortar a estrada onde a baia de ônibus começa e ter
 msgid "New stop"
 msgstr "Novo ponto de ônibus"
 
-#: src/editor/city.rs src/editor/road_edits.rs src/editor/tools.rs
+#: src/editor/city.rs src/editor/road_brush.rs src/editor/road_edits.rs src/editor/tools.rs
 msgid "Pick a road type in the catalogue first"
 msgstr "Escolha primeiro um tipo de estrada no catálogo"
 
@@ -3884,7 +3884,7 @@ msgstr "Editar objeto"
 msgid "Change height"
 msgstr "Mudar altura"
 
-#: src/editor/grab.rs
+#: src/editor/grab.rs src/editor/road_brush.rs
 msgid "Change road type"
 msgstr "Mudar tipo de estrada"
 
@@ -4215,6 +4215,18 @@ msgstr "o resto fica fora do mapa"
 #: src/editor/preset_tool.rs
 msgid "joined to roads:"
 msgstr "ligados a estradas:"
+
+#: src/editor/road_brush.rs
+msgid "Point at a road"
+msgstr "Aponte para uma rua"
+
+#: src/editor/road_brush.rs
+msgid "It is of that road type already"
+msgstr "Já é desse tipo de rua"
+
+#: src/editor/road_brush.rs src/traffic_rules.rs
+msgid "Road pieces changed:"
+msgstr "Trechos de estrada alterados:"
 
 #: src/editor/road_edits.rs
 msgid "Switch made"
@@ -6537,11 +6549,11 @@ msgstr "Este tipo de via não pode ser tampado:"
 msgid "Select the road whose sides to cover"
 msgstr "Selecione a via cujas laterais tampar"
 
-#: src/road_cover.rs
+#: src/road_cover.rs src/ui/draw_bar.rs
 msgid "Cover the sides"
 msgstr "Tampar as laterais"
 
-#: src/road_cover.rs
+#: src/road_cover.rs src/ui/draw_bar.rs
 msgid "Take the cover off"
 msgstr "Tirar a tampa"
 
@@ -6921,10 +6933,6 @@ msgstr "Esta estrada não tem faixas para carros"
 #: src/traffic_rules.rs
 msgid "The road has that already"
 msgstr "A estrada já tem isso"
-
-#: src/traffic_rules.rs
-msgid "Road pieces changed:"
-msgstr "Trechos de estrada alterados:"
 
 #: src/traffic_rules.rs
 msgid "The arm has that sign already"
@@ -7476,6 +7484,26 @@ msgstr "O mapa tem alterações não salvas. Salvá-las antes?"
 msgid "Don't save"
 msgstr "Não salvar"
 
+#: src/ui/draw_bar.rs
+msgid "Change the type"
+msgstr "Trocar o tipo"
+
+#: src/ui/draw_bar.rs
+msgid "To the road type chosen in the catalogue"
+msgstr "Para o tipo de rua escolhido no catálogo"
+
+#: src/ui/draw_bar.rs
+msgid "Change roads with a brush"
+msgstr "Trocar ruas com um pincel"
+
+#: src/ui/draw_bar.rs
+msgid "Click a road to change that piece, or drag along it to change only the stretch you go over. The rest of the road stays as it is, and one undo takes a stroke back"
+msgstr "Clique numa rua para trocar aquele pedaço, ou arraste ao longo dela para trocar só o trecho por onde passar. O resto da rua fica como está, e um desfazer volta a passada"
+
+#: src/ui/draw_bar.rs src/ui/easy.rs
+msgid "Change roads"
+msgstr "Trocar ruas"
+
 #: src/ui/easy.rs src/ui_mapgen.rs src/ui_toolbox.rs
 msgid "Nature"
 msgstr "Natureza"
@@ -7651,6 +7679,10 @@ msgstr "Escolha abaixo o que construir ou clique em algo no mapa para mudar"
 #: src/ui/easy.rs
 msgid "Choose a road below"
 msgstr "Escolha uma estrada abaixo"
+
+#: src/ui/easy.rs
+msgid "Click a road to change that piece, or drag along it for a stretch"
+msgstr "Clique numa rua para trocar aquele pedaço, ou arraste ao longo dela para um trecho"
 
 #: src/ui/easy.rs
 msgid "Click the first corner of the blocks"
