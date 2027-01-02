@@ -174,6 +174,8 @@ pub struct App {
     autosave: crate::doc::autosave::Timer,
     /// Ctrl+S writing the map on its own thread: the view keeps drawing until it finishes.
     save_flight: Option<std::sync::mpsc::Receiver<anyhow::Result<crate::doc::save::SaveStamp>>>,
+    /// The map being read, until it is open.
+    opening: Option<opening::Opening>,
     /// An autosave left by a session that did not end normally, offered back.
     recover: Option<crate::doc::autosave::Meta>,
     /// The open map kept in step with its files on disk.
@@ -352,6 +354,7 @@ impl App {
             shot: std::env::var_os("TRAMO_SHOT").map(|p| (PathBuf::from(p), std::env::var("TRAMO_SHOT_FRAMES").ok().and_then(|n| n.parse().ok()).unwrap_or(90))),
             autosave: Default::default(),
             save_flight: None,
+            opening: None,
             recover: None,
             sync: Default::default(),
         };
@@ -482,13 +485,6 @@ impl App {
         self.gfx = Some(Gfx { window, gpu, renderer, egui_ctx, egui_state, egui_renderer });
         if let Some(p) = self.open_at_start.take() {
             self.open_map(&p);
-        }
-        // TRAMO_TOOL=traffic: that tool on at the start, once the map is open (checks of
-        // its panel and its view without a person at the screen)
-        if let Ok(t) = std::env::var("TRAMO_TOOL") {
-            if let Some(t) = Tool::ALL.into_iter().find(|x| format!("{x:?}").eq_ignore_ascii_case(t.trim())) {
-                self.ed.set_tool(t);
-            }
         }
         Ok(())
     }
@@ -1293,6 +1289,7 @@ pub(crate) fn read_frame(gpu: &Gpu, tex: &wgpu::Texture) -> anyhow::Result<image
 
 // (App's methods, by what they do)
 mod actions;
+mod opening;
 mod frame;
 mod terrain_hook;
 mod multi_check;

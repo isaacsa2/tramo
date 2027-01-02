@@ -5,35 +5,30 @@ use super::*;
 impl App {
     // ------------------------------------------------------------------ actions
 
+    /// Read a map, on a thread of its own (`Opening`): it is open once `poll_opening` has it.
     pub(super) fn open_map(&mut self, cfg: &Path) {
         let Some(roots) = &self.roots else { return };
+        if self.opening.is_some() {
+            return;
+        }
         // (what was open is saved or its changes were dropped; an autosave of an earlier
         // session still offered is not this map's)
         if self.ed.doc.is_some() && self.recover.is_none() {
             crate::doc::autosave::clear(&roots.content);
         }
-        // (a big map is read and its tiles made ready for the view here, the window waiting:
-        // the log says so if that wait is long enough for the watchdog to write)
+        // (the log says so should the window stop answering meanwhile)
         crate::logging::busy("opening the map");
         // (what other programs wrote since is read: openOMSI's listings of folders start afresh)
         omsi_cfg::content_changed();
         // an installation's map that Tramo saved is edited as its copy in the content
         // folder; what OMSI 2's editor changed in the installation's since is offered then
         let copy = crate::doc::sync::copy_of(roots, cfg);
-        if copy.is_some() {
-            self.ed.toast(tr("Opened Tramo's copy of this map in the content folder (the OMSI 2 folder's own is never written)"));
+        let copied = copy.is_some();
+        let mut o = opening::Opening::start(roots.clone(), copy.unwrap_or_else(|| cfg.to_path_buf()), self.ed.doc.take());
+        if copied {
+            o.say.push(tr("Opened Tramo's copy of this map in the content folder (the OMSI 2 folder's own is never written)").to_string());
         }
-        let cfg = copy.as_deref().unwrap_or(cfg);
-        let loaded = Document::load(roots, cfg, |_| {});
-        match loaded {
-            Ok(doc) => {
-                self.prefs.push_recent(cfg);
-                self.ui.vcs.map_opened(&doc, &self.collab.name);
-                self.after_open(doc);
-            }
-            Err(e) => self.ed.error(format!("{}: {e}", tr("Could not open the map"))),
-        }
-        crate::logging::busy("");
+        self.opening = Some(o);
     }
 
     /// The camera kept for the map open now, to open it there next time.
@@ -1265,6 +1260,10 @@ impl App {
 
     pub(super) fn do_action(&mut self, a: Action, el: &ActiveEventLoop) {
         let guarded = matches!(a, Action::Close | Action::Open(_) | Action::OpenDialog | Action::NewMap { .. } | Action::Quit | Action::RestoreBackup(_) | Action::ReloadFromDisk);
+        // (a map is being read: nothing takes its place meanwhile, but the window may close)
+        if guarded && self.opening.is_some() && !matches!(a, Action::Quit) {
+            return;
+        }
         // (the map is about to be left or its files replaced: a save still writing lands first,
         // so it is not cut short, nor counted as changes to lose)
         if guarded {
@@ -1328,7 +1327,9 @@ impl App {
                             d.tiles.values_mut().for_each(|t| t.dirty = false);
                         }
                         self.open_map(&dir.join("global.cfg"));
-                        self.ed.toast(format!("{} ({n})", tr("The map is back as it was before that save")));
+                        if let Some(o) = &mut self.opening {
+                            o.say.push(format!("{} ({n})", tr("The map is back as it was before that save")));
+                        }
                     }
                     Err(e) => self.ed.error(format!("{}: {e}", tr("Could not go back"))),
                 }

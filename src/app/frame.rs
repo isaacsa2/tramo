@@ -9,7 +9,7 @@ impl App {
     pub(super) fn what_goes_on(&mut self) -> crate::pace::Now {
         let k = &self.keys;
         let held = k.w || k.a || k.s || k.d || k.q || k.e || k.arrows.iter().chain(&k.tilt).chain(&k.near).any(|a| *a) || (self.ed.doc.is_some() && self.edge_push() != (0.0, 0.0)) || self.mouse.left || self.mouse.right || self.mouse.middle || self.fingers.touch.on_map() || !self.fingers.clicks.is_empty();
-        let moving = held || self.save_flight.is_some() || self.cam.is_moving();
+        let moving = held || self.save_flight.is_some() || self.opening.is_some() || self.cam.is_moving();
         let loading = self.lib.scanning || self.assets.as_ref().is_some_and(|a| a.pending > 0) || self.gfx.as_ref().is_some_and(|g| g.renderer.building()) || self.geo.busy() || self.ui.check.running();
         if moving || loading {
             self.last_work = Instant::now();
@@ -33,6 +33,7 @@ impl App {
 
     pub(super) fn frame(&mut self, el: &ActiveEventLoop) {
         self.poll_save();
+        self.poll_opening();
         let imported = self.importer.take_finished();
         if !imported.is_empty() {
             self.imported(imported);
@@ -63,7 +64,10 @@ impl App {
         // (what a press on the selection does: OMSI 2's and Blender's key sets move it with G
         // alone, so a press there only picks, as it does in those editors)
         self.ed.press_drags = Preset::of(&self.prefs.keys_set, self.prefs.omsi_controls) == Preset::Mapper || self.city();
-        self.collab.tick(&mut self.ed, self.roots.as_ref());
+        // (a session waits while the map is read: to it the map would be closed)
+        if self.opening.is_none() {
+            self.collab.tick(&mut self.ed, self.roots.as_ref());
+        }
         let written = self.collab.take_written();
         if !written.is_empty() {
             crate::hot::own_change();
@@ -382,7 +386,9 @@ impl App {
         let full = g.egui_ctx.run_ui(raw, |ui| {
             let ctx = ui.ctx().clone();
             crate::theme::sync(&ctx);
-            if self.ed.doc.is_none() {
+            if let Some(o) = &self.opening {
+                o.window(&ctx);
+            } else if self.ed.doc.is_none() {
                 ui::welcome(ui, &mut self.ui, &self.prefs, self.roots.as_ref().map(|r| r.omsi.as_path()), &mut actions);
             } else {
                 let can_undo = self.ed.history.can_undo();
@@ -522,7 +528,7 @@ impl App {
             self.importer.window(&ctx, self.roots.as_ref());
             crate::ui_newmap::dialog(&ctx, &mut self.ui.new_map, self.roots.as_ref(), &self.texture_files, &self.swatches, &mut wanted_swatches, &mut actions);
             ui::confirm_unsaved(&ctx, &mut self.ui, &mut actions);
-            if let Some(m) = &self.recover {
+            if let (Some(m), None) = (&self.recover, &self.opening) {
                 recover_answer = crate::doc::autosave::offer(&ctx, m);
             }
             sync_answer = crate::ui_sync::window(&ctx, &self.sync);
@@ -763,7 +769,10 @@ impl App {
             g.renderer.profile.add("frame cpu", crate::render::profile::ms(now));
             g.renderer.profile.add("frame interval", dt as f32 * 1000.0);
             g.renderer.profile.end_frame();
-            self.frames += 1;
+            // (the checks below count the frames with the map there)
+            if self.opening.is_none() {
+                self.frames += 1;
+            }
             crate::logging::beat();
             // (the start is behind: a wait now is not "first frames")
             if self.frames == 3 {
@@ -916,7 +925,7 @@ impl App {
             }
             if let Some((path, at)) = &self.shot {
                 // (a running imagery load is waited for: it ends by itself)
-                let ready = !self.geo.busy() && (self.frames >= *at && self.assets.as_ref().map(|a| a.pending == 0).unwrap_or(true) || self.frames >= at * 6);
+                let ready = !self.geo.busy() && self.opening.is_none() && (self.frames >= *at && self.assets.as_ref().map(|a| a.pending == 0).unwrap_or(true) || self.frames >= at * 6);
                 // TRAMO_SNAPSHOT=1: View > Save a picture of the view taken first (checks)
                 if ready && std::env::var_os("TRAMO_SNAPSHOT").is_some() && !self.snapshot_done {
                     self.snapshot_done = true;
