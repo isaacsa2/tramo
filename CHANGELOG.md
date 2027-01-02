@@ -8,13 +8,13 @@ notes from 0.3.15 down are that program's own.
 
 ## Unreleased
 
+- **Speed humps from OpenStreetMap**: the map generator builds the humps, bumps and raised
+  crossings OSM has, painted as in the country, each with its warning sign for both ways. The
+  wheels feel them, and the traffic slows down for them.
 - **Close gaps between a road and the ground**: a new command for the selected roads brings the
   ground to just under both of their real edges, also where the road leans, is mirrored or is wider
   on one side. Nothing else on the map changes, bridges and tunnels are left alone, and it is one
   undo step. Roads you draw or move with "Shape the ground" on get the same ground.
-- **Speed humps from OpenStreetMap**: the map generator builds the humps, bumps and raised
-  crossings OSM has, painted as in the country, each with its warning sign for both ways. The
-  wheels feel them, and the traffic slows down for them.
 - **Speed limits from OpenStreetMap**: the traffic keeps to each street's limit, and the signs
   stand where it begins or changes. Both have one tick in the generator, on by default.
 - **Generate a map again without losing your work**: the generator remembers what it made. Generated
