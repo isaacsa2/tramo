@@ -4088,6 +4088,160 @@ msgstr ""
 msgid "Move junction node"
 msgstr ""
 
+#: src/editor/line_tool.rs
+msgctxt "a painted line"
+msgid "Solid"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "a painted line"
+msgid "Dashed"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "a painted line"
+msgid "Double"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "a painted line"
+msgid "Solid and dashed"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "painted lines"
+msgid "Whole road"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "painted lines"
+msgid "Hatching"
+msgstr ""
+
+#: src/editor/line_tool.rs src/ui_cjunction/panel.rs
+msgid "Stop line"
+msgstr ""
+
+#: src/editor/line_tool.rs src/ui_cjunction/panel.rs
+msgid "Zebra crossing"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "painted on a lane"
+msgid "Arrow"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "painted on a lane"
+msgid "Word"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "painted lines"
+msgid "Erase"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click a painted line to take it away"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click a lane: the stop line goes across the lanes of its way"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click a road: the crossing goes across it"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click a lane: it is painted in the middle, facing its traffic"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click where the lines end along this road"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click a road where its lines start"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click where the line ends"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click where the line starts. Shift+click a painted line gives it this look"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgctxt "painted on a bus lane"
+msgid "BUS"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Both ends must be on one road"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click farther along the road"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "This road has no lanes to paint lines between"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "The bend is too tight for a line there"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Click farther away"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Too far: click along the road, or nearer"
+msgstr ""
+
+#: src/editor/line_tool.rs src/editor/road_brush.rs
+msgid "Point at a road"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Choose which ways the arrow shows first"
+msgstr ""
+
+#: src/editor/line_tool.rs src/editor/tools.rs
+msgid "The road is too short for that"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "There is no painted line there"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "There is no content folder to write the line into"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "The line leaves the map"
+msgstr ""
+
+#: src/editor/line_tool.rs src/ui/draw_bar.rs src/ui/easy.rs
+msgid "Paint lines"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Erase a painted line"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Choose a kind of line, then Shift+click a painted line"
+msgstr ""
+
+#: src/editor/line_tool.rs
+msgid "Repaint a line"
+msgstr ""
+
 #: src/editor/menu_ops.rs
 msgid "Its ends are too close together"
 msgstr ""
@@ -4222,10 +4376,6 @@ msgstr ""
 
 #: src/editor/preset_tool.rs
 msgid "joined to roads:"
-msgstr ""
-
-#: src/editor/road_brush.rs
-msgid "Point at a road"
 msgstr ""
 
 #: src/editor/road_brush.rs
@@ -4378,10 +4528,6 @@ msgstr ""
 
 #: src/editor/tools.rs
 msgid "Pick an object in the Objects tool's catalogue first"
-msgstr ""
-
-#: src/editor/tools.rs
-msgid "The road is too short for that"
 msgstr ""
 
 #: src/editor/tools.rs src/ui_edit.rs
@@ -5345,7 +5491,7 @@ msgstr ""
 msgid "A sign or billboard stands up; a decal lies on the ground (markings, a manhole); a standee is cut to the picture's see-through outline and has a thickness"
 msgstr ""
 
-#: src/import3d/dialog.rs src/ui/easy.rs src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_crossing/paths_panel.rs src/ui_mesh.rs src/ui_road_kinds.rs src/ui_spline/look.rs src/ui_spline/panel.rs
+#: src/import3d/dialog.rs src/ui/draw_bar.rs src/ui/easy.rs src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_crossing/paths_panel.rs src/ui_mesh.rs src/ui_road_kinds.rs src/ui_spline/look.rs src/ui_spline/panel.rs
 msgid "Width"
 msgstr ""
 
@@ -7510,6 +7656,63 @@ msgid "Build without any snapping: the grid, the angle step, road ends and junct
 msgstr ""
 
 #: src/ui/draw_bar.rs
+msgid "Paint the road itself: lines along the lanes' edges and through junctions, stop lines, zebra crossings, hatching, arrows and words. Click where a line starts and where it ends; it follows the road between"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Yellow in the middle"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Yellow where the two ways of a road part, white everywhere else, as in Brazil"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgctxt "a paint"
+msgid "White"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgctxt "a paint"
+msgid "Yellow"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Dash"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Gap"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Overtaking allowed"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "One dashed line in the middle; else a double solid one"
+msgstr ""
+
+#: src/ui/draw_bar.rs src/ui/easy.rs src/ui/left_panel.rs src/ui_edit.rs src/ui_mesh.rs
+msgid "Depth"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgctxt "an arrow's way"
+msgid "Left"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgctxt "an arrow's way"
+msgid "Straight on"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgctxt "an arrow's way"
+msgid "Right"
+msgstr ""
+
+#: src/ui/draw_bar.rs
 msgid "Change the type"
 msgstr ""
 
@@ -7631,10 +7834,6 @@ msgstr ""
 
 #: src/ui/easy.rs
 msgid "A shelter or a station put together on a grid: floor, walls, doors, windows and a roof"
-msgstr ""
-
-#: src/ui/easy.rs src/ui/left_panel.rs src/ui_edit.rs src/ui_mesh.rs
-msgid "Depth"
 msgstr ""
 
 #: src/ui/easy.rs
@@ -11188,10 +11387,6 @@ msgid "A zebra crossing over this arm, joining the footways either side (drag it
 msgstr ""
 
 #: src/ui_cjunction/panel.rs
-msgid "Stop line"
-msgstr ""
-
-#: src/ui_cjunction/panel.rs
 msgid "A stop line across the lanes coming in; the ways through begin at it"
 msgstr ""
 
@@ -11509,10 +11704,6 @@ msgstr ""
 
 #: src/ui_cjunction/panel.rs
 msgid "crossing and stop line"
-msgstr ""
-
-#: src/ui_cjunction/panel.rs
-msgid "Zebra crossing"
 msgstr ""
 
 #: src/ui_cjunction/panel.rs
@@ -17614,6 +17805,10 @@ msgstr ""
 
 #: src/ui_palette.rs
 msgid "Crossing editor…"
+msgstr ""
+
+#: src/ui_palette.rs
+msgid "Paint lines on the road"
 msgstr ""
 
 #: src/ui_palette.rs

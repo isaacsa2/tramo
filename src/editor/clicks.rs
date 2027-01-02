@@ -254,6 +254,7 @@ impl Editor {
                 });
                 self.drag = Drag::Brush;
             }
+            Tool::Roads if self.painting_lines() => self.line_click(assets, shift),
             Tool::Roads if self.brushing_roads() => self.brush_press(assets),
             Tool::Roads if self.insert_crossing.on && !self.drawing_paths() => self.insert_crossing_click(assets),
             Tool::Roads if self.multi.on && !self.drawing_paths() => self.multi_click(assets),
@@ -417,7 +418,7 @@ impl Editor {
         if self.placing.take().is_some() {
             return false;
         }
-        if self.shape_draw_back() || self.brush_back() {
+        if self.shape_draw_back() || self.brush_back() || self.line_back() {
             return false;
         }
         if let Some(snap) = &mut self.vertex_snap {
@@ -645,7 +646,7 @@ impl Editor {
             || self.ruler.is_some()
             || self.sample.is_some()
             || match self.acts_as() {
-                Tool::Roads => !self.street_grid.corners.is_empty() || self.ring_centre.is_some() || self.multi.drawing() || self.road_start.is_some(),
+                Tool::Roads => self.line_started() || !self.street_grid.corners.is_empty() || self.ring_centre.is_some() || self.multi.drawing() || self.road_start.is_some(),
                 Tool::Terrain => self.ramp_start.is_some() || !self.water_pts.is_empty(),
                 Tool::Objects => self.poly_draw || !self.plant_outline.is_empty() || self.parking_start.is_some(),
                 _ => false,

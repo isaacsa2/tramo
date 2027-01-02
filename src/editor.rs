@@ -772,6 +772,8 @@ pub struct Editor {
     /// put on the selected ones or take off (it has the folders).
     pub road_brush: road_brush::RoadBrush,
     pub cover_request: Option<bool>,
+    /// The Roads tool's painted lines, put down on the map.
+    pub line_tool: line_tool::LineTool,
     /// A whole street design is being laid: the ground under all of it is seen to at its end.
     designing: bool,
     /// The tiles a generated plan is laid on (None: the whole map): land added to a map that
@@ -1096,6 +1098,7 @@ impl Default for Editor {
             road_measures: None,
             road_brush: Default::default(),
             cover_request: None,
+            line_tool: Default::default(),
             designing: false,
             lay_only: None,
             grown: Vec::new(),
@@ -1803,6 +1806,7 @@ impl Editor {
         }
         self.road_start = None;
         self.road_to = None;
+        self.line_back();
         self.road_plan = None;
         self.multi.stop();
         self.parking_start = None;
@@ -2077,6 +2081,7 @@ mod clipboard;
 pub mod draw_modes;
 pub mod road_brush;
 mod free;
+pub mod line_tool;
 mod drawing;
 mod dry;
 mod frame;
