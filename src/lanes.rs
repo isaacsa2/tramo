@@ -9,6 +9,7 @@ use omsi_geometry::SplineCurve;
 
 use crate::assets::Assets;
 use crate::doc::{tile_origin, Document, Sel, TileKey};
+use crate::i18n::tr;
 use crate::place::Pose;
 use crate::roads;
 
@@ -42,12 +43,60 @@ pub fn object_path_curve(p: &omsi_scenery::PathDef) -> SplineCurve {
     }
 }
 
+/// The colours of a lane's end that meets another's, and of one that does not.
+pub const JOINED_END: [f32; 4] = [0.35, 0.85, 0.45, 0.95];
+pub const LOOSE_END: [f32; 4] = [0.95, 0.25, 0.2, 0.95];
+
+/// Whom a lane is for, as the view colours and filters it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LaneUse {
+    Cars,
+    /// A street lane with the rules `bus` and `no_cars`.
+    BusesOnly,
+    Pedestrians,
+    Trains,
+}
+
+impl LaneUse {
+    pub const EVERY: [LaneUse; 4] = [LaneUse::Cars, LaneUse::BusesOnly, LaneUse::Pedestrians, LaneUse::Trains];
+
+    /// Of path number `index` of kind `kind`, under its spline's or object's rules.
+    pub fn of(kind: i32, rules: &[omsi_map::MapRule], index: usize) -> LaneUse {
+        let on = |rule| crate::traffic_rules::rule_on(rules, index, rule).is_some();
+        match kind {
+            0 if on("bus") && on("no_cars") => LaneUse::BusesOnly,
+            0 => LaneUse::Cars,
+            2 => LaneUse::Trains,
+            _ => LaneUse::Pedestrians,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            LaneUse::Cars => tr("Cars"),
+            LaneUse::BusesOnly => tr("Buses only"),
+            LaneUse::Pedestrians => tr("Pedestrians"),
+            LaneUse::Trains => tr("Trains"),
+        }
+    }
+
+    pub fn colour(self) -> [f32; 4] {
+        match self {
+            LaneUse::Cars => [1.0, 0.78, 0.2, 0.9],
+            LaneUse::BusesOnly => [0.25, 0.95, 0.35, 0.9],
+            LaneUse::Pedestrians => [0.35, 0.8, 1.0, 0.9],
+            LaneUse::Trains => [0.85, 0.5, 1.0, 0.9],
+        }
+    }
+}
+
 /// One lane, as points along it in the way it is laid out (world).
 #[derive(Debug, Clone)]
 pub struct Lane {
     pub pts: Vec<DVec3>,
     /// 0 cars, 1 pedestrians, 2 rail.
     pub kind: i32,
+    pub used_by: LaneUse,
     /// 0 traffic goes along `pts`, 1 against, 2 both ways.
     pub direction: i32,
     /// The spline it runs along (tile, IDCode, length), when it is a spline's.
@@ -65,6 +114,7 @@ pub struct LaneEnd {
     /// Away from the lane: the way a lane joined here goes on.
     pub heading: f64,
     pub kind: i32,
+    pub used_by: LaneUse,
     /// Traffic may leave the lane here (and go on into one joined), or come into it.
     pub exit: bool,
     pub entry: bool,
@@ -80,8 +130,8 @@ impl Lane {
         let h1 = roads::heading_of((self.pts[n - 1] - self.pts[n - 2]).truncate());
         let (fwd, back) = (self.direction != 1, self.direction != 0);
         [
-            LaneEnd { pos: self.pts[0], heading: roads::norm_deg(h0 + 180.0), kind: self.kind, exit: back, entry: fwd, linked: false },
-            LaneEnd { pos: self.pts[n - 1], heading: h1, kind: self.kind, exit: fwd, entry: back, linked: false },
+            LaneEnd { pos: self.pts[0], heading: roads::norm_deg(h0 + 180.0), kind: self.kind, used_by: self.used_by, exit: back, entry: fwd, linked: false },
+            LaneEnd { pos: self.pts[n - 1], heading: h1, kind: self.kind, used_by: self.used_by, exit: fwd, entry: back, linked: false },
         ]
     }
 
@@ -325,7 +375,7 @@ fn tile_lanes(doc: &Document, assets: &mut Assets, k: &TileKey, t: &crate::doc::
                 (1, true) => 0,
                 (d, _) => d,
             };
-            lanes.push(Lane { pts, kind: p.kind, direction, spline: Some((*k, s.id, s.length)), object: None, index });
+            lanes.push(Lane { pts, kind: p.kind, used_by: LaneUse::of(p.kind, &s.rules, index), direction, spline: Some((*k, s.id, s.length)), object: None, index });
         }
     }
     for o in &t.objects {
@@ -362,7 +412,7 @@ fn tile_lanes(doc: &Document, assets: &mut Assets, k: &TileKey, t: &crate::doc::
             let n = ((c.length / step).ceil().max(1.0) as usize).min(400);
             // (draped by the object's height field, as its mesh is)
             let pts = (0..=n).map(|i| crate::object_paths::world_point(&c, c.length * i as f64 / n as f64, &pose, model.deform.as_deref())).collect();
-            lanes.push(Lane { pts, kind: p.kind, direction: p.direction, spline: None, object: Some((*k, o.id)), index });
+            lanes.push(Lane { pts, kind: p.kind, used_by: LaneUse::of(p.kind, &o.rules, index), direction: p.direction, spline: None, object: Some((*k, o.id)), index });
         }
     }
     missing
@@ -449,6 +499,16 @@ mod tests {
         assert!((z(0.06, -0.04, 10.0) - 5.35).abs() < 1e-6);
         assert!((z(0.06, -0.04, 20.0) - 5.2).abs() < 1e-6);
         assert!((z(0.0, 0.0, 20.0) - 5.0).abs() < 1e-6);
+    }
+
+    /// Only `bus` with `no_cars` makes a street lane the buses' own, on the path that has them.
+    #[test]
+    fn a_bus_lane_is_told_from_a_cars_lane() {
+        let rule = |path_index, kind: &str, kill| omsi_map::MapRule { path_index, kind: kind.into(), value: 0.0, extra: 0.0, kill };
+        let rules = [rule(1, "bus", false), rule(1, "no_cars", false), rule(2, "bus", false), rule(3, "no_cars", false), rule(4, "bus", false), rule(4, "no_cars", false), rule(4, "no_cars", true)];
+        let street: Vec<LaneUse> = (0..5).map(|i| LaneUse::of(0, &rules, i)).collect();
+        assert_eq!(street, [LaneUse::Cars, LaneUse::BusesOnly, LaneUse::Cars, LaneUse::Cars, LaneUse::Cars]);
+        assert_eq!((LaneUse::of(1, &rules, 1), LaneUse::of(2, &rules, 1)), (LaneUse::Pedestrians, LaneUse::Trains));
     }
 
     #[test]

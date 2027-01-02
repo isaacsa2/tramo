@@ -84,6 +84,36 @@ pub fn paint_names(ctx: &egui::Context, ed: &Editor, lib: &Library, cam: &crate:
     }
 }
 
+/// What the colours of the AI's lanes mean, in a corner of the view: a tick leaves a kind out.
+pub fn lane_legend(ctx: &egui::Context, ed: &mut Editor, view: egui::Rect) {
+    if !(ed.show_lanes || ed.tool == crate::editor::Tool::Logic) || ed.doc.is_none() || !view.is_positive() {
+        return;
+    }
+    let of = |c: [f32; 4]| Color32::from_rgb((c[0] * 255.0) as u8, (c[1] * 255.0) as u8, (c[2] * 255.0) as u8);
+    egui::Area::new(egui::Id::new("lane legend")).order(egui::Order::Middle).fixed_pos(view.left_top() + Vec2::new(12.0, 44.0)).show(ctx, |ui| {
+        egui::Frame::new().fill(pal().window.gamma_multiply(0.92)).stroke(Stroke::new(1.0, pal().border)).corner_radius(4.0).inner_margin(6.0).show(ui, |ui| {
+            ui.label(RichText::new(tr("AI lanes")).small().strong());
+            for u in crate::lanes::LaneUse::EVERY {
+                ui.horizontal(|ui| {
+                    let (r, _) = ui.allocate_exact_size(Vec2::new(18.0, 10.0), egui::Sense::hover());
+                    ui.painter().line_segment([r.left_center(), r.right_center()], Stroke::new(3.0, of(u.colour())));
+                    let mut on = !ed.hide_lanes[u as usize];
+                    if check(ui, &mut on, u.name()).changed() {
+                        ed.hide_lanes[u as usize] = !on;
+                    }
+                });
+            }
+            for (c, size, text) in [(crate::lanes::JOINED_END, 2.5, tr("Joined end")), (crate::lanes::LOOSE_END, 4.5, tr("Loose end: joins no other lane"))] {
+                ui.horizontal(|ui| {
+                    let (r, _) = ui.allocate_exact_size(Vec2::new(18.0, 10.0), egui::Sense::hover());
+                    ui.painter().circle_filled(r.center(), size, of(c));
+                    ui.label(RichText::new(text).small());
+                });
+            }
+        });
+    });
+}
+
 /// The number of each path (lane) of a road or object over the view, as its path rules name
 /// them: at the lane's middle, with the way traffic goes.
 pub fn paint_path_numbers(ctx: &egui::Context, lanes: &[crate::lanes::Lane], cam: &crate::camera::Camera, view: egui::Rect) {
