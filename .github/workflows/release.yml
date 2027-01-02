@@ -6,6 +6,9 @@
 name: Release
 
 on:
+  # (this test branch only: a push builds the packages, nothing is published)
+  push:
+    branches: [test/prs-5-and-6]
   workflow_dispatch:
     inputs:
       publish:
