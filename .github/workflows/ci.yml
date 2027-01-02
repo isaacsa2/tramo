@@ -4,7 +4,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, test/line-wizard]
   pull_request:
 
 concurrency:
