@@ -350,14 +350,13 @@ mod tests {
             let mesh = omsi_geometry::build_spline_mesh(&m.def, &c, s.mirror, glam::DVec3::ZERO);
             let (west, east) = if mirror { (-6.2, 5.78) } else { (-5.78, 6.2) };
             for (x, out) in [(west, -1.0), (east, 1.0)] {
-                let side: Vec<[Vec3; 3]> = (mesh.indices.chunks(3).map(|t| [0, 1, 2].map(|i| mesh.positions[t[i] as usize])))
-                    .filter(|t| t.iter().all(|p| (p.x - (100.0 + x)).abs() < 0.02))
-                    .collect();
+                let near = |i: &u32| (mesh.positions[*i as usize].x - (100.0 + x)).abs() < 0.02;
+                let side: Vec<u32> = mesh.indices.chunks(3).filter(|t| t.iter().all(near)).flatten().copied().collect();
                 assert!(!side.is_empty(), "a side at {x}");
-                let z = |f: fn(f32, f32) -> f32, from: f32| side.iter().flatten().map(|p| p.z).fold(from, f);
+                let z = |f: fn(f32, f32) -> f32, from: f32| side.iter().map(|i| mesh.positions[*i as usize].z).fold(from, f);
                 assert!((z(f32::max, f32::MIN) - 1.41).abs() < 0.02, "from the edge at {x}: {}", z(f32::max, f32::MIN));
                 assert!(z(f32::min, f32::MAX) < -0.1, "into the ground at {x}: {}", z(f32::min, f32::MAX));
-                assert!(side.iter().all(|t| (t[1] - t[0]).cross(t[2] - t[0]).x * out > 0.0), "it looks out at {x}");
+                assert!(side.iter().all(|i| mesh.normals[*i as usize].x * out > 0.9), "it looks out at {x}");
             }
             // a wall at either end of the two, none between them, and its files are there
             let at = walls(&ed);
