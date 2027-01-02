@@ -861,8 +861,12 @@ fn send_state(c: &Ctx) {
 /// files, and `require` of the project's own modules.
 fn sandbox(lua: &Lua, files: &[(String, String)]) -> mlua::Result<()> {
     let g = lua.globals();
+    let package: Table = g.get("package")?;
+    // (`require("io")` hands out `package.loaded.io`, the whole library with `popen`)
+    let loaded: Table = package.get("loaded")?;
     for name in ["dofile", "loadfile", "debug", "io", "collectgarbage"] {
         g.set(name, Value::Nil)?;
+        loaded.set(name, Value::Nil)?;
     }
     let os: Table = g.get("os")?;
     for name in ["execute", "exit", "getenv", "remove", "rename", "tmpname", "setlocale"] {
@@ -884,7 +888,6 @@ fn sandbox(lua: &Lua, files: &[(String, String)]) -> mlua::Result<()> {
         }
         load.call::<MultiValue>(args)
     })?)?;
-    let package: Table = g.get("package")?;
     package.set("path", "")?;
     package.set("cpath", "")?;
     package.set("loadlib", Value::Nil)?;
@@ -1331,6 +1334,16 @@ mod tests {
         assert!(lines(&out).iter().any(|l| l.contains("omsi.map.ground: argument 1 (x) must be a number, not string")), "{:?}", lines(&out));
         assert!(lines(&out).contains(&"nil\tfalse\tnot in Tramo's test run".to_string()), "{:?}", lines(&out));
         assert!(lines(&out).contains(&"nil\tnil\tnil\tnil".to_string()));
+    }
+
+    #[test]
+    fn require_gives_no_library_the_sandbox_took_away() {
+        let main = "print((pcall(require, \"io\")), (pcall(require, \"debug\")), package.loaded.io, package.loaded.debug, require(\"os\").execute)\nprint(require(\"string\") == string, require(\"os\") == os)\n";
+        let s = Session::start(setup(&[("main.lua", main)], "main.lua"), None);
+        let out = collect(&s, |o| lines(o).len() >= 2);
+        let l = lines(&out);
+        assert!(l.contains(&"false\tfalse\tnil\tnil\tnil".to_string()), "{l:?}");
+        assert!(l.contains(&"true\ttrue".to_string()), "{l:?}");
     }
 
     #[test]

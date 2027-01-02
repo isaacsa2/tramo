@@ -114,6 +114,31 @@ pub enum WaterShape {
     River,
     /// The brush: dig by hand.
     Brush,
+    /// Click water to take it away.
+    Remove,
+}
+
+impl WaterShape {
+    pub const ALL: [WaterShape; 4] = [WaterShape::Lake, WaterShape::River, WaterShape::Brush, WaterShape::Remove];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            WaterShape::Lake => tr("Lake"),
+            WaterShape::River => tr("River"),
+            WaterShape::Brush => tr("Brush"),
+            WaterShape::Remove => tr("Remove"),
+        }
+    }
+
+    pub fn icon(self) -> crate::icons::Icon {
+        use crate::icons::Icon;
+        match self {
+            WaterShape::Lake => Icon::Drop,
+            WaterShape::River => Icon::Water,
+            WaterShape::Brush => Icon::Brush,
+            WaterShape::Remove => Icon::Delete,
+        }
+    }
 }
 
 impl TerrainMode {
@@ -511,6 +536,8 @@ pub struct Editor {
     /// sees, the ground is left as it is).
     known_helpers: std::collections::HashMap<String, (bool, Vec<[f32; 4]>)>,
     known_half: std::collections::HashMap<String, f64>,
+    /// The roads among those: their two real edges.
+    known_edges: std::collections::HashMap<String, crate::road_edges::Edges>,
     /// The road ends the junctions being moved hold, and how far the move has gone.
     move_arms: Vec<(Sel, Vec<selection::Arm>)>,
     move_delta: DVec2,
@@ -701,6 +728,8 @@ pub struct Editor {
     /// A river's width and the banks' reach out from the shore (m).
     pub river_width: f32,
     pub water_bank: f32,
+    /// Water taken away has its bed filled up with ground.
+    pub water_fill: bool,
     /// The shore or the middle line clicked so far.
     pub water_pts: Vec<DVec3>,
     /// Flatten to this height rather than to where the drag starts.
@@ -822,6 +851,8 @@ pub struct Editor {
     ghost_pos: Option<(DVec3, f64)>,
     /// A bus stop placed with "both sides": the one across the road (where, heading).
     stop_twin: Option<(DVec3, f64)>,
+    /// The bus stop in hand or selected stands too far from a road for a bus to serve it.
+    pub stop_far: bool,
     /// A bus stop goes on both sides of the road at once.
     pub stop_both_sides: bool,
     /// The junction piece picked in a road's properties, and the search in its list.
@@ -865,6 +896,8 @@ pub struct Editor {
     pub hammer: hammer::HammerState,
     /// The AI's lanes are drawn as arrows (always with the Logic tool).
     pub show_lanes: bool,
+    /// The lanes left out of them, by `LaneUse`.
+    pub hide_lanes: [bool; 4],
     /// The names of bus stops and start points float over them in the view.
     pub show_names: bool,
     /// Contour lines over the terrain (View > Contour lines).
@@ -919,6 +952,7 @@ impl Default for Editor {
             reshape: None,
             known_helpers: Default::default(),
             known_half: Default::default(),
+            known_edges: Default::default(),
             move_arms: Vec::new(),
             move_delta: DVec2::ZERO,
             xform: Xform::Select,
@@ -1015,6 +1049,7 @@ impl Default for Editor {
             water_shape: WaterShape::Lake,
             river_width: 14.0,
             water_bank: 8.0,
+            water_fill: true,
             water_pts: Vec::new(),
             flatten_fixed: None,
             surface_offset: 0.0,
@@ -1073,6 +1108,7 @@ impl Default for Editor {
             plant_rng: crate::plants::Rng::new(0x5eed),
             ghost_pos: None,
             stop_twin: None,
+            stop_far: false,
             stop_both_sides: true,
             stop_kind: Default::default(),
             junction_piece: None,
@@ -1096,6 +1132,7 @@ impl Default for Editor {
             view_marks: Default::default(),
             hammer: Default::default(),
             show_lanes: false,
+            hide_lanes: [false; 4],
             show_names: true,
             contours: Default::default(),
             pick_mode: false,
@@ -1999,6 +2036,7 @@ mod multi_grips;
 pub use multi_grips::MULTI_GRIPS;
 mod clipboard;
 mod drawing;
+mod dry;
 mod frame;
 mod grab;
 mod junctions;
@@ -2010,6 +2048,7 @@ pub mod preset_tool;
 pub mod multi_tool;
 mod ring;
 mod road_edits;
+mod road_ground;
 mod road_top;
 mod terrain;
 mod terrain_tools;
@@ -2029,5 +2068,7 @@ pub use streets::*;
 
 #[cfg(test)]
 mod slip_tests;
+#[cfg(test)]
+mod stop_tests;
 #[cfg(test)]
 mod junction_views;

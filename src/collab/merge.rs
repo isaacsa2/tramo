@@ -213,7 +213,7 @@ where
 }
 
 /// Two edits of a tile joined, and how many points of the ground and the paint both changed.
-/// What the editor keeps beside a tile (its chrono patches) is mine.
+/// What the editor keeps beside a tile (its chrono patches, the files it could not read) is mine.
 pub fn tile(s: Sides<TileDoc>) -> Option<(TileDoc, usize)> {
     let mut overlap = 0;
     let tile = contents(&s.of(|t| &t.tile))?;
@@ -243,7 +243,7 @@ pub fn tile(s: Sides<TileDoc>) -> Option<(TileDoc, usize)> {
             })
             .collect::<Option<Vec<_>>>()?
     };
-    Some((TileDoc { tile, terrain, masks, chrono: s.mine.chrono.clone(), water, terrain_rev: next_rev(), mask_rev: next_rev(), content_rev: next_rev(), dirty: true }, overlap))
+    Some((TileDoc { tile, terrain, masks, chrono: s.mine.chrono.clone(), water, terrain_rev: next_rev(), mask_rev: next_rev(), content_rev: next_rev(), dirty: true, unread: s.mine.unread.clone() }, overlap))
 }
 
 /// The map's tile list.

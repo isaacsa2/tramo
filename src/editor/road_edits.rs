@@ -853,7 +853,13 @@ impl Editor {
             // (the roads beside it that lie on the ground go on doing so: brought up to this
             // one, it came through theirs; one meant to run under the ground stays there)
             let beside = if self.designing { Vec::new() } else { roads_above(doc, &curves, half + 12.0, &made, &self.known_half) };
-            conform_ground(doc, &curves, half);
+            match assets.spline(rel).filter(|m| crate::road_edges::is_road(m)).and_then(|m| crate::road_edges::Edges::of(&m)) {
+                Some(e) => {
+                    let beds: Vec<_> = made.iter().filter_map(|(k, id)| Some(super::road_ground::bed(&e, doc.spline(*k, *id)?, tile_origin(*k)))).collect();
+                    super::road_ground::ground_to_beds(doc, &mut self.history, &beds, &Default::default());
+                }
+                None => conform_ground(doc, &curves, half),
+            }
             ground_under(doc, &mut self.history, curves.iter().flat_map(|c| surface_points(c, half)));
             ground_under(doc, &mut self.history, beside.into_iter());
         }

@@ -5,35 +5,30 @@ use super::*;
 impl App {
     // ------------------------------------------------------------------ actions
 
+    /// Read a map, on a thread of its own (`Opening`): it is open once `poll_opening` has it.
     pub(super) fn open_map(&mut self, cfg: &Path) {
         let Some(roots) = &self.roots else { return };
+        if self.opening.is_some() {
+            return;
+        }
         // (what was open is saved or its changes were dropped; an autosave of an earlier
         // session still offered is not this map's)
         if self.ed.doc.is_some() && self.recover.is_none() {
             crate::doc::autosave::clear(&roots.content);
         }
-        // (a big map is read and its tiles made ready for the view here, the window waiting:
-        // the log says so if that wait is long enough for the watchdog to write)
+        // (the log says so should the window stop answering meanwhile)
         crate::logging::busy("opening the map");
         // (what other programs wrote since is read: openOMSI's listings of folders start afresh)
         omsi_cfg::content_changed();
         // an installation's map that Tramo saved is edited as its copy in the content
         // folder; what OMSI 2's editor changed in the installation's since is offered then
         let copy = crate::doc::sync::copy_of(roots, cfg);
-        if copy.is_some() {
-            self.ed.toast(tr("Opened Tramo's copy of this map in the content folder (the OMSI 2 folder's own is never written)"));
+        let copied = copy.is_some();
+        let mut o = opening::Opening::start(roots.clone(), copy.unwrap_or_else(|| cfg.to_path_buf()), self.ed.doc.take());
+        if copied {
+            o.say.push(tr("Opened Tramo's copy of this map in the content folder (the OMSI 2 folder's own is never written)").to_string());
         }
-        let cfg = copy.as_deref().unwrap_or(cfg);
-        let loaded = Document::load(roots, cfg, |_| {});
-        match loaded {
-            Ok(doc) => {
-                self.prefs.push_recent(cfg);
-                self.ui.vcs.map_opened(&doc, &self.collab.name);
-                self.after_open(doc);
-            }
-            Err(e) => self.ed.error(format!("{}: {e}", tr("Could not open the map"))),
-        }
-        crate::logging::busy("");
+        self.opening = Some(o);
     }
 
     /// The camera kept for the map open now, to open it there next time.
@@ -44,25 +39,17 @@ impl App {
         }
     }
 
-    /// Once, the first time a map is opened with this version: load the map 100 tiles at a
-    /// time, as OMSI 2's editor does, or all of it (the default).
-    pub(super) fn ask_tile_streaming(&mut self) {
-        if self.prefs.tile_streaming.is_some() || self.shot.is_some() || std::env::var_os("TRAMO_SHOT").is_some() {
-            return;
-        }
+    /// How much of a big map to show is asked as it opens (`ui::tile_mode`).
+    pub(super) fn ask_tile_mode(&mut self) {
         // (a phone has no memory to spare)
         if cfg!(target_os = "android") {
-            self.prefs.tile_streaming = Some(true);
+            self.prefs.tile_streaming.get_or_insert(true);
             return;
         }
-        let yes = crate::dialogs::MessageDialog::new()
-            .set_level(crate::dialogs::MessageLevel::Info)
-            .set_title("Tramo")
-            .set_buttons(crate::dialogs::MessageButtons::YesNo)
-            .set_description(tr("Load a big map 100 tiles at a time, as OMSI 2's own editor does?\n\nOnly the 100 tiles round the camera are kept in graphics memory; the others load as you go there. It keeps very big maps light. You can change it any time in View > Load all tiles at once (off)."))
-            .show();
-        self.prefs.tile_streaming = Some(yes == crate::dialogs::MessageDialogResult::Yes);
-        self.prefs.save();
+        // (not in checks and measurements without a person at the screen)
+        let checks = self.shot.is_some() || crate::render::profile::enabled();
+        let tiles = self.ed.doc.as_ref().filter(|d| !d.fresh).map_or(0, |d| d.tiles.len());
+        self.ui.ask_tiles = (!checks && crate::ui::tile_mode::due(&self.prefs, tiles)).then_some(true);
     }
 
     pub(super) fn after_open(&mut self, mut doc: Document) {
@@ -111,13 +98,22 @@ impl App {
             g.renderer.reset_map(same);
         }
         self.crossing.map_gone();
+        let unread = doc.unread_files();
         self.ed.open(doc);
+        if !unread.is_empty() {
+            // (the first few by name, all of them in the log)
+            let names = unread.iter().take(3).map(String::as_str).collect::<Vec<_>>().join(", ");
+            self.ed.error(format!("{} ({}): {names}", tr("Some files of this map could not be read. Those parts show empty here, and a save leaves the files as they are"), unread.len()));
+        }
         self.sync.rebase(self.ed.doc.as_ref());
         self.ed.set_tool(Tool::Select);
         // (the loaded window of tiles starts round where the map opened)
         self.stream_at = None;
         self.stream_set = None;
-        self.ask_tile_streaming();
+        // (not for the same map read again)
+        if !same {
+            self.ask_tile_mode();
+        }
         // TRAMO_CAM=x,y,distance,yaw,pitch (checks without a person at the screen)
         if let Some(v) = std::env::var("TRAMO_CAM").ok().map(|c| c.split(',').filter_map(|x| x.trim().parse::<f64>().ok()).collect::<Vec<_>>()).filter(|v| v.len() == 5) {
             let h = self.ed.doc.as_ref().map(|d| d.ground(DVec2::new(v[0], v[1]))).unwrap_or(0.0);
@@ -127,7 +123,6 @@ impl App {
             // (the window of tiles loaded round where the camera now is)
             self.stream_at = None;
             self.stream_set = None;
-            self.ask_tile_streaming();
         }
         // TRAMO_SELECT=x,y[,spline|chain]: the object (or the spline starting) nearest there
         // selected (checks of its properties)
@@ -1259,6 +1254,10 @@ impl App {
 
     pub(super) fn do_action(&mut self, a: Action, el: &ActiveEventLoop) {
         let guarded = matches!(a, Action::Close | Action::Open(_) | Action::OpenDialog | Action::NewMap { .. } | Action::Quit | Action::RestoreBackup(_) | Action::ReloadFromDisk);
+        // (a map is being read: nothing takes its place meanwhile, but the window may close)
+        if guarded && self.opening.is_some() && !matches!(a, Action::Quit) {
+            return;
+        }
         // (the map is about to be left or its files replaced: a save still writing lands first,
         // so it is not cut short, nor counted as changes to lose)
         if guarded {
@@ -1322,7 +1321,9 @@ impl App {
                             d.tiles.values_mut().for_each(|t| t.dirty = false);
                         }
                         self.open_map(&dir.join("global.cfg"));
-                        self.ed.toast(format!("{} ({n})", tr("The map is back as it was before that save")));
+                        if let Some(o) = &mut self.opening {
+                            o.say.push(format!("{} ({n})", tr("The map is back as it was before that save")));
+                        }
                     }
                     Err(e) => self.ed.error(format!("{}: {e}", tr("Could not go back"))),
                 }
@@ -1728,6 +1729,11 @@ impl App {
                     }
                 }
             }
+            Action::CloseGaps => {
+                if let Some(assets) = self.assets.as_mut() {
+                    self.ed.close_gaps(assets);
+                }
+            }
             Action::ObjectsToGround => {
                 if let Some(assets) = self.assets.as_mut() {
                     match self.ed.objects_to_ground(assets) {
@@ -1741,9 +1747,19 @@ impl App {
                 let n = self.ed.flatten_terrain();
                 self.ed.toast(format!("{} {n}", tr("Terrain flattened; splines laid on it:")));
             }
+            Action::TakeAllWater => {
+                if let Some(a) = self.assets.as_mut() {
+                    self.ed.take_water(a, None);
+                }
+            }
             Action::DetachLanes => {
                 if let (Some(a), Some(r)) = (self.assets.as_mut(), &self.roots) {
                     self.ed.detach_lanes(a, r);
+                }
+            }
+            Action::CoverRoads(on) => {
+                if let (Some(a), Some(r)) = (self.assets.as_mut(), &self.roots) {
+                    self.ed.cover_roads(a, r, on);
                 }
             }
             Action::RailPathType => {
@@ -1794,7 +1810,7 @@ impl App {
             }
             Action::SetStreamTiles(n) => {
                 self.prefs.stream_tiles = n;
-                self.prefs.tile_streaming = Some(true);
+                crate::ui::tile_mode::TileMode::Region.keep(&mut self.prefs);
                 self.prefs.save();
                 self.stream_at = None;
                 self.stream_set = None;
@@ -1812,12 +1828,16 @@ impl App {
                 self.prefs.save();
                 self.ed.toast(if on { tr("Objects and textures are reloaded when their files change") } else { tr("Objects and textures are no longer reloaded by themselves") }.to_string());
             }
-            Action::SetTileStreaming(on) => {
-                self.prefs.tile_streaming = Some(on);
+            Action::SetTileMode(m) => {
+                m.keep(&mut self.prefs);
                 self.prefs.save();
                 self.stream_at = None;
                 self.stream_set = None;
-                self.ed.toast(if on { tr("Only the tiles round the camera are loaded; more load as you go there") } else { tr("All tiles are loaded") }.to_string());
+                self.ed.toast(m.hint());
+            }
+            Action::AskTiles(on) => {
+                self.prefs.tiles_ask_off = !on;
+                self.prefs.save();
             }
             Action::SetOmsiControls(on) => {
                 self.prefs.omsi_controls = on;
@@ -1990,6 +2010,7 @@ impl App {
             Action::ViewPicture => self.snapshot = true,
             Action::MapSettings => self.map_settings.open = true,
             Action::MapExtras => self.extras.open = true,
+            Action::MapBackOut => self.extras.show_back_out(),
             Action::CheckPackage => {
                 if let Some(g) = &self.gfx {
                     self.export_window.check_file(&g.egui_ctx);
@@ -2000,6 +2021,7 @@ impl App {
             Action::Trolley => self.trolley.open = true,
             Action::Chrono => self.chrono.open = true,
             Action::OpenLines => self.tt.open = true,
+            Action::NewLine => self.tt.new_line(&mut self.ed),
             Action::OpenTraffic => self.traffic.open = true,
             Action::Depots => self.traffic.open_at("depots"),
             Action::SetMapCamera => {

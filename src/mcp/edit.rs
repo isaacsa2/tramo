@@ -190,7 +190,8 @@ impl Server {
                     "lake" => WaterShape::Lake,
                     "river" => WaterShape::River,
                     "brush" => WaterShape::Brush,
-                    s => return Err(format!("no water shape {s}: lake, river, brush")),
+                    "remove" => WaterShape::Remove,
+                    s => return Err(format!("no water shape {s}: lake, river, brush, remove")),
                 }
             }
             "road_type" => {
@@ -1701,7 +1702,8 @@ impl Server {
             if fixed >= limit {
                 break;
             }
-            let Some(f) = i.fix else { continue };
+            // (gaps between roads and the ground are closed piece by piece, never over the whole map)
+            let Some(f) = i.fix.filter(|f| !matches!(f, crate::check::Fix::CloseGap(..))) else { continue };
             if !kinds.is_empty() && !kinds.contains(&format!("{:?}", i.kind).to_lowercase()) {
                 continue;
             }

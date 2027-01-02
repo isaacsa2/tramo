@@ -63,12 +63,8 @@ msgid "Opened Tramo's copy of this map in the content folder (the OMSI 2 folder'
 msgstr "Aberta a cópia do Tramo deste mapa na pasta de conteúdo (a da pasta do OMSI 2 nunca é escrita)"
 
 #: src/app/actions.rs
-msgid "Could not open the map"
-msgstr "Não foi possível abrir o mapa"
-
-#: src/app/actions.rs
-msgid "Load a big map 100 tiles at a time, as OMSI 2's own editor does?\n\nOnly the 100 tiles round the camera are kept in graphics memory; the others load as you go there. It keeps very big maps light. You can change it any time in View > Load all tiles at once (off)."
-msgstr "Carregar um mapa grande 100 blocos de cada vez, como o editor do OMSI 2?\n\nSó os 100 blocos ao redor da câmera ficam na memória gráfica; os demais carregam quando você vai até lá. Mapas muito grandes ficam leves assim. Pode mudar quando quiser em Vista > Carregar todos os blocos de uma vez (desligado)."
+msgid "Some files of this map could not be read. Those parts show empty here, and a save leaves the files as they are"
+msgstr "Alguns arquivos deste mapa não puderam ser lidos. Essas partes aparecem vazias aqui, e salvar deixa os arquivos como estão"
 
 #: src/app/actions.rs
 msgid "Find the place in the window and build from it"
@@ -270,7 +266,7 @@ msgstr "Pronto para colocar no mapa"
 msgid "Save the .sli inside your OMSI Splines folder to place it on the map"
 msgstr "Salve o arquivo .sli na pasta Splines do OMSI para colocá-lo no mapa"
 
-#: src/app/actions.rs src/ctx_menu/items.rs
+#: src/app/actions.rs src/ctx_menu/items.rs src/editor/road_ground.rs src/road_cover.rs
 msgid "The models are not loaded yet"
 msgstr "Os modelos ainda não foram carregados"
 
@@ -325,14 +321,6 @@ msgstr "Objetos e texturas são recarregados quando seus arquivos mudam"
 #: src/app/actions.rs
 msgid "Objects and textures are no longer reloaded by themselves"
 msgstr "Objetos e texturas não são mais recarregados sozinhos"
-
-#: src/app/actions.rs
-msgid "Only the tiles round the camera are loaded; more load as you go there"
-msgstr "Só os blocos ao redor da câmera estão carregados; mais carregam quando você vai até lá"
-
-#: src/app/actions.rs
-msgid "All tiles are loaded"
-msgstr "Todos os blocos estão carregados"
 
 #: src/app/actions.rs
 msgid "OMSI 2's editor: the middle button turns, the right button held and moved zooms, a right click goes there (Shift: menu); G moves the selection, N makes a new object, Enter confirms, the tile grid is on Shift+G"
@@ -465,6 +453,30 @@ msgstr "Vista guardada como"
 #: src/app/input.rs
 msgid "No view kept as"
 msgstr "Nenhuma vista guardada como"
+
+#: src/app/opening.rs
+msgid "the program log says why"
+msgstr "o registro do programa diz por quê"
+
+#: src/app/opening.rs
+msgid "Opening the map"
+msgstr "Abrindo o mapa"
+
+#: src/app/opening.rs
+msgid "Lines, traffic and the rest of the map…"
+msgstr "Linhas, tráfego e o resto do mapa…"
+
+#: src/app/opening.rs src/ui_geo.rs
+msgid "of"
+msgstr "de"
+
+#: src/app/opening.rs src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui/tile_mode.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
+msgid "tiles"
+msgstr "blocos"
+
+#: src/app/opening.rs
+msgid "Could not open the map"
+msgstr "Não foi possível abrir o mapa"
 
 #: src/app_construct.rs
 msgid "it was not made in the Build mode"
@@ -955,6 +967,10 @@ msgid "Traffic light conflicts"
 msgstr "Conflitos de semáforos"
 
 #: src/check.rs
+msgid "Gaps between a road and the ground"
+msgstr "Brechas entre a via e o chão"
+
+#: src/check.rs
 msgid "The map uses an object (.sco) that is not installed. The game leaves it out. Install the mod it comes from, or delete the object. A junction of Tramo's whose file is gone (the map was moved without it) is made again for its roads with \"Fix\"."
 msgstr "O mapa usa um objeto (.sco) que não está instalado. O jogo o ignora. Instale o mod de onde ele vem ou exclua o objeto. Um cruzamento do Tramo cujo arquivo sumiu (o mapa foi movido sem ele) é refeito para suas estradas com \"Corrigir\"."
 
@@ -1065,6 +1081,10 @@ msgstr "Uma fileira de objetos ao longo de uma estrada (luminárias, balizadores
 #: src/check.rs
 msgid "The lanes through one of Tramo's junctions are chosen by hand, and a lane coming in leads on to no lane going out: the traffic on it stops dead at the junction. Select the junction and join the lane to a lane going out under \"Lanes through the junction\", or reset them to automatic."
 msgstr "As faixas por um cruzamento do Tramo foram escolhidas à mão, e uma faixa de entrada não leva a nenhuma faixa de saída: o trânsito nela para no cruzamento. Selecione o cruzamento e ligue a faixa a uma de saída em “Faixas pelo cruzamento”, ou volte ao automático."
+
+#: src/check.rs
+msgid "An edge of the road hangs over the ground beside it, so the void under it is seen, or the ground comes up over the road. \"Fix\" selects that piece and brings the ground to its edges, and changes nothing else; or choose \"cut away under it\" for it in its properties (Ground), and the game itself cuts the ground to it. Bridges and tunnels are not listed."
+msgstr "Uma borda da via fica acima do chão ao lado, e o vazio embaixo aparece, ou o chão sobe por cima da via. \"Corrigir\" seleciona esse trecho e leva o chão até as bordas dele, sem mudar mais nada; ou escolha para ele \"recortar sob ele\" nas propriedades (Terreno), e o próprio jogo corta o chão por ele. Pontes e túneis não entram na lista."
 
 #: src/check.rs
 msgid "A crossing's light program lets streams that cross go at the same time, leaves too little time between one stream's green and a crossing one's, or never lets a stream go. Select the junction and look at its signal plan, or open the crossing in the crossing editor: its timeline marks where."
@@ -1497,10 +1517,6 @@ msgstr "Isso fica longe demais do mapa para esta sessão: sua edição foi desfe
 #: src/collab/mod.rs
 msgid "The host lets you look on, not edit: your edit was put back"
 msgstr "O anfitrião deixa você olhar, não editar: sua edição foi desfeita"
-
-#: src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
-msgid "tiles"
-msgstr "blocos"
 
 #: src/collab/mod.rs
 msgid "Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in"
@@ -2239,6 +2255,10 @@ msgstr "Inclinação uniforme de ponta a ponta"
 #: src/ctx_menu/items.rs src/editor/grab.rs src/ui/right_panel.rs
 msgid "Lay on the ground"
 msgstr "Assentar no terreno"
+
+#: src/ctx_menu/items.rs src/editor/road_ground.rs src/ui/right_panel.rs src/ui_edit.rs
+msgid "Close gaps"
+msgstr "Fechar brechas"
 
 #: src/ctx_menu/items.rs src/ui_mesh.rs src/ui_palette.rs
 msgid "From the selected splines"
@@ -3037,7 +3057,7 @@ msgstr "Ponto de ônibus"
 msgid "See this view in openOMSI"
 msgstr "Ver esta vista no openOMSI"
 
-#: src/drive.rs src/ui_construct.rs
+#: src/drive.rs
 msgid "Start from"
 msgstr "Partir de"
 
@@ -3077,7 +3097,7 @@ msgstr "Trânsito"
 msgid "Passengers at the stops"
 msgstr "Passageiros nos pontos"
 
-#: src/drive.rs src/heightmap.rs src/import3d/dialog.rs src/ui/dialogs.rs src/ui/scatter_panel.rs src/ui_assets.rs src/ui_cjunction/mod.rs src/ui_collab.rs src/ui_crossing/window.rs src/ui_geo.rs src/ui_mapgen.rs src/ui_newmap.rs src/ui_retexture.rs src/ui_shape.rs src/ui_spline/mod.rs src/ui_spline/pick.rs src/ui_toolbox.rs src/ui_trolley.rs src/ui_vcs.rs
+#: src/drive.rs src/heightmap.rs src/import3d/dialog.rs src/ui/dialogs.rs src/ui/scatter_panel.rs src/ui_assets.rs src/ui_cjunction/mod.rs src/ui_collab.rs src/ui_crossing/window.rs src/ui_geo.rs src/ui_mapgen.rs src/ui_newmap.rs src/ui_retexture.rs src/ui_shape.rs src/ui_spline/mod.rs src/ui_spline/pick.rs src/ui_timetable/wizard.rs src/ui_toolbox.rs src/ui_trolley.rs src/ui_vcs.rs
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -3200,6 +3220,22 @@ msgstr "Clique ao lado do mapa para adicionar um bloco; clique num bloco para a 
 #: src/editor.rs
 msgid "Pick a sign on the left, then click a road or a junction's arm, or drag the sign onto it; Shift+click sets the whole road"
 msgstr "Escolha uma placa à esquerda e clique numa estrada ou num braço de cruzamento, ou arraste a placa até ela; Shift+clique aplica na estrada inteira"
+
+#: src/editor.rs src/editor/terrain.rs
+msgid "Lake"
+msgstr "Lago"
+
+#: src/editor.rs src/editor/terrain.rs
+msgid "River"
+msgstr "Rio"
+
+#: src/editor.rs src/ui/easy.rs src/ui/left_panel.rs
+msgid "Brush"
+msgstr "Pincel"
+
+#: src/editor.rs src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_edit.rs src/ui_geo.rs src/ui_traffic_rules.rs
+msgid "Remove"
+msgstr "Remover"
 
 #: src/editor.rs
 msgid "Raise"
@@ -3506,6 +3542,10 @@ msgstr "Moldar terreno"
 msgid "Paint ground"
 msgstr "Pintar terreno"
 
+#: src/editor/clicks.rs
+msgid "This stop is too far from a road: no bus can stop there. Move it beside one"
+msgstr "Este ponto está longe demais de uma rua: nenhum ônibus consegue parar nele. Leve-o para perto de uma"
+
 #: src/editor/clicks.rs src/ui/left_panel.rs
 msgid "Click a spline in the view"
 msgstr "Clique num spline na vista"
@@ -3609,6 +3649,18 @@ msgstr "Uma forma precisa de três vértices"
 #: src/editor/design_build.rs
 msgid "Map generator: roads"
 msgstr "Gerador de mapas: vias"
+
+#: src/editor/dry.rs
+msgid "There is no water here"
+msgstr "Não tem água aqui"
+
+#: src/editor/dry.rs
+msgid "Remove water"
+msgstr "Tirar água"
+
+#: src/editor/dry.rs
+msgid "Water removed"
+msgstr "Água tirada"
 
 #: src/editor/editing.rs src/editor/objects.rs
 msgid "This end is already joined to something"
@@ -3750,7 +3802,7 @@ msgstr "Remodelar estrada"
 msgid "Ground levelled under objects:"
 msgstr "Terreno nivelado sob objetos:"
 
-#: src/editor/grab.rs src/ui/right_panel.rs
+#: src/editor/grab.rs src/ui/easy.rs src/ui/right_panel.rs
 msgid "Edit object"
 msgstr "Editar objeto"
 
@@ -4102,6 +4154,22 @@ msgstr "Estradas do OpenStreetMap"
 msgid "Junctions where the roads meet"
 msgstr "Cruzamentos onde as estradas se encontram"
 
+#: src/editor/road_ground.rs src/road_cover.rs
+msgid "Bridges and tunnels are left as they are"
+msgstr "Pontes e túneis ficam como estão"
+
+#: src/editor/road_ground.rs
+msgid "Select the road whose gaps to close"
+msgstr "Selecione a estrada cujas brechas devem ser fechadas"
+
+#: src/editor/road_ground.rs
+msgid "Ground brought to the edges of roads:"
+msgstr "Terreno encostado nas bordas das estradas:"
+
+#: src/editor/road_ground.rs src/road_cover.rs
+msgid "Bridges and tunnels left alone:"
+msgstr "Pontes e túneis não alterados:"
+
 #: src/editor/road_type_junctions.rs
 msgid "Make the junctions of a road type again"
 msgstr "Refazer os cruzamentos de um tipo de via"
@@ -4121,14 +4189,6 @@ msgstr "Alinhar o chão às splines"
 #: src/editor/terrain.rs
 msgid "The ground follows the spline"
 msgstr "O chão segue a spline"
-
-#: src/editor/terrain.rs src/ui/easy.rs src/ui/left_panel.rs
-msgid "Lake"
-msgstr "Lago"
-
-#: src/editor/terrain.rs src/ui/easy.rs src/ui/left_panel.rs
-msgid "River"
-msgstr "Rio"
 
 #: src/editor/terrain.rs
 msgid "Water level:"
@@ -4385,6 +4445,14 @@ msgstr "O jogo não disse nada sobre o mapa"
 #: src/gamecheck.rs
 msgid "The game's whole output"
 msgstr "Toda a saída do jogo"
+
+#: src/gap_check.rs
+msgid "over the ground:"
+msgstr "acima do chão:"
+
+#: src/gap_check.rs
+msgid "ground over it:"
+msgstr "chão por cima:"
 
 #: src/geo/fetch.rs
 msgid "no key entered"
@@ -5375,6 +5443,22 @@ msgstr "Esta via não tem canteiro central elevado que possa terminar em ilha"
 msgid "The road is too short before the junction for the turning lane"
 msgstr "A via antes do cruzamento é curta demais para a faixa de conversão"
 
+#: src/lanes.rs src/ui/left_panel.rs src/ui_traffic.rs
+msgid "Cars"
+msgstr "Carros"
+
+#: src/lanes.rs src/road_rules.rs src/ui_edit.rs
+msgid "Buses only"
+msgstr "Só ônibus"
+
+#: src/lanes.rs src/signal_plan.rs src/ui_signal_wizard.rs
+msgid "Pedestrians"
+msgstr "Pedestres"
+
+#: src/lanes.rs src/ui/left_panel.rs
+msgid "Trains"
+msgstr "Trens"
+
 #: src/library.rs src/plan/style.rs src/ui/editor_view.rs src/ui_mapgen.rs
 msgid "Trees"
 msgstr "Árvores"
@@ -6055,7 +6139,7 @@ msgstr "Lista de estacionamento dos mapas do OMSI 2"
 msgid "Path rules on the selection"
 msgstr "Regras de caminhos na seleção"
 
-#: src/plan/scene.rs src/ui_hof.rs src/ui_road_kinds.rs src/ui_timetable.rs
+#: src/plan/scene.rs src/ui_hof.rs src/ui_road_kinds.rs src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Line"
 msgstr "Linha"
 
@@ -6363,6 +6447,30 @@ msgstr "Alto"
 msgid "This end belongs to a junction: select the junction and move it, the road follows"
 msgstr "Esta ponta pertence a um cruzamento: selecione o cruzamento e mova-o, a estrada acompanha"
 
+#: src/road_cover.rs
+msgid "This road type can't be covered:"
+msgstr "Este tipo de via não pode ser tampado:"
+
+#: src/road_cover.rs
+msgid "Select the road whose sides to cover"
+msgstr "Selecione a via cujas laterais tampar"
+
+#: src/road_cover.rs
+msgid "Cover the sides"
+msgstr "Tampar as laterais"
+
+#: src/road_cover.rs
+msgid "Take the cover off"
+msgstr "Tirar a tampa"
+
+#: src/road_cover.rs
+msgid "Roads with covered sides:"
+msgstr "Vias com as laterais tampadas:"
+
+#: src/road_cover.rs
+msgid "Covers taken off roads:"
+msgstr "Tampas tiradas das vias:"
+
 #: src/road_rules.rs src/ui/quick_dialog.rs src/ui_assets.rs src/ui_code.rs src/ui_gtfs.rs src/ui_mapgen.rs src/ui_merge.rs src/ui_path_rules.rs src/ui_shape.rs src/ui_spline/panel.rs
 msgid "All"
 msgstr "Todos"
@@ -6374,10 +6482,6 @@ msgstr "Sem caminhões"
 #: src/road_rules.rs src/ui_edit.rs
 msgid "No cars"
 msgstr "Sem carros"
-
-#: src/road_rules.rs src/ui_edit.rs
-msgid "Buses only"
-msgstr "Só ônibus"
 
 #: src/road_rules.rs
 msgid "Traffic rules of a road type"
@@ -6558,10 +6662,6 @@ msgstr "Estradas secundárias"
 #: src/signal_plan.rs src/timetable/caruse.rs src/ui_gtfs.rs src/ui_road_rules.rs src/ui_timetable.rs
 msgid "Vehicles"
 msgstr "Veículos"
-
-#: src/signal_plan.rs src/ui_signal_wizard.rs
-msgid "Pedestrians"
-msgstr "Pedestres"
 
 #: src/stops.rs
 msgid "Compulsory stop"
@@ -7174,9 +7274,9 @@ msgstr "Padrão"
 msgid "Big maps"
 msgstr "Mapas grandes"
 
-#: src/ui/dialogs.rs
-msgid "Load a part of the tiles at a time (like OMSI 2's editor)"
-msgstr "Carregar só uma parte dos blocos por vez (como o editor do OMSI 2)"
+#: src/ui/dialogs.rs src/ui/tile_mode.rs
+msgid "Ask every time a big map is opened"
+msgstr "Perguntar sempre que abrir um mapa grande"
 
 #: src/ui/dialogs.rs src/ui/editor_view.rs
 msgid "Tiles loaded at once"
@@ -7354,6 +7454,10 @@ msgstr "Multijogador…"
 msgid "Generate the map from OpenStreetMap…"
 msgstr "Gerar o mapa a partir do OpenStreetMap…"
 
+#: src/ui/easy.rs
+msgid "New bus line…"
+msgstr "Nova linha de ônibus…"
+
 #: src/ui/easy.rs src/ui/editor_view.rs src/ui_palette.rs
 msgid "Lines and timetable…"
 msgstr "Linhas e horário…"
@@ -7382,6 +7486,10 @@ msgstr "openOMSI não encontrado: instale-o para testar mapas"
 msgid "On both sides of the road"
 msgstr "Nos dois lados da estrada"
 
+#: src/ui/easy.rs src/ui_timetable.rs
+msgid "Click the stops, and the way back, the times and the buses are made for you"
+msgstr "Clique nos pontos: a volta, os horários e os ônibus são feitos para você"
+
 #: src/ui/easy.rs
 msgid "Build your own…"
 msgstr "Construir o seu…"
@@ -7389,10 +7497,6 @@ msgstr "Construir o seu…"
 #: src/ui/easy.rs
 msgid "A shelter or a station put together on a grid: floor, walls, doors, windows and a roof"
 msgstr "Um abrigo ou terminal montado na grade: piso, paredes, portas, janelas e cobertura"
-
-#: src/ui/easy.rs src/ui/left_panel.rs
-msgid "Brush"
-msgstr "Pincel"
 
 #: src/ui/easy.rs src/ui/left_panel.rs src/ui_edit.rs src/ui_mesh.rs
 msgid "Depth"
@@ -7504,6 +7608,10 @@ msgid "Click where the road starts"
 msgstr "Clique onde a estrada começa"
 
 #: src/ui/easy.rs
+msgid "No road near enough here: a bus could not stop. Go nearer to one"
+msgstr "Não há rua perto o bastante: um ônibus não conseguiria parar. Chegue mais perto de uma"
+
+#: src/ui/easy.rs
 msgid "Choose a building below"
 msgstr "Escolha um prédio abaixo"
 
@@ -7518,6 +7626,10 @@ msgstr "Escolha abaixo o que colocar"
 #: src/ui/easy.rs
 msgid "Drag over the ground to plant the trees"
 msgstr "Arraste pelo terreno para plantar as árvores"
+
+#: src/ui/easy.rs
+msgid "Click beside a road: the stop goes onto its footway, facing the traffic's way. Shift: put it freely"
+msgstr "Clique ao lado de uma rua: o ponto vai para a calçada, virado no sentido do trânsito. Shift: colocar livremente"
 
 #: src/ui/easy.rs
 msgid "Click where it goes: it turns to the road by itself. Hold the right button and drag to turn it"
@@ -7538,6 +7650,10 @@ msgstr "Clique em volta da margem e de novo no primeiro ponto para encher"
 #: src/ui/easy.rs
 msgid "Click along the river, and the last point again to dig it"
 msgstr "Clique ao longo do rio e de novo no último ponto para escavá-lo"
+
+#: src/ui/easy.rs
+msgid "Click the water that is to go"
+msgstr "Clique na água que é pra sair"
 
 #: src/ui/easy.rs
 msgid "Drag over the ground to dig the water's bed"
@@ -7658,9 +7774,21 @@ msgstr "Todas as configurações dele"
 msgid "Goes to the Advanced mode with it selected"
 msgstr "Vai para o modo Avançado com ele selecionado"
 
+#: src/ui/easy.rs src/ui/right_panel.rs
+msgid "Stop name"
+msgstr "Nome do ponto"
+
 #: src/ui/easy.rs src/ui/editor_view.rs
 msgid "loading"
 msgstr "carregando"
+
+#: src/ui/editor_view.rs
+msgid "tiles shown"
+msgstr "blocos à vista"
+
+#: src/ui/editor_view.rs src/ui_outliner.rs
+msgid "Show all"
+msgstr "Mostrar tudo"
 
 #: src/ui/editor_view.rs src/ui/welcome.rs src/ui_hof.rs src/ui_palette.rs
 msgid "File"
@@ -7746,7 +7874,7 @@ msgstr "Exibir"
 msgid "What the game does not show"
 msgstr "O que o jogo não mostra"
 
-#: src/ui/editor_view.rs src/ui_palette.rs
+#: src/ui/editor_view.rs src/ui_edit.rs src/ui_palette.rs
 msgid "AI lanes"
 msgstr "Faixas de IA"
 
@@ -7875,12 +8003,8 @@ msgid "Blender's keys"
 msgstr "Teclas do Blender"
 
 #: src/ui/editor_view.rs
-msgid "Load all tiles at once"
-msgstr "Carregar todos os blocos de uma vez"
-
-#: src/ui/editor_view.rs
-msgid "Off: only the tiles round the camera are loaded, as in OMSI 2's editor, and more load as you go there"
-msgstr "Desligado: só os blocos ao redor da câmera são carregados, como no editor do OMSI 2, e mais são carregados quando você vai até lá"
+msgid "How much of the map to show"
+msgstr "Quanto do mapa mostrar"
 
 #: src/ui/editor_view.rs
 msgid "about 500 m round the camera"
@@ -8009,6 +8133,10 @@ msgstr "Este mapa"
 #: src/ui/editor_view.rs src/ui/right_panel.rs src/ui_palette.rs
 msgid "Map settings…"
 msgstr "Configurações do mapa…"
+
+#: src/ui/editor_view.rs src/ui_palette.rs
+msgid "Reversing at terminals…"
+msgstr "Ré nos terminais…"
 
 #: src/ui/editor_view.rs src/ui/right_panel.rs src/ui_palette.rs
 msgid "Calendar and place…"
@@ -8282,16 +8410,8 @@ msgid "Connect to"
 msgstr "Ligar a"
 
 #: src/ui/left_panel.rs src/ui_traffic.rs
-msgid "Cars"
-msgstr "Carros"
-
-#: src/ui/left_panel.rs src/ui_traffic.rs
 msgid "People"
 msgstr "Pessoas"
-
-#: src/ui/left_panel.rs
-msgid "Trains"
-msgstr "Trens"
 
 #: src/ui/left_panel.rs
 msgid "An invisible rail lane for the AI's trains: it joins the rail lanes of tracks and points where they end"
@@ -8486,6 +8606,10 @@ msgid "Flatten to the height typed instead of the one where the drag starts (a l
 msgstr "Aplainar até a altura digitada em vez da do início do arrasto (praça nivelada, plataforma)"
 
 #: src/ui/left_panel.rs
+msgid "Click a lake or a river: it goes as far as its water reaches, over all its tiles."
+msgstr "Clique num lago ou num rio: ele sai até onde a água dele vai, em todos os blocos."
+
+#: src/ui/left_panel.rs
 msgid "Banks"
 msgstr "Taludes"
 
@@ -8510,6 +8634,22 @@ msgid "Every tile's ground levelled to the map's mean height; the roads, the AI 
 msgstr "O terreno de todos os blocos nivelado à altura média do mapa; estradas, caminhos de IA e cruzamentos acompanham. Um passo de desfazer traz o relevo de volta. (A imagem de satélite: Exibir > Sobreposição de satélite.)"
 
 #: src/ui/left_panel.rs
+msgid "Fill the hole with ground"
+msgstr "Fechar o buraco com terra"
+
+#: src/ui/left_panel.rs
+msgid "Off: the ground stays dug out and dry. OMSI's water covers a whole tile, so any other water on the same tiles goes too"
+msgstr "Desligado: o chão fica escavado e seco. A água do OMSI cobre o bloco inteiro, então qualquer outra água nos mesmos blocos sai junto"
+
+#: src/ui/left_panel.rs
+msgid "All the map's water"
+msgstr "Toda a água do mapa"
+
+#: src/ui/left_panel.rs
+msgid "Every lake and river at once. One undo brings them back"
+msgstr "Todos os lagos e rios de uma vez. Um desfazer traz tudo de volta"
+
+#: src/ui/left_panel.rs
 msgid "Ground layers"
 msgstr "Camadas de terreno"
 
@@ -8524,10 +8664,6 @@ msgstr "camada"
 #: src/ui/left_panel.rs src/ui_traffic.rs
 msgid "Add…"
 msgstr "Adicionar…"
-
-#: src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_edit.rs src/ui_geo.rs src/ui_traffic_rules.rs
-msgid "Remove"
-msgstr "Remover"
 
 #: src/ui/left_panel.rs
 msgid "Up the list: drawn under the layers after it"
@@ -8935,10 +9071,6 @@ msgid "Ratio"
 msgstr "Proporção"
 
 #: src/ui/right_panel.rs
-msgid "Stop name"
-msgstr "Nome do ponto"
-
-#: src/ui/right_panel.rs
 msgid "This tree"
 msgstr "Esta árvore"
 
@@ -9010,6 +9142,10 @@ msgstr "Vínculos"
 #: src/ui/right_panel.rs
 msgid "Mirrored"
 msgstr "Espelhado"
+
+#: src/ui/right_panel.rs src/ui_edit.rs
+msgid "Covered sides"
+msgstr "Laterais tampadas"
 
 #: src/ui/right_panel.rs
 msgid "Skew"
@@ -9574,6 +9710,38 @@ msgstr "Transformar em terreno"
 #: src/ui/terrain_more.rs
 msgid "The picked objects become the ground, as set above. One undo step"
 msgstr "Os objetos escolhidos viram o terreno, conforme ajustado acima. Um passo de desfazer"
+
+#: src/ui/tile_mode.rs
+msgid "One live tile"
+msgstr "1 bloco ao vivo"
+
+#: src/ui/tile_mode.rs
+msgid "The region around"
+msgstr "Região em volta"
+
+#: src/ui/tile_mode.rs src/ui_plan.rs
+msgid "The whole map"
+msgstr "O mapa inteiro"
+
+#: src/ui/tile_mode.rs
+msgid "Only the tile you look at is shown: the lightest"
+msgstr "Só aparece o bloco para onde você olha: o mais leve"
+
+#: src/ui/tile_mode.rs
+msgid "The tiles round the camera are shown, and more load as you go there"
+msgstr "Aparecem os blocos ao redor da câmera, e mais carregam quando você vai até lá"
+
+#: src/ui/tile_mode.rs
+msgid "Every tile is shown at once: takes the most graphics memory"
+msgstr "Todos os blocos aparecem de uma vez: usa mais memória gráfica"
+
+#: src/ui/tile_mode.rs
+msgid "How much of the map to show?"
+msgstr "Quanto do mapa mostrar?"
+
+#: src/ui/tile_mode.rs
+msgid "The map is always saved whole, whichever you choose. Change it any time in View or in Settings."
+msgstr "O mapa é sempre salvo inteiro, em qualquer opção. Você pode mudar quando quiser em Exibir ou em Configurações."
 
 #: src/ui/welcome.rs
 msgid "OMSI 2 folder…"
@@ -11694,7 +11862,7 @@ msgstr "Esse nome não pode entrar de novo. Uma senha nova impede que a pessoa v
 msgid "New password"
 msgstr "Nova senha"
 
-#: src/ui_collab.rs src/ui_hof.rs src/ui_timetable.rs src/ui_timetable/way.rs src/ui_traffic.rs src/ui_trolley.rs
+#: src/ui_collab.rs src/ui_hof.rs src/ui_timetable.rs src/ui_timetable/way.rs src/ui_timetable/wizard.rs src/ui_traffic.rs src/ui_trolley.rs
 msgid "Take out"
 msgstr "Retirar"
 
@@ -11766,6 +11934,11 @@ msgstr "Vista de cima"
 #: src/ui_construct.rs
 msgid "Right drag (or Alt + drag): turn the view, middle drag: move it, wheel: zoom"
 msgstr "Arrastar com o botão direito (ou Alt + arrastar): gira a vista; com o do meio: move; roda: zoom"
+
+#: src/ui_construct.rs
+msgctxt "a template"
+msgid "Start from"
+msgstr "Começar com"
 
 #: src/ui_construct.rs
 msgid "Simple shelter"
@@ -12130,11 +12303,11 @@ msgstr "Click a green circle: one piece or two are added from the picked path's 
 msgid "The way a join turns"
 msgstr "Para que lado vira a ligação"
 
-#: src/ui_crossing/paths_panel.rs src/ui_hof.rs src/ui_timetable.rs
+#: src/ui_crossing/paths_panel.rs src/ui_hof.rs src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Move up"
 msgstr "Subir"
 
-#: src/ui_crossing/paths_panel.rs src/ui_hof.rs src/ui_timetable.rs
+#: src/ui_crossing/paths_panel.rs src/ui_hof.rs src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Move down"
 msgstr "Descer"
 
@@ -12439,6 +12612,14 @@ msgstr "Com semáforo a pedido"
 #: src/ui_crossing_insert.rs
 msgid "Lights that stay green for the vehicles until somebody waiting at the crossing asks, with heads for the cars and for the people on both kerbs"
 msgstr "Um semáforo que fica verde para os veículos até que alguém esperando na travessia peça, com focos para os carros e para os pedestres nos dois meios-fios"
+
+#: src/ui_edit.rs
+msgid "Joined end"
+msgstr "Ponta ligada"
+
+#: src/ui_edit.rs
+msgid "Loose end: joins no other lane"
+msgstr "Ponta solta: não liga com outra faixa"
 
 #: src/ui_edit.rs
 msgid "start"
@@ -12750,7 +12931,7 @@ msgstr "Uma cerca, uma fileira de casas, uma alameda: a seleção copiada vária
 msgid "Copies"
 msgstr "Cópias"
 
-#: src/ui_edit.rs src/ui_spline/panel.rs
+#: src/ui_edit.rs src/ui_spline/panel.rs src/ui_timetable/wizard.rs
 msgid "Step"
 msgstr "Passo"
 
@@ -12784,8 +12965,16 @@ msgid "Tilted to the nearest object or spline surface underneath (adjusts X, Y a
 msgstr "Inclinado conforme a superfície de objeto ou spline mais próxima abaixo (ajusta a rotação X, Y e Z para acompanhar estrada, ponte ou piso inclinado)"
 
 #: src/ui_edit.rs
+msgid "A face from both edges of the road down into the ground, and a wall across its open ends, so that the void under it is never seen. The road type itself is not changed; bridges, tunnels and tracks get none"
+msgstr "Uma face das duas bordas da via até dentro do chão, e uma parede nas pontas abertas, para nunca aparecer o vazio embaixo. O tipo de via em si não muda; pontes, túneis e trilhos ficam sem"
+
+#: src/ui_edit.rs
 msgid "Heights along the ground again, smoothed so it climbs a hill rather than every bump (after shaping the ground or laying a height map over it); where a road not selected joins, its height is kept"
 msgstr "Alturas de novo ao longo do terreno, suavizadas para subir um morro em vez de cada ressalto (após moldar o terreno ou aplicar um mapa de altura); onde se liga uma estrada não selecionada, a altura dela é mantida"
+
+#: src/ui_edit.rs
+msgid "The ground brought to just under both edges of the selected roads: no gap beside them, no ground over them. Bridges, tunnels, tracks and roads not selected stay as they are"
+msgstr "O terreno é levado até logo abaixo das duas bordas das estradas selecionadas: sem brecha ao lado e sem terreno por cima. Pontes, túneis, trilhos e estradas não selecionadas ficam como estão"
 
 #: src/ui_edit.rs
 msgid "Each starts where it ended: the traffic on it goes the other way (a one-way street, a track's direction), the road itself stays where it is"
@@ -13297,6 +13486,10 @@ msgid "Career"
 msgstr "Carreira"
 
 #: src/ui_extras.rs
+msgid "Reversing at terminals"
+msgstr "Ré nos terminais"
+
+#: src/ui_extras.rs
 msgid "could not be read; it is replaced only if you change this page"
 msgstr "não pôde ser lido; só é substituído se você alterar esta página"
 
@@ -13405,6 +13598,82 @@ msgstr "Confiança"
 msgid "The game passes over an event without words or without an answer."
 msgstr "O jogo ignora um evento sem texto ou sem resposta."
 
+#: src/ui_extras.rs
+msgid "A timetable bus standing in a bay whose way out turns too tightly to be driven backs out of it. openOMSI finds these bays by itself, on the whole map. Articulated buses and random traffic do not back out. OMSI 2 and versions of openOMSI without this pass over it."
+msgstr "Um ônibus de linha parado numa baia cuja saída faz uma curva fechada demais sai dela de ré. O openOMSI acha essas baias sozinho, no mapa inteiro. Ônibus articulados e o trânsito comum não dão ré. O OMSI 2 e as versões do openOMSI sem essa função ignoram o arquivo."
+
+#: src/ui_extras.rs
+msgid "Buses back out of dead-end bays"
+msgstr "Os ônibus saem de ré das baias sem saída"
+
+#: src/ui_extras.rs
+msgid "Backing speed"
+msgstr "Velocidade da ré"
+
+#: src/ui_extras.rs
+msgid "How fast the bus backs"
+msgstr "A velocidade com que o ônibus dá ré"
+
+#: src/ui_extras.rs
+msgid "Furthest it backs"
+msgstr "Distância máxima de ré"
+
+#: src/ui_extras.rs
+msgid "A bay that needs more than this is left as before"
+msgstr "Uma baia que precise de mais que isso fica como antes"
+
+#: src/ui_extras.rs
+msgid "Stops short of the fork"
+msgstr "Para antes da bifurcação"
+
+#: src/ui_extras.rs
+msgid "How far before the place where it drives forward again"
+msgstr "A que distância do lugar onde volta a andar para a frente"
+
+#: src/ui_extras.rs
+msgid "Looks ahead"
+msgstr "Procura à frente"
+
+#: src/ui_extras.rs
+msgid "How far in front of the standing bus the tight turn is looked for"
+msgstr "Até que distância à frente do ônibus parado a curva fechada é procurada"
+
+#: src/ui_extras.rs
+msgid "Tight turn: angle"
+msgstr "Curva fechada: ângulo"
+
+#: src/ui_extras.rs
+msgid "A turn of this many degrees or more, within the length below, cannot be driven"
+msgstr "Uma curva deste ângulo ou mais, dentro do comprimento abaixo, não dá para fazer"
+
+#: src/ui_extras.rs
+msgid "Tight turn: length"
+msgstr "Curva fechada: comprimento"
+
+#: src/ui_extras.rs
+msgid "The stretch of the way in which the angle is turned"
+msgstr "O trecho do caminho em que o ângulo é feito"
+
+#: src/ui_extras.rs
+msgid "If not set:"
+msgstr "Se não for definido:"
+
+#: src/ui_extras.rs
+msgid "Stops no bus backs out from"
+msgstr "Pontos de onde nenhum ônibus sai de ré"
+
+#: src/ui_extras.rs
+msgid "not a stop of this map"
+msgstr "não é um ponto deste mapa"
+
+#: src/ui_extras.rs
+msgid "Add the selected stops"
+msgstr "Adicionar os pontos selecionados"
+
+#: src/ui_extras.rs
+msgid "Select bus stops on the map first"
+msgstr "Selecione antes os pontos de ônibus no mapa"
+
 #: src/ui_find.rs
 msgctxt "a bus stop"
 msgid "stop"
@@ -13430,7 +13699,7 @@ msgstr "número"
 msgid "listed, no file"
 msgstr "na lista, sem arquivo"
 
-#: src/ui_find.rs src/ui_signals.rs src/ui_timetable.rs
+#: src/ui_find.rs src/ui_signals.rs src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "not on the map"
 msgstr "não está no mapa"
 
@@ -13450,7 +13719,7 @@ msgstr "tipos"
 msgid "on the map"
 msgstr "no mapa"
 
-#: src/ui_find.rs
+#: src/ui_find.rs src/ui_timetable/wizard.rs
 msgid "Next"
 msgstr "Próximo"
 
@@ -13761,10 +14030,6 @@ msgstr "Clique num bloco com a ferramenta Blocos (7)"
 #: src/ui_geo.rs
 msgid "Terrain heights only"
 msgstr "Só alturas do terreno"
-
-#: src/ui_geo.rs
-msgid "of"
-msgstr "de"
 
 #: src/ui_geo.rs
 msgid "tiles beside the loaded heights were not loaded: the ground steps at their edge."
@@ -15346,7 +15611,7 @@ msgstr "As regras que o trânsito da IA segue no openOMSI; o OMSI 2 as ignora"
 msgid "Repair time"
 msgstr "Tempo de reparo"
 
-#: src/ui_mapsettings.rs src/ui_timetable.rs src/ui_timetable/times.rs
+#: src/ui_mapsettings.rs src/ui_timetable.rs src/ui_timetable/times.rs src/ui_timetable/wizard.rs
 msgid " min"
 msgstr " min"
 
@@ -17025,10 +17290,6 @@ msgstr "coisas no mapa"
 msgid "hidden"
 msgstr "oculto"
 
-#: src/ui_outliner.rs
-msgid "Show all"
-msgstr "Mostrar tudo"
-
 #: src/ui_outliner.rs src/ui_toolbox.rs
 msgid "Groups"
 msgstr "Grupos"
@@ -17160,6 +17421,10 @@ msgstr "Importar GTFS…"
 #: src/ui_palette.rs
 msgid "Test drive in OMSI 2 (the original)"
 msgstr "Test drive no OMSI 2 (o original)"
+
+#: src/ui_palette.rs
+msgid "Remove water (click it)"
+msgstr "Tirar água (clique nela)"
 
 #: src/ui_palette.rs
 msgid "Cordon on / off"
@@ -17829,10 +18094,6 @@ msgstr "Clique num bloco para escolhê-lo ou soltá-lo"
 #: src/ui_plan.rs
 msgid "Drag to draw the rectangle"
 msgstr "Arraste para desenhar o retângulo"
-
-#: src/ui_plan.rs
-msgid "The whole map"
-msgstr "O mapa inteiro"
 
 #: src/ui_profile.rs
 msgid "Height profile"
@@ -20552,6 +20813,10 @@ msgstr "Outra parada distante daqui tem este nome"
 msgid "Make it different"
 msgstr "Diferenciar"
 
+#: src/ui_stops.rs
+msgid "Too far from a road: no bus can stop here. Move it beside one"
+msgstr "Longe demais de uma rua: nenhum ônibus consegue parar aqui. Leve-o para perto de uma"
+
 #: src/ui_sync.rs
 msgid "The map changed on disk"
 msgstr "O mapa mudou no disco"
@@ -20589,6 +20854,34 @@ msgid "Keep Tramo's copy"
 msgstr "Manter a cópia do Tramo"
 
 #: src/ui_timetable.rs
+msgid "is not on the map"
+msgstr "não está no mapa"
+
+#: src/ui_timetable.rs
+msgid "the paths picked do not pass this stop"
+msgstr "os caminhos escolhidos não passam por este ponto"
+
+#: src/ui_timetable.rs
+msgid "no track within 15 m"
+msgstr "nenhum trilho a 15 m"
+
+#: src/ui_timetable.rs
+msgid "no road with car lanes within 15 m"
+msgstr "nenhuma estrada com faixas de carro a 15 m"
+
+#: src/ui_timetable.rs
+msgid "No way"
+msgstr "Sem caminho"
+
+#: src/ui_timetable.rs
+msgid "the tracks are not joined, or run the other way (see View > AI lanes)"
+msgstr "os trilhos não estão unidos ou seguem no outro sentido (veja Exibir > Faixas de IA)"
+
+#: src/ui_timetable.rs
+msgid "the roads are not joined, or run the other way (see View > AI lanes)"
+msgstr "as estradas não estão unidas ou seguem no outro sentido (veja Exibir > Faixas de IA)"
+
+#: src/ui_timetable.rs
 msgid "Lines and timetable"
 msgstr "Linhas e horário"
 
@@ -20600,7 +20893,7 @@ msgstr "Editar horário"
 msgid "No bus stop there: click one of the orange marks"
 msgstr "Não há ponto de ônibus aí: clique numa das marcas laranja"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "The roads can't be read without the OMSI 2 folder."
 msgstr "As estradas não podem ser lidas sem a pasta do OMSI 2."
 
@@ -20625,10 +20918,14 @@ msgid "New line"
 msgstr "Nova linha"
 
 #: src/ui_timetable.rs
+msgid "Step by step…"
+msgstr "Passo a passo…"
+
+#: src/ui_timetable.rs
 msgid "Pick a line on the left, or make a new one.\n\nA line has trips (a way from stop to stop) and tours (one bus's day: which trip it drives when)."
 msgstr "Escolha uma linha à esquerda ou crie uma nova.\n\nUma linha tem viagens (um caminho de ponto a ponto) e escalas (o dia de um ônibus: qual viagem faz e quando)."
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "That name is taken or can't be a file name"
 msgstr "Esse nome já existe ou não pode ser nome de arquivo"
 
@@ -20717,7 +21014,7 @@ msgstr "Estradas (ônibus)"
 msgid "Tracks (tram, train)"
 msgstr "Trilhos (bonde, trem)"
 
-#: src/ui_timetable.rs src/ui_timetable/way.rs src/ui_trolley.rs
+#: src/ui_timetable.rs src/ui_timetable/way.rs src/ui_timetable/wizard.rs src/ui_trolley.rs
 msgid "Show on the map"
 msgstr "Mostrar no mapa"
 
@@ -20729,7 +21026,7 @@ msgstr "Ainda não há pontos: Escolher no mapa, ou Adicionar ponto… abaixo."
 msgid "Done picking"
 msgstr "Escolha concluída"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Pick stops on the map"
 msgstr "Escolher no mapa"
 
@@ -20757,7 +21054,7 @@ msgstr "Buscando o caminho…"
 msgid "km along the tracks (blue in the view)"
 msgstr "km pelos trilhos (azul na vista)"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "km along the roads (blue in the view)"
 msgstr "km pelas estradas (azul na vista)"
 
@@ -20765,41 +21062,13 @@ msgstr "km pelas estradas (azul na vista)"
 msgid "Way picked by hand:"
 msgstr "Caminho escolhido à mão:"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Route found:"
 msgstr "Caminho achado:"
 
 #: src/ui_timetable.rs
 msgid "the way drives a one-way lane against its direction; is a path drawn the wrong way round?"
 msgstr "o caminho segue uma faixa de mão única contra o sentido; um caminho foi desenhado ao contrário?"
-
-#: src/ui_timetable.rs
-msgid "is not on the map"
-msgstr "não está no mapa"
-
-#: src/ui_timetable.rs
-msgid "the paths picked do not pass this stop"
-msgstr "os caminhos escolhidos não passam por este ponto"
-
-#: src/ui_timetable.rs
-msgid "no track within 15 m"
-msgstr "nenhum trilho a 15 m"
-
-#: src/ui_timetable.rs
-msgid "no road with car lanes within 15 m"
-msgstr "nenhuma estrada com faixas de carro a 15 m"
-
-#: src/ui_timetable.rs
-msgid "No way"
-msgstr "Sem caminho"
-
-#: src/ui_timetable.rs
-msgid "the tracks are not joined, or run the other way (see View > AI lanes)"
-msgstr "os trilhos não estão unidos ou seguem no outro sentido (veja Exibir > Faixas de IA)"
-
-#: src/ui_timetable.rs
-msgid "the roads are not joined, or run the other way (see View > AI lanes)"
-msgstr "as estradas não estão unidas ou seguem no outro sentido (veja Exibir > Faixas de IA)"
 
 #: src/ui_timetable.rs
 msgid "The trip is saved, but its way is not until this is mended"
@@ -20869,7 +21138,7 @@ msgstr "Os mesmos dias um ano depois (festas móveis, como a Páscoa, devem ser 
 msgid "The map has no depot (ailists.cfg): only you drive these tours, no AI buses."
 msgstr "O mapa não tem garagem (ailists.cfg): só você dirige estas escalas, sem ônibus de IA."
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Add a depot with OMSI 2's MAN buses"
 msgstr "Adicionar uma garagem com ônibus MAN do OMSI 2"
 
@@ -20897,7 +21166,7 @@ msgstr "Crie primeiro uma viagem."
 msgid "Number"
 msgstr "Número"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Buses from"
 msgstr "Ônibus de"
 
@@ -20905,7 +21174,7 @@ msgstr "Ônibus de"
 msgid "Delete the tour"
 msgstr "Excluir a escala"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Runs on"
 msgstr "Roda em"
 
@@ -20937,15 +21206,15 @@ msgstr "Sáb"
 msgid "Su"
 msgstr "Dom"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Every day"
 msgstr "Todos os dias"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Monday to Friday"
 msgstr "Segunda a sexta"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Weekends and holidays"
 msgstr "Fins de semana e feriados"
 
@@ -21141,6 +21410,118 @@ msgstr "Cortar após o último ponto"
 #: src/ui_timetable/way.rs
 msgid "A stop on this path"
 msgstr "Um ponto neste caminho"
+
+#: src/ui_timetable/wizard.rs
+msgid "Give the line a number or a name"
+msgstr "Dê um número ou um nome à linha"
+
+#: src/ui_timetable/wizard.rs
+msgid "Click two stops or more"
+msgstr "Clique em dois pontos ou mais"
+
+#: src/ui_timetable/wizard.rs
+msgid "The bus can't drive this way yet"
+msgstr "O ônibus ainda não consegue fazer este trajeto"
+
+#: src/ui_timetable/wizard.rs
+msgid "New bus line"
+msgstr "Nova linha de ônibus"
+
+#: src/ui_timetable/wizard.rs
+msgid "Previous"
+msgstr "Anterior"
+
+#: src/ui_timetable/wizard.rs
+msgid "Make the line"
+msgstr "Criar a linha"
+
+#: src/ui_timetable/wizard.rs
+msgid "The stops"
+msgstr "Os pontos"
+
+#: src/ui_timetable/wizard.rs
+msgid "Click the stops on the map, in the order the bus calls at them. Is one missing? Place it, then come back with the button below."
+msgstr "Clique nos pontos no mapa, na ordem em que o ônibus passa. Falta algum? Coloque-o e volte pelo botão abaixo."
+
+#: src/ui_timetable/wizard.rs
+msgid "The way back"
+msgstr "A volta"
+
+#: src/ui_timetable/wizard.rs
+msgid "There and back"
+msgstr "Ida e volta"
+
+#: src/ui_timetable/wizard.rs
+msgid "One way, or round in a ring"
+msgstr "Só ida, ou circular"
+
+#: src/ui_timetable/wizard.rs
+msgid "The bus comes back by the stops across the road. Change them here if it goes another way."
+msgstr "O ônibus volta pelos pontos do outro lado da rua. Mude-os aqui se a volta for por outro caminho."
+
+#: src/ui_timetable/wizard.rs
+msgid "The stops across the road again"
+msgstr "De novo os pontos do outro lado"
+
+#: src/ui_timetable/wizard.rs
+msgid "The times"
+msgstr "Os horários"
+
+#: src/ui_timetable/wizard.rs
+msgid "First bus leaves at"
+msgstr "Primeiro ônibus sai às"
+
+#: src/ui_timetable/wizard.rs
+msgid "Last bus leaves at"
+msgstr "Último ônibus sai às"
+
+#: src/ui_timetable/wizard.rs
+msgid "One bus every"
+msgstr "Um ônibus a cada"
+
+#: src/ui_timetable/wizard.rs
+msgid "Break at each end"
+msgstr "Pausa em cada ponta"
+
+#: src/ui_timetable/wizard.rs
+msgid "Time there"
+msgstr "Tempo da ida"
+
+#: src/ui_timetable/wizard.rs
+msgid "Time back"
+msgstr "Tempo da volta"
+
+#: src/ui_timetable/wizard.rs
+msgid "Buses needed:"
+msgstr "Ônibus necessários:"
+
+#: src/ui_timetable/wizard.rs
+msgid "Departures from the first stop:"
+msgstr "Saídas do primeiro ponto:"
+
+#: src/ui_timetable/wizard.rs
+msgid "The buses and their signs"
+msgstr "Os ônibus e os letreiros"
+
+#: src/ui_timetable/wizard.rs
+msgid "Sign there"
+msgstr "Letreiro da ida"
+
+#: src/ui_timetable/wizard.rs
+msgid "Sign back"
+msgstr "Letreiro da volta"
+
+#: src/ui_timetable/wizard.rs
+msgid "No AI buses: only you drive it"
+msgstr "Sem ônibus da IA: só você dirige"
+
+#: src/ui_timetable/wizard.rs
+msgid "The line comes beside those the map has: none of them is changed. Everything can be changed later under Lines and timetable."
+msgstr "A linha entra junto das que o mapa já tem: nenhuma delas é alterada. Tudo pode ser mudado depois em Linhas e horários."
+
+#: src/ui_timetable/wizard.rs
+msgid "Line made:"
+msgstr "Linha criada:"
 
 #: src/ui_toolbox.rs
 msgid "Select what to keep as a preset in the view first"

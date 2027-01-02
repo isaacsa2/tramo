@@ -160,6 +160,7 @@ pub fn add_tiles(doc: &mut Document, hist: &mut History, src: &Source, chosen: &
         tile.terrain_from = None;
         tile.water_from = None;
         t.chrono.clear();
+        t.unread.clear();
         t.terrain.heights.iter_mut().for_each(|h| *h += dz);
         t.water = t.water.map(|w| w.map(|h| h + dz));
         // the painting, layer by layer into this map's

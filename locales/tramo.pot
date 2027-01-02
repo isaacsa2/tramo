@@ -63,11 +63,7 @@ msgid "Opened Tramo's copy of this map in the content folder (the OMSI 2 folder'
 msgstr ""
 
 #: src/app/actions.rs
-msgid "Could not open the map"
-msgstr ""
-
-#: src/app/actions.rs
-msgid "Load a big map 100 tiles at a time, as OMSI 2's own editor does?\n\nOnly the 100 tiles round the camera are kept in graphics memory; the others load as you go there. It keeps very big maps light. You can change it any time in View > Load all tiles at once (off)."
+msgid "Some files of this map could not be read. Those parts show empty here, and a save leaves the files as they are"
 msgstr ""
 
 #: src/app/actions.rs
@@ -270,7 +266,7 @@ msgstr ""
 msgid "Save the .sli inside your OMSI Splines folder to place it on the map"
 msgstr ""
 
-#: src/app/actions.rs src/ctx_menu/items.rs
+#: src/app/actions.rs src/ctx_menu/items.rs src/editor/road_ground.rs src/road_cover.rs
 msgid "The models are not loaded yet"
 msgstr ""
 
@@ -324,14 +320,6 @@ msgstr ""
 
 #: src/app/actions.rs
 msgid "Objects and textures are no longer reloaded by themselves"
-msgstr ""
-
-#: src/app/actions.rs
-msgid "Only the tiles round the camera are loaded; more load as you go there"
-msgstr ""
-
-#: src/app/actions.rs
-msgid "All tiles are loaded"
 msgstr ""
 
 #: src/app/actions.rs
@@ -464,6 +452,30 @@ msgstr ""
 
 #: src/app/input.rs
 msgid "No view kept as"
+msgstr ""
+
+#: src/app/opening.rs
+msgid "the program log says why"
+msgstr ""
+
+#: src/app/opening.rs
+msgid "Opening the map"
+msgstr ""
+
+#: src/app/opening.rs
+msgid "Lines, traffic and the rest of the map…"
+msgstr ""
+
+#: src/app/opening.rs src/ui_geo.rs
+msgid "of"
+msgstr ""
+
+#: src/app/opening.rs src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui/tile_mode.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
+msgid "tiles"
+msgstr ""
+
+#: src/app/opening.rs
+msgid "Could not open the map"
 msgstr ""
 
 #: src/app_construct.rs
@@ -955,6 +967,10 @@ msgid "Traffic light conflicts"
 msgstr ""
 
 #: src/check.rs
+msgid "Gaps between a road and the ground"
+msgstr ""
+
+#: src/check.rs
 msgid "The map uses an object (.sco) that is not installed. The game leaves it out. Install the mod it comes from, or delete the object. A junction of Tramo's whose file is gone (the map was moved without it) is made again for its roads with \"Fix\"."
 msgstr ""
 
@@ -1064,6 +1080,10 @@ msgstr ""
 
 #: src/check.rs
 msgid "The lanes through one of Tramo's junctions are chosen by hand, and a lane coming in leads on to no lane going out: the traffic on it stops dead at the junction. Select the junction and join the lane to a lane going out under \"Lanes through the junction\", or reset them to automatic."
+msgstr ""
+
+#: src/check.rs
+msgid "An edge of the road hangs over the ground beside it, so the void under it is seen, or the ground comes up over the road. \"Fix\" selects that piece and brings the ground to its edges, and changes nothing else; or choose \"cut away under it\" for it in its properties (Ground), and the game itself cuts the ground to it. Bridges and tunnels are not listed."
 msgstr ""
 
 #: src/check.rs
@@ -1496,10 +1516,6 @@ msgstr ""
 
 #: src/collab/mod.rs
 msgid "The host lets you look on, not edit: your edit was put back"
-msgstr ""
-
-#: src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
-msgid "tiles"
 msgstr ""
 
 #: src/collab/mod.rs
@@ -2238,6 +2254,10 @@ msgstr ""
 
 #: src/ctx_menu/items.rs src/editor/grab.rs src/ui/right_panel.rs
 msgid "Lay on the ground"
+msgstr ""
+
+#: src/ctx_menu/items.rs src/editor/road_ground.rs src/ui/right_panel.rs src/ui_edit.rs
+msgid "Close gaps"
 msgstr ""
 
 #: src/ctx_menu/items.rs src/ui_mesh.rs src/ui_palette.rs
@@ -3037,7 +3057,7 @@ msgstr ""
 msgid "See this view in openOMSI"
 msgstr ""
 
-#: src/drive.rs src/ui_construct.rs
+#: src/drive.rs
 msgid "Start from"
 msgstr ""
 
@@ -3077,7 +3097,7 @@ msgstr ""
 msgid "Passengers at the stops"
 msgstr ""
 
-#: src/drive.rs src/heightmap.rs src/import3d/dialog.rs src/ui/dialogs.rs src/ui/scatter_panel.rs src/ui_assets.rs src/ui_cjunction/mod.rs src/ui_collab.rs src/ui_crossing/window.rs src/ui_geo.rs src/ui_mapgen.rs src/ui_newmap.rs src/ui_retexture.rs src/ui_shape.rs src/ui_spline/mod.rs src/ui_spline/pick.rs src/ui_toolbox.rs src/ui_trolley.rs src/ui_vcs.rs
+#: src/drive.rs src/heightmap.rs src/import3d/dialog.rs src/ui/dialogs.rs src/ui/scatter_panel.rs src/ui_assets.rs src/ui_cjunction/mod.rs src/ui_collab.rs src/ui_crossing/window.rs src/ui_geo.rs src/ui_mapgen.rs src/ui_newmap.rs src/ui_retexture.rs src/ui_shape.rs src/ui_spline/mod.rs src/ui_spline/pick.rs src/ui_timetable/wizard.rs src/ui_toolbox.rs src/ui_trolley.rs src/ui_vcs.rs
 msgid "Cancel"
 msgstr ""
 
@@ -3199,6 +3219,22 @@ msgstr ""
 
 #: src/editor.rs
 msgid "Pick a sign on the left, then click a road or a junction's arm, or drag the sign onto it; Shift+click sets the whole road"
+msgstr ""
+
+#: src/editor.rs src/editor/terrain.rs
+msgid "Lake"
+msgstr ""
+
+#: src/editor.rs src/editor/terrain.rs
+msgid "River"
+msgstr ""
+
+#: src/editor.rs src/ui/easy.rs src/ui/left_panel.rs
+msgid "Brush"
+msgstr ""
+
+#: src/editor.rs src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_edit.rs src/ui_geo.rs src/ui_traffic_rules.rs
+msgid "Remove"
 msgstr ""
 
 #: src/editor.rs
@@ -3506,6 +3542,10 @@ msgstr ""
 msgid "Paint ground"
 msgstr ""
 
+#: src/editor/clicks.rs
+msgid "This stop is too far from a road: no bus can stop there. Move it beside one"
+msgstr ""
+
 #: src/editor/clicks.rs src/ui/left_panel.rs
 msgid "Click a spline in the view"
 msgstr ""
@@ -3608,6 +3648,18 @@ msgstr ""
 
 #: src/editor/design_build.rs
 msgid "Map generator: roads"
+msgstr ""
+
+#: src/editor/dry.rs
+msgid "There is no water here"
+msgstr ""
+
+#: src/editor/dry.rs
+msgid "Remove water"
+msgstr ""
+
+#: src/editor/dry.rs
+msgid "Water removed"
 msgstr ""
 
 #: src/editor/editing.rs src/editor/objects.rs
@@ -3750,7 +3802,7 @@ msgstr ""
 msgid "Ground levelled under objects:"
 msgstr ""
 
-#: src/editor/grab.rs src/ui/right_panel.rs
+#: src/editor/grab.rs src/ui/easy.rs src/ui/right_panel.rs
 msgid "Edit object"
 msgstr ""
 
@@ -4102,6 +4154,22 @@ msgstr ""
 msgid "Junctions where the roads meet"
 msgstr ""
 
+#: src/editor/road_ground.rs src/road_cover.rs
+msgid "Bridges and tunnels are left as they are"
+msgstr ""
+
+#: src/editor/road_ground.rs
+msgid "Select the road whose gaps to close"
+msgstr ""
+
+#: src/editor/road_ground.rs
+msgid "Ground brought to the edges of roads:"
+msgstr ""
+
+#: src/editor/road_ground.rs src/road_cover.rs
+msgid "Bridges and tunnels left alone:"
+msgstr ""
+
 #: src/editor/road_type_junctions.rs
 msgid "Make the junctions of a road type again"
 msgstr ""
@@ -4120,14 +4188,6 @@ msgstr ""
 
 #: src/editor/terrain.rs
 msgid "The ground follows the spline"
-msgstr ""
-
-#: src/editor/terrain.rs src/ui/easy.rs src/ui/left_panel.rs
-msgid "Lake"
-msgstr ""
-
-#: src/editor/terrain.rs src/ui/easy.rs src/ui/left_panel.rs
-msgid "River"
 msgstr ""
 
 #: src/editor/terrain.rs
@@ -4384,6 +4444,14 @@ msgstr ""
 
 #: src/gamecheck.rs
 msgid "The game's whole output"
+msgstr ""
+
+#: src/gap_check.rs
+msgid "over the ground:"
+msgstr ""
+
+#: src/gap_check.rs
+msgid "ground over it:"
 msgstr ""
 
 #: src/geo/fetch.rs
@@ -5375,6 +5443,22 @@ msgstr ""
 msgid "The road is too short before the junction for the turning lane"
 msgstr ""
 
+#: src/lanes.rs src/ui/left_panel.rs src/ui_traffic.rs
+msgid "Cars"
+msgstr ""
+
+#: src/lanes.rs src/road_rules.rs src/ui_edit.rs
+msgid "Buses only"
+msgstr ""
+
+#: src/lanes.rs src/signal_plan.rs src/ui_signal_wizard.rs
+msgid "Pedestrians"
+msgstr ""
+
+#: src/lanes.rs src/ui/left_panel.rs
+msgid "Trains"
+msgstr ""
+
 #: src/library.rs src/plan/style.rs src/ui/editor_view.rs src/ui_mapgen.rs
 msgid "Trees"
 msgstr ""
@@ -6055,7 +6139,7 @@ msgstr ""
 msgid "Path rules on the selection"
 msgstr ""
 
-#: src/plan/scene.rs src/ui_hof.rs src/ui_road_kinds.rs src/ui_timetable.rs
+#: src/plan/scene.rs src/ui_hof.rs src/ui_road_kinds.rs src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Line"
 msgstr ""
 
@@ -6363,6 +6447,30 @@ msgstr ""
 msgid "This end belongs to a junction: select the junction and move it, the road follows"
 msgstr ""
 
+#: src/road_cover.rs
+msgid "This road type can't be covered:"
+msgstr ""
+
+#: src/road_cover.rs
+msgid "Select the road whose sides to cover"
+msgstr ""
+
+#: src/road_cover.rs
+msgid "Cover the sides"
+msgstr ""
+
+#: src/road_cover.rs
+msgid "Take the cover off"
+msgstr ""
+
+#: src/road_cover.rs
+msgid "Roads with covered sides:"
+msgstr ""
+
+#: src/road_cover.rs
+msgid "Covers taken off roads:"
+msgstr ""
+
 #: src/road_rules.rs src/ui/quick_dialog.rs src/ui_assets.rs src/ui_code.rs src/ui_gtfs.rs src/ui_mapgen.rs src/ui_merge.rs src/ui_path_rules.rs src/ui_shape.rs src/ui_spline/panel.rs
 msgid "All"
 msgstr ""
@@ -6373,10 +6481,6 @@ msgstr ""
 
 #: src/road_rules.rs src/ui_edit.rs
 msgid "No cars"
-msgstr ""
-
-#: src/road_rules.rs src/ui_edit.rs
-msgid "Buses only"
 msgstr ""
 
 #: src/road_rules.rs
@@ -6557,10 +6661,6 @@ msgstr ""
 
 #: src/signal_plan.rs src/timetable/caruse.rs src/ui_gtfs.rs src/ui_road_rules.rs src/ui_timetable.rs
 msgid "Vehicles"
-msgstr ""
-
-#: src/signal_plan.rs src/ui_signal_wizard.rs
-msgid "Pedestrians"
 msgstr ""
 
 #: src/stops.rs
@@ -7174,8 +7274,8 @@ msgstr ""
 msgid "Big maps"
 msgstr ""
 
-#: src/ui/dialogs.rs
-msgid "Load a part of the tiles at a time (like OMSI 2's editor)"
+#: src/ui/dialogs.rs src/ui/tile_mode.rs
+msgid "Ask every time a big map is opened"
 msgstr ""
 
 #: src/ui/dialogs.rs src/ui/editor_view.rs
@@ -7354,6 +7454,10 @@ msgstr ""
 msgid "Generate the map from OpenStreetMap…"
 msgstr ""
 
+#: src/ui/easy.rs
+msgid "New bus line…"
+msgstr ""
+
 #: src/ui/easy.rs src/ui/editor_view.rs src/ui_palette.rs
 msgid "Lines and timetable…"
 msgstr ""
@@ -7382,16 +7486,16 @@ msgstr ""
 msgid "On both sides of the road"
 msgstr ""
 
+#: src/ui/easy.rs src/ui_timetable.rs
+msgid "Click the stops, and the way back, the times and the buses are made for you"
+msgstr ""
+
 #: src/ui/easy.rs
 msgid "Build your own…"
 msgstr ""
 
 #: src/ui/easy.rs
 msgid "A shelter or a station put together on a grid: floor, walls, doors, windows and a roof"
-msgstr ""
-
-#: src/ui/easy.rs src/ui/left_panel.rs
-msgid "Brush"
 msgstr ""
 
 #: src/ui/easy.rs src/ui/left_panel.rs src/ui_edit.rs src/ui_mesh.rs
@@ -7504,6 +7608,10 @@ msgid "Click where the road starts"
 msgstr ""
 
 #: src/ui/easy.rs
+msgid "No road near enough here: a bus could not stop. Go nearer to one"
+msgstr ""
+
+#: src/ui/easy.rs
 msgid "Choose a building below"
 msgstr ""
 
@@ -7517,6 +7625,10 @@ msgstr ""
 
 #: src/ui/easy.rs
 msgid "Drag over the ground to plant the trees"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Click beside a road: the stop goes onto its footway, facing the traffic's way. Shift: put it freely"
 msgstr ""
 
 #: src/ui/easy.rs
@@ -7537,6 +7649,10 @@ msgstr ""
 
 #: src/ui/easy.rs
 msgid "Click along the river, and the last point again to dig it"
+msgstr ""
+
+#: src/ui/easy.rs
+msgid "Click the water that is to go"
 msgstr ""
 
 #: src/ui/easy.rs
@@ -7658,8 +7774,20 @@ msgstr ""
 msgid "Goes to the Advanced mode with it selected"
 msgstr ""
 
+#: src/ui/easy.rs src/ui/right_panel.rs
+msgid "Stop name"
+msgstr ""
+
 #: src/ui/easy.rs src/ui/editor_view.rs
 msgid "loading"
+msgstr ""
+
+#: src/ui/editor_view.rs
+msgid "tiles shown"
+msgstr ""
+
+#: src/ui/editor_view.rs src/ui_outliner.rs
+msgid "Show all"
 msgstr ""
 
 #: src/ui/editor_view.rs src/ui/welcome.rs src/ui_hof.rs src/ui_palette.rs
@@ -7746,7 +7874,7 @@ msgstr ""
 msgid "What the game does not show"
 msgstr ""
 
-#: src/ui/editor_view.rs src/ui_palette.rs
+#: src/ui/editor_view.rs src/ui_edit.rs src/ui_palette.rs
 msgid "AI lanes"
 msgstr ""
 
@@ -7875,11 +8003,7 @@ msgid "Blender's keys"
 msgstr ""
 
 #: src/ui/editor_view.rs
-msgid "Load all tiles at once"
-msgstr ""
-
-#: src/ui/editor_view.rs
-msgid "Off: only the tiles round the camera are loaded, as in OMSI 2's editor, and more load as you go there"
+msgid "How much of the map to show"
 msgstr ""
 
 #: src/ui/editor_view.rs
@@ -8008,6 +8132,10 @@ msgstr ""
 
 #: src/ui/editor_view.rs src/ui/right_panel.rs src/ui_palette.rs
 msgid "Map settings…"
+msgstr ""
+
+#: src/ui/editor_view.rs src/ui_palette.rs
+msgid "Reversing at terminals…"
 msgstr ""
 
 #: src/ui/editor_view.rs src/ui/right_panel.rs src/ui_palette.rs
@@ -8282,15 +8410,7 @@ msgid "Connect to"
 msgstr ""
 
 #: src/ui/left_panel.rs src/ui_traffic.rs
-msgid "Cars"
-msgstr ""
-
-#: src/ui/left_panel.rs src/ui_traffic.rs
 msgid "People"
-msgstr ""
-
-#: src/ui/left_panel.rs
-msgid "Trains"
 msgstr ""
 
 #: src/ui/left_panel.rs
@@ -8486,6 +8606,10 @@ msgid "Flatten to the height typed instead of the one where the drag starts (a l
 msgstr ""
 
 #: src/ui/left_panel.rs
+msgid "Click a lake or a river: it goes as far as its water reaches, over all its tiles."
+msgstr ""
+
+#: src/ui/left_panel.rs
 msgid "Banks"
 msgstr ""
 
@@ -8510,6 +8634,22 @@ msgid "Every tile's ground levelled to the map's mean height; the roads, the AI 
 msgstr ""
 
 #: src/ui/left_panel.rs
+msgid "Fill the hole with ground"
+msgstr ""
+
+#: src/ui/left_panel.rs
+msgid "Off: the ground stays dug out and dry. OMSI's water covers a whole tile, so any other water on the same tiles goes too"
+msgstr ""
+
+#: src/ui/left_panel.rs
+msgid "All the map's water"
+msgstr ""
+
+#: src/ui/left_panel.rs
+msgid "Every lake and river at once. One undo brings them back"
+msgstr ""
+
+#: src/ui/left_panel.rs
 msgid "Ground layers"
 msgstr ""
 
@@ -8523,10 +8663,6 @@ msgstr ""
 
 #: src/ui/left_panel.rs src/ui_traffic.rs
 msgid "Add…"
-msgstr ""
-
-#: src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_edit.rs src/ui_geo.rs src/ui_traffic_rules.rs
-msgid "Remove"
 msgstr ""
 
 #: src/ui/left_panel.rs
@@ -8935,10 +9071,6 @@ msgid "Ratio"
 msgstr ""
 
 #: src/ui/right_panel.rs
-msgid "Stop name"
-msgstr ""
-
-#: src/ui/right_panel.rs
 msgid "This tree"
 msgstr ""
 
@@ -9009,6 +9141,10 @@ msgstr ""
 
 #: src/ui/right_panel.rs
 msgid "Mirrored"
+msgstr ""
+
+#: src/ui/right_panel.rs src/ui_edit.rs
+msgid "Covered sides"
 msgstr ""
 
 #: src/ui/right_panel.rs
@@ -9573,6 +9709,38 @@ msgstr ""
 
 #: src/ui/terrain_more.rs
 msgid "The picked objects become the ground, as set above. One undo step"
+msgstr ""
+
+#: src/ui/tile_mode.rs
+msgid "One live tile"
+msgstr ""
+
+#: src/ui/tile_mode.rs
+msgid "The region around"
+msgstr ""
+
+#: src/ui/tile_mode.rs src/ui_plan.rs
+msgid "The whole map"
+msgstr ""
+
+#: src/ui/tile_mode.rs
+msgid "Only the tile you look at is shown: the lightest"
+msgstr ""
+
+#: src/ui/tile_mode.rs
+msgid "The tiles round the camera are shown, and more load as you go there"
+msgstr ""
+
+#: src/ui/tile_mode.rs
+msgid "Every tile is shown at once: takes the most graphics memory"
+msgstr ""
+
+#: src/ui/tile_mode.rs
+msgid "How much of the map to show?"
+msgstr ""
+
+#: src/ui/tile_mode.rs
+msgid "The map is always saved whole, whichever you choose. Change it any time in View or in Settings."
 msgstr ""
 
 #: src/ui/welcome.rs
@@ -11694,7 +11862,7 @@ msgstr ""
 msgid "New password"
 msgstr ""
 
-#: src/ui_collab.rs src/ui_hof.rs src/ui_timetable.rs src/ui_timetable/way.rs src/ui_traffic.rs src/ui_trolley.rs
+#: src/ui_collab.rs src/ui_hof.rs src/ui_timetable.rs src/ui_timetable/way.rs src/ui_timetable/wizard.rs src/ui_traffic.rs src/ui_trolley.rs
 msgid "Take out"
 msgstr ""
 
@@ -11765,6 +11933,11 @@ msgstr ""
 
 #: src/ui_construct.rs
 msgid "Right drag (or Alt + drag): turn the view, middle drag: move it, wheel: zoom"
+msgstr ""
+
+#: src/ui_construct.rs
+msgctxt "a template"
+msgid "Start from"
 msgstr ""
 
 #: src/ui_construct.rs
@@ -12130,11 +12303,11 @@ msgstr ""
 msgid "The way a join turns"
 msgstr ""
 
-#: src/ui_crossing/paths_panel.rs src/ui_hof.rs src/ui_timetable.rs
+#: src/ui_crossing/paths_panel.rs src/ui_hof.rs src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Move up"
 msgstr ""
 
-#: src/ui_crossing/paths_panel.rs src/ui_hof.rs src/ui_timetable.rs
+#: src/ui_crossing/paths_panel.rs src/ui_hof.rs src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Move down"
 msgstr ""
 
@@ -12438,6 +12611,14 @@ msgstr ""
 
 #: src/ui_crossing_insert.rs
 msgid "Lights that stay green for the vehicles until somebody waiting at the crossing asks, with heads for the cars and for the people on both kerbs"
+msgstr ""
+
+#: src/ui_edit.rs
+msgid "Joined end"
+msgstr ""
+
+#: src/ui_edit.rs
+msgid "Loose end: joins no other lane"
 msgstr ""
 
 #: src/ui_edit.rs
@@ -12750,7 +12931,7 @@ msgstr ""
 msgid "Copies"
 msgstr ""
 
-#: src/ui_edit.rs src/ui_spline/panel.rs
+#: src/ui_edit.rs src/ui_spline/panel.rs src/ui_timetable/wizard.rs
 msgid "Step"
 msgstr ""
 
@@ -12784,7 +12965,15 @@ msgid "Tilted to the nearest object or spline surface underneath (adjusts X, Y a
 msgstr ""
 
 #: src/ui_edit.rs
+msgid "A face from both edges of the road down into the ground, and a wall across its open ends, so that the void under it is never seen. The road type itself is not changed; bridges, tunnels and tracks get none"
+msgstr ""
+
+#: src/ui_edit.rs
 msgid "Heights along the ground again, smoothed so it climbs a hill rather than every bump (after shaping the ground or laying a height map over it); where a road not selected joins, its height is kept"
+msgstr ""
+
+#: src/ui_edit.rs
+msgid "The ground brought to just under both edges of the selected roads: no gap beside them, no ground over them. Bridges, tunnels, tracks and roads not selected stay as they are"
 msgstr ""
 
 #: src/ui_edit.rs
@@ -13297,6 +13486,10 @@ msgid "Career"
 msgstr ""
 
 #: src/ui_extras.rs
+msgid "Reversing at terminals"
+msgstr ""
+
+#: src/ui_extras.rs
 msgid "could not be read; it is replaced only if you change this page"
 msgstr ""
 
@@ -13405,6 +13598,82 @@ msgstr ""
 msgid "The game passes over an event without words or without an answer."
 msgstr ""
 
+#: src/ui_extras.rs
+msgid "A timetable bus standing in a bay whose way out turns too tightly to be driven backs out of it. openOMSI finds these bays by itself, on the whole map. Articulated buses and random traffic do not back out. OMSI 2 and versions of openOMSI without this pass over it."
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Buses back out of dead-end bays"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Backing speed"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "How fast the bus backs"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Furthest it backs"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "A bay that needs more than this is left as before"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Stops short of the fork"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "How far before the place where it drives forward again"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Looks ahead"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "How far in front of the standing bus the tight turn is looked for"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Tight turn: angle"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "A turn of this many degrees or more, within the length below, cannot be driven"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Tight turn: length"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "The stretch of the way in which the angle is turned"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "If not set:"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Stops no bus backs out from"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "not a stop of this map"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Add the selected stops"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Select bus stops on the map first"
+msgstr ""
+
 #: src/ui_find.rs
 msgctxt "a bus stop"
 msgid "stop"
@@ -13430,7 +13699,7 @@ msgstr ""
 msgid "listed, no file"
 msgstr ""
 
-#: src/ui_find.rs src/ui_signals.rs src/ui_timetable.rs
+#: src/ui_find.rs src/ui_signals.rs src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "not on the map"
 msgstr ""
 
@@ -13450,7 +13719,7 @@ msgstr ""
 msgid "on the map"
 msgstr ""
 
-#: src/ui_find.rs
+#: src/ui_find.rs src/ui_timetable/wizard.rs
 msgid "Next"
 msgstr ""
 
@@ -13760,10 +14029,6 @@ msgstr ""
 
 #: src/ui_geo.rs
 msgid "Terrain heights only"
-msgstr ""
-
-#: src/ui_geo.rs
-msgid "of"
 msgstr ""
 
 #: src/ui_geo.rs
@@ -15346,7 +15611,7 @@ msgstr ""
 msgid "Repair time"
 msgstr ""
 
-#: src/ui_mapsettings.rs src/ui_timetable.rs src/ui_timetable/times.rs
+#: src/ui_mapsettings.rs src/ui_timetable.rs src/ui_timetable/times.rs src/ui_timetable/wizard.rs
 msgid " min"
 msgstr ""
 
@@ -17025,10 +17290,6 @@ msgstr ""
 msgid "hidden"
 msgstr ""
 
-#: src/ui_outliner.rs
-msgid "Show all"
-msgstr ""
-
 #: src/ui_outliner.rs src/ui_toolbox.rs
 msgid "Groups"
 msgstr ""
@@ -17159,6 +17420,10 @@ msgstr ""
 
 #: src/ui_palette.rs
 msgid "Test drive in OMSI 2 (the original)"
+msgstr ""
+
+#: src/ui_palette.rs
+msgid "Remove water (click it)"
 msgstr ""
 
 #: src/ui_palette.rs
@@ -17828,10 +18093,6 @@ msgstr ""
 
 #: src/ui_plan.rs
 msgid "Drag to draw the rectangle"
-msgstr ""
-
-#: src/ui_plan.rs
-msgid "The whole map"
 msgstr ""
 
 #: src/ui_profile.rs
@@ -20552,6 +20813,10 @@ msgstr ""
 msgid "Make it different"
 msgstr ""
 
+#: src/ui_stops.rs
+msgid "Too far from a road: no bus can stop here. Move it beside one"
+msgstr ""
+
 #: src/ui_sync.rs
 msgid "The map changed on disk"
 msgstr ""
@@ -20589,6 +20854,34 @@ msgid "Keep Tramo's copy"
 msgstr ""
 
 #: src/ui_timetable.rs
+msgid "is not on the map"
+msgstr ""
+
+#: src/ui_timetable.rs
+msgid "the paths picked do not pass this stop"
+msgstr ""
+
+#: src/ui_timetable.rs
+msgid "no track within 15 m"
+msgstr ""
+
+#: src/ui_timetable.rs
+msgid "no road with car lanes within 15 m"
+msgstr ""
+
+#: src/ui_timetable.rs
+msgid "No way"
+msgstr ""
+
+#: src/ui_timetable.rs
+msgid "the tracks are not joined, or run the other way (see View > AI lanes)"
+msgstr ""
+
+#: src/ui_timetable.rs
+msgid "the roads are not joined, or run the other way (see View > AI lanes)"
+msgstr ""
+
+#: src/ui_timetable.rs
 msgid "Lines and timetable"
 msgstr ""
 
@@ -20600,7 +20893,7 @@ msgstr ""
 msgid "No bus stop there: click one of the orange marks"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "The roads can't be read without the OMSI 2 folder."
 msgstr ""
 
@@ -20625,10 +20918,14 @@ msgid "New line"
 msgstr ""
 
 #: src/ui_timetable.rs
-msgid "Pick a line on the left, or make a new one.\n\nA line has trips (a way from stop to stop) and tours (one bus's day: which trip it drives when)."
+msgid "Step by step…"
 msgstr ""
 
 #: src/ui_timetable.rs
+msgid "Pick a line on the left, or make a new one.\n\nA line has trips (a way from stop to stop) and tours (one bus's day: which trip it drives when)."
+msgstr ""
+
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "That name is taken or can't be a file name"
 msgstr ""
 
@@ -20717,7 +21014,7 @@ msgstr ""
 msgid "Tracks (tram, train)"
 msgstr ""
 
-#: src/ui_timetable.rs src/ui_timetable/way.rs src/ui_trolley.rs
+#: src/ui_timetable.rs src/ui_timetable/way.rs src/ui_timetable/wizard.rs src/ui_trolley.rs
 msgid "Show on the map"
 msgstr ""
 
@@ -20729,7 +21026,7 @@ msgstr ""
 msgid "Done picking"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Pick stops on the map"
 msgstr ""
 
@@ -20757,7 +21054,7 @@ msgstr ""
 msgid "km along the tracks (blue in the view)"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "km along the roads (blue in the view)"
 msgstr ""
 
@@ -20765,40 +21062,12 @@ msgstr ""
 msgid "Way picked by hand:"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Route found:"
 msgstr ""
 
 #: src/ui_timetable.rs
 msgid "the way drives a one-way lane against its direction; is a path drawn the wrong way round?"
-msgstr ""
-
-#: src/ui_timetable.rs
-msgid "is not on the map"
-msgstr ""
-
-#: src/ui_timetable.rs
-msgid "the paths picked do not pass this stop"
-msgstr ""
-
-#: src/ui_timetable.rs
-msgid "no track within 15 m"
-msgstr ""
-
-#: src/ui_timetable.rs
-msgid "no road with car lanes within 15 m"
-msgstr ""
-
-#: src/ui_timetable.rs
-msgid "No way"
-msgstr ""
-
-#: src/ui_timetable.rs
-msgid "the tracks are not joined, or run the other way (see View > AI lanes)"
-msgstr ""
-
-#: src/ui_timetable.rs
-msgid "the roads are not joined, or run the other way (see View > AI lanes)"
 msgstr ""
 
 #: src/ui_timetable.rs
@@ -20869,7 +21138,7 @@ msgstr ""
 msgid "The map has no depot (ailists.cfg): only you drive these tours, no AI buses."
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Add a depot with OMSI 2's MAN buses"
 msgstr ""
 
@@ -20897,7 +21166,7 @@ msgstr ""
 msgid "Number"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Buses from"
 msgstr ""
 
@@ -20905,7 +21174,7 @@ msgstr ""
 msgid "Delete the tour"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Runs on"
 msgstr ""
 
@@ -20937,15 +21206,15 @@ msgstr ""
 msgid "Su"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Every day"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Monday to Friday"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Weekends and holidays"
 msgstr ""
 
@@ -21140,6 +21409,118 @@ msgstr ""
 
 #: src/ui_timetable/way.rs
 msgid "A stop on this path"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Give the line a number or a name"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Click two stops or more"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "The bus can't drive this way yet"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "New bus line"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Previous"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Make the line"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "The stops"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Click the stops on the map, in the order the bus calls at them. Is one missing? Place it, then come back with the button below."
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "The way back"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "There and back"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "One way, or round in a ring"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "The bus comes back by the stops across the road. Change them here if it goes another way."
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "The stops across the road again"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "The times"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "First bus leaves at"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Last bus leaves at"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "One bus every"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Break at each end"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Time there"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Time back"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Buses needed:"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Departures from the first stop:"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "The buses and their signs"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Sign there"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Sign back"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "No AI buses: only you drive it"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "The line comes beside those the map has: none of them is changed. Everything can be changed later under Lines and timetable."
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Line made:"
 msgstr ""
 
 #: src/ui_toolbox.rs

@@ -123,6 +123,8 @@ pub struct Easy {
     ordered: Option<(PathBuf, u64, Instant)>,
     /// The tray stands at its beginning (else its order is left as it is under the hand).
     at_start: bool,
+    /// The bus stops were just opened: the usual one is taken up, so that one click places it.
+    take_stop: bool,
 }
 
 /// The words of a building's folder or name: content has no kinds of its own for them.
@@ -195,6 +197,7 @@ impl Easy {
             Tab::Stops => {
                 ed.set_logic([LogicMode::Stops, LogicMode::Start, LogicMode::Parking][self.chip().min(2)]);
                 ed.object_type = None;
+                self.take_stop = self.chip() == 0;
             }
             Tab::Water => {
                 ed.terrain_mode = TerrainMode::Water;
@@ -226,6 +229,14 @@ impl Easy {
         self.list = v;
         self.listed = Some(key);
         self.ordered = Some((map.0, map.1, Instant::now()));
+    }
+
+    /// The stop to place without choosing one: the one chosen last, the one the map uses most,
+    /// the game's own, or the first there is.
+    fn usual_stop(&self, lib: &Library) -> Option<String> {
+        let listed = |rel: &str| self.list.iter().filter_map(|i| lib.assets.get(*i)).find(|a| a.rel.eq_ignore_ascii_case(rel));
+        let first = self.list.first().and_then(|i| lib.assets.get(*i));
+        self.picked.get(&Tab::Stops).and_then(|r| listed(r)).or(first.filter(|_| self.on_map > 0)).or_else(|| listed("Sceneryobjects\\Generic\\bus_stop.sco")).or(first).map(|a| a.rel.clone())
     }
 }
 
@@ -357,6 +368,9 @@ fn top_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, f: super::qui
                 ui.separator();
                 if menu_item(ui, Icon::Public, tr("Generate the map from OpenStreetMap…"), "", true) {
                     actions.push(Action::MapGen);
+                }
+                if menu_item(ui, Icon::Bus, tr("New bus line…"), "", true) {
+                    actions.push(Action::NewLine);
                 }
                 if menu_item(ui, Icon::Route, tr("Lines and timetable…"), "", true) {
                     actions.push(Action::OpenLines);
@@ -498,6 +512,9 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
                             Tab::Nature => brush_choice(ui, ed),
                             Tab::Stops if st.easy.chip() == 0 => {
                                 check(ui, &mut ed.stop_both_sides, tr("On both sides of the road"));
+                                if ui.button(icons::labelled(Icon::Bus, tr("New bus line…"))).on_hover_text(tr("Click the stops, and the way back, the times and the buses are made for you")).clicked() {
+                                    actions.push(Action::NewLine);
+                                }
                             }
                             _ => {}
                         }
@@ -519,10 +536,13 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
                 }
                 Tab::Water => {
                     row(ui, |ui| {
-                        let all = [(WaterShape::Lake, Some(Icon::Drop), tr("Lake")), (WaterShape::River, Some(Icon::Water), tr("River")), (WaterShape::Brush, Some(Icon::Brush), tr("Brush"))];
+                        let all = WaterShape::ALL.map(|s| (s, Some(s.icon()), s.label()));
                         if let Some(s) = segmented(ui, ed.water_shape, &all) {
                             ed.water_shape = s;
                             ed.water_pts.clear();
+                        }
+                        if ed.water_shape == WaterShape::Remove {
+                            return super::left_panel::take_water(ui, ed, actions);
                         }
                         ui.label(tr("Depth"));
                         ui.add(egui::Slider::new(&mut ed.water_depth, 0.5..=10.0).fixed_decimals(1).suffix(" m"));
@@ -700,6 +720,10 @@ fn pictures(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, shelf: &mut Sh
         ui.add_space(6.0);
         return;
     }
+    if std::mem::take(&mut st.easy.take_stop) && ed.object_type.is_none() {
+        ed.object_type = st.easy.usual_stop(lib);
+        ed.place_heading = 0.0;
+    }
     let spline = st.easy.tab == Tab::Roads;
     let chosen = if spline { ed.road_type.clone() } else { ed.object_type.clone() };
     let list = std::mem::take(&mut st.easy.list);
@@ -810,15 +834,18 @@ fn what_now(st: &UiState, ed: &Editor) -> &'static str {
         Tab::Roads if ed.road_start_active() && st.easy.fingers => tr("Tap where it ends. Hold a finger on the map to stop"),
         Tab::Roads if ed.road_start_active() => tr("Click where it ends. Shift: straight. Right-click: stop"),
         Tab::Roads => tr("Click where the road starts"),
+        Tab::Stops if !pick && ed.stop_far => tr("No road near enough here: a bus could not stop. Go nearer to one"),
         Tab::Buildings if pick => tr("Choose a building below"),
         Tab::Nature if pick => tr("Choose a tree below"),
         Tab::Stops if pick => tr("Choose what to place below"),
         Tab::Nature if ed.plant_brush => tr("Drag over the ground to plant the trees"),
+        Tab::Stops if st.easy.chip() == 0 => tr("Click beside a road: the stop goes onto its footway, facing the traffic's way. Shift: put it freely"),
         Tab::Buildings | Tab::Nature | Tab::Stops => tr("Click where it goes: it turns to the road by itself. Hold the right button and drag to turn it"),
         Tab::Ground if ed.terrain_mode == TerrainMode::Ramp => tr("Click where the slope starts, then where it ends"),
         Tab::Ground => tr("Drag over the ground to shape it"),
         Tab::Water if ed.water_shape == WaterShape::Lake => tr("Click the shore round, and the first point again to fill it"),
         Tab::Water if ed.water_shape == WaterShape::River => tr("Click along the river, and the last point again to dig it"),
+        Tab::Water if ed.water_shape == WaterShape::Remove => tr("Click the water that is to go"),
         Tab::Water => tr("Drag over the ground to dig the water's bed"),
         Tab::Paint => tr("Drag over the ground to paint it"),
         Tab::Land => tr("Click an empty square beside the map. Shift + right-click takes a square away"),
@@ -936,6 +963,9 @@ fn selection_card(ctx: &egui::Context, view: egui::Rect, st: &mut UiState, ed: &
             if many > 1 {
                 ui.label(RichText::new(format!("{} {many}", tr("Selected:"))).small().color(pal().text_dim));
             }
+            if let (Sel::Object(k, id), 1) = (sel, many) {
+                stop_name(ui, ed, k, id);
+            }
             let wide = Vec2::new(190.0, 32.0);
             if !road {
                 ui.label(RichText::new(tr("Drag it to move it")).small().color(pal().text_dim));
@@ -961,6 +991,32 @@ fn selection_card(ctx: &egui::Context, view: egui::Rect, st: &mut UiState, ed: &
             }
         });
     });
+}
+
+/// A bus stop's name, and what is wrong with the stop: a name another one far off has, no road
+/// near.
+fn stop_name(ui: &mut egui::Ui, ed: &mut Editor, k: crate::doc::TileKey, id: i64) {
+    let Some(doc) = ed.doc.as_ref() else { return };
+    let Some(o) = doc.object(k, id).filter(|o| o.flag == 7 && o.extra.len() >= 4) else { return };
+    let at = crate::doc::tile_origin(k) + glam::DVec2::new(o.pos[0], o.pos[1]);
+    let mut name = o.extra[0].clone();
+    let stops = crate::stops::all(doc);
+    ui.label(RichText::new(tr("Stop name")).small().color(pal().text_dim));
+    let mut new = ui.add(egui::TextEdit::singleline(&mut name).desired_width(f32::INFINITY)).changed().then(|| (name.clone(), true));
+    match crate::ui_stops::pair(ui, &stops, id, ed.stop_far) {
+        Some(crate::ui_stops::PairAction::Split) => new = Some((crate::stops::unique_name(&stops, Some(id), &format!("{} 2", name.trim()), at), false)),
+        Some(crate::ui_stops::PairAction::MakeUnique) => new = Some((crate::stops::unique_name(&stops, Some(id), &name, at), true)),
+        None => {}
+    }
+    match new {
+        Some((name, pair)) => {
+            ed.begin_panel_step(tr("Edit object"));
+            if let Some(doc) = ed.doc.as_mut() {
+                crate::stops::rename(doc, &mut ed.history, k, id, &name, pair);
+            }
+        }
+        None => ed.end_panel_step_if_idle(ui.ctx()),
+    }
 }
 
 /// The Easy mode's whole screen; gives back the view's rectangle and whether the mouse is on it.
@@ -1099,6 +1155,28 @@ mod tests {
         e.search = "lamp".into();
         e.list(&lib, &[], &[], None);
         assert_eq!(e.list, [1]);
+    }
+
+    #[test]
+    fn the_bus_stops_open_with_the_usual_stop_in_hand() {
+        let mut lib = Library::default();
+        lib.assets = ["a", "Generic\\bus_stop", "z"].map(|n| crate::library::Asset { is_bus_stop: true, ..asset(n, Category::Stops) }).to_vec();
+        let rel = |i: usize| Some(lib.assets[i].rel.clone());
+        let mut doc = crate::selection::tests::flat_map(1);
+        let mut e = Easy { tab: Tab::Stops, at_start: true, ..Default::default() };
+        e.list(&lib, &[], &[], Some(&doc));
+        assert_eq!(e.usual_stop(&lib), rel(1), "the game's own on a map without stops");
+        let t = doc.tiles.values_mut().next().unwrap();
+        t.tile.objects.push(omsi_map::MapObject { file: lib.assets[2].rel.clone(), ..Default::default() });
+        t.touch_content();
+        e.ordered = None;
+        e.list(&lib, &[], &[], Some(&doc));
+        assert_eq!(e.usual_stop(&lib), rel(2), "the one the map uses");
+        // (a start point chosen under the same tab is no stop)
+        e.picked.insert(Tab::Stops, "entry.sco".into());
+        assert_eq!(e.usual_stop(&lib), rel(2));
+        e.picked.insert(Tab::Stops, lib.assets[0].rel.clone());
+        assert_eq!(e.usual_stop(&lib), rel(0), "the one chosen last");
     }
 
     #[test]

@@ -99,6 +99,7 @@ pub(crate) fn prepare_save(doc: &Document) -> SaveJob {
                     mask_rev: t.mask_rev,
                     content_rev: t.content_rev,
                     dirty: true,
+                    unread: t.unread.clone(),
                 })
             })
             .collect(),
@@ -259,8 +260,17 @@ pub(crate) fn plan_known(doc: &Document, dir: &Path, all: bool, has_tile: &dyn F
         super::unfit_from_world_grid(&mut own, k.1);
         as_version_14(&mut own, 1.0);
         ops.push(Op::Write(dir.join(&file), utf16(&tile_text(&own))));
-        ops.push(Op::Write(dir.join(format!("{file}.terrain")), t.terrain.to_bytes()));
+        // (a file that could not be read stays as it is while its part is as empty as it was
+        // shown; made anew here, it is written, what it replaces kept in the backup)
+        // shortcut: a part made anew, saved and undone again stays as saved, until `unread`
+        // is taken off a tile when its part is written
+        let unread = |name: &str| t.unread.iter().any(|u| u == name);
+        let ground = format!("{file}.terrain");
+        if !unread(&ground) || t.terrain != omsi_map::Terrain::flat() {
+            ops.push(Op::Write(dir.join(ground), t.terrain.to_bytes()));
+        }
         match t.water {
+            Some(w) if w == [-5.0; 4] && unread(&format!("{file}.water")) => {}
             Some(w) => {
                 let mut b = 1u32.to_le_bytes().to_vec();
                 w.iter().for_each(|h| b.extend_from_slice(&h.to_le_bytes()));
@@ -272,9 +282,11 @@ pub(crate) fn plan_known(doc: &Document, dir: &Path, all: bool, has_tile: &dyn F
         ops.push(Op::Remove(dir.join(format!("{file}.LM.bmp"))));
         ops.push(Op::Remove(dir.join(format!("{file}.prt"))));
         for (li, g) in doc.global.ground_textures.iter().enumerate().skip(1) {
-            let p = map_tex.join(format!("{file}.{li}.dds"));
+            let name = format!("{file}.{li}.dds");
+            let p = map_tex.join(&name);
             match t.masks.get(li).and_then(|m| m.as_ref()) {
                 Some(m) if m.iter().any(|&a| a > 0) => ops.push(Op::Write(p, super::dds::alpha8(mask_size(g), m))),
+                _ if unread(&name) => {}
                 _ => ops.push(Op::Remove(p)),
             }
         }

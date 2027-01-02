@@ -1,12 +1,13 @@
 //! What openOMSI adds to a map (Map menu): the places of a depot's buses, the map's radio
-//! stations, its climate, where its live weather comes from, and the people and events of careers
-//! on it. OMSI 2 passes over all of it.
+//! stations, its climate, where its live weather comes from, the people and events of careers on it,
+//! and its buses backing out of dead-end bays. OMSI 2 passes over all of it.
 
 use egui::{Color32, RichText};
 use glam::{DVec2, DVec3};
 use omsi_map::global::Bay;
 
-use crate::doc::Document;
+use crate::back_out;
+use crate::doc::{Document, Sel};
 use crate::editor::Editor;
 use crate::extras::{self, Answer, Area, Climate, Event, Kept};
 use crate::i18n::{tr, trc};
@@ -22,6 +23,7 @@ enum Page {
     Climate,
     Weather,
     Career,
+    BackOut,
 }
 
 pub struct ExtrasWindow {
@@ -79,8 +81,18 @@ impl ExtrasWindow {
     fn follow(&mut self, doc: &Document) {
         // (opened again: another program may have written them meanwhile)
         if self.kept.dir != doc.dir || !self.shown && !self.kept.changed() {
-            self.kept = Kept::load(&doc.dir, doc.source.as_deref().unwrap_or(&doc.dir));
+            let old = std::mem::replace(&mut self.kept, Kept::load(&doc.dir, doc.source.as_deref().unwrap_or(&doc.dir)));
+            // (the undo steps of this map hold on to the one they were made with)
+            if old.dir == self.kept.dir {
+                let read = back_out::lock(&self.kept.back_out).clone();
+                *back_out::lock(&old.back_out) = read;
+                self.kept.back_out = old.back_out;
+            }
         }
+    }
+
+    pub fn show_back_out(&mut self) {
+        (self.open, self.page) = (true, Page::BackOut);
     }
 
     /// The map was saved: its files go with it.
@@ -103,7 +115,7 @@ impl ExtrasWindow {
         let before = self.kept.changed();
         egui::Window::new(icons::labelled(Icon::Bus, tr("For openOMSI…").trim_end_matches('…'))).id(egui::Id::new("map extras")).open(&mut open).default_pos([330.0, 90.0]).default_size([500.0, 520.0]).resizable(true).show(ctx, |ui| {
             ui.horizontal_wrapped(|ui| {
-                for (p, name) in [(Page::Depot, tr("Depot")), (Page::Radio, tr("Radio")), (Page::Climate, tr("Climate")), (Page::Weather, tr("Live weather")), (Page::Career, tr("Career"))] {
+                for (p, name) in [(Page::Depot, tr("Depot")), (Page::Radio, tr("Radio")), (Page::Climate, tr("Climate")), (Page::Weather, tr("Live weather")), (Page::Career, tr("Career")), (Page::BackOut, tr("Reversing at terminals"))] {
                     ui.selectable_value(&mut self.page, p, name);
                 }
             });
@@ -122,6 +134,7 @@ impl ExtrasWindow {
                 Page::Climate => self.climate(ui),
                 Page::Weather => self.weather(ui, ed),
                 Page::Career => self.career(ui),
+                Page::BackOut => self.back_out(ui, ed),
             });
         });
         self.open = open;
@@ -344,6 +357,70 @@ impl ExtrasWindow {
         }
         if c.events.iter().any(|e| e.text.trim().is_empty() || e.answers.iter().all(|a| a.text.trim().is_empty())) {
             note(ui, tr("The game passes over an event without words or without an answer."));
+        }
+    }
+
+    fn back_out(&mut self, ui: &mut egui::Ui, ed: &mut Editor) {
+        note(ui, tr("A timetable bus standing in a bay whose way out turns too tightly to be driven backs out of it. openOMSI finds these bays by itself, on the whole map. Articulated buses and random traffic do not back out. OMSI 2 and versions of openOMSI without this pass over it."));
+        ui.add_space(4.0);
+        let before = back_out::lock(&self.kept.back_out).clone();
+        let mut b = before.clone();
+        let mut on = b.on;
+        if check(ui, &mut on, tr("Buses back out of dead-end bays")).changed() {
+            b.turn(on);
+        }
+        ui.add_enabled_ui(b.on, |ui| {
+            egui::Grid::new("back out").num_columns(2).show(ui, |ui| {
+                for f in &back_out::FIELDS {
+                    let (name, unit, hint) = match f.key {
+                        "speed" => (tr("Backing speed"), " m/s", tr("How fast the bus backs")),
+                        "max_distance" => (tr("Furthest it backs"), " m", tr("A bay that needs more than this is left as before")),
+                        "margin" => (tr("Stops short of the fork"), " m", tr("How far before the place where it drives forward again")),
+                        "look_ahead" => (tr("Looks ahead"), " m", tr("How far in front of the standing bus the tight turn is looked for")),
+                        "turn_degrees" => (tr("Tight turn: angle"), "°", tr("A turn of this many degrees or more, within the length below, cannot be driven")),
+                        _ => (tr("Tight turn: length"), " m", tr("The stretch of the way in which the angle is turned")),
+                    };
+                    prop_row(ui, name, |ui| {
+                        let mut v = b.number(f);
+                        let hint = format!("{hint}\n{} {}{unit}", tr("If not set:"), f.default);
+                        if ui.add(egui::DragValue::new(&mut v).range(f.range.0..=f.range.1).speed((f.range.1 - f.range.0) / 200.0).max_decimals(2).suffix(unit)).on_hover_text(hint).changed() {
+                            b.set(f.key, &((v * 100.0).round() / 100.0).to_string());
+                        }
+                    });
+                }
+            });
+            ui.add_space(6.0);
+            ui.label(tr("Stops no bus backs out from"));
+            let mut ids = b.ignored_stops();
+            let stops = ed.doc.as_ref().map(crate::stops::all).unwrap_or_default();
+            let mut remove = None;
+            for (i, id) in ids.iter().enumerate() {
+                ui.horizontal(|ui| {
+                    let stop = stops.iter().find(|s| s.id.to_string() == *id);
+                    ui.label(format!("{id}  {}", stop.map_or(tr("not a stop of this map"), |s| s.name.as_str())));
+                    if icons::small(ui, Icon::Delete, tr("Delete")).clicked() {
+                        remove = Some(i);
+                    }
+                });
+            }
+            let picked: Vec<String> = ed.selection().iter().filter_map(|s| if let Sel::Object(_, id) = s { Some(*id) } else { None }).filter(|id| stops.iter().any(|s| s.id == *id)).map(|id| id.to_string()).filter(|id| !ids.contains(id)).collect();
+            let add = ui.add_enabled(!picked.is_empty(), egui::Button::new(icons::labelled(Icon::Add, tr("Add the selected stops")))).on_disabled_hover_text(tr("Select bus stops on the map first")).clicked();
+            if let Some(i) = remove {
+                ids.remove(i);
+            }
+            if add {
+                ids.extend(picked);
+            }
+            if remove.is_some() || add {
+                b.set(back_out::IGNORE_STOPS, &ids.join(", "));
+            }
+        });
+        if b != before {
+            *back_out::lock(&self.kept.back_out) = b;
+            ed.history.push_back_out(tr("Reversing at terminals"), &self.kept.back_out, before);
+            if let Some(d) = ed.doc.as_mut() {
+                d.global_dirty = true;
+            }
         }
     }
 

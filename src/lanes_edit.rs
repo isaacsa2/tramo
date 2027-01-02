@@ -49,20 +49,30 @@ pub fn lane_free_copy(roots: &Roots, rel: &str) -> anyhow::Result<String> {
     let text = omsi_cfg::decode_text(&std::fs::read(&from)?);
     let stem = crate::editable::safe_name(&Path::new(&rel.replace('\\', "/")).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "road".into()));
     let dir = roots.content.join("Splines").join("Tramo");
-    let tex_dir = dir.join("texture");
-    std::fs::create_dir_all(&tex_dir)?;
-    // (the textures it names, found as the game finds them, brought along)
+    bring_textures(roots, &from, &textures_of(&text), &dir.join("texture"))?;
+    let name = format!("{stem}_no_lanes");
+    let path = dir.join(format!("{name}.sli"));
+    if !path.is_file() {
+        crate::doc::safe::write_atomic(&path, &omsi_cfg::encode_text(&strip_paths(&text).replace('\n', "\r\n")))?;
+    }
+    Ok(format!("Splines\\Tramo\\{name}.sli"))
+}
+
+/// The textures `names` that the road type in file `from` shows, found as the game finds
+/// them, copied into `tex_dir` with what lies beside them (those of the seasons too).
+pub fn bring_textures(roots: &Roots, from: &Path, names: &[String], tex_dir: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(tex_dir)?;
     let src_dir = from.parent().map(Path::to_path_buf).unwrap_or_default();
     let dirs = crate::assets::texture_dirs(&roots.omsi, &roots.content, &src_dir);
     let refs: Vec<&Path> = dirs.iter().map(|d| d.as_path()).collect();
     let global = [omsi_cfg::resolve_path(&roots.content, "Texture"), omsi_cfg::resolve_path(&roots.omsi, "Texture")];
-    for name in textures_of(&text) {
-        let Some(found) = omsi_texture::find_texture(&name, &refs) else { continue };
+    for name in names {
+        let Some(found) = omsi_texture::find_texture(name, &refs) else { continue };
         if found.parent().map(|p| global.iter().any(|g| g == p)).unwrap_or(false) {
             continue;
         }
         let Some(file) = found.file_name() else { continue };
-        if found.parent() != Some(tex_dir.as_path()) {
+        if found.parent() != Some(tex_dir) {
             let _ = std::fs::copy(&found, tex_dir.join(file));
             for ext in ["cfg", "surf"] {
                 let side = std::path::PathBuf::from(format!("{}.{ext}", found.display()));
@@ -70,14 +80,17 @@ pub fn lane_free_copy(roots: &Roots, rel: &str) -> anyhow::Result<String> {
                     let _ = std::fs::copy(&side, tex_dir.join(format!("{}.{ext}", file.to_string_lossy())));
                 }
             }
+            for season in found.parent().and_then(|p| std::fs::read_dir(p).ok()).into_iter().flatten().flatten() {
+                let picture = season.path().join(file);
+                if picture.is_file() {
+                    let to = tex_dir.join(season.file_name());
+                    std::fs::create_dir_all(&to)?;
+                    let _ = std::fs::copy(&picture, to.join(file));
+                }
+            }
         }
     }
-    let name = format!("{stem}_no_lanes");
-    let path = dir.join(format!("{name}.sli"));
-    if !path.is_file() {
-        crate::doc::safe::write_atomic(&path, &omsi_cfg::encode_text(&strip_paths(&text).replace('\n', "\r\n")))?;
-    }
-    Ok(format!("Splines\\Tramo\\{name}.sli"))
+    Ok(())
 }
 
 /// The invisible rail lane the Logic tool draws for the AI's trains, written into the content

@@ -176,6 +176,8 @@ pub struct App {
     autosave: crate::doc::autosave::Timer,
     /// Ctrl+S writing the map on its own thread: the view keeps drawing until it finishes.
     save_flight: Option<std::sync::mpsc::Receiver<anyhow::Result<crate::doc::save::SaveStamp>>>,
+    /// The map being read, until it is open.
+    opening: Option<opening::Opening>,
     /// An autosave left by a session that did not end normally, offered back.
     recover: Option<crate::doc::autosave::Meta>,
     /// The open map kept in step with its files on disk.
@@ -356,6 +358,7 @@ impl App {
             shot: std::env::var_os("TRAMO_SHOT").map(|p| (PathBuf::from(p), std::env::var("TRAMO_SHOT_FRAMES").ok().and_then(|n| n.parse().ok()).unwrap_or(90))),
             autosave: Default::default(),
             save_flight: None,
+            opening: None,
             recover: None,
             sync: Default::default(),
         };
@@ -486,13 +489,6 @@ impl App {
         self.gfx = Some(Gfx { window, gpu, renderer, egui_ctx, egui_state, egui_renderer });
         if let Some(p) = self.open_at_start.take() {
             self.open_map(&p);
-        }
-        // TRAMO_TOOL=traffic: that tool on at the start, once the map is open (checks of
-        // its panel and its view without a person at the screen)
-        if let Ok(t) = std::env::var("TRAMO_TOOL") {
-            if let Some(t) = Tool::ALL.into_iter().find(|x| format!("{x:?}").eq_ignore_ascii_case(t.trim())) {
-                self.ed.set_tool(t);
-            }
         }
         Ok(())
     }
@@ -1131,26 +1127,43 @@ fn stream_count(setting: u32) -> usize {
     if setting == 0 { STREAM_TILES } else { setting.clamp(4, 2000) as usize }
 }
 
-/// Where the camera itself stands, on the map. Turning the view swings the point looked at
-/// and leaves the eye where it is; tiles and aerial photos follow the eye, not that point.
-pub(crate) fn camera_on_map(cam: &Camera) -> DVec2 {
-    let e = cam.wanted_eye();
-    DVec2::new(e.x, e.y)
+/// Whether only a part of the tiles is shown, and how many.
+pub(crate) fn stream_mode(p: &Prefs) -> (bool, usize) {
+    match ui::tile_mode::TileMode::of(p) {
+        ui::tile_mode::TileMode::One => (true, 1),
+        ui::tile_mode::TileMode::Region => (true, stream_count(p.stream_tiles)),
+        ui::tile_mode::TileMode::All => (false, 0),
+    }
 }
 
-/// The tiles to load, when that changed: the nearest `count` to where the camera stands, so
-/// they lie in a circle round the eye and move when the eye does. Turning the view does not
-/// move the eye, so the tiles under it stay. The window recentres when the eye enters
+/// The place tiles and aerial photos are loaded round. Close by it is where the camera stands:
+/// turning the view swings the point looked at, and what lies under the camera stays. From far
+/// out it goes along with the view, to a tile short of the point looked at: the ground under a
+/// camera high up lies behind the picture.
+pub(crate) fn camera_on_map(cam: &Camera) -> DVec2 {
+    let (eye, at) = (cam.wanted_eye().truncate(), cam.target.truncate());
+    let way = at - eye;
+    eye + way * (1.0 - tile_size() / way.length().max(tile_size()))
+}
+
+/// Whether a view from so far off reaches farther than the `count` tiles loaded round the camera do.
+pub(crate) fn sees_past(distance: f64, count: usize) -> bool {
+    distance > (count as f64 / std::f64::consts::PI).sqrt() * tile_size() * 0.6
+}
+
+/// The tiles to load, when that changed: the nearest `count` to `camera_on_map`, in a circle
+/// round it (one tile alone is the one looked at). The window recentres when that enters
 /// another tile. `Some((None, _))`: everything (streaming off, or a map that small).
 fn stream_window(doc: &Document, on: bool, count: usize, at: &mut Option<DVec2>, cam: &Camera, seen: Option<(usize, u64, u64)>) -> Option<(Option<std::collections::HashSet<crate::doc::TileKey>>, (usize, u64, u64))> {
+    let look = if count == 1 { cam.target.truncate() } else { camera_on_map(cam) };
     if on {
-        let cam_at = camera_on_map(cam);
+        let cam_at = look;
         let moved = at.map(|p| crate::doc::tile_of(p) != crate::doc::tile_of(cam_at)).unwrap_or(true);
         if moved {
             *at = Some(cam_at);
         }
     }
-    let centre = if on { at.unwrap_or_else(|| camera_on_map(cam)) } else { *at = None; DVec2::ZERO };
+    let centre = if on { at.unwrap_or(look) } else { *at = None; DVec2::ZERO };
     let stamp = if on { (doc.tiles.len() + count * 1_000_000_000, centre.x.to_bits(), centre.y.to_bits()) } else { (0, 0, 0) };
     if seen == Some(stamp) {
         return None;
@@ -1291,6 +1304,7 @@ pub(crate) fn read_frame(gpu: &Gpu, tex: &wgpu::Texture) -> anyhow::Result<image
 
 // (App's methods, by what they do)
 mod actions;
+mod opening;
 mod frame;
 mod terrain_hook;
 mod multi_check;

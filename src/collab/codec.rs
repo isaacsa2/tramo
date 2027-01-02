@@ -64,7 +64,7 @@ pub fn tile_from(bytes: &[u8], chrono: Vec<Tile>) -> Option<TileDoc> {
             _ => None,
         });
     }
-    Some(TileDoc { tile, terrain, masks, chrono, water, terrain_rev: next_rev(), mask_rev: next_rev(), content_rev: next_rev(), dirty: true })
+    Some(TileDoc { tile, terrain, masks, chrono, water, terrain_rev: next_rev(), mask_rev: next_rev(), content_rev: next_rev(), dirty: true, unread: Vec::new() })
 }
 
 /// The global settings and the tile list, as `global.cfg` has them, but for the next IDCode:
@@ -155,8 +155,9 @@ pub fn apply_groups(doc: &mut Document, bytes: &[u8]) -> bool {
 pub fn apply_tile(doc: &mut Document, k: TileKey, bytes: Option<&[u8]>) -> bool {
     match bytes {
         Some(b) => {
-            let chrono = doc.tiles.get(&k).map(|t| t.chrono.clone()).unwrap_or_default();
-            let Some(t) = tile_from(b, chrono) else { return false };
+            let (chrono, unread) = doc.tiles.get(&k).map(|t| (t.chrono.clone(), t.unread.clone())).unwrap_or_default();
+            let Some(mut t) = tile_from(b, chrono) else { return false };
+            t.unread = unread;
             doc.tiles.insert(k, t);
             fit_masks(doc, k);
         }
