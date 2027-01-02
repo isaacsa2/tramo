@@ -761,7 +761,8 @@ impl App {
             g.renderer.profile.add("submit", crate::render::profile::ms(t_submit));
 
             g.renderer.profile.add("frame cpu", crate::render::profile::ms(now));
-            g.renderer.profile.add("frame interval", dt as f32 * 1000.0);
+            // (as long as it was: a wait is what is looked for)
+            g.renderer.profile.add("frame interval", gap as f32 * 1000.0);
             g.renderer.profile.end_frame();
             self.frames += 1;
             crate::logging::beat();

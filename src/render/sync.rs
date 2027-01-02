@@ -56,11 +56,24 @@ impl Renderer {
         let live = self.live.clone();
         let is_live = |k: &TileKey| live.as_ref().map(|l| l.contains(k)).unwrap_or(true);
         self.tiles.retain(|k, _| doc.tiles.contains_key(k) && is_live(k));
-        let keys: Vec<TileKey> = doc.tiles.keys().copied().filter(|k| is_live(k)).collect();
+        let mut keys: Vec<TileKey> = doc.tiles.keys().copied().filter(|k| is_live(k)).collect();
+        // (a city's grounds and paints at once stop the window: what one looks at comes first,
+        // the rest over the next frames)
+        if keys.iter().any(|k| !self.tiles.contains_key(k)) {
+            let far = |k: &TileKey| (tile_origin(*k) + DVec2::splat(tile_size() * 0.5) - cam.target.truncate()).length_squared();
+            keys.sort_by(|a, b| far(a).total_cmp(&far(b)));
+        }
+        self.tiles_waiting = 0;
+        let (mut made, putting_up) = (0, std::time::Instant::now());
         for k in keys {
             let t = &doc.tiles[&k];
             let need_new = !self.tiles.contains_key(&k);
             if need_new {
+                if made > 0 && profile::ms(putting_up) > 8.0 {
+                    self.tiles_waiting += 1;
+                    continue;
+                }
+                made += 1;
                 let vb = device.create_buffer(&wgpu::BufferDescriptor { label: Some("tile vb"), size: (TERRAIN_SAMPLES * TERRAIN_SAMPLES * std::mem::size_of::<TerrainVertex>()) as u64, usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
                 let uniform = device.create_buffer(&wgpu::BufferDescriptor { label: Some("tile u"), size: std::mem::size_of::<TileUniform>() as u64, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
                 let views = [self.zero_mask.clone(), self.uncut.clone()];
@@ -167,9 +180,11 @@ impl Renderer {
         // (and when models read before were replaced by their files read again)
         let assets_now = (assets.objects.len(), assets.pending, assets.rev);
         if assets_now != self.assets_seen && (assets.pending == 0 || self.assets_seen_at.elapsed().as_millis() > 400) {
+            // (one read again in place of one shown: everything made of it is made again)
+            self.asset_epoch += (assets_now.2 != self.assets_seen.2) as u64;
+            self.arrivals += 1;
             self.assets_seen = assets_now;
             self.assets_seen_at = std::time::Instant::now();
-            self.asset_epoch += 1;
         }
         let mut key_parts: Vec<u64> = doc.tiles.iter().filter(|(k, _)| is_live(k)).map(|(_, t)| t.content_rev).collect();
         key_parts.push(self.live_rev);
@@ -178,6 +193,7 @@ impl Renderer {
         key_parts.extend(extras.hide.map(|h| h as u64));
         self.hide_splines = extras.hide[2];
         key_parts.push(self.asset_epoch);
+        key_parts.push(self.arrivals);
         let key = hash_of(&key_parts);
         let terrain_key = hash_of(&doc.tiles.iter().filter(|(k, _)| is_live(k)).map(|(_, t)| t.terrain_rev).collect::<Vec<u64>>());
         let terrain_dirty = terrain_key != self.scene_terrain_key;
@@ -193,15 +209,24 @@ impl Renderer {
                 let Some(td) = doc.tiles.get(k) else { continue };
                 // (its rows run on into the tiles around: laid out again when their chains change)
                 let tkey = hash_of(&[td.content_rev, td.terrain_rev, extras.show_technical as u64, self.asset_epoch, extras.hide[0] as u64, extras.hide[1] as u64, crate::place::rows_beyond(doc, *k)]);
-                if self.tile_groups.get(k).map(|g| g.0 == tkey).unwrap_or(false) {
+                if self.tile_groups.get(k).is_some_and(|g| g.0 == tkey && g.2.iter().all(|f| assets.object_missing(f))) {
                     continue;
                 }
+                let mut missing: Vec<String> = Vec::new();
+                let mut miss = |f: &String| {
+                    if !missing.contains(f) {
+                        missing.push(f.clone());
+                    }
+                };
                 let mut groups: Groups = HashMap::new();
                 // what [attachObj] records may hang on: (pose, model) by IDCode
                 let mut parents: HashMap<i64, (Pose, Arc<ObjectModel>)> = HashMap::new();
                 for o in &t.objects {
                     let rel_key = o.file.to_lowercase();
-                    let Some(model) = assets.object(&o.file) else { continue };
+                    let Some(model) = assets.object(&o.file) else {
+                        miss(&o.file);
+                        continue;
+                    };
                     if model.technical && !extras.show_technical || hidden_layer(&model, extras) {
                         continue;
                     }
@@ -220,7 +245,10 @@ impl Renderer {
                 // the rows along the splines (lamps, posts, parking bays, roadside trees)
                 let org = tile_origin(*k);
                 for a in &t.spline_attachments {
-                    let Some(model) = assets.object(&a.file) else { continue };
+                    let Some(model) = assets.object(&a.file) else {
+                        miss(&a.file);
+                        continue;
+                    };
                     if model.technical && !extras.show_technical || hidden_layer(&model, extras) {
                         continue;
                     }
@@ -239,7 +267,10 @@ impl Renderer {
                 }
                 // objects hanging on others (signs on posts, lamps on masts)
                 for o in &t.attach_objects {
-                    let Some(model) = assets.object(&o.file) else { continue };
+                    let Some(model) = assets.object(&o.file) else {
+                        miss(&o.file);
+                        continue;
+                    };
                     if hidden_layer(&model, extras) {
                         continue;
                     }
@@ -250,10 +281,10 @@ impl Renderer {
                     push_object(&mut groups, &rel_key, &model, o.extra.first(), pose.matrix_from(anchor), [0.0; 4], Some(Sel::Object(*k, o.id)), extras.show_technical);
                     parents.insert(o.id, (pose, model));
                 }
-                self.tile_groups.insert(*k, (tkey, groups));
+                self.tile_groups.insert(*k, (tkey, groups, missing));
             }
             let mut groups: Groups = HashMap::new();
-            for (_, g) in self.tile_groups.values() {
+            for (_, g, _) in self.tile_groups.values() {
                 for (model, (tree, list)) in g {
                     let e = groups.entry(model.clone()).or_insert_with(|| (*tree, Vec::new()));
                     e.1.extend(list.iter().cloned());
@@ -497,6 +528,7 @@ impl Renderer {
         if terrain_key != self.scene_terrain_key {
             complete = false;
         }
+        complete &= self.tiles_waiting == 0;
         self.scene_complete = complete;
         if complete {
             self.profile.ready();
