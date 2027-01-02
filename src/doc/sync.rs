@@ -171,6 +171,35 @@ pub fn conflicts(doc: &Document, changes: &Changes, global_base: &str) -> Change
     }
 }
 
+/// The tiles of the map open here that reading `changes` in from `dir` would take away: no
+/// longer listed in its global.cfg, or without their file (`Changes::global` and `tiles`).
+/// Another program that had the map open since before they were added writes its own, shorter
+/// list; they are not to go without a question.
+pub fn dropped(doc: &Document, dir: &Path, changes: &Changes) -> Changes {
+    let mut gone = Changes {
+        tiles: changes.tiles.iter().filter(|k| doc.tiles.contains_key(k) && !omsi_cfg::vfs::is_file(&dir.join(super::save::file_of(doc, **k)))).copied().collect(),
+        ..Default::default()
+    };
+    if changes.global {
+        if let Ok(g) = super::global::load(&dir.join("global.cfg")) {
+            let listed: BTreeSet<TileKey> = g.raw_tiles.iter().copied().collect();
+            gone.global = doc.tiles.keys().any(|k| !listed.contains(k));
+        }
+    }
+    gone
+}
+
+/// The map as it is here kept over what another program wrote: the next save writes these
+/// parts again.
+pub fn keep_mine(doc: &mut Document, changes: &Changes) {
+    doc.global_dirty |= changes.global;
+    for k in &changes.tiles {
+        if let Some(t) = doc.tiles.get_mut(k) {
+            t.dirty = true;
+        }
+    }
+}
+
 /// Read the `changes` parts of the map from `dir` (the folder it is read from) again, in place
 /// of what the document has. A tile with changes here not saved yet is left as it is unless
 /// `force`, and so is one whose files are there but cannot be read. What was read in again.
@@ -449,6 +478,36 @@ mod tests {
         // reload from disk: theirs
         reload(&mut doc, &dir, &mine, true);
         assert!(doc.object((0, 0), 500).is_some() && doc.object((0, 0), 900).is_none() && !doc.is_dirty());
+        let _ = std::fs::remove_dir_all(&roots.content);
+    }
+
+    /// OMSI 2's editor, open since before tile 2, 0 was made here, saves its own list without it.
+    #[test]
+    fn a_tile_another_program_leaves_out_is_asked_about_and_can_be_kept() {
+        let _map = super::super::one_map();
+        let roots = scratch("sync-dropped");
+        let mut doc = sample_map(&roots);
+        super::super::save(&mut doc).unwrap();
+        let before = std::fs::read(doc.dir.join("global.cfg")).unwrap();
+        doc.add_tile((2, 0));
+        super::super::save(&mut doc).unwrap();
+        let (dir, all) = (doc.dir.clone(), Changes { global: true, ..Default::default() });
+        assert!(dropped(&doc, &dir, &all).is_empty());
+        std::fs::write(dir.join("global.cfg"), &before).unwrap();
+        let gone = dropped(&doc, &dir, &all);
+        assert!(gone.global && !doc.is_dirty());
+        keep_mine(&mut doc, &gone);
+        assert!(doc.is_dirty());
+        super::super::save(&mut doc).unwrap();
+        let again = Document::load(&roots, &dir.join("global.cfg"), |_| {}).unwrap();
+        assert!(again.tiles.contains_key(&(2, 0)));
+        // a tile whose file went is kept and written again the same way
+        std::fs::remove_file(dir.join("tile_2_0.map")).unwrap();
+        let gone = dropped(&doc, &dir, &Changes { tiles: BTreeSet::from([(1, 0), (2, 0)]), ..Default::default() });
+        assert_eq!(gone.tiles, BTreeSet::from([(2, 0)]));
+        keep_mine(&mut doc, &gone);
+        super::super::save(&mut doc).unwrap();
+        assert!(dir.join("tile_2_0.map").is_file());
         let _ = std::fs::remove_dir_all(&roots.content);
     }
 

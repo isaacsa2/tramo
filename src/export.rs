@@ -271,7 +271,7 @@ pub fn files_of(rel: &str, roots: &Roots) -> Vec<(String, PathBuf)> {
 /// Take out of the map's folder what is no part of the map ([`used::of_the_map`]). How many files.
 fn only_the_map(doc: &Document, files: &mut BTreeMap<String, PathBuf>) -> usize {
     let mut tiles: std::collections::HashSet<String> = doc.global.tiles.iter().map(|t| t.file.to_lowercase()).collect();
-    tiles.extend(doc.tiles.keys().map(|k| crate::doc::save::tile_file(*k).to_lowercase()));
+    tiles.extend(doc.tiles.keys().map(|k| crate::doc::save::file_of(doc, *k).to_lowercase()));
     // (`[openomsi_flat]` names one, and what else the editor does not write itself may)
     tiles.extend(doc.global_extra.iter().flat_map(|b| &b.lines).map(|l| l.trim().to_lowercase()));
     let before = files.len();

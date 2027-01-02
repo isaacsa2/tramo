@@ -121,7 +121,7 @@ fn tool_body(
         }
         Tool::Tiles => scrolled(ui, "tiles scroll", |ui| {
             let n = ed.doc.as_ref().map(|d| d.tiles.len()).unwrap_or(0);
-            ui.label(tr("Click beside the map to add a 300 × 300 m tile. Right-click a tile to remove it."));
+            ui.label(tr("Click beside the map to add a 300 × 300 m tile. Right-click a tile for its menu: export, put back as saved, remove."));
             ui.add_space(6.0);
             egui::Grid::new("tiles").num_columns(2).show(ui, |ui| {
                 ui.label(RichText::new(trc("before a number", "Tiles")).color(pal().text_dim));

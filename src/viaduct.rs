@@ -892,7 +892,7 @@ fn set_pillars(doc: &mut Document, assets: &mut Assets, pieces: &[(Piece, bool)]
                 }
                 let (c, mirror, base) = curves[i + m].as_ref()?;
                 // (in the spline's own way; not on a joint)
-                let local = if run[m].1 { c.length - at } else { at }.clamp(0.05, c.length - 0.05);
+                let local = if run[m].1 { c.length - at } else { at }.min(c.length - 0.05).max(0.05);
                 let sec = sections.get(&base.to_lowercase())?;
                 let p = c.point_at(local);
                 let side = crate::roads::right(c.heading_at(local));

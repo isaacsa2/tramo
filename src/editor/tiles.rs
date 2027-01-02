@@ -21,7 +21,7 @@ impl Editor {
                 self.tile_marks.push(k);
             }
             let n = self.tile_marks.len();
-            self.toast(format!("{} {n}. {}", tr("Tiles chosen:"), tr("Shift+click adds another. Right-click removes a tile from the map.")));
+            self.toast(format!("{} {n}. {}", tr("Tiles chosen:"), tr("Shift+click adds another. Right-click one for its menu: export it, put it back as saved, remove it.")));
             return;
         }
         let near = doc.tiles.is_empty() || [(-1, 0), (1, 0), (0, -1), (0, 1)].iter().any(|(dx, dy)| doc.tiles.contains_key(&(k.0 + dx, k.1 + dy)));
@@ -191,5 +191,24 @@ impl Editor {
         if self.selection().iter().any(|s| matches!(s, Sel::Object(t, _) | Sel::Spline(t, _) | Sel::Attached(t, _) if *t == k)) {
             self.select(None);
         }
+        self.toast(format!("{} {}, {}", tr("Tile taken off the map (Undo brings it back):"), k.0, k.1));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_right_click_alone_takes_no_tile_away() {
+        let mut ed = Editor::default();
+        ed.open(crate::selection::tests::flat_map(2));
+        ed.set_tool(Tool::Tiles);
+        ed.hover_tile = Some((1, 0));
+        assert!(ed.right_click(), "the view's menu opens");
+        assert_eq!(ed.doc.as_ref().unwrap().tiles.len(), 2);
+        ed.remove_tile_key((1, 0));
+        assert_eq!(ed.doc.as_ref().unwrap().tiles.len(), 1);
+        assert!(!ed.toasts.is_empty(), "and it is said");
     }
 }

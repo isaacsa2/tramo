@@ -417,7 +417,7 @@ impl App {
     /// the tool away (the Easy mode). Says whether the view's menu is to open.
     pub(super) fn right_clicked(&mut self) -> bool {
         let away = self.prefs.easy() && !self.ed.half_done() && (self.ed.tool != Tool::Select || self.ed.bulldozer);
-        // (Shift + right click on the land still takes a square away)
+        // (Shift + right click on the land opens the square's menu)
         if away && !(self.ed.tool == Tool::Tiles && self.keys.shift) {
             self.ui.easy.go(Default::default(), &mut self.ed);
             return false;

@@ -299,7 +299,11 @@ fn run(event_loop: winit::event_loop::EventLoop<()>, open: Option<std::path::Pat
     logging::stage("reading the settings and the installation");
     let mut app = app::App::new(open);
     logging::stage("opening the window");
-    let ran = event_loop.run_app(&mut app);
+    let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| event_loop.run_app(&mut app))).unwrap_or_else(|crash| {
+        // (the changes since the last autosave are kept too: the next start offers them)
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| app.keep_changes()));
+        std::panic::resume_unwind(crash)
+    });
     if let Err(e) = &ran {
         eprintln!("Tramo: {e}");
     }

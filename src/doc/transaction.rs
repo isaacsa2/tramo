@@ -120,10 +120,23 @@ fn flush_drive(entries: &[Staged]) -> io::Result<()> {
 }
 
 pub fn commit(ops: &[Op]) -> anyhow::Result<()> {
-    install(ops, |_, op, dir| match op {
+    install(ops, |_, op, dir| patiently(|| match op {
         Op::Write(path, _) => std::fs::rename(dir.join("new"), path),
         Op::Remove(path) => remove_file(path),
-    })
+    }))
+}
+
+/// Try again for a second and a half while another program holds the file: a virus scanner, a
+/// backup or the search index opens what was just written, and one file of hundreds held for a
+/// moment made the whole save fail. Windows calls it "access denied" or a sharing violation.
+fn patiently(mut act: impl FnMut() -> io::Result<()>) -> io::Result<()> {
+    for wait in [10, 40, 150, 400, 900] {
+        match act() {
+            Err(e) if e.kind() == io::ErrorKind::PermissionDenied || (cfg!(windows) && matches!(e.raw_os_error(), Some(32 | 33))) => std::thread::sleep(std::time::Duration::from_millis(wait)),
+            done => return done,
+        }
+    }
+    act()
 }
 
 fn install(ops: &[Op], mut apply: impl FnMut(usize, &Op, &Path) -> io::Result<()>) -> anyhow::Result<()> {
@@ -157,11 +170,11 @@ fn install(ops: &[Op], mut apply: impl FnMut(usize, &Op, &Path) -> io::Result<()
         if let Err(error) = apply(i, op, &entry.dir) {
             let mut failed = Vec::new();
             for (done, kept) in ops[..i].iter().zip(&staging.entries[..i]).rev() {
-                let result = if kept.original {
+                let result = patiently(|| if kept.original {
                     std::fs::rename(kept.dir.join("old"), done.path())
                 } else {
                     remove_file(done.path())
-                };
+                });
                 if let Err(e) = result {
                     failed.push(format!("{}: {e} (original: {})", done.path().display(), kept.dir.join("old").display()));
                 }
@@ -198,6 +211,23 @@ mod tests {
         let left = |d: &Path| std::fs::read_dir(d).unwrap().flatten().filter(|e| e.file_name().to_string_lossy().starts_with(".tramo-save")).count();
         assert_eq!(left(&root) + left(&root.join("sub")), 0);
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_file_held_for_a_moment_does_not_fail_the_save() {
+        let mut tries = 0;
+        patiently(|| {
+            tries += 1;
+            if tries < 3 { Err(io::ErrorKind::PermissionDenied.into()) } else { Ok(()) }
+        }).unwrap();
+        assert_eq!(tries, 3);
+        // (any other failure is told at once)
+        let mut tries = 0;
+        assert!(patiently(|| {
+            tries += 1;
+            Err(io::Error::other("disk full"))
+        }).is_err());
+        assert_eq!(tries, 1);
     }
 
     #[test]

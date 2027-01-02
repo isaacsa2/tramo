@@ -4243,8 +4243,8 @@ msgid "Tiles chosen:"
 msgstr "Blocos escolhidos:"
 
 #: src/editor/tiles.rs
-msgid "Shift+click adds another. Right-click removes a tile from the map."
-msgstr "Shift+clique adiciona outro. O clique direito remove um bloco do mapa."
+msgid "Shift+click adds another. Right-click one for its menu: export it, put it back as saved, remove it."
+msgstr "Shift+clique adiciona outro. Clique com o botão direito em um para abrir o menu: exportar, voltar ao que foi salvo, remover."
 
 #: src/editor/tiles.rs src/mapgen/mod.rs src/plan/style.rs src/ui/easy.rs src/ui/right_panel.rs src/ui_mapgen.rs src/ui_osm.rs
 msgid "Water"
@@ -4277,6 +4277,10 @@ msgstr "Adicionar blocos"
 #: src/editor/tiles.rs
 msgid "Remove tile"
 msgstr "Remover bloco"
+
+#: src/editor/tiles.rs
+msgid "Tile taken off the map (Undo brings it back):"
+msgstr "Tile removido do mapa (Desfazer traz de volta):"
 
 #: src/editor/tools.rs
 msgid "Pick an object in the Objects tool's catalogue first"
@@ -8304,8 +8308,8 @@ msgid "Primitives and lamps"
 msgstr "Primitivas e lâmpadas"
 
 #: src/ui/left_panel.rs
-msgid "Click beside the map to add a 300 × 300 m tile. Right-click a tile to remove it."
-msgstr "Clique ao lado do mapa para adicionar um bloco de 300 × 300 m. Clique com o botão direito num bloco para removê-lo."
+msgid "Click beside the map to add a 300 × 300 m tile. Right-click a tile for its menu: export, put back as saved, remove."
+msgstr "Clique ao lado do mapa para adicionar um tile de 300 × 300 m. Clique com o botão direito em um tile para abrir o menu: exportar, voltar ao que foi salvo, remover."
 
 #: src/ui/left_panel.rs src/ui_geo.rs
 msgctxt "before a number"
@@ -9154,10 +9158,6 @@ msgstr "Espelhado"
 #: src/ui/right_panel.rs src/ui_edit.rs
 msgid "Covered sides"
 msgstr "Laterais tampadas"
-
-#: src/ui/right_panel.rs src/ui_edit.rs src/ui_palette.rs
-msgid "Viaduct"
-msgstr "Viaduto"
 
 #: src/ui/right_panel.rs
 msgid "Skew"
@@ -12995,6 +12995,10 @@ msgstr "Voltar a rua comum"
 #: src/ui_edit.rs
 msgid "The deck, the pillars and the walls are taken away; the road stays where it is"
 msgstr "O tabuleiro, os pilares e os muros são retirados; a rua fica onde está"
+
+#: src/ui_edit.rs src/ui_palette.rs
+msgid "Viaduct"
+msgstr "Viaduto"
 
 #: src/ui_edit.rs
 msgid "Click where it starts and where it ends: it climbs at a grade a bus can take, clears the roads it crosses and comes down again, with deck, parapets and pillars"
@@ -20896,6 +20900,18 @@ msgstr "As outras alterações do disco já foram lidas."
 #: src/ui_sync.rs
 msgid "Keep mine"
 msgstr "Manter as minhas"
+
+#: src/ui_sync.rs
+msgid "Tiles would leave the map"
+msgstr "Alguns tiles sairiam do mapa"
+
+#: src/ui_sync.rs
+msgid "Another program wrote the map's files without some of the tiles this map has here. Changed there:"
+msgstr "Outro programa gravou os arquivos do mapa sem alguns dos tiles que o mapa tem aqui. Mudou lá:"
+
+#: src/ui_sync.rs
+msgid "Keep mine: the next save puts those tiles in the map again. Reload: they leave it, as the other program has it."
+msgstr "Manter as minhas: o próximo salvamento põe esses tiles de volta no mapa. Recarregar: eles saem, como está no outro programa."
 
 #: src/ui_sync.rs
 msgid "The map changed in OMSI 2's folder"
