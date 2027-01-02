@@ -157,6 +157,9 @@ mod pairs {
 
 /// A box between two corners.
 fn cuboid(lo: Vec3, hi: Vec3, look: Finish) -> Mesh {
+    // (to a 65536th of a metre, which floats add up without rounding: faces of two walls that lie
+    // on each other at a corner have to do so exactly, or the booleans leave a gap there)
+    let [lo, hi] = [lo, hi].map(|p| (p * 65536.0).round() / 65536.0);
     let mut m = Primitive::Cube { size: hi - lo }.build();
     let foot = (lo + hi) * 0.5;
     m.transform(Mat4::from_translation(foot.with_z(lo.z)));
