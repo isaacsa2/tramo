@@ -19,6 +19,8 @@ struct Step {
     descriptions: Option<crate::descriptions::Descriptions>,
     groups: Option<Vec<crate::mapgroups::MapGroup>>,
     generated: Option<crate::mapgen::again::Generated>,
+    /// The map's `ai_back_out.cfg`, kept by the window that edits it, and what it was.
+    back_out: Option<(crate::back_out::Shared, crate::back_out::BackOut)>,
     /// When it was made (edits of one kind in quick succession are one step).
     at: std::time::Instant,
     /// The tiles it did not change are dropped from it (see `History::settle`).
@@ -101,7 +103,7 @@ impl History {
     /// Start an edit (ends one still open).
     pub fn begin(&mut self, label: &str) {
         self.commit();
-        self.open = Some(Step { label: label.to_string(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, generated: None, at: std::time::Instant::now(), settled: false, bytes: 0 });
+        self.open = Some(Step { label: label.to_string(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, generated: None, back_out: None, at: std::time::Instant::now(), settled: false, bytes: 0 });
     }
 
     pub fn is_open(&self) -> bool {
@@ -195,7 +197,7 @@ impl History {
     /// Close the open edit (nothing kept: it is dropped).
     pub fn commit(&mut self) {
         if let Some(s) = self.open.take() {
-            if s.tiles.is_empty() && s.global.is_none() && s.timetable.is_none() && s.traffic.is_none() && s.descriptions.is_none() && s.groups.is_none() && s.generated.is_none() {
+            if s.tiles.is_empty() && s.global.is_none() && s.timetable.is_none() && s.traffic.is_none() && s.descriptions.is_none() && s.groups.is_none() && s.generated.is_none() && s.back_out.is_none() {
                 return;
             }
             self.changed.add(&s);
@@ -233,7 +235,7 @@ impl History {
             return;
         }
         let steps: Vec<Step> = self.undo.split_off(self.undo.len() - n);
-        let mut merged = Step { label: label.to_string(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, generated: None, at: std::time::Instant::now(), settled: false, bytes: 0 };
+        let mut merged = Step { label: label.to_string(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, generated: None, back_out: None, at: std::time::Instant::now(), settled: false, bytes: 0 };
         for s in steps {
             for (k, t) in s.tiles {
                 merged.tiles.entry(k).or_insert(t);
@@ -244,6 +246,7 @@ impl History {
             merged.descriptions = merged.descriptions.or(s.descriptions);
             merged.groups = merged.groups.or(s.groups);
             merged.generated = merged.generated.or(s.generated);
+            merged.back_out = merged.back_out.or(s.back_out);
         }
         self.undo.push(merged);
         // (they count as one step now: a mark taken before them, for a merge round this one,
@@ -270,12 +273,28 @@ impl History {
         if before.global.is_none() && before.timetable.is_none() && before.traffic.is_none() && before.descriptions.is_none() && before.groups.is_none() {
             return;
         }
-        self.undo.push(Step { label: label.to_string(), tiles: BTreeMap::new(), global: before.global, timetable: before.timetable, traffic: before.traffic, descriptions: before.descriptions, groups: before.groups, generated: None, at: std::time::Instant::now(), settled: true, bytes: 0 });
+        self.undo.push(Step { label: label.to_string(), tiles: BTreeMap::new(), global: before.global, timetable: before.timetable, traffic: before.traffic, descriptions: before.descriptions, groups: before.groups, generated: None, back_out: None, at: std::time::Instant::now(), settled: true, bytes: 0 });
         self.kept += 1;
         if self.undo.len() > LIMIT {
             self.undo.remove(0);
         }
         self.redo.clear();
+    }
+
+    /// The same for the map's `ai_back_out.cfg`.
+    pub fn push_back_out(&mut self, label: &str, shared: &crate::back_out::Shared, before: crate::back_out::BackOut) {
+        self.commit();
+        if let Some(last) = self.undo.last_mut().filter(|s| s.back_out.is_some() && s.at.elapsed() < MERGE) {
+            if self.redo.is_empty() {
+                last.at = std::time::Instant::now();
+                return;
+            }
+        }
+        self.begin(label);
+        if let Some(s) = &mut self.open {
+            s.back_out = Some((shared.clone(), before));
+        }
+        self.commit();
     }
 
     pub fn can_undo(&self) -> bool {
@@ -444,7 +463,7 @@ fn unchanged(old: Option<&TileDoc>, now: Option<&TileDoc>) -> bool {
 
 /// Put a step's state into the document; returns the state it replaced (the opposite step).
 fn apply(doc: &mut Document, s: Step) -> Step {
-    let mut back = Step { label: s.label.clone(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, generated: None, at: s.at, settled: true, bytes: 0 };
+    let mut back = Step { label: s.label.clone(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, generated: None, back_out: None, at: s.at, settled: true, bytes: 0 };
     for (k, t) in s.tiles {
         // (a tile the step kept but did not change stays as it is: marked changed, it would
         // be written again on the next save and lose its light map)
@@ -491,6 +510,10 @@ fn apply(doc: &mut Document, s: Step) -> Step {
     if let Some(g) = s.generated {
         back.generated = Some(std::mem::replace(&mut doc.generated, g));
         doc.generated.dirty = true;
+    }
+    if let Some((shared, was)) = s.back_out {
+        let now = std::mem::replace(&mut *crate::back_out::lock(&shared), was);
+        back.back_out = Some((shared, now));
     }
     doc.global_dirty = true;
     back
@@ -564,6 +587,24 @@ mod tests {
         assert_eq!(h.take_changed(&doc).tiles.len(), 1);
         h.push_snapshot("g", Snapshot { groups: Some(Vec::new()), ..Default::default() });
         assert!(h.take_changed(&doc).groups);
+    }
+
+    /// The back-out file of the window comes back with an undo, and again with a redo.
+    #[test]
+    fn the_back_out_file_is_undone() {
+        use crate::back_out::{lock, BackOut, Shared};
+        let mut doc = crate::selection::tests::flat_map(1);
+        let shared = Shared::default();
+        let mut h = History::default();
+        let before = lock(&shared).clone();
+        lock(&shared).turn(true);
+        h.push_back_out("b", &shared, before);
+        doc.global_dirty = false;
+        h.undo(&mut doc);
+        assert_eq!(*lock(&shared), BackOut::default());
+        assert!(doc.global_dirty);
+        h.redo(&mut doc);
+        assert!(lock(&shared).on);
     }
 
     /// An edit that keeps every tile (it cannot tell beforehand which it will reach) holds and

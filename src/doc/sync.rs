@@ -33,7 +33,7 @@ const GENERATED: &str = "tramo/generated.bin";
 fn wanted(name: &str) -> bool {
     // (not part of the map as it is open: `crate::extras` and the export read them for themselves)
     use crate::extras::{CLIMATE, RADIO, WEATHER};
-    if [RADIO, CLIMATE, WEATHER, "openomsi-share.txt"].contains(&name) {
+    if [RADIO, CLIMATE, WEATHER, crate::back_out::FILE, "openomsi-share.txt"].contains(&name) {
         return false;
     }
     name.ends_with(".map") || name.contains(".map.") || [".cfg", ".txt", ".dsc", ".hof"].iter().any(|x| name.ends_with(x))

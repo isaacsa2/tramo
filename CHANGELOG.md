@@ -52,6 +52,11 @@ The idea for the first three came from [Feditor](https://github.com/FelixAyram/F
   with a legend on the view that hides the kinds you do not want to see. An end that joins no other
   lane, where traffic stops, is marked with a big red dot.
 
+- **Reversing at terminals** (Map menu): turns on openOMSI's buses backing out of dead-end bays, and
+  sets how fast, how far, and the stops left out. It is the map's `ai_back_out.cfg`: lines Tramo does
+  not know stay, and turned off, your settings are kept for the next time. It needs a version of
+  openOMSI that reads the file.
+
 ## 0.1.0 - 2026-12-30
 
 > **Beta, for testing.** The first version of Tramo. Keep a copy of the maps you care about, and

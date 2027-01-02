@@ -12,6 +12,7 @@ mod android;
 mod app;
 mod assets;
 mod autopaint;
+mod back_out;
 mod camera;
 mod check;
 mod controls;
