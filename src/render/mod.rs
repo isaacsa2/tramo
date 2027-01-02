@@ -501,10 +501,15 @@ pub struct Renderer {
     cached_scene: Vec<Instance>,
     scene_buf: Option<wgpu::Buffer>,
     scene_by_sel: HashMap<Sel, Vec<u32>>,
-    /// Each tile's object instances (by what they were made from).
-    tile_groups: HashMap<TileKey, (u64, Groups)>,
-    /// Counts up when models have come in since the tiles last looked.
+    /// Each tile's object instances (by what they were made from), and the files it names whose
+    /// models were not there.
+    tile_groups: HashMap<TileKey, (u64, Groups, Vec<String>)>,
+    /// Counts up when models shown are replaced: every tile's instances are made again.
     asset_epoch: u64,
+    /// Counts up when models have come in since the tiles last looked: those that miss one do.
+    arrivals: u64,
+    /// Tiles in view whose ground is not up yet (a few milliseconds' worth a frame).
+    tiles_waiting: usize,
     assets_seen: (usize, usize, u64),
     assets_seen_at: std::time::Instant,
     tinted: Vec<(Sel, [f32; 4])>,
@@ -752,7 +757,7 @@ fn pipeline_index(one_sided: bool, blend: bool) -> usize {
 impl Renderer {
     /// Whether ground or roads are still being built: more of them come with the next frames.
     pub fn building(&self) -> bool {
-        self.builder.busy() > 0 || !self.cut_todo.is_empty()
+        self.builder.busy() > 0 || !self.cut_todo.is_empty() || self.tiles_waiting > 0
     }
 
     /// The pipeline an object's mesh is drawn with, set only when it changes.

@@ -831,6 +831,13 @@ impl Assets {
         matches!(self.splines.get(&norm_asset_key(rel)).or_else(|| self.splines.get(&lower)).or_else(|| self.splines.get(rel)), Some(Slot::Failed))
     }
 
+    /// Whether an object asked for is still without a model: being read, or not to be read.
+    /// (Not one never asked for, or forgotten since: asking again may bring it.)
+    pub fn object_missing(&self, rel: &str) -> bool {
+        let lower = rel.to_lowercase();
+        matches!(self.objects.get(&norm_asset_key(rel)).or_else(|| self.objects.get(&lower)).or_else(|| self.objects.get(rel)), Some(Slot::Loading | Slot::Failed))
+    }
+
     pub fn object_failed(&self, rel: &str) -> bool {
         let lower = rel.to_lowercase();
         matches!(self.objects.get(&norm_asset_key(rel)).or_else(|| self.objects.get(&lower)).or_else(|| self.objects.get(rel)), Some(Slot::Failed))
@@ -1329,6 +1336,19 @@ fn gate_of(visible: Option<&(String, f32)>) -> Gate {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_object_is_missing_until_it_is_read_or_forgotten() {
+        let none = std::env::temp_dir().join("tramo-no-such-folder");
+        let mut a = Assets::new(none.clone(), none);
+        let rel = "Sceneryobjects\\x\\none.sco";
+        assert!(!a.object_missing(rel), "never asked for");
+        assert!(a.object(rel).is_none() && a.object_missing(rel));
+        assert!(a.object_wait(rel, 20_000).is_none() && a.object_failed(rel));
+        assert!(a.object_missing(rel), "a file that is not there keeps nothing waiting for news");
+        a.forget_failed();
+        assert!(!a.object_missing(rel));
+    }
 
     /// A mesh gated by a script variable: a season's prop stays, a shop's sign is left out,
     /// and a signal's lens is kept (dark) for the crossing's program.
