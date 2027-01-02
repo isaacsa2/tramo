@@ -15121,11 +15121,23 @@ msgid "No routes: the IBIS knows the destinations' codes only. Add them from the
 msgstr ""
 
 #: src/ui_lane_conn.rs
+msgid "Now click the lanes it leads to (the rings); again takes a way away"
+msgstr ""
+
+#: src/ui_lane_conn.rs
 msgid "Lanes through the junction"
 msgstr ""
 
 #: src/ui_lane_conn.rs
 msgid "Click a lane coming in (a dot), then a lane going out (a ring) to join them, or to take the way between them away. The lanes coming in get painted arrows to match."
+msgstr ""
+
+#: src/ui_lane_conn.rs
+msgid "Join them on the map too"
+msgstr ""
+
+#: src/ui_lane_conn.rs
+msgid "The same dots and rings on the junction itself, to click there"
 msgstr ""
 
 #: src/ui_lane_conn.rs

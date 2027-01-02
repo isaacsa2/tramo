@@ -21,7 +21,7 @@ use crate::roads::{self, Seg};
 mod lanes_conn;
 mod signals;
 mod turn_lane;
-pub use lanes_conn::{lane_curve, lane_view, LaneView, Link};
+pub use lanes_conn::{lane_curve, lane_view, ArmView, LaneView, Link};
 pub use turn_lane::{fit_roads, ArmTurning, TurnLane, DEFAULT_STORAGE, DEFAULT_TAPER, STORAGES, TAPERS};
 
 /// One road running into the junction: the spline whose end (or start) is at its edge.

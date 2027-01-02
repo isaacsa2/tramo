@@ -792,6 +792,7 @@ impl ApplicationHandler for App {
                             self.fresh_hover();
                         }
                         if (!pressed && self.cj.finish_node(&mut self.ed, &self.cam, self.view, self.mouse.pos, self.roots.as_ref(), self.assets.as_mut()))
+                            || (pressed && !over_ui && !self.keys.alt && !self.crossing.open && !self.cj.open && crate::ui_lane_conn::press_on_map(&mut self.ed, &self.cam, self.view, self.mouse.pos))
                             || (pressed && !over_ui && !self.keys.alt && !self.crossing.open && self.cj.begin_node(&self.ed, &self.cam, self.view, self.mouse.pos))
                         {
                             // The handle owns this gesture, including release outside the map.
