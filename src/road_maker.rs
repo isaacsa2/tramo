@@ -712,8 +712,13 @@ impl Styles {
         crate::doc::safe::write_atomic(&p, serde_json::to_string_pretty(self).unwrap_or_default().as_bytes())
     }
 
+    /// The type a road's style is kept under: a covered one has that of the type it covers.
+    fn own(rel: &str) -> String {
+        crate::road_cover::base_of(rel).unwrap_or_else(|| rel.to_string()).to_lowercase()
+    }
+
     pub fn get(&self, rel: &str) -> JunctionStyle {
-        self.styles.get(&rel.to_lowercase()).copied().unwrap_or_default()
+        self.styles.get(&Self::own(rel)).copied().unwrap_or_default()
     }
 
     pub fn set(&mut self, rel: &str, s: JunctionStyle) {
@@ -726,7 +731,7 @@ impl Styles {
 
     /// The junction piece a road type is joined with by preference.
     pub fn piece(&self, rel: &str) -> Option<&str> {
-        self.pieces.get(&rel.to_lowercase()).map(String::as_str)
+        self.pieces.get(&Self::own(rel)).map(String::as_str)
     }
 
     pub fn set_piece(&mut self, rel: &str, piece: Option<String>) {

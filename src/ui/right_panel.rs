@@ -504,6 +504,12 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                             spline_change = Some((None, Some(m)));
                         }
                     });
+                    prop_row(ui, tr("Covered sides"), |ui| {
+                        let mut on = crate::road_cover::base_of(&s.file).is_some();
+                        if check(ui, &mut on, "").on_hover_text(crate::ui_edit::cover_help()).changed() {
+                            actions.push(Action::CoverRoads(on));
+                        }
+                    });
                     let mut skew = (s.skew_start, s.skew_end);
                     let mut mode = s.terrain_align.map(|v| v as u8).unwrap_or(s.terrain_align_flag as u8);
                     prop_row(ui, tr("Skew"), |ui| {
@@ -931,6 +937,8 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                 if let Some(t) = doc.tiles.get_mut(&k) {
                     t.touch_content();
                 }
+                let ids = crate::road_cover::with_linked(doc, &[id]);
+                crate::road_cover::recap(doc, &mut ed.history, &ids);
                 ed.history.commit();
             }
             Frame::new().inner_margin(Margin::same(8)).show(ui, |ui| crate::ui_mesh::spline_panel(ui, actions));

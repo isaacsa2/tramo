@@ -901,7 +901,11 @@ impl Editor {
         // the junctions that lose an arm are made again with the rest (two left: a joint)
         let hit = self.junctions_at_ends(&sels);
         let Some(doc) = self.doc.as_mut() else { return };
+        let roads: Vec<i64> = sels.iter().filter_map(|s| if let Sel::Spline(_, id) = s { Some(*id) } else { None }).collect();
+        let linked = crate::road_cover::with_linked(doc, &roads);
         selection::delete(doc, &mut self.history, &sels);
+        // (a covered road left with an open end)
+        crate::road_cover::recap(doc, &mut self.history, &linked);
         self.pending_rebuild.extend(hit);
         self.finish_step();
         self.select(None);

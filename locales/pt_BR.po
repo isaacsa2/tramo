@@ -270,7 +270,7 @@ msgstr "Pronto para colocar no mapa"
 msgid "Save the .sli inside your OMSI Splines folder to place it on the map"
 msgstr "Salve o arquivo .sli na pasta Splines do OMSI para colocá-lo no mapa"
 
-#: src/app/actions.rs src/ctx_menu/items.rs
+#: src/app/actions.rs src/ctx_menu/items.rs src/road_cover.rs
 msgid "The models are not loaded yet"
 msgstr "Os modelos ainda não foram carregados"
 
@@ -6298,6 +6298,38 @@ msgstr "Alto"
 msgid "This end belongs to a junction: select the junction and move it, the road follows"
 msgstr "Esta ponta pertence a um cruzamento: selecione o cruzamento e mova-o, a estrada acompanha"
 
+#: src/road_cover.rs
+msgid "This road type can't be covered:"
+msgstr "Este tipo de via não pode ser tampado:"
+
+#: src/road_cover.rs
+msgid "Bridges and tunnels are left as they are"
+msgstr "Pontes e túneis ficam como estão"
+
+#: src/road_cover.rs
+msgid "Select the road whose sides to cover"
+msgstr "Selecione a via cujas laterais tampar"
+
+#: src/road_cover.rs
+msgid "Cover the sides"
+msgstr "Tampar as laterais"
+
+#: src/road_cover.rs
+msgid "Take the cover off"
+msgstr "Tirar a tampa"
+
+#: src/road_cover.rs
+msgid "Roads with covered sides:"
+msgstr "Vias com as laterais tampadas:"
+
+#: src/road_cover.rs
+msgid "Covers taken off roads:"
+msgstr "Tampas tiradas das vias:"
+
+#: src/road_cover.rs
+msgid "Bridges and tunnels left alone:"
+msgstr "Pontes e túneis não alterados:"
+
 #: src/road_rules.rs src/ui/quick_dialog.rs src/ui_assets.rs src/ui_code.rs src/ui_gtfs.rs src/ui_mapgen.rs src/ui_merge.rs src/ui_path_rules.rs src/ui_shape.rs src/ui_spline/panel.rs
 msgid "All"
 msgstr "Todos"
@@ -8933,6 +8965,10 @@ msgstr "Vínculos"
 #: src/ui/right_panel.rs
 msgid "Mirrored"
 msgstr "Espelhado"
+
+#: src/ui/right_panel.rs src/ui_edit.rs
+msgid "Covered sides"
+msgstr "Laterais tampadas"
 
 #: src/ui/right_panel.rs
 msgid "Skew"
@@ -12550,6 +12586,10 @@ msgstr "Inclinado conforme a superfície de objeto ou spline mais próxima abaix
 #: src/ui_edit.rs
 msgid "Heights along the ground again, smoothed so it climbs a hill rather than every bump (after shaping the ground or laying a height map over it); where a road not selected joins, its height is kept"
 msgstr "Alturas de novo ao longo do terreno, suavizadas para subir um morro em vez de cada ressalto (após moldar o terreno ou aplicar um mapa de altura); onde se liga uma estrada não selecionada, a altura dela é mantida"
+
+#: src/ui_edit.rs
+msgid "A face from both edges of the road down into the ground, and a wall across its open ends, so that the void under it is never seen. The road type itself is not changed; bridges, tunnels and tracks get none"
+msgstr "Uma face das duas bordas da via até dentro do chão, e uma parede nas pontas abertas, para nunca aparecer o vazio embaixo. O tipo de via em si não muda; pontes, túneis e trilhos ficam sem"
 
 #: src/ui_edit.rs
 msgid "Each starts where it ended: the traffic on it goes the other way (a one-way street, a track's direction), the road itself stays where it is"

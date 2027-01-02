@@ -270,7 +270,7 @@ msgstr "Готово к укладке на карте"
 msgid "Save the .sli inside your OMSI Splines folder to place it on the map"
 msgstr "Сохраните .sli в папку Splines OMSI, чтобы уложить его на карте"
 
-#: src/app/actions.rs src/ctx_menu/items.rs
+#: src/app/actions.rs src/ctx_menu/items.rs src/road_cover.rs
 msgid "The models are not loaded yet"
 msgstr "Модели ещё не загружены"
 
@@ -6298,6 +6298,38 @@ msgstr "Высокое"
 msgid "This end belongs to a junction: select the junction and move it, the road follows"
 msgstr "Этот конец принадлежит перекрёстку: выберите перекрёсток и двигайте его, дорога последует"
 
+#: src/road_cover.rs
+msgid "This road type can't be covered:"
+msgstr "Этот тип дороги нельзя закрыть:"
+
+#: src/road_cover.rs
+msgid "Bridges and tunnels are left as they are"
+msgstr "Мосты и туннели остаются как есть"
+
+#: src/road_cover.rs
+msgid "Select the road whose sides to cover"
+msgstr "Выберите дорогу, бока которой закрыть"
+
+#: src/road_cover.rs
+msgid "Cover the sides"
+msgstr "Закрыть бока"
+
+#: src/road_cover.rs
+msgid "Take the cover off"
+msgstr "Снять закрытие боков"
+
+#: src/road_cover.rs
+msgid "Roads with covered sides:"
+msgstr "Дорог с закрытыми боками:"
+
+#: src/road_cover.rs
+msgid "Covers taken off roads:"
+msgstr "Закрытие снято с дорог:"
+
+#: src/road_cover.rs
+msgid "Bridges and tunnels left alone:"
+msgstr "Мосты и туннели не тронуты:"
+
 #: src/road_rules.rs src/ui/quick_dialog.rs src/ui_assets.rs src/ui_code.rs src/ui_gtfs.rs src/ui_mapgen.rs src/ui_merge.rs src/ui_path_rules.rs src/ui_shape.rs src/ui_spline/panel.rs
 msgid "All"
 msgstr "Все"
@@ -8933,6 +8965,10 @@ msgstr "Связи"
 #: src/ui/right_panel.rs
 msgid "Mirrored"
 msgstr "Зеркально"
+
+#: src/ui/right_panel.rs src/ui_edit.rs
+msgid "Covered sides"
+msgstr "Закрытые бока"
 
 #: src/ui/right_panel.rs
 msgid "Skew"
@@ -12550,6 +12586,10 @@ msgstr "Наклон по ближайшей поверхности объект
 #: src/ui_edit.rs
 msgid "Heights along the ground again, smoothed so it climbs a hill rather than every bump (after shaping the ground or laying a height map over it); where a road not selected joins, its height is kept"
 msgstr "Высоты снова по земле, сглаженно: дорога поднимается на холм, а не на каждую кочку (после правки рельефа или наложения карты высот); где примыкает невыделенная дорога, её высота сохраняется"
+
+#: src/ui_edit.rs
+msgid "A face from both edges of the road down into the ground, and a wall across its open ends, so that the void under it is never seen. The road type itself is not changed; bridges, tunnels and tracks get none"
+msgstr "Грань от обоих краёв дороги вниз до земли и стенка на открытых концах, чтобы пустота под дорогой не была видна. Сам тип дороги не меняется; мосты, туннели и рельсовые пути остаются без неё"
 
 #: src/ui_edit.rs
 msgid "Each starts where it ended: the traffic on it goes the other way (a one-way street, a track's direction), the road itself stays where it is"

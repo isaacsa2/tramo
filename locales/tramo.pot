@@ -270,7 +270,7 @@ msgstr ""
 msgid "Save the .sli inside your OMSI Splines folder to place it on the map"
 msgstr ""
 
-#: src/app/actions.rs src/ctx_menu/items.rs
+#: src/app/actions.rs src/ctx_menu/items.rs src/road_cover.rs
 msgid "The models are not loaded yet"
 msgstr ""
 
@@ -6298,6 +6298,38 @@ msgstr ""
 msgid "This end belongs to a junction: select the junction and move it, the road follows"
 msgstr ""
 
+#: src/road_cover.rs
+msgid "This road type can't be covered:"
+msgstr ""
+
+#: src/road_cover.rs
+msgid "Bridges and tunnels are left as they are"
+msgstr ""
+
+#: src/road_cover.rs
+msgid "Select the road whose sides to cover"
+msgstr ""
+
+#: src/road_cover.rs
+msgid "Cover the sides"
+msgstr ""
+
+#: src/road_cover.rs
+msgid "Take the cover off"
+msgstr ""
+
+#: src/road_cover.rs
+msgid "Roads with covered sides:"
+msgstr ""
+
+#: src/road_cover.rs
+msgid "Covers taken off roads:"
+msgstr ""
+
+#: src/road_cover.rs
+msgid "Bridges and tunnels left alone:"
+msgstr ""
+
 #: src/road_rules.rs src/ui/quick_dialog.rs src/ui_assets.rs src/ui_code.rs src/ui_gtfs.rs src/ui_mapgen.rs src/ui_merge.rs src/ui_path_rules.rs src/ui_shape.rs src/ui_spline/panel.rs
 msgid "All"
 msgstr ""
@@ -8932,6 +8964,10 @@ msgstr ""
 
 #: src/ui/right_panel.rs
 msgid "Mirrored"
+msgstr ""
+
+#: src/ui/right_panel.rs src/ui_edit.rs
+msgid "Covered sides"
 msgstr ""
 
 #: src/ui/right_panel.rs
@@ -12549,6 +12585,10 @@ msgstr ""
 
 #: src/ui_edit.rs
 msgid "Heights along the ground again, smoothed so it climbs a hill rather than every bump (after shaping the ground or laying a height map over it); where a road not selected joins, its height is kept"
+msgstr ""
+
+#: src/ui_edit.rs
+msgid "A face from both edges of the road down into the ground, and a wall across its open ends, so that the void under it is never seen. The road type itself is not changed; bridges, tunnels and tracks get none"
 msgstr ""
 
 #: src/ui_edit.rs
