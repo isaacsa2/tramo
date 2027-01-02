@@ -711,6 +711,8 @@ pub struct Editor {
     pub snap_surface: bool,
     /// Where the cursor meets the surface of an object this frame (the nearest face it draws).
     pub surface: Option<DVec3>,
+    /// What snapped when the Free button was pressed (`free`).
+    free: Option<free::Snaps>,
     /// The open history step is the properties panel's.
     panel_step: bool,
     pub cursor: Option<DVec3>,
@@ -1060,6 +1062,7 @@ impl Default for Editor {
             rot_drag: crate::install::default_rot_drag(),
             snap_surface: false,
             surface: None,
+            free: None,
             panel_step: false,
             cursor: None,
             cursor_in_view: false,
@@ -2073,6 +2076,7 @@ pub use multi_grips::MULTI_GRIPS;
 mod clipboard;
 pub mod draw_modes;
 pub mod road_brush;
+mod free;
 mod drawing;
 mod dry;
 mod frame;

@@ -408,8 +408,11 @@ pub fn snap_controls(ui: &mut egui::Ui, ed: &mut Editor, room: f32) {
     // (the knife and the ruler are switched on from the toolbar, the Tools menu or their keys;
     // while one is on, a click does something else than usual, so it says so here and a click
     // switches it off)
-    if ed.cutting || ed.ruler.is_some() {
+    if ed.cutting || ed.ruler.is_some() || ed.is_free() {
         ui.separator();
+    }
+    if ed.is_free() && chip(ui, true, Icon::LinkOff, trc("building without snapping", "Free"), false).on_hover_text(crate::ui::draw_bar::free_help()).clicked() {
+        ed.toggle_free();
     }
     if ed.cutting && chip(ui, true, Icon::Cut, tr("Knife"), false).on_hover_text(knife_help()).clicked() {
         ed.toggle_cutting();

@@ -7500,6 +7500,15 @@ msgstr ""
 msgid "Don't save"
 msgstr ""
 
+#: src/ui/draw_bar.rs src/ui_edit.rs
+msgctxt "building without snapping"
+msgid "Free"
+msgstr ""
+
+#: src/ui/draw_bar.rs
+msgid "Build without any snapping: the grid, the angle step, road ends and junctions, surfaces and the nearest road all let go at once. Press again and they are as they were"
+msgstr ""
+
 #: src/ui/draw_bar.rs
 msgid "Change the type"
 msgstr ""
@@ -17593,6 +17602,10 @@ msgstr ""
 
 #: src/ui_palette.rs
 msgid "Crossing editor…"
+msgstr ""
+
+#: src/ui_palette.rs
+msgid "Free: no snapping"
 msgstr ""
 
 #: src/ui_palette.rs
