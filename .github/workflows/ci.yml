@@ -4,7 +4,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, test/road-cover]
   pull_request:
 
 concurrency:
