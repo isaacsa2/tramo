@@ -428,7 +428,9 @@ The complete list. A short overview is in the [README](../README.md).
   placed, a name another stop far off has gets a button that makes it different; the Easy mode shows
   both with the stop's name when one is selected.
 * **Map check** (Map > Check map…): missing objects, roads and textures, road ends lying on
-  one another but not joined, links to splines that are gone, bus stops with no lane near,
+  one another but not joined, links to splines that are gone, road pieces mirrored the other way
+  than the road they go on from (the shorter part of it mirrored with one click; also said in such a
+  road's properties and when the Roads tool joins two that differ), bus stops with no lane near,
   start points away from a road, IDCodes used twice, a too low NextIDCode, objects off their
   tile, tiles without a file or ground, street lamps on a tile the game lights no ground from, tiles far fuller than the stock maps' (a wood planted too densely); trips no way is found for, tours without departures or
   a depot, traffic groups missing from the AI lists (copied from OMSI 2's own maps with one click where they have them), objects linked to one that is gone, stops no trip calls at, trolleybus wire the game cannot use (four spans in one point, a switch with no frog), car parks openOMSI's cars cannot use (judged as the game does: the nearest street lane, the space 1.2 to 4.2 m right of it, within 12° of its way, 8 m after its start and 4 m before its end, a lane open to cars; on a left-hand map the left), each with why: no lane beside it, in the lane, on the wrong side, too far out, facing against the traffic, askew, at a lane's end (a road piece's joint), beside a bus lane; turned to face the traffic or moved to the kerb with one click; car parks with no parking list (the stock maps' list copied with one click) or a list naming cars not installed. Every issue is explained, a click flies there, many

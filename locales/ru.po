@@ -971,6 +971,10 @@ msgid "Gaps between a road and the ground"
 msgstr "Просветы между дорогой и землёй"
 
 #: src/check.rs
+msgid "Road pieces mirrored the other way"
+msgstr "Участки дорог, отражённые наоборот"
+
+#: src/check.rs
 msgid "The map uses an object (.sco) that is not installed. The game leaves it out. Install the mod it comes from, or delete the object. A junction of Tramo's whose file is gone (the map was moved without it) is made again for its roads with \"Fix\"."
 msgstr "Карта использует объект (.sco), которого нет. Игра его пропустит. Установите мод, из которого он, или удалите объект. Перекрёсток Tramo, файл которого пропал (карту перенесли без него), «Исправить» построит заново для его дорог."
 
@@ -1085,6 +1089,10 @@ msgstr "Полосы через перекрёсток Tramo выбраны вр
 #: src/check.rs
 msgid "An edge of the road hangs over the ground beside it, so the void under it is seen, or the ground comes up over the road. \"Fix\" selects that piece and brings the ground to its edges, and changes nothing else; or choose \"cut away under it\" for it in its properties (Ground), and the game itself cuts the ground to it. Bridges and tunnels are not listed."
 msgstr "Край дороги висит над землёй рядом, и под ней видна пустота, или земля поднимается поверх дороги. «Исправить» выбирает этот участок и подводит землю к его краям, больше ничего не меняя; или выберите для него «вырезать под ним» в его свойствах (Земля), и игра сама вырежет землю по нему. Мосты и туннели в список не входят."
+
+#: src/check.rs
+msgid "A road piece is mirrored the other way than the road it goes on from: its footways, widths or lanes change sides at the joint. \"Fix\" mirrors the shorter part of that road."
+msgstr "Участок дороги отражён не так, как дорога, которую он продолжает: тротуары, ширина или полосы меняются сторонами на стыке. «Исправить» отражает более короткую часть этой дороги."
 
 #: src/check.rs
 msgid "A crossing's light program lets streams that cross go at the same time, leaves too little time between one stream's green and a crossing one's, or never lets a stream go. Select the junction and look at its signal plan, or open the crossing in the crossing editor: its timeline marks where."
@@ -4232,6 +4240,10 @@ msgstr "Изменено кусков дороги:"
 msgid "Switch made"
 msgstr "Стрелка создана"
 
+#: src/editor/road_edits.rs
+msgid "The road it runs into is mirrored the other way: its sides change places at the joint. Map > Check map puts it right"
+msgstr "Дорога, в которую она входит, отражена наоборот: стороны меняются местами на стыке. Карта > Проверить карту исправит это"
+
 #: src/editor/road_edits.rs src/viaduct.rs
 msgid "Build a viaduct"
 msgstr "Построить эстакаду"
@@ -6068,6 +6080,10 @@ msgstr "выделите два или больше объектов: тот, ч
 #: src/meshops.rs
 msgid "nothing is left: the objects do not overlap that way"
 msgstr "ничего не осталось: объекты так не пересекаются"
+
+#: src/mirror_check.rs
+msgid "pieces:"
+msgstr "участков:"
 
 #: src/multispline/align.rs
 msgid "No room between the reference and the farthest spline for those between"
@@ -9259,6 +9275,14 @@ msgstr "Связи"
 #: src/ui/right_panel.rs
 msgid "Mirrored"
 msgstr "Зеркально"
+
+#: src/ui/right_panel.rs
+msgid "not as the road joined to it"
+msgstr "не как соседняя дорога"
+
+#: src/ui/right_panel.rs
+msgid "Its footways, widths or lanes change sides where the two meet. Tick or untick this, or let Map > Check map put the whole road right"
+msgstr "Тротуары, ширина или полосы меняются сторонами на стыке. Поставьте или снимите галочку, либо пусть Карта > Проверить карту исправит всю дорогу"
 
 #: src/ui/right_panel.rs src/ui_edit.rs
 msgid "Covered sides"

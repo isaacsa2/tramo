@@ -86,6 +86,8 @@ pub enum Fix {
     StockParked(Vec<PathBuf>),
     /// Bring the ground to the edges of this road piece, and of no other.
     CloseGap(TileKey, i64),
+    /// Mirror these road pieces, or not (true: mirrored).
+    Mirror(Vec<(TileKey, i64, bool)>),
 }
 
 #[derive(Debug, Clone)]
@@ -140,6 +142,7 @@ pub enum Kind {
     SwitchData,
     BranchNoSwitch,
     RoadGap,
+    MirrorOdd,
 }
 
 impl Kind {
@@ -180,6 +183,7 @@ impl Kind {
             Kind::SignalConflict => tr("Traffic light conflicts"),
             Kind::RailEnd | Kind::SwitchBranch | Kind::SwitchData | Kind::BranchNoSwitch => crate::rail_check::label(self),
             Kind::RoadGap => tr("Gaps between a road and the ground"),
+            Kind::MirrorOdd => tr("Road pieces mirrored the other way"),
         }
     }
 
@@ -218,6 +222,7 @@ impl Kind {
             Kind::ParkingList => crate::parking_check::list_help(),
             Kind::RailEnd | Kind::SwitchBranch | Kind::SwitchData | Kind::BranchNoSwitch => crate::rail_check::help(self),
             Kind::RoadGap => tr("An edge of the road hangs over the ground beside it, so the void under it is seen, or the ground comes up over the road. \"Fix\" selects that piece and brings the ground to its edges, and changes nothing else; or choose \"cut away under it\" for it in its properties (Ground), and the game itself cuts the ground to it. Bridges and tunnels are not listed."),
+            Kind::MirrorOdd => tr("A road piece is mirrored the other way than the road it goes on from: its footways, widths or lanes change sides at the joint. \"Fix\" mirrors the shorter part of that road."),
             Kind::SignalConflict => tr("A crossing's light program lets streams that cross go at the same time, leaves too little time between one stream's green and a crossing one's, or never lets a stream go. Select the junction and look at its signal plan, or open the crossing in the crossing editor: its timeline marks where."),
             Kind::TrolleyWire => tr("openOMSI makes a switch only where exactly three spans of the overhead wire meet, and a switch set where none meet any more is left out; a span in a section the network lacks has no substation. Open Map > Trolleybus wire to put it right."),
             Kind::SignalRouteBroken => tr("A signal route names a signal or track pieces no longer on the map: the signal may never clear. Open Map > Signal routes and take the track again, or delete the route."),
@@ -758,6 +763,7 @@ fn run(s: Snapshot, roots: Vec<PathBuf>) -> Vec<Issue> {
 
     if let Some(d) = &s.tt_doc {
         crate::gap_check::issues(d, &roots, &mut out);
+        crate::mirror_check::issues(d, &roots, &mut out);
         if s.runs {
             timetable_issues(d, &roots, &mut out);
         }
@@ -1127,6 +1133,25 @@ pub fn apply(ed: &mut Editor, fix: &Fix) -> bool {
             }
             None => false,
         },
+        Fix::Mirror(pieces) => {
+            let mut any = false;
+            for (k, id, on) in pieces {
+                if doc.spline(*k, *id).is_some_and(|s| s.mirror != *on) {
+                    ed.history.touch_tile(doc, *k);
+                    let Some(t) = doc.tiles.get_mut(k) else { continue };
+                    if let Some(s) = t.tile.splines.iter_mut().find(|s| s.id == *id && !s.deleted) {
+                        s.mirror = *on;
+                        any = true;
+                    }
+                    t.touch_content();
+                }
+            }
+            if any {
+                let ids = crate::road_cover::with_linked(doc, &pieces.iter().map(|p| p.1).collect::<Vec<_>>());
+                crate::road_cover::recap(doc, &mut ed.history, &ids);
+            }
+            any
+        }
         Fix::DropVarParent(k, id) => {
             ed.history.touch_tile(doc, *k);
             let cleared = if let Some(o) = crate::selection::any_object_mut(doc, *k, *id) {
