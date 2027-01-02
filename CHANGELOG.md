@@ -8,6 +8,8 @@ notes from 0.3.15 down are that program's own.
 
 ## Unreleased
 
+- **Security**: a map or a change proposal (`.ompatch`) can no longer make Tramo write files outside
+  the map's folder. Until you update, open only maps and proposals from people you trust.
 - **Speed humps from OpenStreetMap**: the map generator builds the humps, bumps and raised
   crossings OSM has, painted as in the country, each with its warning sign for both ways. The
   wheels feel them, and the traffic slows down for them.
@@ -21,6 +23,8 @@ notes from 0.3.15 down are that program's own.
 
 The idea for all three came from [Feditor](https://github.com/FelixAyram/Feditor-OMSI-2) by FelixAyram.
 
+- **Security**: a script run in the Scripts window can no longer reach files or start programs through
+  `require("io")`. Until you update, run only scripts you trust.
 - **AI lanes by colour**: cars, buses only, pedestrians and trains each have a colour of their own,
   with a legend on the view that hides the kinds you do not want to see. An end that joins no other
   lane, where traffic stops, is marked with a big red dot.
