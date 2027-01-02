@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          cargo build --release --locked > out.txt 2>&1; r=$?
+          CARGO_TERM_COLOR=never cargo build --release --locked > out.txt 2>&1; r=$?
           tail -n 60 out.txt
           grep -nE -A14 "^error|panicked at|^test result|^failures:" out.txt | head -c 30000 | split -b 3500 - part_ 
           if [ $r != 0 ]; then for f in part_*; do echo "::error::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' $f)"; done; fi
@@ -39,7 +39,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          cargo test --release --locked > out.txt 2>&1; r=$?
+          CARGO_TERM_COLOR=never cargo test --release --locked > out.txt 2>&1; r=$?
           tail -n 60 out.txt
           grep -nE -A14 "^error|panicked at|^test result|^failures:" out.txt | head -c 30000 | split -b 3500 - part_ 
           if [ $r != 0 ]; then for f in part_*; do echo "::error::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' $f)"; done; fi
