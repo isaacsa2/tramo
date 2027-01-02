@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use omsi_scenery::{HeightProfile, PathDef, Spline};
+use omsi_scenery::{sli::HeightProfile, PathDef, Spline};
 
 use super::*;
 use crate::assets::{Slot, SplineModel};
