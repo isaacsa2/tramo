@@ -123,6 +123,8 @@ pub struct Easy {
     ordered: Option<(PathBuf, u64, Instant)>,
     /// The tray stands at its beginning (else its order is left as it is under the hand).
     at_start: bool,
+    /// The bus stops were just opened: the usual one is taken up, so that one click places it.
+    take_stop: bool,
 }
 
 /// The words of a building's folder or name: content has no kinds of its own for them.
@@ -195,6 +197,7 @@ impl Easy {
             Tab::Stops => {
                 ed.set_logic([LogicMode::Stops, LogicMode::Start, LogicMode::Parking][self.chip().min(2)]);
                 ed.object_type = None;
+                self.take_stop = self.chip() == 0;
             }
             Tab::Water => {
                 ed.terrain_mode = TerrainMode::Water;
@@ -226,6 +229,14 @@ impl Easy {
         self.list = v;
         self.listed = Some(key);
         self.ordered = Some((map.0, map.1, Instant::now()));
+    }
+
+    /// The stop to place without choosing one: the one chosen last, the one the map uses most,
+    /// the game's own, or the first there is.
+    fn usual_stop(&self, lib: &Library) -> Option<String> {
+        let listed = |rel: &str| self.list.iter().filter_map(|i| lib.assets.get(*i)).find(|a| a.rel.eq_ignore_ascii_case(rel));
+        let first = self.list.first().and_then(|i| lib.assets.get(*i));
+        self.picked.get(&Tab::Stops).and_then(|r| listed(r)).or(first.filter(|_| self.on_map > 0)).or_else(|| listed("Sceneryobjects\\Generic\\bus_stop.sco")).or(first).map(|a| a.rel.clone())
     }
 }
 
@@ -700,6 +711,10 @@ fn pictures(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, shelf: &mut Sh
         ui.add_space(6.0);
         return;
     }
+    if std::mem::take(&mut st.easy.take_stop) && ed.object_type.is_none() {
+        ed.object_type = st.easy.usual_stop(lib);
+        ed.place_heading = 0.0;
+    }
     let spline = st.easy.tab == Tab::Roads;
     let chosen = if spline { ed.road_type.clone() } else { ed.object_type.clone() };
     let list = std::mem::take(&mut st.easy.list);
@@ -814,6 +829,7 @@ fn what_now(st: &UiState, ed: &Editor) -> &'static str {
         Tab::Nature if pick => tr("Choose a tree below"),
         Tab::Stops if pick => tr("Choose what to place below"),
         Tab::Nature if ed.plant_brush => tr("Drag over the ground to plant the trees"),
+        Tab::Stops if st.easy.chip() == 0 => tr("Click beside a road: the stop goes onto its footway, facing the traffic's way. Shift: put it freely"),
         Tab::Buildings | Tab::Nature | Tab::Stops => tr("Click where it goes: it turns to the road by itself. Hold the right button and drag to turn it"),
         Tab::Ground if ed.terrain_mode == TerrainMode::Ramp => tr("Click where the slope starts, then where it ends"),
         Tab::Ground => tr("Drag over the ground to shape it"),
@@ -1099,6 +1115,28 @@ mod tests {
         e.search = "lamp".into();
         e.list(&lib, &[], &[], None);
         assert_eq!(e.list, [1]);
+    }
+
+    #[test]
+    fn the_bus_stops_open_with_the_usual_stop_in_hand() {
+        let mut lib = Library::default();
+        lib.assets = ["a", "Generic\\bus_stop", "z"].map(|n| crate::library::Asset { is_bus_stop: true, ..asset(n, Category::Stops) }).to_vec();
+        let rel = |i: usize| Some(lib.assets[i].rel.clone());
+        let mut doc = crate::selection::tests::flat_map(1);
+        let mut e = Easy { tab: Tab::Stops, at_start: true, ..Default::default() };
+        e.list(&lib, &[], &[], Some(&doc));
+        assert_eq!(e.usual_stop(&lib), rel(1), "the game's own on a map without stops");
+        let t = doc.tiles.values_mut().next().unwrap();
+        t.tile.objects.push(omsi_map::MapObject { file: lib.assets[2].rel.clone(), ..Default::default() });
+        t.touch_content();
+        e.ordered = None;
+        e.list(&lib, &[], &[], Some(&doc));
+        assert_eq!(e.usual_stop(&lib), rel(2), "the one the map uses");
+        // (a start point chosen under the same tab is no stop)
+        e.picked.insert(Tab::Stops, "entry.sco".into());
+        assert_eq!(e.usual_stop(&lib), rel(2));
+        e.picked.insert(Tab::Stops, lib.assets[0].rel.clone());
+        assert_eq!(e.usual_stop(&lib), rel(0), "the one chosen last");
     }
 
     #[test]

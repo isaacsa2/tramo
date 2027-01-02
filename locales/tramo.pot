@@ -7479,6 +7479,10 @@ msgid "Drag over the ground to plant the trees"
 msgstr ""
 
 #: src/ui/easy.rs
+msgid "Click beside a road: the stop goes onto its footway, facing the traffic's way. Shift: put it freely"
+msgstr ""
+
+#: src/ui/easy.rs
 msgid "Click where it goes: it turns to the road by itself. Hold the right button and drag to turn it"
 msgstr ""
 

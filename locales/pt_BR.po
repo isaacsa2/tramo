@@ -7479,6 +7479,10 @@ msgid "Drag over the ground to plant the trees"
 msgstr "Arraste pelo terreno para plantar as árvores"
 
 #: src/ui/easy.rs
+msgid "Click beside a road: the stop goes onto its footway, facing the traffic's way. Shift: put it freely"
+msgstr "Clique ao lado de uma rua: o ponto vai para a calçada, virado no sentido do trânsito. Shift: colocar livremente"
+
+#: src/ui/easy.rs
 msgid "Click where it goes: it turns to the road by itself. Hold the right button and drag to turn it"
 msgstr "Clique onde vai ficar: vira sozinho para a rua. Segure o botão direito e arraste para girar"
 

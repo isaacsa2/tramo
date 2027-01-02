@@ -8,6 +8,10 @@ notes from 0.3.15 down are that program's own.
 
 ## Unreleased
 
+- **A bus stop in one click**: the stop goes onto the footway of the side you click, behind the kerb
+  however wide the road is, at the footway's height and facing its traffic. It used to stand 3.2 m
+  from the lane, on the asphalt of a wide road. The Easy mode opens its stops with the usual one in
+  hand, and an arrow shows the way the stop across the road faces too.
 - **Speed humps from OpenStreetMap**: the map generator builds the humps, bumps and raised
   crossings OSM has, painted as in the country, each with its warning sign for both ways. The
   wheels feel them, and the traffic slows down for them.
