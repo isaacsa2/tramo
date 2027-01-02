@@ -61,6 +61,11 @@ The complete list. A short overview is in the [README](../README.md).
   curve with draggable points, car groups and depots of `ailists.cfg` with vehicles picked
   from the installation, which groups drive about on their own, parked cars and people. A group
   the map lacks can be copied from OMSI 2's own maps.
+* **New bus line** (Easy mode's menu and Bus stops, "Step by step…" in the Lines window): four steps
+  make a whole line: the stops clicked in order with the way shown, the way back over the stops
+  across the road, first and last bus, how often and the breaks (the buses needed are counted), the
+  signs and the depot group. It is added in one undo step beside the map's lines; station links
+  other lines drive are left as they are.
 * **Vehicles of a line** (the Lines window's Vehicles tab): OMSI 2's `car_use/*.ocu` files: for a span of dates the types its tours are given (only these, or mostly these with a share) and fleet numbers of single tours. **How a trip serves its stops** (always, when wanted, drive through, when early) per station.
 * **Scripts** (Map > Scripts): a small IDE for the map's code in openOMSI. The map's scripts are a
   project (`plugins/map_<folder>/` of the content folder, a folder plugin of openOMSI): scripts that

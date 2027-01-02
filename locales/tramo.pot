@@ -3012,7 +3012,7 @@ msgstr ""
 msgid "Passengers at the stops"
 msgstr ""
 
-#: src/drive.rs src/heightmap.rs src/import3d/dialog.rs src/ui/dialogs.rs src/ui/scatter_panel.rs src/ui_assets.rs src/ui_cjunction/mod.rs src/ui_collab.rs src/ui_crossing/window.rs src/ui_geo.rs src/ui_mapgen.rs src/ui_newmap.rs src/ui_retexture.rs src/ui_shape.rs src/ui_spline/mod.rs src/ui_spline/pick.rs src/ui_toolbox.rs src/ui_trolley.rs src/ui_vcs.rs
+#: src/drive.rs src/heightmap.rs src/import3d/dialog.rs src/ui/dialogs.rs src/ui/scatter_panel.rs src/ui_assets.rs src/ui_cjunction/mod.rs src/ui_collab.rs src/ui_crossing/window.rs src/ui_geo.rs src/ui_mapgen.rs src/ui_newmap.rs src/ui_retexture.rs src/ui_shape.rs src/ui_spline/mod.rs src/ui_spline/pick.rs src/ui_timetable/wizard.rs src/ui_toolbox.rs src/ui_trolley.rs src/ui_vcs.rs
 msgid "Cancel"
 msgstr ""
 
@@ -5990,7 +5990,7 @@ msgstr ""
 msgid "Path rules on the selection"
 msgstr ""
 
-#: src/plan/scene.rs src/ui_hof.rs src/ui_road_kinds.rs src/ui_timetable.rs
+#: src/plan/scene.rs src/ui_hof.rs src/ui_road_kinds.rs src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Line"
 msgstr ""
 
@@ -7289,6 +7289,10 @@ msgstr ""
 msgid "Generate the map from OpenStreetMap…"
 msgstr ""
 
+#: src/ui/easy.rs
+msgid "New bus line…"
+msgstr ""
+
 #: src/ui/easy.rs src/ui/editor_view.rs src/ui_palette.rs
 msgid "Lines and timetable…"
 msgstr ""
@@ -7315,6 +7319,10 @@ msgstr ""
 
 #: src/ui/easy.rs src/ui/left_panel.rs
 msgid "On both sides of the road"
+msgstr ""
+
+#: src/ui/easy.rs src/ui_timetable.rs
+msgid "Click the stops, and the way back, the times and the buses are made for you"
 msgstr ""
 
 #: src/ui/easy.rs src/ui/left_panel.rs
@@ -11617,7 +11625,7 @@ msgstr ""
 msgid "New password"
 msgstr ""
 
-#: src/ui_collab.rs src/ui_hof.rs src/ui_timetable.rs src/ui_timetable/way.rs src/ui_traffic.rs src/ui_trolley.rs
+#: src/ui_collab.rs src/ui_hof.rs src/ui_timetable.rs src/ui_timetable/way.rs src/ui_timetable/wizard.rs src/ui_traffic.rs src/ui_trolley.rs
 msgid "Take out"
 msgstr ""
 
@@ -11894,11 +11902,11 @@ msgstr ""
 msgid "The way a join turns"
 msgstr ""
 
-#: src/ui_crossing/paths_panel.rs src/ui_hof.rs src/ui_timetable.rs
+#: src/ui_crossing/paths_panel.rs src/ui_hof.rs src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Move up"
 msgstr ""
 
-#: src/ui_crossing/paths_panel.rs src/ui_hof.rs src/ui_timetable.rs
+#: src/ui_crossing/paths_panel.rs src/ui_hof.rs src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Move down"
 msgstr ""
 
@@ -12514,7 +12522,7 @@ msgstr ""
 msgid "Copies"
 msgstr ""
 
-#: src/ui_edit.rs src/ui_spline/panel.rs
+#: src/ui_edit.rs src/ui_spline/panel.rs src/ui_timetable/wizard.rs
 msgid "Step"
 msgstr ""
 
@@ -13194,7 +13202,7 @@ msgstr ""
 msgid "listed, no file"
 msgstr ""
 
-#: src/ui_find.rs src/ui_signals.rs src/ui_timetable.rs
+#: src/ui_find.rs src/ui_signals.rs src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "not on the map"
 msgstr ""
 
@@ -13214,7 +13222,7 @@ msgstr ""
 msgid "on the map"
 msgstr ""
 
-#: src/ui_find.rs
+#: src/ui_find.rs src/ui_timetable/wizard.rs
 msgid "Next"
 msgstr ""
 
@@ -15114,7 +15122,7 @@ msgstr ""
 msgid "Repair time"
 msgstr ""
 
-#: src/ui_mapsettings.rs src/ui_timetable.rs src/ui_timetable/times.rs
+#: src/ui_mapsettings.rs src/ui_timetable.rs src/ui_timetable/times.rs src/ui_timetable/wizard.rs
 msgid " min"
 msgstr ""
 
@@ -20377,6 +20385,34 @@ msgid "Keep Tramo's copy"
 msgstr ""
 
 #: src/ui_timetable.rs
+msgid "is not on the map"
+msgstr ""
+
+#: src/ui_timetable.rs
+msgid "the paths picked do not pass this stop"
+msgstr ""
+
+#: src/ui_timetable.rs
+msgid "no track within 15 m"
+msgstr ""
+
+#: src/ui_timetable.rs
+msgid "no road with car lanes within 15 m"
+msgstr ""
+
+#: src/ui_timetable.rs
+msgid "No way"
+msgstr ""
+
+#: src/ui_timetable.rs
+msgid "the tracks are not joined, or run the other way (see View > AI lanes)"
+msgstr ""
+
+#: src/ui_timetable.rs
+msgid "the roads are not joined, or run the other way (see View > AI lanes)"
+msgstr ""
+
+#: src/ui_timetable.rs
 msgid "Lines and timetable"
 msgstr ""
 
@@ -20388,7 +20424,7 @@ msgstr ""
 msgid "No bus stop there: click one of the orange marks"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "The roads can't be read without the OMSI 2 folder."
 msgstr ""
 
@@ -20413,10 +20449,14 @@ msgid "New line"
 msgstr ""
 
 #: src/ui_timetable.rs
-msgid "Pick a line on the left, or make a new one.\n\nA line has trips (a way from stop to stop) and tours (one bus's day: which trip it drives when)."
+msgid "Step by step…"
 msgstr ""
 
 #: src/ui_timetable.rs
+msgid "Pick a line on the left, or make a new one.\n\nA line has trips (a way from stop to stop) and tours (one bus's day: which trip it drives when)."
+msgstr ""
+
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "That name is taken or can't be a file name"
 msgstr ""
 
@@ -20505,7 +20545,7 @@ msgstr ""
 msgid "Tracks (tram, train)"
 msgstr ""
 
-#: src/ui_timetable.rs src/ui_timetable/way.rs src/ui_trolley.rs
+#: src/ui_timetable.rs src/ui_timetable/way.rs src/ui_timetable/wizard.rs src/ui_trolley.rs
 msgid "Show on the map"
 msgstr ""
 
@@ -20517,7 +20557,7 @@ msgstr ""
 msgid "Done picking"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Pick stops on the map"
 msgstr ""
 
@@ -20545,7 +20585,7 @@ msgstr ""
 msgid "km along the tracks (blue in the view)"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "km along the roads (blue in the view)"
 msgstr ""
 
@@ -20553,40 +20593,12 @@ msgstr ""
 msgid "Way picked by hand:"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Route found:"
 msgstr ""
 
 #: src/ui_timetable.rs
 msgid "the way drives a one-way lane against its direction; is a path drawn the wrong way round?"
-msgstr ""
-
-#: src/ui_timetable.rs
-msgid "is not on the map"
-msgstr ""
-
-#: src/ui_timetable.rs
-msgid "the paths picked do not pass this stop"
-msgstr ""
-
-#: src/ui_timetable.rs
-msgid "no track within 15 m"
-msgstr ""
-
-#: src/ui_timetable.rs
-msgid "no road with car lanes within 15 m"
-msgstr ""
-
-#: src/ui_timetable.rs
-msgid "No way"
-msgstr ""
-
-#: src/ui_timetable.rs
-msgid "the tracks are not joined, or run the other way (see View > AI lanes)"
-msgstr ""
-
-#: src/ui_timetable.rs
-msgid "the roads are not joined, or run the other way (see View > AI lanes)"
 msgstr ""
 
 #: src/ui_timetable.rs
@@ -20657,7 +20669,7 @@ msgstr ""
 msgid "The map has no depot (ailists.cfg): only you drive these tours, no AI buses."
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Add a depot with OMSI 2's MAN buses"
 msgstr ""
 
@@ -20685,7 +20697,7 @@ msgstr ""
 msgid "Number"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Buses from"
 msgstr ""
 
@@ -20693,7 +20705,7 @@ msgstr ""
 msgid "Delete the tour"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Runs on"
 msgstr ""
 
@@ -20725,15 +20737,15 @@ msgstr ""
 msgid "Su"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Every day"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Monday to Friday"
 msgstr ""
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Weekends and holidays"
 msgstr ""
 
@@ -20928,6 +20940,118 @@ msgstr ""
 
 #: src/ui_timetable/way.rs
 msgid "A stop on this path"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Give the line a number or a name"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Click two stops or more"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "The bus can't drive this way yet"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "New bus line"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Previous"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Make the line"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "The stops"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Click the stops on the map, in the order the bus calls at them. Is one missing? Place it, then come back with the button below."
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "The way back"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "There and back"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "One way, or round in a ring"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "The bus comes back by the stops across the road. Change them here if it goes another way."
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "The stops across the road again"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "The times"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "First bus leaves at"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Last bus leaves at"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "One bus every"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Break at each end"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Time there"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Time back"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Buses needed:"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Departures from the first stop:"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "The buses and their signs"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Sign there"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Sign back"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "No AI buses: only you drive it"
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "The line comes beside those the map has: none of them is changed. Everything can be changed later under Lines and timetable."
+msgstr ""
+
+#: src/ui_timetable/wizard.rs
+msgid "Line made:"
 msgstr ""
 
 #: src/ui_toolbox.rs

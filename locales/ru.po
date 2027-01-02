@@ -3012,7 +3012,7 @@ msgstr "Движение"
 msgid "Passengers at the stops"
 msgstr "Пассажиры на остановках"
 
-#: src/drive.rs src/heightmap.rs src/import3d/dialog.rs src/ui/dialogs.rs src/ui/scatter_panel.rs src/ui_assets.rs src/ui_cjunction/mod.rs src/ui_collab.rs src/ui_crossing/window.rs src/ui_geo.rs src/ui_mapgen.rs src/ui_newmap.rs src/ui_retexture.rs src/ui_shape.rs src/ui_spline/mod.rs src/ui_spline/pick.rs src/ui_toolbox.rs src/ui_trolley.rs src/ui_vcs.rs
+#: src/drive.rs src/heightmap.rs src/import3d/dialog.rs src/ui/dialogs.rs src/ui/scatter_panel.rs src/ui_assets.rs src/ui_cjunction/mod.rs src/ui_collab.rs src/ui_crossing/window.rs src/ui_geo.rs src/ui_mapgen.rs src/ui_newmap.rs src/ui_retexture.rs src/ui_shape.rs src/ui_spline/mod.rs src/ui_spline/pick.rs src/ui_timetable/wizard.rs src/ui_toolbox.rs src/ui_trolley.rs src/ui_vcs.rs
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -5990,7 +5990,7 @@ msgstr "Список парковки из карт OMSI 2"
 msgid "Path rules on the selection"
 msgstr "Правила путей на выделении"
 
-#: src/plan/scene.rs src/ui_hof.rs src/ui_road_kinds.rs src/ui_timetable.rs
+#: src/plan/scene.rs src/ui_hof.rs src/ui_road_kinds.rs src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Line"
 msgstr "Линия"
 
@@ -7289,6 +7289,10 @@ msgstr "Совместная правка…"
 msgid "Generate the map from OpenStreetMap…"
 msgstr "Сгенерировать карту по OpenStreetMap…"
 
+#: src/ui/easy.rs
+msgid "New bus line…"
+msgstr "Новая автобусная линия…"
+
 #: src/ui/easy.rs src/ui/editor_view.rs src/ui_palette.rs
 msgid "Lines and timetable…"
 msgstr "Линии и расписание…"
@@ -7316,6 +7320,10 @@ msgstr "openOMSI не найден: установите его, чтобы пр
 #: src/ui/easy.rs src/ui/left_panel.rs
 msgid "On both sides of the road"
 msgstr "С обеих сторон дороги"
+
+#: src/ui/easy.rs src/ui_timetable.rs
+msgid "Click the stops, and the way back, the times and the buses are made for you"
+msgstr "Щёлкните остановки: обратный путь, расписание и автобусы будут созданы за вас"
 
 #: src/ui/easy.rs src/ui/left_panel.rs
 msgid "Brush"
@@ -11617,7 +11625,7 @@ msgstr "С этим именем больше не подключиться. Н�
 msgid "New password"
 msgstr "Новый пароль"
 
-#: src/ui_collab.rs src/ui_hof.rs src/ui_timetable.rs src/ui_timetable/way.rs src/ui_traffic.rs src/ui_trolley.rs
+#: src/ui_collab.rs src/ui_hof.rs src/ui_timetable.rs src/ui_timetable/way.rs src/ui_timetable/wizard.rs src/ui_traffic.rs src/ui_trolley.rs
 msgid "Take out"
 msgstr "Убрать"
 
@@ -11894,11 +11902,11 @@ msgstr "Щёлкните зелёный кружок: от конца выбра
 msgid "The way a join turns"
 msgstr "Куда поворачивает соединение"
 
-#: src/ui_crossing/paths_panel.rs src/ui_hof.rs src/ui_timetable.rs
+#: src/ui_crossing/paths_panel.rs src/ui_hof.rs src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Move up"
 msgstr "Выше"
 
-#: src/ui_crossing/paths_panel.rs src/ui_hof.rs src/ui_timetable.rs
+#: src/ui_crossing/paths_panel.rs src/ui_hof.rs src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Move down"
 msgstr "Ниже"
 
@@ -12514,7 +12522,7 @@ msgstr "Забор, ряд домов, аллея: выделение копир
 msgid "Copies"
 msgstr "Копий"
 
-#: src/ui_edit.rs src/ui_spline/panel.rs
+#: src/ui_edit.rs src/ui_spline/panel.rs src/ui_timetable/wizard.rs
 msgid "Step"
 msgstr "Шаг"
 
@@ -13194,7 +13202,7 @@ msgstr "номер"
 msgid "listed, no file"
 msgstr "в списке, без файла"
 
-#: src/ui_find.rs src/ui_signals.rs src/ui_timetable.rs
+#: src/ui_find.rs src/ui_signals.rs src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "not on the map"
 msgstr "нет на карте"
 
@@ -13214,7 +13222,7 @@ msgstr "видов"
 msgid "on the map"
 msgstr "на карте"
 
-#: src/ui_find.rs
+#: src/ui_find.rs src/ui_timetable/wizard.rs
 msgid "Next"
 msgstr "Следующий"
 
@@ -15114,7 +15122,7 @@ msgstr "Правила для трафика ИИ в openOMSI; OMSI 2 их не 
 msgid "Repair time"
 msgstr "Время ремонта"
 
-#: src/ui_mapsettings.rs src/ui_timetable.rs src/ui_timetable/times.rs
+#: src/ui_mapsettings.rs src/ui_timetable.rs src/ui_timetable/times.rs src/ui_timetable/wizard.rs
 msgid " min"
 msgstr " мин"
 
@@ -20377,6 +20385,34 @@ msgid "Keep Tramo's copy"
 msgstr "Оставить копию Tramo"
 
 #: src/ui_timetable.rs
+msgid "is not on the map"
+msgstr "нет на карте"
+
+#: src/ui_timetable.rs
+msgid "the paths picked do not pass this stop"
+msgstr "выбранные пути не проходят у этой остановки"
+
+#: src/ui_timetable.rs
+msgid "no track within 15 m"
+msgstr "в 15 м нет рельсов"
+
+#: src/ui_timetable.rs
+msgid "no road with car lanes within 15 m"
+msgstr "в 15 м нет дороги с полосами для машин"
+
+#: src/ui_timetable.rs
+msgid "No way"
+msgstr "Нет пути"
+
+#: src/ui_timetable.rs
+msgid "the tracks are not joined, or run the other way (see View > AI lanes)"
+msgstr "рельсы не соединены или идут в другую сторону (Вид > Полосы ИИ)"
+
+#: src/ui_timetable.rs
+msgid "the roads are not joined, or run the other way (see View > AI lanes)"
+msgstr "дороги не соединены или идут в другую сторону (Вид > Полосы ИИ)"
+
+#: src/ui_timetable.rs
 msgid "Lines and timetable"
 msgstr "Линии и расписание"
 
@@ -20388,7 +20424,7 @@ msgstr "Правка расписания"
 msgid "No bus stop there: click one of the orange marks"
 msgstr "Здесь нет остановки: кликните по оранжевой метке"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "The roads can't be read without the OMSI 2 folder."
 msgstr "Без папки OMSI 2 дороги не прочитать."
 
@@ -20413,10 +20449,14 @@ msgid "New line"
 msgstr "Новая линия"
 
 #: src/ui_timetable.rs
+msgid "Step by step…"
+msgstr "Шаг за шагом…"
+
+#: src/ui_timetable.rs
 msgid "Pick a line on the left, or make a new one.\n\nA line has trips (a way from stop to stop) and tours (one bus's day: which trip it drives when)."
 msgstr "Выберите линию слева или создайте новую.\n\nУ линии есть рейсы (путь от остановки к остановке) и выходы (день одного автобуса: какой рейс и когда)."
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "That name is taken or can't be a file name"
 msgstr "Это имя занято или не годится для файла"
 
@@ -20505,7 +20545,7 @@ msgstr "Дорогам (автобус)"
 msgid "Tracks (tram, train)"
 msgstr "Рельсам (трамвай, поезд)"
 
-#: src/ui_timetable.rs src/ui_timetable/way.rs src/ui_trolley.rs
+#: src/ui_timetable.rs src/ui_timetable/way.rs src/ui_timetable/wizard.rs src/ui_trolley.rs
 msgid "Show on the map"
 msgstr "Показать на карте"
 
@@ -20517,7 +20557,7 @@ msgstr "Остановок пока нет: «Выбрать на карте» �
 msgid "Done picking"
 msgstr "Готово"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Pick stops on the map"
 msgstr "Выбрать на карте"
 
@@ -20545,7 +20585,7 @@ msgstr "Ищем путь…"
 msgid "km along the tracks (blue in the view)"
 msgstr "км по рельсам (синим на карте)"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "km along the roads (blue in the view)"
 msgstr "км по дорогам (синим на карте)"
 
@@ -20553,41 +20593,13 @@ msgstr "км по дорогам (синим на карте)"
 msgid "Way picked by hand:"
 msgstr "Путь выбран вручную:"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Route found:"
 msgstr "Путь найден:"
 
 #: src/ui_timetable.rs
 msgid "the way drives a one-way lane against its direction; is a path drawn the wrong way round?"
 msgstr "путь идёт по односторонней полосе против её направления; может, путь нарисован не в ту сторону?"
-
-#: src/ui_timetable.rs
-msgid "is not on the map"
-msgstr "нет на карте"
-
-#: src/ui_timetable.rs
-msgid "the paths picked do not pass this stop"
-msgstr "выбранные пути не проходят у этой остановки"
-
-#: src/ui_timetable.rs
-msgid "no track within 15 m"
-msgstr "в 15 м нет рельсов"
-
-#: src/ui_timetable.rs
-msgid "no road with car lanes within 15 m"
-msgstr "в 15 м нет дороги с полосами для машин"
-
-#: src/ui_timetable.rs
-msgid "No way"
-msgstr "Нет пути"
-
-#: src/ui_timetable.rs
-msgid "the tracks are not joined, or run the other way (see View > AI lanes)"
-msgstr "рельсы не соединены или идут в другую сторону (Вид > Полосы ИИ)"
-
-#: src/ui_timetable.rs
-msgid "the roads are not joined, or run the other way (see View > AI lanes)"
-msgstr "дороги не соединены или идут в другую сторону (Вид > Полосы ИИ)"
 
 #: src/ui_timetable.rs
 msgid "The trip is saved, but its way is not until this is mended"
@@ -20657,7 +20669,7 @@ msgstr "Те же дни годом позже (переходящие, как �
 msgid "The map has no depot (ailists.cfg): only you drive these tours, no AI buses."
 msgstr "У карты нет депо (ailists.cfg): по выходам ездите только вы, автобусов ИИ не будет."
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Add a depot with OMSI 2's MAN buses"
 msgstr "Добавить депо с автобусами MAN из OMSI 2"
 
@@ -20685,7 +20697,7 @@ msgstr "Сначала создайте рейс."
 msgid "Number"
 msgstr "Номер"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Buses from"
 msgstr "Автобусы из"
 
@@ -20693,7 +20705,7 @@ msgstr "Автобусы из"
 msgid "Delete the tour"
 msgstr "Удалить выход"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Runs on"
 msgstr "Дни"
 
@@ -20725,15 +20737,15 @@ msgstr "Сб"
 msgid "Su"
 msgstr "Вс"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Every day"
 msgstr "Каждый день"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Monday to Friday"
 msgstr "Пн–Пт"
 
-#: src/ui_timetable.rs
+#: src/ui_timetable.rs src/ui_timetable/wizard.rs
 msgid "Weekends and holidays"
 msgstr "Выходные и праздники"
 
@@ -20929,6 +20941,118 @@ msgstr "Убрать после последней остановки"
 #: src/ui_timetable/way.rs
 msgid "A stop on this path"
 msgstr "Остановка на этом пути"
+
+#: src/ui_timetable/wizard.rs
+msgid "Give the line a number or a name"
+msgstr "Дайте линии номер или название"
+
+#: src/ui_timetable/wizard.rs
+msgid "Click two stops or more"
+msgstr "Щёлкните две остановки или больше"
+
+#: src/ui_timetable/wizard.rs
+msgid "The bus can't drive this way yet"
+msgstr "Автобус пока не может проехать этим путём"
+
+#: src/ui_timetable/wizard.rs
+msgid "New bus line"
+msgstr "Новая автобусная линия"
+
+#: src/ui_timetable/wizard.rs
+msgid "Previous"
+msgstr "Назад"
+
+#: src/ui_timetable/wizard.rs
+msgid "Make the line"
+msgstr "Создать линию"
+
+#: src/ui_timetable/wizard.rs
+msgid "The stops"
+msgstr "Остановки"
+
+#: src/ui_timetable/wizard.rs
+msgid "Click the stops on the map, in the order the bus calls at them. Is one missing? Place it, then come back with the button below."
+msgstr "Щёлкайте остановки на карте в том порядке, в каком их проходит автобус. Какой-то не хватает? Поставьте её и вернитесь кнопкой ниже."
+
+#: src/ui_timetable/wizard.rs
+msgid "The way back"
+msgstr "Обратный путь"
+
+#: src/ui_timetable/wizard.rs
+msgid "There and back"
+msgstr "Туда и обратно"
+
+#: src/ui_timetable/wizard.rs
+msgid "One way, or round in a ring"
+msgstr "В одну сторону или по кольцу"
+
+#: src/ui_timetable/wizard.rs
+msgid "The bus comes back by the stops across the road. Change them here if it goes another way."
+msgstr "Автобус возвращается по остановкам на другой стороне дороги. Измените их здесь, если он едет иначе."
+
+#: src/ui_timetable/wizard.rs
+msgid "The stops across the road again"
+msgstr "Снова остановки напротив"
+
+#: src/ui_timetable/wizard.rs
+msgid "The times"
+msgstr "Время"
+
+#: src/ui_timetable/wizard.rs
+msgid "First bus leaves at"
+msgstr "Первый автобус отправляется в"
+
+#: src/ui_timetable/wizard.rs
+msgid "Last bus leaves at"
+msgstr "Последний автобус отправляется в"
+
+#: src/ui_timetable/wizard.rs
+msgid "One bus every"
+msgstr "Автобус каждые"
+
+#: src/ui_timetable/wizard.rs
+msgid "Break at each end"
+msgstr "Перерыв на каждом конце"
+
+#: src/ui_timetable/wizard.rs
+msgid "Time there"
+msgstr "Время туда"
+
+#: src/ui_timetable/wizard.rs
+msgid "Time back"
+msgstr "Время обратно"
+
+#: src/ui_timetable/wizard.rs
+msgid "Buses needed:"
+msgstr "Нужно автобусов:"
+
+#: src/ui_timetable/wizard.rs
+msgid "Departures from the first stop:"
+msgstr "Отправлений с первой остановки:"
+
+#: src/ui_timetable/wizard.rs
+msgid "The buses and their signs"
+msgstr "Автобусы и их указатели"
+
+#: src/ui_timetable/wizard.rs
+msgid "Sign there"
+msgstr "Указатель туда"
+
+#: src/ui_timetable/wizard.rs
+msgid "Sign back"
+msgstr "Указатель обратно"
+
+#: src/ui_timetable/wizard.rs
+msgid "No AI buses: only you drive it"
+msgstr "Без автобусов ИИ: ездите только вы"
+
+#: src/ui_timetable/wizard.rs
+msgid "The line comes beside those the map has: none of them is changed. Everything can be changed later under Lines and timetable."
+msgstr "Линия добавляется к тем, что уже есть на карте: ни одна из них не меняется. Всё можно изменить позже в окне линий и расписания."
+
+#: src/ui_timetable/wizard.rs
+msgid "Line made:"
+msgstr "Линия создана:"
 
 #: src/ui_toolbox.rs
 msgid "Select what to keep as a preset in the view first"

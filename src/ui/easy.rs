@@ -358,6 +358,9 @@ fn top_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, f: super::qui
                 if menu_item(ui, Icon::Public, tr("Generate the map from OpenStreetMap…"), "", true) {
                     actions.push(Action::MapGen);
                 }
+                if menu_item(ui, Icon::Bus, tr("New bus line…"), "", true) {
+                    actions.push(Action::NewLine);
+                }
                 if menu_item(ui, Icon::Route, tr("Lines and timetable…"), "", true) {
                     actions.push(Action::OpenLines);
                 }
@@ -498,6 +501,9 @@ fn tray(ctx: &egui::Context, view: egui::Rect, above: f32, st: &mut UiState, ed:
                             Tab::Nature => brush_choice(ui, ed),
                             Tab::Stops if st.easy.chip() == 0 => {
                                 check(ui, &mut ed.stop_both_sides, tr("On both sides of the road"));
+                                if ui.button(icons::labelled(Icon::Bus, tr("New bus line…"))).on_hover_text(tr("Click the stops, and the way back, the times and the buses are made for you")).clicked() {
+                                    actions.push(Action::NewLine);
+                                }
                             }
                             _ => {}
                         }
