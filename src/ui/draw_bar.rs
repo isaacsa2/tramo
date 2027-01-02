@@ -4,6 +4,7 @@
 use super::easy::pill;
 use super::*;
 use crate::editor::draw_modes::DrawMode;
+use crate::editor::line_tool::{usual_word, Colour, What};
 use crate::editor::road_brush::Change;
 
 /// The Free button (`name`: with its name even while it is off).
@@ -21,6 +22,76 @@ pub(crate) fn free_help() -> &'static str {
     tr("Build without any snapping: the grid, the angle step, road ends and junctions, surfaces and the nearest road all let go at once. Press again and they are as they were")
 }
 
+fn lines_name() -> &'static str {
+    tr("Paint lines")
+}
+
+fn lines_help() -> &'static str {
+    tr("Paint the road itself: lines along the lanes' edges and through junctions, stop lines, zebra crossings, hatching, arrows and words. Click where a line starts and where it ends; it follows the road between")
+}
+
+/// What the Lines tool paints and how, while it is on.
+pub(super) fn line_options(ui: &mut egui::Ui, ed: &mut Editor) {
+    let t = &mut ed.line_tool;
+    let was = (t.what, t.colour);
+    ui.horizontal_wrapped(|ui| {
+        for w in What::ALL {
+            ui.selectable_value(&mut t.what, w, w.label());
+        }
+    });
+    let metres = |ui: &mut egui::Ui, name: &str, v: &mut f32, range: std::ops::RangeInclusive<f32>| {
+        ui.label(name);
+        ui.add(egui::DragValue::new(v).range(range).speed(0.01).max_decimals(2).suffix(" m"));
+    };
+    ui.horizontal_wrapped(|ui| {
+        if t.what != What::Erase {
+            ui.selectable_value(&mut t.colour, Colour::Auto, tr("Yellow in the middle")).on_hover_text(tr("Yellow where the two ways of a road part, white everywhere else, as in Brazil"));
+            ui.selectable_value(&mut t.colour, Colour::White, trc("a paint", "White"));
+            ui.selectable_value(&mut t.colour, Colour::Yellow, trc("a paint", "Yellow"));
+        }
+        match t.what {
+            What::Solid | What::Dashed | What::Double | What::SolidDashed | What::Road => {
+                metres(ui, tr("Width"), &mut t.width, 0.05..=0.6);
+                if matches!(t.what, What::Dashed | What::SolidDashed | What::Road) {
+                    metres(ui, tr("Dash"), &mut t.dash, 0.3..=12.0);
+                    metres(ui, tr("Gap"), &mut t.gap, 0.3..=18.0);
+                }
+                if t.what == What::Road {
+                    check(ui, &mut t.overtaking, tr("Overtaking allowed")).on_hover_text(tr("One dashed line in the middle; else a double solid one"));
+                }
+            }
+            What::Hatch => metres(ui, tr("Width"), &mut t.hatch, 0.5..=5.0),
+            What::Stop => metres(ui, tr("Width"), &mut t.stop, 0.2..=1.0),
+            What::Crossing => metres(ui, tr("Depth"), &mut t.depth, 2.0..=5.0),
+            What::Arrow => {
+                for (on, name) in t.ways.iter_mut().zip([trc("an arrow's way", "Left"), trc("an arrow's way", "Straight on"), trc("an arrow's way", "Right")]) {
+                    check(ui, on, name);
+                }
+            }
+            What::Word => {
+                ui.add(egui::TextEdit::singleline(&mut t.word).desired_width(90.0).char_limit(12).hint_text(usual_word()));
+            }
+            What::Erase => {}
+        }
+    });
+    if was != (ed.line_tool.what, ed.line_tool.colour) {
+        ed.cancel();
+    }
+    ed.replan = true;
+}
+
+/// The Lines tool's tick in the Roads panel, as the brush's.
+pub(super) fn lines_option(ui: &mut egui::Ui, ed: &mut Editor) {
+    let others = |ed: &Editor| ed.road_brush.on || ed.bus_pocket || ed.fork_tool || ed.roundabout || ed.multi.on || ed.insert_crossing.on;
+    let mut on = ed.line_tool.on;
+    if check(ui, &mut on, icons::labelled(Icon::Edit, lines_name())).on_hover_text(lines_help()).changed() {
+        ed.set_line_tool(on);
+    } else if on && others(ed) && !ed.line_tool.others_were {
+        ed.line_tool.on = false;
+    }
+    ed.line_tool.others_were = others(ed);
+}
+
 /// What the brush does, while it is on.
 pub(super) fn brush_changes(ui: &mut egui::Ui, ed: &mut Editor) {
     ui.horizontal(|ui| {
@@ -33,7 +104,7 @@ pub(super) fn brush_changes(ui: &mut egui::Ui, ed: &mut Editor) {
 
 /// The brush's tick in the Roads panel: it gives way when another of the tool's tools is ticked.
 pub(super) fn brush_option(ui: &mut egui::Ui, ed: &mut Editor) {
-    let others = |ed: &Editor| ed.bus_pocket || ed.fork_tool || ed.roundabout || ed.multi.on || ed.insert_crossing.on;
+    let others = |ed: &Editor| ed.line_tool.on || ed.bus_pocket || ed.fork_tool || ed.roundabout || ed.multi.on || ed.insert_crossing.on;
     let mut on = ed.road_brush.on;
     if check(ui, &mut on, icons::labelled(Icon::Brush, tr("Change roads with a brush"))).on_hover_text(brush_help()).changed() {
         ed.set_road_brush(on);
@@ -88,10 +159,19 @@ pub fn show(ctx: &egui::Context, ed: &mut Editor, view: egui::Rect) {
                     if r.on_hover_text(format!("{name}\n{}", brush_help())).clicked() {
                         ed.set_road_brush(!on);
                     }
+                    let on = ed.line_tool.on;
+                    let r = pill(ui, Some(Icon::Edit), if wide || on { lines_name() } else { "" }, on, 28.0);
+                    r.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Checkbox, true, on, lines_name()));
+                    if r.on_hover_text(format!("{}\n{}", lines_name(), lines_help())).clicked() {
+                        ed.set_line_tool(!on);
+                    }
                     free_button(ui, ed, wide);
                 });
                 if ed.road_brush.on {
                     brush_changes(ui, ed);
+                }
+                if ed.line_tool.on {
+                    line_options(ui, ed);
                 }
                 if let Some(h) = ed.draw_hint() {
                     ui.label(RichText::new(h).small().color(pal().text_strong));

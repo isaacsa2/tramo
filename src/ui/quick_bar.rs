@@ -36,6 +36,7 @@ pub(crate) fn is_on(id: &str, st: &UiState, ed: &Editor) -> Option<bool> {
         "Knife: cut roads" => Some(ed.cutting),
         "Ruler" => Some(ed.ruler.is_some()),
         "Free: no snapping" => Some(ed.is_free()),
+        "Paint lines on the road" => Some(ed.tool == Tool::Roads && ed.line_tool.on),
         "Traffic rules" => tool(Tool::Traffic),
         "Tile grid" => Some(ed.show_grid),
         "Hide trees" => Some(ed.hide[0]),

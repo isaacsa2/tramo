@@ -20,6 +20,8 @@ pub enum PaintStyle {
     /// Bars across the piece, as a pedestrian crossing: `width` is how far it reaches along the
     /// road, `dash` the bar, `gap` the space between bars.
     Zebra,
+    /// Slanted bars between two edge lines (an area no one drives on), `width` across.
+    Hatch,
 }
 
 impl PaintStyle {
@@ -31,6 +33,7 @@ impl PaintStyle {
             PaintStyle::Double => "double",
             PaintStyle::SolidDashed => "soliddashed",
             PaintStyle::Zebra => "zebra",
+            PaintStyle::Hatch => "hatch",
         }
     }
 }
@@ -91,7 +94,7 @@ impl Paint {
         match self.style {
             PaintStyle::Solid | PaintStyle::Dashed => self.width + 2.0 * Self::MARGIN,
             PaintStyle::Double | PaintStyle::SolidDashed => 2.0 * self.width + Self::SPLIT + 2.0 * Self::MARGIN,
-            PaintStyle::Zebra => self.width,
+            PaintStyle::Zebra | PaintStyle::Hatch => self.width,
         }
     }
 
@@ -119,6 +122,7 @@ impl Paint {
             PaintStyle::Double => "double line",
             PaintStyle::SolidDashed => "solid and dashed line",
             PaintStyle::Zebra => "crossing",
+            PaintStyle::Hatch => "hatching",
         };
         let colour = if p.color == YELLOW { "yellow" } else if p.color == WHITE { "white" } else { "painted" };
         format!("Marking: {colour} {what}, {:.0} cm", p.width * 100.0)
@@ -147,6 +151,17 @@ impl Paint {
                 lines.push((m + p.width + Self::SPLIT, m + 2.0 * p.width + Self::SPLIT, true));
             }
             PaintStyle::Zebra => lines.push((0.0, rib, true)),
+            PaintStyle::Hatch => {
+                lines.push((0.0, 0.12, false));
+                lines.push((rib - 0.12, rib, false));
+                for (x, y, px) in img.enumerate_pixels_mut() {
+                    // (45°, a whole period on from one end of the picture to the other)
+                    let at = (y as f32 + 0.5) / h as f32 * period + (x as f32 + 0.5) / w as f32 * rib;
+                    if at.rem_euclid(period) < p.dash {
+                        px.0[3] = 245;
+                    }
+                }
+            }
         }
         for (lo, hi, dashed) in lines {
             let (a, b) = (lo / rib * w as f32, hi / rib * w as f32);
@@ -165,7 +180,8 @@ impl Paint {
                         }
                         img.get_pixel_mut(px as u32, py as u32).0[3] = (255.0 * cover * on * 0.96) as u8;
                     } else {
-                        img.get_pixel_mut(px as u32, py as u32).0[3] = (255.0 * cover * 0.96) as u8;
+                        let a = &mut img.get_pixel_mut(px as u32, py as u32).0[3];
+                        *a = (*a).max((255.0 * cover * 0.96) as u8);
                     }
                 }
             }
@@ -176,29 +192,114 @@ impl Paint {
     /// The `.sli` text.
     pub fn sli(&self) -> String {
         let p = self.clean();
-        let hw = p.ribbon() / 2.0;
-        let v = 1.0 / p.period();
-        format!(
-            "File created with Tramo\n\n[friendlyname]\n{}\n\n[texture]\n{}.tga\n\n[matl_alpha]\n2\n\n[profile]\n0\n\n[profilepnt]\n{:.3}\n0\n0\n{:.4}\n\n[profilepnt]\n{:.3}\n0\n1\n{:.4}\n\n",
-            p.title(),
-            p.stem(),
-            -hw,
-            v,
-            hw,
-            v
-        )
+        ribbon_sli(&p.title(), &p.stem(), p.ribbon(), p.period())
     }
 
     /// Write it into the content folder (the spline and its texture); returns its relative
     /// path (`Splines\Tramo\marks\<name>.sli`).
     pub fn write(&self, content: &Path) -> anyhow::Result<String> {
-        let dir = content.join("Splines").join("Tramo").join("marks");
-        let tex = dir.join("texture");
-        std::fs::create_dir_all(&tex)?;
-        let stem = self.stem();
-        self.picture().save(tex.join(format!("{stem}.tga")))?;
-        crate::doc::safe::write_atomic(&dir.join(format!("{stem}.sli")), &omsi_cfg::encode_text(&self.sli().replace('\n', "\r\n")))?;
-        Ok(format!("Splines\\Tramo\\marks\\{stem}.sli"))
+        write_files(content, &self.stem(), &self.sli(), &self.picture())
+    }
+}
+
+/// Whether a spline type is one of these painted lines or signs.
+pub fn is_mark(rel: &str) -> bool {
+    rel.replace('/', "\\").to_lowercase().starts_with("splines\\tramo\\marks\\")
+}
+
+/// A ribbon `wide` metres across with the picture `stem` once across it and once every `period`
+/// metres along it.
+fn ribbon_sli(title: &str, stem: &str, wide: f32, period: f32) -> String {
+    let (hw, v) = (wide / 2.0, 1.0 / period);
+    let mut s = format!("File created with Tramo\n\n[friendlyname]\n{title}\n\n[texture]\n{stem}.tga\n\n[matl_alpha]\n2\n\n");
+    // (a wide one in two halves: one face from side to side is what tells a road, which others
+    // join and cross with junctions)
+    let halves: &[[(f32, u8); 2]] = if wide > 0.9 { &[[(-1.0, 0), (0.0, 1)], [(0.0, 1), (1.0, 2)]] } else { &[[(-1.0, 0), (1.0, 2)]] };
+    for half in halves {
+        s += "[profile]\n0\n\n";
+        for (x, u) in half {
+            s += &format!("[profilepnt]\n{:.3}\n0\n{}\n{v:.4}\n\n", x * hw, *u as f32 / 2.0);
+        }
+    }
+    s
+}
+
+fn write_files(content: &Path, stem: &str, sli: &str, picture: &image::RgbaImage) -> anyhow::Result<String> {
+    let dir = content.join("Splines").join("Tramo").join("marks");
+    let tex = dir.join("texture");
+    std::fs::create_dir_all(&tex)?;
+    picture.save(tex.join(format!("{stem}.tga")))?;
+    crate::doc::safe::write_atomic(&dir.join(format!("{stem}.sli")), &omsi_cfg::encode_text(&sli.replace('\n', "\r\n")))?;
+    Ok(format!("Splines\\Tramo\\marks\\{stem}.sli"))
+}
+
+/// A sign painted once in a lane, its foot where the spline starts.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Stamp {
+    /// Which ways the lane leads: left, straight on, right.
+    Arrow([bool; 3]),
+    Word(String),
+}
+
+impl Stamp {
+    /// How wide and how long it is (m).
+    pub fn size(&self) -> (f32, f32) {
+        match self {
+            Stamp::Arrow(_) => (2.2, 5.0),
+            Stamp::Word(_) => (2.4, 3.2),
+        }
+    }
+
+    fn stem(&self, c: [u8; 3]) -> String {
+        let what = match self {
+            Stamp::Arrow(w) => format!("arrow_{}", ["l", "s", "r"].iter().zip(w).filter(|(_, on)| **on).map(|(n, _)| *n).collect::<String>()),
+            // (any letters, in a name of plain ones)
+            Stamp::Word(t) => format!("word_{}", t.bytes().map(|b| format!("{b:02x}")).collect::<String>()),
+        };
+        format!("mark_{what}_{:02x}{:02x}{:02x}", c[0], c[1], c[2])
+    }
+
+    /// The picture, its foot at the first row (None: nothing to paint).
+    fn picture(&self, c: [u8; 3]) -> Option<image::RgbaImage> {
+        let (w, l) = self.size();
+        let mut img = image::RgbaImage::from_pixel(256, 512, image::Rgba([c[0], c[1], c[2], 0]));
+        match self {
+            Stamp::Arrow([left, straight, right]) => {
+                let parts = crate::junction::arrow_shape(crate::junction::Turns { left: *left, straight: *straight, right: *right }, l as f64 - 0.1, w as f64 / 2.0);
+                if parts.is_empty() {
+                    return None;
+                }
+                let inside = |q: glam::DVec2| parts.iter().any(|part| {
+                    let side = |i: usize| (part[(i + 1) % part.len()] - part[i]).perp_dot(q - part[i]);
+                    (0..part.len()).all(|i| side(i) >= 0.0) || (0..part.len()).all(|i| side(i) <= 0.0)
+                });
+                for (x, y, px) in img.enumerate_pixels_mut() {
+                    // (four looks at each texel: soft edges)
+                    let n = [(0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)].into_iter().filter(|(dx, dy)| inside(glam::DVec2::new(((x as f64 + dx) / 256.0 - 0.5) * w as f64, (y as f64 + dy) / 512.0 * l as f64))).count();
+                    px.0[3] = (n * 61) as u8;
+                }
+            }
+            Stamp::Word(t) => {
+                let (m, ..) = crate::road_strips::mask(&crate::road_strips::Sign::Word(t.trim().to_string()), 3.4).filter(|_| !t.trim().is_empty())?;
+                for (x, y, px) in img.enumerate_pixels_mut() {
+                    let (mx, my) = (x * m.width() / 256, (511 - y) * m.height() / 512);
+                    px.0[3] = m.pixel(mx, my).map_or(0, |q| (q.alpha() as u32 * 245 / 255) as u8);
+                }
+            }
+        }
+        Some(img)
+    }
+
+    /// Write it into the content folder, as [`Paint::write`].
+    pub fn write(&self, content: &Path, color: [u8; 3]) -> anyhow::Result<String> {
+        let picture = self.picture(color).ok_or_else(|| anyhow::anyhow!("nothing to paint"))?;
+        let stem = self.stem(color);
+        let title = match self {
+            Stamp::Arrow(_) => "Marking: arrow".to_string(),
+            Stamp::Word(t) => format!("Marking: {}", t.trim()),
+        };
+        let (w, l) = self.size();
+        write_files(content, &stem, &ribbon_sli(&title, &stem, w, l), &picture)
     }
 }
 
@@ -228,6 +329,44 @@ mod tests {
         assert!(z.get_pixel(128, 20).0[3] > 200);
         assert_eq!(z.get_pixel(128, 200).0[3], 0);
         assert!(z.get_pixel(3, 20).0[3] > 200, "a bar reaches the ribbon's edge");
+    }
+
+    #[test]
+    fn hatching_runs_on_without_a_seam_and_has_its_edges() {
+        let p = Paint { style: PaintStyle::Hatch, width: 2.0, dash: 0.4, gap: 1.2, ..Default::default() };
+        let img = p.picture();
+        let on = |x: u32, y: u32| img.get_pixel(x, y).0[3] > 100;
+        assert!((0..256).all(|y| on(2, y) && on(253, y)));
+        let middle = (0..256).filter(|y| on(128, *y)).count();
+        assert!((50..80).contains(&middle), "a quarter of it is painted: {middle}");
+        // (the last row goes on in the first: each bar moves a texel or two a row)
+        assert!((20..236).filter(|x| on(*x, 255) != on(*x, 0)).count() <= 6);
+    }
+
+    #[test]
+    fn an_arrow_points_ahead_and_a_word_has_its_letters() {
+        let a = Stamp::Arrow([false, true, true]).picture(WHITE).unwrap();
+        let on = |img: &image::RgbaImage, x: u32, y: u32| img.get_pixel(x, y).0[3] > 100;
+        let wide = |y: u32| (0..256).filter(|x| on(&a, *x, y)).count();
+        assert!(wide(20) > 0 && wide(380) > 2 * wide(20), "the head is past the shaft");
+        assert!((140..256).any(|x| on(&a, x, 230)) && !(0..110).any(|x| on(&a, x, 230)), "it branches off to the right only");
+        assert!(Stamp::Arrow([false; 3]).picture(WHITE).is_none());
+        assert!(Stamp::Word("  ".into()).picture(WHITE).is_none());
+        let t = Stamp::Word("T".into()).picture(WHITE).unwrap();
+        let wide = |y: u32| (0..256).filter(|x| on(&t, *x, y)).count();
+        assert!(wide(470) > 2 * wide(100), "its bar is away from its reader");
+    }
+
+    /// A wide marking is not taken for a road by what joins roads.
+    #[test]
+    fn a_wide_marking_is_no_road() {
+        let dir = std::env::temp_dir().join(format!("tramo-wide-marks-{}", std::process::id()));
+        let rel = Paint::crossing().write(&dir).unwrap();
+        assert!(is_mark(&rel));
+        let def = omsi_scenery::Spline::load(&dir.join(rel.replace('\\', "/"))).unwrap();
+        let m = crate::assets::SplineModel { def, materials: Vec::new(), half_width: 1.5, extra: Vec::new() };
+        assert!(!m.joinable());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

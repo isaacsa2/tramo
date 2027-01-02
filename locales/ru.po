@@ -4088,6 +4088,160 @@ msgstr "Не удалось соединить дороги с перекрёс�
 msgid "Move junction node"
 msgstr "Перемещение узла перекрёстка"
 
+#: src/editor/line_tool.rs
+msgctxt "a painted line"
+msgid "Solid"
+msgstr "Сплошная"
+
+#: src/editor/line_tool.rs
+msgctxt "a painted line"
+msgid "Dashed"
+msgstr "Прерывистая"
+
+#: src/editor/line_tool.rs
+msgctxt "a painted line"
+msgid "Double"
+msgstr "Двойная"
+
+#: src/editor/line_tool.rs
+msgctxt "a painted line"
+msgid "Solid and dashed"
+msgstr "Сплошная и прерывистая"
+
+#: src/editor/line_tool.rs
+msgctxt "painted lines"
+msgid "Whole road"
+msgstr "Вся дорога"
+
+#: src/editor/line_tool.rs
+msgctxt "painted lines"
+msgid "Hatching"
+msgstr "Штриховка"
+
+#: src/editor/line_tool.rs src/ui_cjunction/panel.rs
+msgid "Stop line"
+msgstr "Стоп-линия"
+
+#: src/editor/line_tool.rs src/ui_cjunction/panel.rs
+msgid "Zebra crossing"
+msgstr "Пешеходный переход"
+
+#: src/editor/line_tool.rs
+msgctxt "painted on a lane"
+msgid "Arrow"
+msgstr "Стрелка"
+
+#: src/editor/line_tool.rs
+msgctxt "painted on a lane"
+msgid "Word"
+msgstr "Слово"
+
+#: src/editor/line_tool.rs
+msgctxt "painted lines"
+msgid "Erase"
+msgstr "Стереть"
+
+#: src/editor/line_tool.rs
+msgid "Click a painted line to take it away"
+msgstr "Щёлкните линию разметки, чтобы убрать её"
+
+#: src/editor/line_tool.rs
+msgid "Click a lane: the stop line goes across the lanes of its way"
+msgstr "Щёлкните полосу: стоп-линия ляжет поперёк полос её направления"
+
+#: src/editor/line_tool.rs
+msgid "Click a road: the crossing goes across it"
+msgstr "Щёлкните дорогу: переход ляжет поперёк неё"
+
+#: src/editor/line_tool.rs
+msgid "Click a lane: it is painted in the middle, facing its traffic"
+msgstr "Щёлкните полосу: знак ляжет посередине, лицом к движению"
+
+#: src/editor/line_tool.rs
+msgid "Click where the lines end along this road"
+msgstr "Щёлкните, где линии заканчиваются на этой дороге"
+
+#: src/editor/line_tool.rs
+msgid "Click a road where its lines start"
+msgstr "Щёлкните дорогу, где линии начинаются"
+
+#: src/editor/line_tool.rs
+msgid "Click where the line ends"
+msgstr "Щёлкните, где линия заканчивается"
+
+#: src/editor/line_tool.rs
+msgid "Click where the line starts. Shift+click a painted line gives it this look"
+msgstr "Щёлкните, где линия начинается. Shift+щелчок по линии даёт ей этот вид"
+
+#: src/editor/line_tool.rs
+msgctxt "painted on a bus lane"
+msgid "BUS"
+msgstr "АВТОБУС"
+
+#: src/editor/line_tool.rs
+msgid "Both ends must be on one road"
+msgstr "Оба конца должны быть на одной дороге"
+
+#: src/editor/line_tool.rs
+msgid "Click farther along the road"
+msgstr "Щёлкните дальше по дороге"
+
+#: src/editor/line_tool.rs
+msgid "This road has no lanes to paint lines between"
+msgstr "У этой дороги нет полос для разметки"
+
+#: src/editor/line_tool.rs
+msgid "The bend is too tight for a line there"
+msgstr "Поворот слишком крутой для линии"
+
+#: src/editor/line_tool.rs
+msgid "Click farther away"
+msgstr "Щёлкните дальше"
+
+#: src/editor/line_tool.rs
+msgid "Too far: click along the road, or nearer"
+msgstr "Слишком далеко: щёлкните вдоль дороги или ближе"
+
+#: src/editor/line_tool.rs src/editor/road_brush.rs
+msgid "Point at a road"
+msgstr "Укажите на дорогу"
+
+#: src/editor/line_tool.rs
+msgid "Choose which ways the arrow shows first"
+msgstr "Сначала выберите направления стрелки"
+
+#: src/editor/line_tool.rs src/editor/tools.rs
+msgid "The road is too short for that"
+msgstr "Дорога для этого слишком короткая"
+
+#: src/editor/line_tool.rs
+msgid "There is no painted line there"
+msgstr "Здесь нет линии разметки"
+
+#: src/editor/line_tool.rs
+msgid "There is no content folder to write the line into"
+msgstr "Нет папки содержимого, куда записать линию"
+
+#: src/editor/line_tool.rs
+msgid "The line leaves the map"
+msgstr "Линия выходит за карту"
+
+#: src/editor/line_tool.rs src/ui/draw_bar.rs src/ui/easy.rs
+msgid "Paint lines"
+msgstr "Наносить разметку"
+
+#: src/editor/line_tool.rs
+msgid "Erase a painted line"
+msgstr "Стереть линию разметки"
+
+#: src/editor/line_tool.rs
+msgid "Choose a kind of line, then Shift+click a painted line"
+msgstr "Выберите вид линии, затем Shift+щелчок по линии"
+
+#: src/editor/line_tool.rs
+msgid "Repaint a line"
+msgstr "Перекрасить линию"
+
 #: src/editor/menu_ops.rs
 msgid "Its ends are too close together"
 msgstr "Его концы слишком близко"
@@ -4223,10 +4377,6 @@ msgstr "остальное за картой"
 #: src/editor/preset_tool.rs
 msgid "joined to roads:"
 msgstr "присоединено к дорогам:"
-
-#: src/editor/road_brush.rs
-msgid "Point at a road"
-msgstr "Укажите на дорогу"
 
 #: src/editor/road_brush.rs
 msgid "It is of that road type already"
@@ -4379,10 +4529,6 @@ msgstr "Удаление тайла"
 #: src/editor/tools.rs
 msgid "Pick an object in the Objects tool's catalogue first"
 msgstr "Сначала выберите объект в каталоге инструмента «Объекты»"
-
-#: src/editor/tools.rs
-msgid "The road is too short for that"
-msgstr "Дорога для этого слишком короткая"
 
 #: src/editor/tools.rs src/ui_edit.rs
 msgid "Objects along the road"
@@ -5345,7 +5491,7 @@ msgstr "фигуру по контуру"
 msgid "A sign or billboard stands up; a decal lies on the ground (markings, a manhole); a standee is cut to the picture's see-through outline and has a thickness"
 msgstr "Табличка или билборд стоят вертикально; декаль лежит на земле (разметка, люк); фигура вырезана по прозрачному контуру картинки и имеет толщину"
 
-#: src/import3d/dialog.rs src/ui/easy.rs src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_crossing/paths_panel.rs src/ui_mesh.rs src/ui_road_kinds.rs src/ui_spline/look.rs src/ui_spline/panel.rs
+#: src/import3d/dialog.rs src/ui/draw_bar.rs src/ui/easy.rs src/ui/left_panel.rs src/ui_cjunction/panel.rs src/ui_crossing/paths_panel.rs src/ui_mesh.rs src/ui_road_kinds.rs src/ui_spline/look.rs src/ui_spline/panel.rs
 msgid "Width"
 msgstr "Ширина"
 
@@ -7510,6 +7656,63 @@ msgid "Build without any snapping: the grid, the angle step, road ends and junct
 msgstr "Строить без привязок: сетка, шаг угла, концы дорог и перекрёстки, поверхности и ближайшая дорога отпускают сразу. Нажмите ещё раз, и всё станет как было"
 
 #: src/ui/draw_bar.rs
+msgid "Paint the road itself: lines along the lanes' edges and through junctions, stop lines, zebra crossings, hatching, arrows and words. Click where a line starts and where it ends; it follows the road between"
+msgstr "Разметка на самой дороге: линии по краям полос и через перекрёстки, стоп-линии, переходы, штриховка, стрелки и слова. Щёлкните начало и конец; между ними линия идёт по дороге"
+
+#: src/ui/draw_bar.rs
+msgid "Yellow in the middle"
+msgstr "Жёлтая посередине"
+
+#: src/ui/draw_bar.rs
+msgid "Yellow where the two ways of a road part, white everywhere else, as in Brazil"
+msgstr "Жёлтая между встречными направлениями, белая везде, как в Бразилии"
+
+#: src/ui/draw_bar.rs
+msgctxt "a paint"
+msgid "White"
+msgstr "Белая"
+
+#: src/ui/draw_bar.rs
+msgctxt "a paint"
+msgid "Yellow"
+msgstr "Жёлтая"
+
+#: src/ui/draw_bar.rs
+msgid "Dash"
+msgstr "Штрих"
+
+#: src/ui/draw_bar.rs
+msgid "Gap"
+msgstr "Промежуток"
+
+#: src/ui/draw_bar.rs
+msgid "Overtaking allowed"
+msgstr "Обгон разрешён"
+
+#: src/ui/draw_bar.rs
+msgid "One dashed line in the middle; else a double solid one"
+msgstr "Одна прерывистая посередине, иначе двойная сплошная"
+
+#: src/ui/draw_bar.rs src/ui/easy.rs src/ui/left_panel.rs src/ui_edit.rs src/ui_mesh.rs
+msgid "Depth"
+msgstr "Глубина"
+
+#: src/ui/draw_bar.rs
+msgctxt "an arrow's way"
+msgid "Left"
+msgstr "Налево"
+
+#: src/ui/draw_bar.rs
+msgctxt "an arrow's way"
+msgid "Straight on"
+msgstr "Прямо"
+
+#: src/ui/draw_bar.rs
+msgctxt "an arrow's way"
+msgid "Right"
+msgstr "Направо"
+
+#: src/ui/draw_bar.rs
 msgid "Change the type"
 msgstr "Сменить тип"
 
@@ -7632,10 +7835,6 @@ msgstr "Построить своё…"
 #: src/ui/easy.rs
 msgid "A shelter or a station put together on a grid: floor, walls, doors, windows and a roof"
 msgstr "Павильон или вокзал, собранный по сетке: пол, стены, двери, окна и крыша"
-
-#: src/ui/easy.rs src/ui/left_panel.rs src/ui_edit.rs src/ui_mesh.rs
-msgid "Depth"
-msgstr "Глубина"
 
 #: src/ui/easy.rs
 msgid "Click beside the map to add a piece of land, 300 × 300 m."
@@ -11188,10 +11387,6 @@ msgid "A zebra crossing over this arm, joining the footways either side (drag it
 msgstr "Пешеходный переход через этот въезд, соединяющий тротуары по сторонам (тяните его вдоль въезда на плане)"
 
 #: src/ui_cjunction/panel.rs
-msgid "Stop line"
-msgstr "Стоп-линия"
-
-#: src/ui_cjunction/panel.rs
 msgid "A stop line across the lanes coming in; the ways through begin at it"
 msgstr "Стоп-линия поперёк входящих полос; от неё начинаются пути через перекрёсток"
 
@@ -11510,10 +11705,6 @@ msgstr "Ширина тротуара на этом углу; 0: без трот
 #: src/ui_cjunction/panel.rs
 msgid "crossing and stop line"
 msgstr "переход и стоп-линия"
-
-#: src/ui_cjunction/panel.rs
-msgid "Zebra crossing"
-msgstr "Пешеходный переход"
 
 #: src/ui_cjunction/panel.rs
 msgid "A zebra crossing over this arm"
@@ -17615,6 +17806,10 @@ msgstr "Объекты карты по папкам"
 #: src/ui_palette.rs
 msgid "Crossing editor…"
 msgstr "Редактор перекрёстков…"
+
+#: src/ui_palette.rs
+msgid "Paint lines on the road"
+msgstr "Нанести разметку на дорогу"
 
 #: src/ui_palette.rs
 msgid "Free: no snapping"
