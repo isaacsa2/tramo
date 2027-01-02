@@ -257,8 +257,8 @@ impl App {
             self.ed.rules_to_built(&mut |rel| crate::road_rules::paths_of(lib, assets, rel));
         }
         // (an edit that kept every tile lets go of the copies it did not need at once, not with
-        // the next edit: on a city that is a copy of the whole map held meanwhile; and the oldest edits go when all of them hold
-        // too much memory)
+        // the next edit: on a city that is a copy of the whole map held meanwhile; and the
+        // oldest edits go when all of them hold too much memory)
         if let Some(doc) = self.ed.doc.as_ref() {
             self.ed.history.trim(doc);
         }
