@@ -348,6 +348,8 @@ impl Renderer {
             scene_by_sel: HashMap::new(),
             tile_groups: HashMap::new(),
             asset_epoch: 0,
+            arrivals: 0,
+            tiles_waiting: 0,
             assets_seen: (0, 0, 0),
             assets_seen_at: std::time::Instant::now(),
             tinted: Vec::new(),

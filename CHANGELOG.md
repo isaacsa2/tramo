@@ -38,6 +38,11 @@ The idea for the first three came from [Feditor](https://github.com/FelixAyram/F
 
 - **Security**: a script run in the Scripts window can no longer reach files or start programs through
   `require("io")`. Until you update, run only scripts you trust.
+- **Big maps come up smoother**: the ground is put up from where you look outwards, a few milliseconds a
+  frame, and while models load only the tiles still missing one are made again, not the whole map.
+  How to measure opening and frame times on your own map: docs/MEASURING.md.
+
+The idea for the first three came from [Feditor](https://github.com/FelixAyram/Feditor-OMSI-2) by FelixAyram.
 
 ## 0.1.0 - 2026-12-30
 
