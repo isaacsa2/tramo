@@ -121,8 +121,9 @@ The complete list. A short overview is in the [README](../README.md).
 * **For openOMSI** (Map menu): what openOMSI reads and OMSI 2 passes over: the parking places
   that make a map a depot (`[openomsi_bays]`), the map's radio stations (`radio.cfg`), its
   climate (`openomsi_climate.cfg`), where its live weather is taken from
-  (`openomsi_weather.cfg`), and the people and events of careers on it
-  (`openomsi-career.json`). The traffic laws (`[openomsi_traffic]`) are in the map settings.
+  (`openomsi_weather.cfg`), the people and events of careers on it
+  (`openomsi-career.json`), and timetable buses backing out of dead-end terminal bays
+  (`ai_back_out.cfg`; also Map menu > "Reversing at terminals…"). The traffic laws (`[openomsi_traffic]`) are in the map settings.
 * **A plan of the map** (File menu, or `tramo --plan global.cfg out.svg`): an SVG
   picture from above with the tiles, water, roads at their widths, tracks and footpaths,
   every bus line's way in its own colour with a key, the stops with their names, a scale

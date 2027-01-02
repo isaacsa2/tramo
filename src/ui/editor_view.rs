@@ -480,6 +480,9 @@ pub(super) fn menu_bar(root: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, c
                 if menu_item(ui, Icon::Bus, tr("For openOMSI…"), "", true) {
                     actions.push(Action::MapExtras);
                 }
+                if menu_item(ui, Icon::Bus, tr("Reversing at terminals…"), "", true) {
+                    actions.push(Action::MapBackOut);
+                }
                 if menu_item(ui, Icon::Calendar, tr("Calendar and place…"), "", true) {
                     actions.push(Action::Calendar);
                 }

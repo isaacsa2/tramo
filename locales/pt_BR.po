@@ -7933,6 +7933,10 @@ msgstr "Este mapa"
 msgid "Map settings…"
 msgstr "Configurações do mapa…"
 
+#: src/ui/editor_view.rs src/ui_palette.rs
+msgid "Reversing at terminals…"
+msgstr "Ré nos terminais…"
+
 #: src/ui/editor_view.rs src/ui/right_panel.rs src/ui_palette.rs
 msgid "Calendar and place…"
 msgstr "Calendário e local…"
@@ -13061,6 +13065,10 @@ msgid "Career"
 msgstr "Carreira"
 
 #: src/ui_extras.rs
+msgid "Reversing at terminals"
+msgstr "Ré nos terminais"
+
+#: src/ui_extras.rs
 msgid "could not be read; it is replaced only if you change this page"
 msgstr "não pôde ser lido; só é substituído se você alterar esta página"
 
@@ -13168,6 +13176,82 @@ msgstr "Confiança"
 #: src/ui_extras.rs
 msgid "The game passes over an event without words or without an answer."
 msgstr "O jogo ignora um evento sem texto ou sem resposta."
+
+#: src/ui_extras.rs
+msgid "A timetable bus standing in a bay whose way out turns too tightly to be driven backs out of it. openOMSI finds these bays by itself, on the whole map. Articulated buses and random traffic do not back out. OMSI 2 and versions of openOMSI without this pass over it."
+msgstr "Um ônibus de linha parado numa baia cuja saída faz uma curva fechada demais sai dela de ré. O openOMSI acha essas baias sozinho, no mapa inteiro. Ônibus articulados e o trânsito comum não dão ré. O OMSI 2 e as versões do openOMSI sem essa função ignoram o arquivo."
+
+#: src/ui_extras.rs
+msgid "Buses back out of dead-end bays"
+msgstr "Os ônibus saem de ré das baias sem saída"
+
+#: src/ui_extras.rs
+msgid "Backing speed"
+msgstr "Velocidade da ré"
+
+#: src/ui_extras.rs
+msgid "How fast the bus backs"
+msgstr "A velocidade com que o ônibus dá ré"
+
+#: src/ui_extras.rs
+msgid "Furthest it backs"
+msgstr "Distância máxima de ré"
+
+#: src/ui_extras.rs
+msgid "A bay that needs more than this is left as before"
+msgstr "Uma baia que precise de mais que isso fica como antes"
+
+#: src/ui_extras.rs
+msgid "Stops short of the fork"
+msgstr "Para antes da bifurcação"
+
+#: src/ui_extras.rs
+msgid "How far before the place where it drives forward again"
+msgstr "A que distância do lugar onde volta a andar para a frente"
+
+#: src/ui_extras.rs
+msgid "Looks ahead"
+msgstr "Procura à frente"
+
+#: src/ui_extras.rs
+msgid "How far in front of the standing bus the tight turn is looked for"
+msgstr "Até que distância à frente do ônibus parado a curva fechada é procurada"
+
+#: src/ui_extras.rs
+msgid "Tight turn: angle"
+msgstr "Curva fechada: ângulo"
+
+#: src/ui_extras.rs
+msgid "A turn of this many degrees or more, within the length below, cannot be driven"
+msgstr "Uma curva deste ângulo ou mais, dentro do comprimento abaixo, não dá para fazer"
+
+#: src/ui_extras.rs
+msgid "Tight turn: length"
+msgstr "Curva fechada: comprimento"
+
+#: src/ui_extras.rs
+msgid "The stretch of the way in which the angle is turned"
+msgstr "O trecho do caminho em que o ângulo é feito"
+
+#: src/ui_extras.rs
+msgid "If not set:"
+msgstr "Se não for definido:"
+
+#: src/ui_extras.rs
+msgid "Stops no bus backs out from"
+msgstr "Pontos de onde nenhum ônibus sai de ré"
+
+#: src/ui_extras.rs
+msgid "not a stop of this map"
+msgstr "não é um ponto deste mapa"
+
+#: src/ui_extras.rs
+msgid "Add the selected stops"
+msgstr "Adicionar os pontos selecionados"
+
+#: src/ui_extras.rs
+msgid "Select bus stops on the map first"
+msgstr "Selecione antes os pontos de ônibus no mapa"
 
 #: src/ui_find.rs
 msgctxt "a bus stop"

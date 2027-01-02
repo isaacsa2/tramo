@@ -187,6 +187,8 @@ pub enum Action {
     MapSettings,
     /// What openOMSI reads beside a map (depot, radio, climate, weather, careers).
     MapExtras,
+    /// The same window at its page for buses backing out of terminal bays.
+    MapBackOut,
     /// The calendar and place window (holidays, time zone, summer time, number plates).
     Calendar,
     /// The signal routes window (railway signals and the track they protect).

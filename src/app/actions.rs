@@ -1989,6 +1989,7 @@ impl App {
             Action::ViewPicture => self.snapshot = true,
             Action::MapSettings => self.map_settings.open = true,
             Action::MapExtras => self.extras.open = true,
+            Action::MapBackOut => self.extras.show_back_out(),
             Action::CheckPackage => {
                 if let Some(g) = &self.gfx {
                     self.export_window.check_file(&g.egui_ctx);

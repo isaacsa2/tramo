@@ -7933,6 +7933,10 @@ msgstr "Эта карта"
 msgid "Map settings…"
 msgstr "Настройки карты…"
 
+#: src/ui/editor_view.rs src/ui_palette.rs
+msgid "Reversing at terminals…"
+msgstr "Задний ход на конечных…"
+
 #: src/ui/editor_view.rs src/ui/right_panel.rs src/ui_palette.rs
 msgid "Calendar and place…"
 msgstr "Календарь и место…"
@@ -13061,6 +13065,10 @@ msgid "Career"
 msgstr "Карьера"
 
 #: src/ui_extras.rs
+msgid "Reversing at terminals"
+msgstr "Задний ход на конечных"
+
+#: src/ui_extras.rs
 msgid "could not be read; it is replaced only if you change this page"
 msgstr "не удалось прочитать; файл заменится, только если изменить эту страницу"
 
@@ -13168,6 +13176,82 @@ msgstr "Доверие"
 #: src/ui_extras.rs
 msgid "The game passes over an event without words or without an answer."
 msgstr "Событие без слов или без ответа игра пропускает."
+
+#: src/ui_extras.rs
+msgid "A timetable bus standing in a bay whose way out turns too tightly to be driven backs out of it. openOMSI finds these bays by itself, on the whole map. Articulated buses and random traffic do not back out. OMSI 2 and versions of openOMSI without this pass over it."
+msgstr "Рейсовый автобус, стоящий у платформы, выезд с которой слишком крут, выезжает с неё задним ходом. openOMSI находит такие места сам, на всей карте. Сочленённые автобусы и случайный транспорт задним ходом не выезжают. OMSI 2 и версии openOMSI без этой функции файл пропускают."
+
+#: src/ui_extras.rs
+msgid "Buses back out of dead-end bays"
+msgstr "Автобусы выезжают из тупиковых мест задним ходом"
+
+#: src/ui_extras.rs
+msgid "Backing speed"
+msgstr "Скорость заднего хода"
+
+#: src/ui_extras.rs
+msgid "How fast the bus backs"
+msgstr "С какой скоростью автобус сдаёт назад"
+
+#: src/ui_extras.rs
+msgid "Furthest it backs"
+msgstr "Наибольший путь назад"
+
+#: src/ui_extras.rs
+msgid "A bay that needs more than this is left as before"
+msgstr "Место, где нужно больше, остаётся как прежде"
+
+#: src/ui_extras.rs
+msgid "Stops short of the fork"
+msgstr "Остановка до развилки"
+
+#: src/ui_extras.rs
+msgid "How far before the place where it drives forward again"
+msgstr "За сколько до места, откуда он снова едет вперёд"
+
+#: src/ui_extras.rs
+msgid "Looks ahead"
+msgstr "Просмотр вперёд"
+
+#: src/ui_extras.rs
+msgid "How far in front of the standing bus the tight turn is looked for"
+msgstr "Как далеко перед стоящим автобусом ищется крутой поворот"
+
+#: src/ui_extras.rs
+msgid "Tight turn: angle"
+msgstr "Крутой поворот: угол"
+
+#: src/ui_extras.rs
+msgid "A turn of this many degrees or more, within the length below, cannot be driven"
+msgstr "Поворот на столько градусов или больше на длине, указанной ниже, проехать нельзя"
+
+#: src/ui_extras.rs
+msgid "Tight turn: length"
+msgstr "Крутой поворот: длина"
+
+#: src/ui_extras.rs
+msgid "The stretch of the way in which the angle is turned"
+msgstr "Отрезок пути, на котором набирается угол"
+
+#: src/ui_extras.rs
+msgid "If not set:"
+msgstr "Если не задано:"
+
+#: src/ui_extras.rs
+msgid "Stops no bus backs out from"
+msgstr "Остановки, с которых автобусы не сдают назад"
+
+#: src/ui_extras.rs
+msgid "not a stop of this map"
+msgstr "не остановка этой карты"
+
+#: src/ui_extras.rs
+msgid "Add the selected stops"
+msgstr "Добавить выбранные остановки"
+
+#: src/ui_extras.rs
+msgid "Select bus stops on the map first"
+msgstr "Сначала выберите остановки на карте"
 
 #: src/ui_find.rs
 msgctxt "a bus stop"

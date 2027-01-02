@@ -1,12 +1,14 @@
 //! What openOMSI reads beside a map's `global.cfg` and OMSI 2 does not know: the map's radio
 //! stations (`radio.cfg`), its climate (`openomsi_climate.cfg`), the places its live weather is
-//! taken from (`openomsi_weather.cfg`) and the people and events of careers made on it
-//! (`openomsi-career.json`). They are written with the map.
+//! taken from (`openomsi_weather.cfg`), the people and events of careers made on it
+//! (`openomsi-career.json`) and how its buses back out of dead-end bays (`crate::back_out`).
+//! They are written with the map.
 
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::back_out::{self, BackOut};
 use crate::doc::safe::write_atomic;
 
 pub const RADIO: &str = "radio.cfg";
@@ -133,11 +135,13 @@ pub struct Kept {
     pub dir: PathBuf,
     pub now: Extras,
     read: Extras,
+    pub back_out: crate::back_out::Shared,
+    back_out_read: BackOut,
     /// Files that are there and could not be understood: they are left alone.
     pub unread: Vec<&'static str>,
 }
 
-fn text_of(p: &Path) -> Option<String> {
+pub(crate) fn text_of(p: &Path) -> Option<String> {
     std::fs::read(p).ok().map(|b| omsi_cfg::decode_text(&b).trim_start_matches('\u{feff}').to_string())
 }
 
@@ -169,11 +173,13 @@ impl Kept {
         }
         k.unread = unread;
         k.read = k.now.clone();
+        k.back_out_read = BackOut::load(from);
+        k.back_out = back_out::Shared::new(k.back_out_read.clone().into());
         k
     }
 
     pub fn changed(&self) -> bool {
-        self.now != self.read
+        self.now != self.read || *back_out::lock(&self.back_out) != self.back_out_read
     }
 
     /// Write what was changed. `starts`: the start points the map has (object, tile): the game
@@ -207,6 +213,11 @@ impl Kept {
         }
         if now.career != was.career {
             write_or_remove(&self.dir.join(CAREER), if now.career == Career::default() { None } else { Some(serde_json::to_vec_pretty(&now.career)?) })?;
+        }
+        let back_out = back_out::lock(&self.back_out).clone();
+        if back_out != self.back_out_read {
+            back_out.save(&self.dir)?;
+            self.back_out_read = back_out;
         }
         self.read = self.now.clone();
         Ok(())

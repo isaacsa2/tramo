@@ -7933,6 +7933,10 @@ msgstr ""
 msgid "Map settings…"
 msgstr ""
 
+#: src/ui/editor_view.rs src/ui_palette.rs
+msgid "Reversing at terminals…"
+msgstr ""
+
 #: src/ui/editor_view.rs src/ui/right_panel.rs src/ui_palette.rs
 msgid "Calendar and place…"
 msgstr ""
@@ -13061,6 +13065,10 @@ msgid "Career"
 msgstr ""
 
 #: src/ui_extras.rs
+msgid "Reversing at terminals"
+msgstr ""
+
+#: src/ui_extras.rs
 msgid "could not be read; it is replaced only if you change this page"
 msgstr ""
 
@@ -13167,6 +13175,82 @@ msgstr ""
 
 #: src/ui_extras.rs
 msgid "The game passes over an event without words or without an answer."
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "A timetable bus standing in a bay whose way out turns too tightly to be driven backs out of it. openOMSI finds these bays by itself, on the whole map. Articulated buses and random traffic do not back out. OMSI 2 and versions of openOMSI without this pass over it."
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Buses back out of dead-end bays"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Backing speed"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "How fast the bus backs"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Furthest it backs"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "A bay that needs more than this is left as before"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Stops short of the fork"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "How far before the place where it drives forward again"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Looks ahead"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "How far in front of the standing bus the tight turn is looked for"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Tight turn: angle"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "A turn of this many degrees or more, within the length below, cannot be driven"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Tight turn: length"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "The stretch of the way in which the angle is turned"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "If not set:"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Stops no bus backs out from"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "not a stop of this map"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Add the selected stops"
+msgstr ""
+
+#: src/ui_extras.rs
+msgid "Select bus stops on the map first"
 msgstr ""
 
 #: src/ui_find.rs

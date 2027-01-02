@@ -21,6 +21,11 @@ notes from 0.3.15 down are that program's own.
 
 The idea for all three came from [Feditor](https://github.com/FelixAyram/Feditor-OMSI-2) by FelixAyram.
 
+- **Reversing at terminals** (Map menu): turns on openOMSI's buses backing out of dead-end bays, and
+  sets how fast, how far, and the stops left out. It is the map's `ai_back_out.cfg`: lines Tramo does
+  not know stay, and turned off, your settings are kept for the next time. It needs a version of
+  openOMSI that reads the file.
+
 ## 0.1.0 - 2026-12-30
 
 > **Beta, for testing.** The first version of Tramo. Keep a copy of the maps you care about, and
