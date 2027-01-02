@@ -63,10 +63,6 @@ msgid "Opened Tramo's copy of this map in the content folder (the OMSI 2 folder'
 msgstr ""
 
 #: src/app/actions.rs
-msgid "Could not open the map"
-msgstr ""
-
-#: src/app/actions.rs
 msgid "Load a big map 100 tiles at a time, as OMSI 2's own editor does?\n\nOnly the 100 tiles round the camera are kept in graphics memory; the others load as you go there. It keeps very big maps light. You can change it any time in View > Load all tiles at once (off)."
 msgstr ""
 
@@ -464,6 +460,30 @@ msgstr ""
 
 #: src/app/input.rs
 msgid "No view kept as"
+msgstr ""
+
+#: src/app/opening.rs
+msgid "the program log says why"
+msgstr ""
+
+#: src/app/opening.rs
+msgid "Opening the map"
+msgstr ""
+
+#: src/app/opening.rs
+msgid "Lines, traffic and the rest of the map…"
+msgstr ""
+
+#: src/app/opening.rs src/ui_geo.rs
+msgid "of"
+msgstr ""
+
+#: src/app/opening.rs src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
+msgid "tiles"
+msgstr ""
+
+#: src/app/opening.rs
+msgid "Could not open the map"
 msgstr ""
 
 #: src/app_mesh.rs
@@ -1484,10 +1504,6 @@ msgstr ""
 
 #: src/collab/mod.rs
 msgid "The host lets you look on, not edit: your edit was put back"
-msgstr ""
-
-#: src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
-msgid "tiles"
 msgstr ""
 
 #: src/collab/mod.rs
@@ -13524,10 +13540,6 @@ msgstr ""
 
 #: src/ui_geo.rs
 msgid "Terrain heights only"
-msgstr ""
-
-#: src/ui_geo.rs
-msgid "of"
 msgstr ""
 
 #: src/ui_geo.rs

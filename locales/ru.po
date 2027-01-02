@@ -63,10 +63,6 @@ msgid "Opened Tramo's copy of this map in the content folder (the OMSI 2 folder'
 msgstr "Открыта копия этой карты Tramo в папке контента (карта в папке OMSI 2 не изменяется)"
 
 #: src/app/actions.rs
-msgid "Could not open the map"
-msgstr "Не удалось открыть карту"
-
-#: src/app/actions.rs
 msgid "Load a big map 100 tiles at a time, as OMSI 2's own editor does?\n\nOnly the 100 tiles round the camera are kept in graphics memory; the others load as you go there. It keeps very big maps light. You can change it any time in View > Load all tiles at once (off)."
 msgstr "Загружать большую карту по 100 тайлов, как в редакторе OMSI 2?\n\nВ графической памяти остаются только 100 тайлов вокруг камеры, остальные загружаются, когда вы туда доходите. Это сильно облегчает очень большие карты. Можно изменить в любой момент: Вид > Загружать все тайлы сразу (выключено)."
 
@@ -465,6 +461,30 @@ msgstr "Вид запомнен как"
 #: src/app/input.rs
 msgid "No view kept as"
 msgstr "Нет вида под номером"
+
+#: src/app/opening.rs
+msgid "the program log says why"
+msgstr "причина указана в журнале программы"
+
+#: src/app/opening.rs
+msgid "Opening the map"
+msgstr "Открытие карты"
+
+#: src/app/opening.rs
+msgid "Lines, traffic and the rest of the map…"
+msgstr "Линии, движение и остальное на карте…"
+
+#: src/app/opening.rs src/ui_geo.rs
+msgid "of"
+msgstr "из"
+
+#: src/app/opening.rs src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
+msgid "tiles"
+msgstr "тайлов"
+
+#: src/app/opening.rs
+msgid "Could not open the map"
+msgstr "Не удалось открыть карту"
 
 #: src/app_mesh.rs
 msgid "A copy of its own was made: the original type is unchanged"
@@ -1485,10 +1505,6 @@ msgstr "Это слишком далеко от карты для этой се�
 #: src/collab/mod.rs
 msgid "The host lets you look on, not edit: your edit was put back"
 msgstr "Хост разрешает вам только смотреть: ваша правка отменена"
-
-#: src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
-msgid "tiles"
-msgstr "тайлов"
 
 #: src/collab/mod.rs
 msgid "Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in"
@@ -13525,10 +13541,6 @@ msgstr "Кликните тайл инструментом «Тайлы» (7)"
 #: src/ui_geo.rs
 msgid "Terrain heights only"
 msgstr "Только высоты рельефа"
-
-#: src/ui_geo.rs
-msgid "of"
-msgstr "из"
 
 #: src/ui_geo.rs
 msgid "tiles beside the loaded heights were not loaded: the ground steps at their edge."

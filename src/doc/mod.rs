@@ -279,8 +279,8 @@ impl Document {
     }
 
     /// Read a map. One of the installation is saved to the content folder (the original
-    /// stays as it is).
-    pub fn load(roots: &crate::install::Roots, cfg: &Path, mut progress: impl FnMut(f32)) -> anyhow::Result<Document> {
+    /// stays as it is). `progress`: the tiles read, of how many.
+    pub fn load(roots: &crate::install::Roots, cfg: &Path, mut progress: impl FnMut((usize, usize))) -> anyhow::Result<Document> {
         let started = std::time::Instant::now();
         let file = omsi_cfg::CfgFile::read(cfg).map_err(|e| anyhow::anyhow!("{e}"))?;
         let mut global = crate::doc::global::parse(&file);
@@ -322,11 +322,12 @@ impl Document {
                 .collect();
             // (the caller's progress, from this thread)
             while workers.iter().any(|w| !w.is_finished()) {
-                progress(done.load(Ordering::Relaxed) as f32 / n.max(1) as f32);
+                progress((done.load(Ordering::Relaxed) as usize, n));
                 std::thread::sleep(std::time::Duration::from_millis(5));
             }
             workers.into_iter().flat_map(|w| w.join().unwrap_or_default()).collect()
         });
+        progress((n, n));
         let mut tiles = BTreeMap::new();
         let mut missing = 0;
         let mut read = read;
@@ -351,7 +352,6 @@ impl Document {
         let traffic = crate::traffic::Traffic::load(&src_dir);
         let descriptions = crate::descriptions::Descriptions::load(&src_dir);
         let generated = crate::mapgen::again::Generated::load(&src_dir);
-        progress(1.0);
         crate::render::profile::log_time(&format!("read {} tiles", tiles.len()), started);
         let mut doc = Document {
             global,
