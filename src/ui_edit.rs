@@ -618,6 +618,10 @@ pub fn group_properties(ui: &mut egui::Ui, ed: &mut Editor, lib: &Library, paren
         }
         if splines > 0 {
             ui.add_space(4.0);
+            let mut covered = ed.doc.as_ref().is_some_and(|doc| ed.selection().iter().filter_map(|s| if let Sel::Spline(k, id) = s { doc.spline(*k, *id) } else { None }).all(|s| crate::road_cover::base_of(&s.file).is_some()));
+            if crate::ui::check(ui, &mut covered, tr("Covered sides")).on_hover_text(cover_help()).changed() {
+                actions.push(crate::ui::Action::CoverRoads(covered));
+            }
             if ui.button(icons::labelled(Icon::Ground, tr("Lay them on the ground"))).on_hover_text(lay_help()).clicked() {
                 ed.lay_selected_on_ground();
             }
@@ -947,6 +951,10 @@ pub(crate) fn lean_help() -> &'static str {
 
 pub(crate) fn lean_surface_help() -> &'static str {
     tr("Tilted to the nearest object or spline surface underneath (adjusts X, Y and Z rotation to match a sloped road, bridge or deck)")
+}
+
+pub(crate) fn cover_help() -> &'static str {
+    tr("A face from both edges of the road down into the ground, and a wall across its open ends, so that the void under it is never seen. The road type itself is not changed; bridges, tunnels and tracks get none")
 }
 
 pub(crate) fn lay_help() -> &'static str {

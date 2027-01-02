@@ -218,6 +218,8 @@ pub enum Action {
     SelectAll,
     /// Build the road drawn so far.
     BuildRoad,
+    /// The sides of the selected roads covered down to the ground (or no longer).
+    CoverRoads(bool),
     /// Tilt selected objects to match the nearest object or spline surface underneath.
     LeanToSurface,
     /// The ground brought to the edges of the selected roads.

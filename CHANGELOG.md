@@ -73,6 +73,11 @@ The idea for these three came from [Feditor](https://github.com/FelixAyram/Fedit
   on one side. Nothing else on the map changes, bridges and tunnels are left alone, and it is one
   undo step. Roads you draw or move with "Shape the ground" on get the same ground.
 
+- **Covered sides for roads**: a tick for the selected roads closes each from the edge of its
+  roadway or footway down into the ground, and across its open ends, so that the void under it is
+  never seen. It is made of plain OMSI files in the content folder, looks the same in OMSI 2 and
+  openOMSI, and goes along when the road is moved or reshaped; the road type itself is not changed.
+
 ## 0.1.0 - 2026-12-30
 
 > **Beta, for testing.** The first version of Tramo. Keep a copy of the maps you care about, and

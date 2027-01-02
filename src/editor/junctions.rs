@@ -460,6 +460,8 @@ impl Editor {
         }
         let Some(doc) = self.doc.as_mut() else { return };
         reshape::apply(doc, plan);
+        let ids: Vec<i64> = plan.pieces.iter().map(|p| p.id).collect();
+        crate::road_cover::recap(doc, &mut self.history, &ids);
         match beds {
             Some(b) if follow => super::road_ground::ground_to_beds(doc, &mut self.history, &b, &Default::default()),
             None if follow => conform_ground(doc, &curves, half),
