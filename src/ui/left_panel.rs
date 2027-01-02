@@ -381,6 +381,7 @@ pub(super) fn catalogue_of(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor,
         crate::ui_edit::road_options(ui, ed);
         crate::ui_edit::pocket_options(ui, ed);
         crate::ui_edit::fork_options(ui, ed);
+        super::draw_bar::brush_option(ui, ed);
         crate::ui_crossing_insert::options(ui, ed);
         crate::ui_multispline::tool_options(ui, ed, lib, &mut st.multi_look);
         check(ui, &mut ed.keep_drawing, tr("Go on drawing from the end of the road just built"));

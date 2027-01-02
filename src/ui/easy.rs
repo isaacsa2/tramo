@@ -100,6 +100,7 @@ enum Lay {
     Grid,
     Ring,
     Bay,
+    Brush,
 }
 
 #[derive(Default)]
@@ -634,6 +635,7 @@ fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
         ed.street_grid.on = false;
         ed.roundabout = false;
         ed.bus_pocket = false;
+        ed.road_brush.on = false;
         return;
     }
     let now = if ed.street_grid.on {
@@ -642,6 +644,8 @@ fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
         Lay::Ring
     } else if ed.bus_pocket {
         Lay::Bay
+    } else if ed.road_brush.on {
+        Lay::Brush
     } else {
         Lay::Road
     };
@@ -650,12 +654,14 @@ fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
         (Lay::Grid, Some(Icon::Grid), trc("city blocks", "Blocks")),
         (Lay::Ring, Some(Icon::Roundabout), tr("Roundabout")),
         (Lay::Bay, Some(Icon::Bus), tr("Bus bay")),
+        (Lay::Brush, Some(Icon::Brush), tr("Change roads")),
     ];
     if let Some(l) = segmented(ui, now, &all) {
         ed.cancel();
         ed.street_grid.on = l == Lay::Grid;
         ed.roundabout = l == Lay::Ring;
         ed.bus_pocket = l == Lay::Bay;
+        ed.road_brush.on = l == Lay::Brush;
         ed.fork_tool = false;
         ed.multi.on = false;
         // (a ring goes one way round: a road type that does, when there is one)
@@ -668,6 +674,9 @@ fn road_ways(ui: &mut egui::Ui, st: &UiState, ed: &mut Editor, lib: &Library) {
     if now == Lay::Road {
         super::draw_bar::modes(ui, ed, false, false);
         crate::ui_edit::viaduct_tick(ui, ed);
+    }
+    if now == Lay::Brush {
+        super::draw_bar::brush_changes(ui, ed);
     }
     if ed.street_grid.on {
         let (w, d) = &mut ed.street_grid.block;
@@ -834,6 +843,7 @@ fn what_now(st: &UiState, ed: &Editor) -> &'static str {
         Tab::Select if ed.selected.is_some() => "",
         Tab::Select => tr("Choose below what to build, or click something on the map to change it"),
         Tab::Roads if ed.road_type.is_none() => tr("Choose a road below"),
+        Tab::Roads if ed.road_brush.on => tr("Click a road to change that piece, or drag along it for a stretch"),
         Tab::Roads if ed.street_grid.on => match ed.street_grid.corners.len() {
             0 => tr("Click the first corner of the blocks"),
             1 => tr("Click where their front street ends"),

@@ -761,6 +761,10 @@ pub struct Editor {
     /// The road planned is measured at the cursor.
     pub show_measures: bool,
     road_measures: Option<draw_modes::Measures>,
+    /// The Roads tool's brush that changes the roads it goes over, and the cover the app is to
+    /// put on the selected ones or take off (it has the folders).
+    pub road_brush: road_brush::RoadBrush,
+    pub cover_request: Option<bool>,
     /// A whole street design is being laid: the ground under all of it is seen to at its end.
     designing: bool,
     /// The tiles a generated plan is laid on (None: the whole map): land added to a map that
@@ -1080,6 +1084,8 @@ impl Default for Editor {
             road_to: None,
             show_measures: true,
             road_measures: None,
+            road_brush: Default::default(),
+            cover_request: None,
             designing: false,
             lay_only: None,
             grown: Vec::new(),
@@ -2059,6 +2065,7 @@ mod multi_grips;
 pub use multi_grips::MULTI_GRIPS;
 mod clipboard;
 pub mod draw_modes;
+pub mod road_brush;
 mod drawing;
 mod dry;
 mod frame;
