@@ -450,6 +450,7 @@ impl App {
                 let mut shelf = crate::ui_spline::pick::Shelf { lib: &self.lib, thumbs: &g.renderer.thumbs, wanted: &mut wanted_thumbs, favourites: &self.ui.favourites, recent: &self.ui.recent_assets, roots: self.roots.as_ref() };
                 self.road_types.window(&ctx, &mut self.ed, &mut shelf, &mut actions);
                 self.cj.window(&ctx, &mut self.ed, &self.lib, self.roots.as_ref(), self.assets.as_mut(), self.cam.target.truncate(), &mut actions);
+                self.construct.window(&ctx, &mut actions);
                 self.crossing.window(&ctx, &mut self.ed, &self.lib, self.roots.as_ref(), self.assets.as_mut(), &mut actions);
                 self.sync_crossing_nearby();
                 let folder = self.map_folder();

@@ -106,6 +106,7 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
     section(ui, Icon::Tune, tr("Properties"));
     if let Sel::Object(k, id) = sel {
         crate::ui_cjunction::object_section(ui, ed, k, id, actions);
+        crate::ui_construct::object_section(ui, ed, actions);
     }
     let mut delete = false;
     let mut changed_labels: Option<Vec<String>> = None;

@@ -38,19 +38,34 @@ impl Default for Preview {
 
 /// Where the camera looks from and how the map's frame lands on the picture.
 #[derive(Clone, Copy)]
-struct View {
+pub(crate) struct View {
     eye: Vec3,
-    forward: Vec3,
-    right: Vec3,
-    up: Vec3,
+    pub forward: Vec3,
+    pub right: Vec3,
+    pub up: Vec3,
     centre: Vec3,
     scale: f32,
     size: (u32, u32),
 }
 
 impl View {
+    /// Turned by `yaw` from looking at the front from the south, `pitch` down; `centre` in the
+    /// middle of a picture of `size` pixels, `scale` pixels a metre.
+    pub(crate) fn new(yaw: f32, pitch: f32, centre: Vec3, scale: f32, size: (u32, u32)) -> View {
+        let eye = Vec3::new(yaw.sin() * pitch.cos(), -yaw.cos() * pitch.cos(), pitch.sin());
+        let forward = -eye;
+        let right = forward.cross(Vec3::Z).normalize_or(Vec3::X);
+        View { eye, forward, right, up: right.cross(forward), centre, scale, size }
+    }
+
+    /// The point of the picture's plane through its centre seen at a pixel (what is seen there
+    /// lies `forward` or back from it).
+    pub(crate) fn at_pixel(&self, x: f32, y: f32) -> Vec3 {
+        self.centre + self.right * ((x - self.size.0 as f32 * 0.5) / self.scale) - self.up * ((y - self.size.1 as f32 * 0.5) / self.scale)
+    }
+
     /// Pixel x, y and depth (larger: farther).
-    fn project(&self, p: Vec3) -> Vec3 {
+    pub(crate) fn project(&self, p: Vec3) -> Vec3 {
         let d = p - self.centre;
         Vec3::new(self.size.0 as f32 * 0.5 + d.dot(self.right) * self.scale, self.size.1 as f32 * 0.5 - d.dot(self.up) * self.scale, d.dot(self.forward))
     }
@@ -176,11 +191,7 @@ impl Preview {
         let px = ((rect.width() * ppp) as u32, (rect.height() * ppp) as u32);
         let radius = ((hi - lo).length() * 0.5).max(0.05);
         // (looking at its front from the south when not turned)
-        let eye = Vec3::new(self.yaw.sin() * self.pitch.cos(), -self.yaw.cos() * self.pitch.cos(), self.pitch.sin());
-        let forward = -eye;
-        let right = forward.cross(Vec3::Z).normalize_or(Vec3::X);
-        let up = right.cross(forward);
-        let view = View { eye, forward, right, up, centre: (lo + hi) * 0.5, scale: px.0.min(px.1) as f32 * 0.45 / radius * self.zoom, size: px };
+        let view = View::new(self.yaw, self.pitch, (lo + hi) * 0.5, px.0.min(px.1) as f32 * 0.45 / radius * self.zoom, px);
         // the ground's grid round its foot, its front marked (under the picture)
         let to_ui = |p: Vec3| -> Pos2 {
             let q = view.project(p);
@@ -223,55 +234,60 @@ impl Preview {
             self.tris = Some((id, b.model.parts.iter().map(|p| p.mesh.triangles(60.0)).collect()));
         }
         let textures: Vec<Option<Arc<image::RgbaImage>>> = (0..b.model.materials.len()).map(|m| b.texture_of(m).map(|t| t.tex.img.clone())).map(|t| t.map(|img| self.small(&img))).collect();
-        let (w, h) = (view.size.0.max(1) as usize, view.size.1.max(1) as usize);
-        let mut r = Raster { w, h, color: vec![[0.0; 4]; w * h], depth: vec![f32::MAX; w * h] };
-        let light = (view.eye + view.up * 0.6 + view.right * 0.4).normalize();
-        let Some((_, parts)) = &self.tris else { return egui::ColorImage::new([w, h], vec![egui::Color32::TRANSPARENT; w * h]) };
-        let total: usize = parts.iter().map(|t| t.triangle_count()).sum();
-        let every = total.div_ceil(MOST).max(1);
-        let mut blended = Vec::new();
-        let mut n = 0usize;
-        for t in parts {
-            for (i, c) in t.indices.as_chunks::<3>().0.iter().enumerate() {
-                n += 1;
-                if !n.is_multiple_of(every) {
-                    continue;
-                }
-                let w3 = c.map(|k| t.positions[k as usize]);
-                // (seen from behind: the game does not draw it)
-                if (w3[1] - w3[0]).cross(w3[2] - w3[0]).dot(view.eye) <= 0.0 {
-                    continue;
-                }
-                let m = t.tri_material.get(i).copied().unwrap_or(0) as usize;
-                let mat = b.model.materials.get(m);
-                let tri = Tri {
-                    p: w3.map(|p| view.project(p)),
-                    n: c.map(|k| t.normals[k as usize]),
-                    uv: c.map(|k| t.uvs[k as usize]),
-                    color: mat.map(|m| m.color).unwrap_or([0.8, 0.8, 0.8, 1.0]),
-                    tex: textures.get(m).and_then(|x| x.as_deref()),
-                    alpha: mat.map(|m| m.alpha).unwrap_or(0),
-                };
-                if tri.alpha == 2 {
-                    blended.push(tri);
-                } else {
-                    r.draw(&tri, light);
-                }
+        let parts: Vec<&tramo_mesh::TriMesh> = self.tris.iter().flat_map(|t| &t.1).collect();
+        picture(&parts, &b.model.materials, &textures, view)
+    }
+}
+
+/// Meshes drawn into a picture, each triangle in its material and that material's texture.
+pub(crate) fn picture(parts: &[&tramo_mesh::TriMesh], materials: &[tramo_mesh::Material], textures: &[Option<Arc<image::RgbaImage>>], view: &View) -> egui::ColorImage {
+    let (w, h) = (view.size.0.max(1) as usize, view.size.1.max(1) as usize);
+    let mut r = Raster { w, h, color: vec![[0.0; 4]; w * h], depth: vec![f32::MAX; w * h] };
+    let light = (view.eye + view.up * 0.6 + view.right * 0.4).normalize();
+    let total: usize = parts.iter().map(|t| t.triangle_count()).sum();
+    let every = total.div_ceil(MOST).max(1);
+    let mut blended = Vec::new();
+    let mut n = 0usize;
+    for t in parts {
+        for (i, c) in t.indices.as_chunks::<3>().0.iter().enumerate() {
+            n += 1;
+            if !n.is_multiple_of(every) {
+                continue;
+            }
+            let w3 = c.map(|k| t.positions[k as usize]);
+            // (seen from behind: the game does not draw it)
+            if (w3[1] - w3[0]).cross(w3[2] - w3[0]).dot(view.eye) <= 0.0 {
+                continue;
+            }
+            let m = t.tri_material.get(i).copied().unwrap_or(0) as usize;
+            let mat = materials.get(m);
+            let tri = Tri {
+                p: w3.map(|p| view.project(p)),
+                n: c.map(|k| t.normals[k as usize]),
+                uv: c.map(|k| t.uvs[k as usize]),
+                color: mat.map(|m| m.color).unwrap_or([0.8, 0.8, 0.8, 1.0]),
+                tex: textures.get(m).and_then(|x| x.as_deref()),
+                alpha: mat.map(|m| m.alpha).unwrap_or(0),
+            };
+            if tri.alpha == 2 {
+                blended.push(tri);
+            } else {
+                r.draw(&tri, light);
             }
         }
-        // see-through faces last, far ones first
-        blended.sort_by(|a, b| (b.p[0].z + b.p[1].z + b.p[2].z).total_cmp(&(a.p[0].z + a.p[1].z + a.p[2].z)));
-        for t in &blended {
-            r.draw(t, light);
-        }
-        let ch = |x: f32| (x.clamp(0.0, 1.0) * 255.0) as u8;
-        // (premultiplied, as the colours were blended)
-        let px: Vec<egui::Color32> = r.color.iter().map(|c| egui::Color32::from_rgba_premultiplied(ch(c[0]), ch(c[1]), ch(c[2]), ch(c[3]))).collect();
-        if every > 1 {
-            log::info!("import preview: 1 of {every} triangles drawn");
-        }
-        egui::ColorImage::new([w, h], px)
     }
+    // see-through faces last, far ones first
+    blended.sort_by(|a, b| (b.p[0].z + b.p[1].z + b.p[2].z).total_cmp(&(a.p[0].z + a.p[1].z + a.p[2].z)));
+    for t in &blended {
+        r.draw(t, light);
+    }
+    let ch = |x: f32| (x.clamp(0.0, 1.0) * 255.0) as u8;
+    // (premultiplied, as the colours were blended)
+    let px: Vec<egui::Color32> = r.color.iter().map(|c| egui::Color32::from_rgba_premultiplied(ch(c[0]), ch(c[1]), ch(c[2]), ch(c[3]))).collect();
+    if every > 1 {
+        log::info!("preview: 1 of {every} triangles drawn");
+    }
+    egui::ColorImage::new([w, h], px)
 }
 
 #[cfg(test)]

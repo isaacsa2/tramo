@@ -60,6 +60,8 @@ pub enum Action {
     /// Something done to Tramo's own objects (edit mode, join, booleans, export...).
     Mesh(crate::ui_mesh::MeshAction),
     Shape(crate::ui_shape::ShapeAction),
+    /// The Build mode's window: shelters and station buildings put together on a grid.
+    Construct(crate::ui_construct::Ask),
     Play,
     /// A test drive from the start point nearest the view (false), or the view itself seen
     /// in openOMSI with a free camera (true).

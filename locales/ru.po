@@ -274,7 +274,7 @@ msgstr "Сохраните .sli в папку Splines OMSI, чтобы улож�
 msgid "The models are not loaded yet"
 msgstr "Модели ещё не загружены"
 
-#: src/app/actions.rs
+#: src/app/actions.rs src/app_construct.rs
 msgid "Choose the OMSI installation first"
 msgstr "Сначала укажите установку OMSI"
 
@@ -465,6 +465,18 @@ msgstr "Вид запомнен как"
 #: src/app/input.rs
 msgid "No view kept as"
 msgstr "Нет вида под номером"
+
+#: src/app_construct.rs
+msgid "it was not made in the Build mode"
+msgstr "сделано не в режиме строительства"
+
+#: src/app_construct.rs
+msgid "Saved as an object: click where it goes"
+msgstr "Сохранено как объект: щёлкните, где его поставить"
+
+#: src/app_construct.rs
+msgid "Saved: every copy of it on the map shows the change"
+msgstr "Сохранено: изменились все его копии на карте"
 
 #: src/app_mesh.rs
 msgid "A copy of its own was made: the original type is unchanged"
@@ -778,7 +790,7 @@ msgstr "По уклону и высоте"
 msgid "The chosen layer painted over the whole map where the ground is so steep (and so high)"
 msgstr "Выбранный слой по всей карте там, где земля так крута (и так высока)"
 
-#: src/autopaint.rs src/ui_crossing/paths_panel.rs
+#: src/autopaint.rs src/ui_construct.rs src/ui_crossing/paths_panel.rs
 msgid "Slope"
 msgstr "Уклон"
 
@@ -1586,6 +1598,59 @@ msgstr "Дорога выходит за карту: сначала добавь
 msgid "Complete to"
 msgstr "Достроить до"
 
+#: src/construct/look.rs
+msgid "Plaster"
+msgstr "Штукатурка"
+
+#: src/construct/look.rs
+msgid "Brick"
+msgstr "Кирпич"
+
+#: src/construct/look.rs src/ui_shape.rs src/ui_spline/files.rs
+msgid "Concrete"
+msgstr "Бетон"
+
+#: src/construct/look.rs
+msgctxt "a material"
+msgid "Wood"
+msgstr "Дерево"
+
+#: src/construct/look.rs src/ui_pbr.rs
+msgid "Metal"
+msgstr "Металл"
+
+#: src/construct/look.rs
+msgid "Floor tiles"
+msgstr "Плитка"
+
+#: src/construct/look.rs
+msgid "Paving"
+msgstr "Брусчатка"
+
+#: src/construct/look.rs src/ui_shape.rs src/ui_spline/files.rs
+msgid "Asphalt"
+msgstr "Асфальт"
+
+#: src/construct/look.rs
+msgid "Roof tiles"
+msgstr "Черепица"
+
+#: src/construct/look.rs
+msgid "Glass"
+msgstr "Стекло"
+
+#: src/construct/look.rs src/ui_construct.rs
+msgid "Door"
+msgstr "Дверь"
+
+#: src/construct/mod.rs
+msgid "There is nothing built yet: draw a floor first"
+msgstr "Пока ничего не построено: сначала нарисуйте пол"
+
+#: src/construct/mod.rs src/ui_construct.rs
+msgid "Shelter"
+msgstr "Павильон"
+
 #: src/controls.rs
 msgid "OMSI 2's editor"
 msgstr "Редактор OMSI 2"
@@ -1614,15 +1679,15 @@ msgstr "Повернуть камеру влево"
 msgid "Turn the camera right"
 msgstr "Повернуть камеру вправо"
 
-#: src/controls.rs src/ui/easy.rs src/ui/editor_view.rs src/ui/quick_bar.rs src/ui_mesh.rs src/ui_palette.rs
+#: src/controls.rs src/ui/easy.rs src/ui/editor_view.rs src/ui/quick_bar.rs src/ui_construct.rs src/ui_mesh.rs src/ui_palette.rs
 msgid "Undo"
 msgstr "Отменить"
 
-#: src/controls.rs src/ui/easy.rs src/ui/editor_view.rs src/ui_mesh.rs src/ui_palette.rs
+#: src/controls.rs src/ui/easy.rs src/ui/editor_view.rs src/ui_construct.rs src/ui_mesh.rs src/ui_palette.rs
 msgid "Redo"
 msgstr "Повторить"
 
-#: src/controls.rs src/ui/dialogs.rs src/ui/easy.rs src/ui/editor_view.rs src/ui/quick_bar.rs src/ui_cjunction/mod.rs src/ui_crossing/window.rs src/ui_palette.rs src/ui_spline/mod.rs src/ui_toolbox.rs src/ui_trolley_set.rs src/ui_vcs.rs
+#: src/controls.rs src/ui/dialogs.rs src/ui/easy.rs src/ui/editor_view.rs src/ui/quick_bar.rs src/ui_cjunction/mod.rs src/ui_construct.rs src/ui_crossing/window.rs src/ui_palette.rs src/ui_spline/mod.rs src/ui_toolbox.rs src/ui_trolley_set.rs src/ui_vcs.rs
 msgid "Save"
 msgstr "Сохранить"
 
@@ -1910,7 +1975,7 @@ msgstr "Выделенное"
 msgid "What can be done to what is selected"
 msgstr "Что можно сделать с выделенным"
 
-#: src/ctx_menu/draw.rs src/import3d/dialog.rs src/ui_find.rs src/ui_weight.rs
+#: src/ctx_menu/draw.rs src/import3d/dialog.rs src/ui_construct.rs src/ui_find.rs src/ui_weight.rs
 msgid "Object"
 msgstr "Объект"
 
@@ -2972,7 +3037,7 @@ msgstr "Остановка"
 msgid "See this view in openOMSI"
 msgstr "Посмотреть этот вид в openOMSI"
 
-#: src/drive.rs
+#: src/drive.rs src/ui_construct.rs
 msgid "Start from"
 msgstr "Откуда ехать"
 
@@ -3084,7 +3149,7 @@ msgstr "Выбор"
 msgid "Terrain"
 msgstr "Рельеф"
 
-#: src/editor.rs src/ui/easy.rs src/ui_palette.rs
+#: src/editor.rs src/ui/easy.rs src/ui_construct.rs src/ui_palette.rs
 msgid "Paint"
 msgstr "Покраска"
 
@@ -4746,7 +4811,7 @@ msgstr "так же для остальных файлов"
 msgid "Import the files still to come at once, each with the options last used for its kind of file"
 msgstr "Сразу импортировать оставшиеся файлы, каждый с настройками, использованными последними для его типа"
 
-#: src/import3d/dialog.rs src/ui/quick_dialog.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_cjunction/panel.rs src/ui_crossing/lights_panel.rs src/ui_extras.rs src/ui_geo.rs src/ui_hof.rs src/ui_mesh.rs src/ui_multispline.rs src/ui_path_rules.rs src/ui_script.rs src/ui_shape.rs src/ui_toolbox.rs src/ui_traffic.rs src/ui_trolley.rs src/ui_trolley_set.rs
+#: src/import3d/dialog.rs src/ui/quick_dialog.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_cjunction/panel.rs src/ui_construct.rs src/ui_crossing/lights_panel.rs src/ui_extras.rs src/ui_geo.rs src/ui_hof.rs src/ui_mesh.rs src/ui_multispline.rs src/ui_path_rules.rs src/ui_script.rs src/ui_shape.rs src/ui_toolbox.rs src/ui_traffic.rs src/ui_trolley.rs src/ui_trolley_set.rs
 msgid "Name"
 msgstr "Название"
 
@@ -5286,7 +5351,7 @@ msgstr "Готово"
 msgid "Imported:"
 msgstr "Импортировано:"
 
-#: src/import3d/preview.rs
+#: src/import3d/preview.rs src/ui_construct.rs
 msgid "front"
 msgstr "перед"
 
@@ -7317,6 +7382,14 @@ msgstr "openOMSI не найден: установите его, чтобы пр
 msgid "On both sides of the road"
 msgstr "С обеих сторон дороги"
 
+#: src/ui/easy.rs
+msgid "Build your own…"
+msgstr "Построить своё…"
+
+#: src/ui/easy.rs
+msgid "A shelter or a station put together on a grid: floor, walls, doors, windows and a roof"
+msgstr "Павильон или вокзал, собранный по сетке: пол, стены, двери, окна и крыша"
+
 #: src/ui/easy.rs src/ui/left_panel.rs
 msgid "Brush"
 msgstr "Кисть"
@@ -7876,6 +7949,10 @@ msgstr "Типы дорог и перекрёстки…"
 #: src/ui/editor_view.rs src/ui/left_panel.rs src/ui_palette.rs src/ui_traffic_rules.rs
 msgid "Complex junction editor…"
 msgstr "Редактор сложных перекрёстков…"
+
+#: src/ui/editor_view.rs src/ui_palette.rs
+msgid "Build a shelter or a station…"
+msgstr "Построить павильон или вокзал…"
 
 #: src/ui/editor_view.rs
 msgid "Paths through a junction object…"
@@ -8497,7 +8574,7 @@ msgctxt "verb"
 msgid "Paint"
 msgstr "Красить"
 
-#: src/ui/left_panel.rs
+#: src/ui/left_panel.rs src/ui_construct.rs
 msgid "Erase"
 msgstr "Стирать"
 
@@ -11629,6 +11706,165 @@ msgstr "Написать…"
 msgid "Leave"
 msgstr "Выйти"
 
+#: src/ui_construct.rs
+msgid "Floor"
+msgstr "Пол"
+
+#: src/ui_construct.rs src/ui_mesh.rs
+msgid "Wall"
+msgstr "Стенка"
+
+#: src/ui_construct.rs
+msgctxt "in a wall"
+msgid "Window"
+msgstr "Окно"
+
+#: src/ui_construct.rs
+msgid "Column"
+msgstr "Колонна"
+
+#: src/ui_construct.rs
+msgid "Drag over the grid to lay the floor"
+msgstr "Проведите по сетке, чтобы уложить пол"
+
+#: src/ui_construct.rs
+msgid "Drag to pull a wall along the grid. Hold Shift for the four walls of a room"
+msgstr "Тяните, чтобы провести стену по сетке. С Shift получатся четыре стены комнаты"
+
+#: src/ui_construct.rs
+msgid "Click a wall to put a door there. Click the door again to take it out"
+msgstr "Щёлкните по стене, чтобы поставить дверь. Ещё один щелчок по двери убирает её"
+
+#: src/ui_construct.rs
+msgid "Click a wall to put a window there. Click the window again to take it out"
+msgstr "Щёлкните по стене, чтобы поставить окно. Ещё один щелчок по окну убирает его"
+
+#: src/ui_construct.rs
+msgid "Click where the grid's lines cross to put a column. Click it again to take it out"
+msgstr "Щёлкните по пересечению линий сетки, чтобы поставить колонну. Ещё один щелчок убирает её"
+
+#: src/ui_construct.rs
+msgid "Choose a material, then click a wall or the floor. Hold Shift to paint one metre only"
+msgstr "Выберите материал и щёлкните по стене или полу. С Shift красится только один метр"
+
+#: src/ui_construct.rs
+msgid "Click a thing to take it away, or drag over several"
+msgstr "Щёлкните по предмету, чтобы убрать его, или проведите по нескольким"
+
+#: src/ui_construct.rs
+msgid "This object's mesh or materials were changed by hand. Saving it here makes them anew."
+msgstr "Сетка или материалы этого объекта изменены вручную. При сохранении здесь они будут созданы заново."
+
+#: src/ui_construct.rs
+msgid "Show the roof"
+msgstr "Показывать крышу"
+
+#: src/ui_construct.rs
+msgid "From above"
+msgstr "Вид сверху"
+
+#: src/ui_construct.rs
+msgid "Right drag (or Alt + drag): turn the view, middle drag: move it, wheel: zoom"
+msgstr "Правая кнопка (или Alt + перетаскивание): повернуть вид, средняя: сдвинуть, колесо: масштаб"
+
+#: src/ui_construct.rs
+msgid "Simple shelter"
+msgstr "Простой павильон"
+
+#: src/ui_construct.rs
+msgid "A shelter ready to use, to change as you like"
+msgstr "Готовый павильон, который можно менять как угодно"
+
+#: src/ui_construct.rs
+msgid "Empty"
+msgstr "Пусто"
+
+#: src/ui_construct.rs
+msgid "Wall material"
+msgstr "Материал стен"
+
+#: src/ui_construct.rs
+msgid "Floor material"
+msgstr "Материал пола"
+
+#: src/ui_construct.rs
+msgid "Roof"
+msgstr "Крыша"
+
+#: src/ui_construct.rs
+msgctxt "a roof"
+msgid "Flat"
+msgstr "Плоская"
+
+#: src/ui_construct.rs
+msgid "Two slopes"
+msgstr "Двускатная"
+
+#: src/ui_construct.rs
+msgctxt "a roof"
+msgid "None"
+msgstr "Нет"
+
+#: src/ui_construct.rs
+msgid "Overhang"
+msgstr "Свес"
+
+#: src/ui_construct.rs
+msgid "Ridge the other way"
+msgstr "Конёк в другую сторону"
+
+#: src/ui_construct.rs
+msgid "The roof covers the floor: draw a floor first"
+msgstr "Крыша накрывает пол: сначала нарисуйте пол"
+
+#: src/ui_construct.rs src/ui_lidar.rs
+msgid "Heights"
+msgstr "Высоты"
+
+#: src/ui_construct.rs src/ui_stops.rs
+msgid "Platform"
+msgstr "Платформа"
+
+#: src/ui_construct.rs
+msgid "Walls"
+msgstr "Стены"
+
+#: src/ui_construct.rs
+msgid "Buses and cars collide with it"
+msgstr "Автобусы и машины с ним сталкиваются"
+
+#: src/ui_construct.rs
+msgid "Every copy of it on the maps changes"
+msgstr "Изменятся все его копии на картах"
+
+#: src/ui_construct.rs
+msgid "Save as a new object"
+msgstr "Сохранить как новый объект"
+
+#: src/ui_construct.rs
+msgid "The one it came from stays as it is. Click on the map where the new one goes"
+msgstr "Исходный объект не изменится. Щёлкните на карте, где поставить новый"
+
+#: src/ui_construct.rs
+msgid "Save and put on the map"
+msgstr "Сохранить и поставить на карту"
+
+#: src/ui_construct.rs
+msgid "It becomes an object of the catalogue, for any map. Click on the map where it goes"
+msgstr "Станет объектом каталога для любой карты. Щёлкните на карте, где его поставить"
+
+#: src/ui_construct.rs
+msgid "Build mode"
+msgstr "Режим строительства"
+
+#: src/ui_construct.rs
+msgid "Go on building it…"
+msgstr "Продолжить строительство…"
+
+#: src/ui_construct.rs
+msgid "Opens it in the Build mode: its floor, walls, doors, windows and roof"
+msgstr "Открывает в режиме строительства: пол, стены, двери, окна и крышу"
+
 #: src/ui_contours.rs src/ui_palette.rs
 msgid "Contour lines"
 msgstr "Горизонтали"
@@ -14567,10 +14803,6 @@ msgid "Blend at the edges"
 msgstr "Сгладить края"
 
 #: src/ui_lidar.rs
-msgid "Heights"
-msgstr "Высоты"
-
-#: src/ui_lidar.rs
 msgid "The map's (base taken off)"
 msgstr "Карты (без базы)"
 
@@ -15760,10 +15992,6 @@ msgstr "Ступени"
 #: src/ui_mesh.rs
 msgid "Opening"
 msgstr "Проём"
-
-#: src/ui_mesh.rs
-msgid "Wall"
-msgstr "Стенка"
 
 #: src/ui_mesh.rs
 msgid "Mesh"
@@ -17198,10 +17426,6 @@ msgid "Bright parts smoother"
 msgstr "Светлое глаже"
 
 #: src/ui_pbr.rs
-msgid "Metal"
-msgstr "Металл"
-
-#: src/ui_pbr.rs
 msgid "Back to the defaults"
 msgstr "Вернуть по умолчанию"
 
@@ -18533,14 +18757,6 @@ msgstr "для .oop"
 #: src/ui_script.rs
 msgid "Double-click puts it into the script at the cursor."
 msgstr "Двойной клик вставляет в скрипт у курсора."
-
-#: src/ui_shape.rs src/ui_spline/files.rs
-msgid "Asphalt"
-msgstr "Асфальт"
-
-#: src/ui_shape.rs src/ui_spline/files.rs
-msgid "Concrete"
-msgstr "Бетон"
 
 #: src/ui_shape.rs src/ui_spline/files.rs
 msgid "Cobblestones"
@@ -20319,10 +20535,6 @@ msgstr "Сколько из едущих выходит здесь по срав
 #: src/ui_stops.rs
 msgid "How far along the stop people wait and a bus may stand"
 msgstr "На каком протяжении ждут люди и может стоять автобус"
-
-#: src/ui_stops.rs
-msgid "Platform"
-msgstr "Платформа"
 
 #: src/ui_stops.rs
 msgid "Paired with the stop across the road: one name for both"

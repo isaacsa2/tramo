@@ -274,7 +274,7 @@ msgstr "Salve o arquivo .sli na pasta Splines do OMSI para colocá-lo no mapa"
 msgid "The models are not loaded yet"
 msgstr "Os modelos ainda não foram carregados"
 
-#: src/app/actions.rs
+#: src/app/actions.rs src/app_construct.rs
 msgid "Choose the OMSI installation first"
 msgstr "Escolha primeiro a instalação do OMSI"
 
@@ -465,6 +465,18 @@ msgstr "Vista guardada como"
 #: src/app/input.rs
 msgid "No view kept as"
 msgstr "Nenhuma vista guardada como"
+
+#: src/app_construct.rs
+msgid "it was not made in the Build mode"
+msgstr "não foi feito no modo Construir"
+
+#: src/app_construct.rs
+msgid "Saved as an object: click where it goes"
+msgstr "Salvo como objeto: clique onde ele fica"
+
+#: src/app_construct.rs
+msgid "Saved: every copy of it on the map shows the change"
+msgstr "Salvo: todas as cópias dele no mapa mostram a mudança"
 
 #: src/app_mesh.rs
 msgid "A copy of its own was made: the original type is unchanged"
@@ -778,7 +790,7 @@ msgstr "Por inclinação e altura"
 msgid "The chosen layer painted over the whole map where the ground is so steep (and so high)"
 msgstr "A camada escolhida pintada em todo o mapa onde o terreno é tão inclinado (e tão alto)"
 
-#: src/autopaint.rs src/ui_crossing/paths_panel.rs
+#: src/autopaint.rs src/ui_construct.rs src/ui_crossing/paths_panel.rs
 msgid "Slope"
 msgstr "Inclinação"
 
@@ -1586,6 +1598,59 @@ msgstr "A estrada sai do mapa: adicione blocos lá primeiro"
 msgid "Complete to"
 msgstr "Completar até"
 
+#: src/construct/look.rs
+msgid "Plaster"
+msgstr "Reboco"
+
+#: src/construct/look.rs
+msgid "Brick"
+msgstr "Tijolo"
+
+#: src/construct/look.rs src/ui_shape.rs src/ui_spline/files.rs
+msgid "Concrete"
+msgstr "Concreto"
+
+#: src/construct/look.rs
+msgctxt "a material"
+msgid "Wood"
+msgstr "Madeira"
+
+#: src/construct/look.rs src/ui_pbr.rs
+msgid "Metal"
+msgstr "Metal"
+
+#: src/construct/look.rs
+msgid "Floor tiles"
+msgstr "Piso cerâmico"
+
+#: src/construct/look.rs
+msgid "Paving"
+msgstr "Calçamento"
+
+#: src/construct/look.rs src/ui_shape.rs src/ui_spline/files.rs
+msgid "Asphalt"
+msgstr "Asfalto"
+
+#: src/construct/look.rs
+msgid "Roof tiles"
+msgstr "Telhas"
+
+#: src/construct/look.rs
+msgid "Glass"
+msgstr "Vidro"
+
+#: src/construct/look.rs src/ui_construct.rs
+msgid "Door"
+msgstr "Porta"
+
+#: src/construct/mod.rs
+msgid "There is nothing built yet: draw a floor first"
+msgstr "Nada foi construído ainda: desenhe um piso primeiro"
+
+#: src/construct/mod.rs src/ui_construct.rs
+msgid "Shelter"
+msgstr "Abrigo"
+
 #: src/controls.rs
 msgid "OMSI 2's editor"
 msgstr "Editor do OMSI 2"
@@ -1614,15 +1679,15 @@ msgstr "Girar a câmera à esquerda"
 msgid "Turn the camera right"
 msgstr "Girar a câmera à direita"
 
-#: src/controls.rs src/ui/easy.rs src/ui/editor_view.rs src/ui/quick_bar.rs src/ui_mesh.rs src/ui_palette.rs
+#: src/controls.rs src/ui/easy.rs src/ui/editor_view.rs src/ui/quick_bar.rs src/ui_construct.rs src/ui_mesh.rs src/ui_palette.rs
 msgid "Undo"
 msgstr "Desfazer"
 
-#: src/controls.rs src/ui/easy.rs src/ui/editor_view.rs src/ui_mesh.rs src/ui_palette.rs
+#: src/controls.rs src/ui/easy.rs src/ui/editor_view.rs src/ui_construct.rs src/ui_mesh.rs src/ui_palette.rs
 msgid "Redo"
 msgstr "Refazer"
 
-#: src/controls.rs src/ui/dialogs.rs src/ui/easy.rs src/ui/editor_view.rs src/ui/quick_bar.rs src/ui_cjunction/mod.rs src/ui_crossing/window.rs src/ui_palette.rs src/ui_spline/mod.rs src/ui_toolbox.rs src/ui_trolley_set.rs src/ui_vcs.rs
+#: src/controls.rs src/ui/dialogs.rs src/ui/easy.rs src/ui/editor_view.rs src/ui/quick_bar.rs src/ui_cjunction/mod.rs src/ui_construct.rs src/ui_crossing/window.rs src/ui_palette.rs src/ui_spline/mod.rs src/ui_toolbox.rs src/ui_trolley_set.rs src/ui_vcs.rs
 msgid "Save"
 msgstr "Salvar"
 
@@ -1910,7 +1975,7 @@ msgstr "A seleção"
 msgid "What can be done to what is selected"
 msgstr "O que se pode fazer com a seleção"
 
-#: src/ctx_menu/draw.rs src/import3d/dialog.rs src/ui_find.rs src/ui_weight.rs
+#: src/ctx_menu/draw.rs src/import3d/dialog.rs src/ui_construct.rs src/ui_find.rs src/ui_weight.rs
 msgid "Object"
 msgstr "Objeto"
 
@@ -2972,7 +3037,7 @@ msgstr "Ponto de ônibus"
 msgid "See this view in openOMSI"
 msgstr "Ver esta vista no openOMSI"
 
-#: src/drive.rs
+#: src/drive.rs src/ui_construct.rs
 msgid "Start from"
 msgstr "Partir de"
 
@@ -3084,7 +3149,7 @@ msgstr "Selecionar"
 msgid "Terrain"
 msgstr "Terreno"
 
-#: src/editor.rs src/ui/easy.rs src/ui_palette.rs
+#: src/editor.rs src/ui/easy.rs src/ui_construct.rs src/ui_palette.rs
 msgid "Paint"
 msgstr "Pintura"
 
@@ -4746,7 +4811,7 @@ msgstr "do mesmo jeito para os outros arquivos"
 msgid "Import the files still to come at once, each with the options last used for its kind of file"
 msgstr "Importar de uma vez os arquivos restantes, cada um com as opções usadas por último para seu tipo de arquivo"
 
-#: src/import3d/dialog.rs src/ui/quick_dialog.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_cjunction/panel.rs src/ui_crossing/lights_panel.rs src/ui_extras.rs src/ui_geo.rs src/ui_hof.rs src/ui_mesh.rs src/ui_multispline.rs src/ui_path_rules.rs src/ui_script.rs src/ui_shape.rs src/ui_toolbox.rs src/ui_traffic.rs src/ui_trolley.rs src/ui_trolley_set.rs
+#: src/import3d/dialog.rs src/ui/quick_dialog.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_cjunction/panel.rs src/ui_construct.rs src/ui_crossing/lights_panel.rs src/ui_extras.rs src/ui_geo.rs src/ui_hof.rs src/ui_mesh.rs src/ui_multispline.rs src/ui_path_rules.rs src/ui_script.rs src/ui_shape.rs src/ui_toolbox.rs src/ui_traffic.rs src/ui_trolley.rs src/ui_trolley_set.rs
 msgid "Name"
 msgstr "Nome"
 
@@ -5286,7 +5351,7 @@ msgstr "Concluir"
 msgid "Imported:"
 msgstr "Importado:"
 
-#: src/import3d/preview.rs
+#: src/import3d/preview.rs src/ui_construct.rs
 msgid "front"
 msgstr "frente"
 
@@ -7317,6 +7382,14 @@ msgstr "openOMSI não encontrado: instale-o para testar mapas"
 msgid "On both sides of the road"
 msgstr "Nos dois lados da estrada"
 
+#: src/ui/easy.rs
+msgid "Build your own…"
+msgstr "Construir o seu…"
+
+#: src/ui/easy.rs
+msgid "A shelter or a station put together on a grid: floor, walls, doors, windows and a roof"
+msgstr "Um abrigo ou terminal montado na grade: piso, paredes, portas, janelas e cobertura"
+
 #: src/ui/easy.rs src/ui/left_panel.rs
 msgid "Brush"
 msgstr "Pincel"
@@ -7876,6 +7949,10 @@ msgstr "Tipos de estrada e cruzamentos…"
 #: src/ui/editor_view.rs src/ui/left_panel.rs src/ui_palette.rs src/ui_traffic_rules.rs
 msgid "Complex junction editor…"
 msgstr "Editor de cruzamentos complexos…"
+
+#: src/ui/editor_view.rs src/ui_palette.rs
+msgid "Build a shelter or a station…"
+msgstr "Construir abrigo ou terminal…"
 
 #: src/ui/editor_view.rs
 msgid "Paths through a junction object…"
@@ -8497,7 +8574,7 @@ msgctxt "verb"
 msgid "Paint"
 msgstr "Pintar"
 
-#: src/ui/left_panel.rs
+#: src/ui/left_panel.rs src/ui_construct.rs
 msgid "Erase"
 msgstr "Apagar"
 
@@ -11629,6 +11706,165 @@ msgstr "Diga algo…"
 msgid "Leave"
 msgstr "Sair"
 
+#: src/ui_construct.rs
+msgid "Floor"
+msgstr "Piso"
+
+#: src/ui_construct.rs src/ui_mesh.rs
+msgid "Wall"
+msgstr "Parede"
+
+#: src/ui_construct.rs
+msgctxt "in a wall"
+msgid "Window"
+msgstr "Janela"
+
+#: src/ui_construct.rs
+msgid "Column"
+msgstr "Coluna"
+
+#: src/ui_construct.rs
+msgid "Drag over the grid to lay the floor"
+msgstr "Arraste sobre a grade para fazer o piso"
+
+#: src/ui_construct.rs
+msgid "Drag to pull a wall along the grid. Hold Shift for the four walls of a room"
+msgstr "Arraste para puxar uma parede pela grade. Segure Shift para fazer as quatro paredes de uma sala"
+
+#: src/ui_construct.rs
+msgid "Click a wall to put a door there. Click the door again to take it out"
+msgstr "Clique numa parede para pôr uma porta. Clique na porta de novo para tirá-la"
+
+#: src/ui_construct.rs
+msgid "Click a wall to put a window there. Click the window again to take it out"
+msgstr "Clique numa parede para pôr uma janela. Clique na janela de novo para tirá-la"
+
+#: src/ui_construct.rs
+msgid "Click where the grid's lines cross to put a column. Click it again to take it out"
+msgstr "Clique onde as linhas da grade se cruzam para pôr uma coluna. Clique nela de novo para tirá-la"
+
+#: src/ui_construct.rs
+msgid "Choose a material, then click a wall or the floor. Hold Shift to paint one metre only"
+msgstr "Escolha um material e clique numa parede ou no piso. Segure Shift para pintar só um metro"
+
+#: src/ui_construct.rs
+msgid "Click a thing to take it away, or drag over several"
+msgstr "Clique em algo para apagar, ou arraste sobre vários"
+
+#: src/ui_construct.rs
+msgid "This object's mesh or materials were changed by hand. Saving it here makes them anew."
+msgstr "A malha ou os materiais deste objeto foram alterados à mão. Salvar aqui refaz tudo."
+
+#: src/ui_construct.rs
+msgid "Show the roof"
+msgstr "Mostrar a cobertura"
+
+#: src/ui_construct.rs
+msgid "From above"
+msgstr "Vista de cima"
+
+#: src/ui_construct.rs
+msgid "Right drag (or Alt + drag): turn the view, middle drag: move it, wheel: zoom"
+msgstr "Arrastar com o botão direito (ou Alt + arrastar): gira a vista; com o do meio: move; roda: zoom"
+
+#: src/ui_construct.rs
+msgid "Simple shelter"
+msgstr "Abrigo simples"
+
+#: src/ui_construct.rs
+msgid "A shelter ready to use, to change as you like"
+msgstr "Um abrigo pronto para usar e mudar como quiser"
+
+#: src/ui_construct.rs
+msgid "Empty"
+msgstr "Vazio"
+
+#: src/ui_construct.rs
+msgid "Wall material"
+msgstr "Material da parede"
+
+#: src/ui_construct.rs
+msgid "Floor material"
+msgstr "Material do piso"
+
+#: src/ui_construct.rs
+msgid "Roof"
+msgstr "Cobertura"
+
+#: src/ui_construct.rs
+msgctxt "a roof"
+msgid "Flat"
+msgstr "Plana"
+
+#: src/ui_construct.rs
+msgid "Two slopes"
+msgstr "Duas águas"
+
+#: src/ui_construct.rs
+msgctxt "a roof"
+msgid "None"
+msgstr "Nenhuma"
+
+#: src/ui_construct.rs
+msgid "Overhang"
+msgstr "Beiral"
+
+#: src/ui_construct.rs
+msgid "Ridge the other way"
+msgstr "Cumeeira no outro sentido"
+
+#: src/ui_construct.rs
+msgid "The roof covers the floor: draw a floor first"
+msgstr "A cobertura segue o piso: desenhe um piso primeiro"
+
+#: src/ui_construct.rs src/ui_lidar.rs
+msgid "Heights"
+msgstr "Alturas"
+
+#: src/ui_construct.rs src/ui_stops.rs
+msgid "Platform"
+msgstr "Plataforma"
+
+#: src/ui_construct.rs
+msgid "Walls"
+msgstr "Paredes"
+
+#: src/ui_construct.rs
+msgid "Buses and cars collide with it"
+msgstr "Ônibus e carros batem nele"
+
+#: src/ui_construct.rs
+msgid "Every copy of it on the maps changes"
+msgstr "Todas as cópias dele nos mapas mudam"
+
+#: src/ui_construct.rs
+msgid "Save as a new object"
+msgstr "Salvar como objeto novo"
+
+#: src/ui_construct.rs
+msgid "The one it came from stays as it is. Click on the map where the new one goes"
+msgstr "O objeto original fica como está. Clique no mapa onde o novo fica"
+
+#: src/ui_construct.rs
+msgid "Save and put on the map"
+msgstr "Salvar e pôr no mapa"
+
+#: src/ui_construct.rs
+msgid "It becomes an object of the catalogue, for any map. Click on the map where it goes"
+msgstr "Vira um objeto do catálogo, para qualquer mapa. Clique no mapa onde ele fica"
+
+#: src/ui_construct.rs
+msgid "Build mode"
+msgstr "Modo Construir"
+
+#: src/ui_construct.rs
+msgid "Go on building it…"
+msgstr "Continuar construindo…"
+
+#: src/ui_construct.rs
+msgid "Opens it in the Build mode: its floor, walls, doors, windows and roof"
+msgstr "Abre no modo Construir: piso, paredes, portas, janelas e cobertura"
+
 #: src/ui_contours.rs src/ui_palette.rs
 msgid "Contour lines"
 msgstr "Curvas de nível"
@@ -14567,10 +14803,6 @@ msgid "Blend at the edges"
 msgstr "Fundir nas bordas"
 
 #: src/ui_lidar.rs
-msgid "Heights"
-msgstr "Alturas"
-
-#: src/ui_lidar.rs
 msgid "The map's (base taken off)"
 msgstr "Do mapa (base tirada)"
 
@@ -15760,10 +15992,6 @@ msgstr "Degraus"
 #: src/ui_mesh.rs
 msgid "Opening"
 msgstr "Abertura"
-
-#: src/ui_mesh.rs
-msgid "Wall"
-msgstr "Parede"
 
 #: src/ui_mesh.rs
 msgid "Mesh"
@@ -17198,10 +17426,6 @@ msgid "Bright parts smoother"
 msgstr "Partes claras mais lisas"
 
 #: src/ui_pbr.rs
-msgid "Metal"
-msgstr "Metal"
-
-#: src/ui_pbr.rs
 msgid "Back to the defaults"
 msgstr "Voltar aos padrões"
 
@@ -18533,14 +18757,6 @@ msgstr "para um .oop"
 #: src/ui_script.rs
 msgid "Double-click puts it into the script at the cursor."
 msgstr "Clique duplo insere no script, no cursor."
-
-#: src/ui_shape.rs src/ui_spline/files.rs
-msgid "Asphalt"
-msgstr "Asfalto"
-
-#: src/ui_shape.rs src/ui_spline/files.rs
-msgid "Concrete"
-msgstr "Concreto"
 
 #: src/ui_shape.rs src/ui_spline/files.rs
 msgid "Cobblestones"
@@ -20319,10 +20535,6 @@ msgstr "Quantos dos que viajam descem aqui, em comparação com as outras parada
 #: src/ui_stops.rs
 msgid "How far along the stop people wait and a bus may stand"
 msgstr "Em que extensão da parada as pessoas esperam e um ônibus pode ficar"
-
-#: src/ui_stops.rs
-msgid "Platform"
-msgstr "Plataforma"
 
 #: src/ui_stops.rs
 msgid "Paired with the stop across the road: one name for both"
