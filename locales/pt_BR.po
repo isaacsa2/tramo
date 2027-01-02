@@ -63,13 +63,6 @@ msgid "Opened Tramo's copy of this map in the content folder (the OMSI 2 folder'
 msgstr "Aberta a cópia do Tramo deste mapa na pasta de conteúdo (a da pasta do OMSI 2 nunca é escrita)"
 
 #: src/app/actions.rs
-msgid "Load a big map 100 tiles at a time, as OMSI 2's own editor does?\n\nOnly the 100 tiles round the camera are kept in graphics memory; the others load as you go there. It keeps very big maps light. You can change it any time in View > Load all tiles at once (off)."
-msgstr "Carregar um mapa grande 100 blocos de cada vez, como o editor do OMSI 2?\n\nSó os 100 blocos ao redor da câmera ficam na memória gráfica; os demais carregam quando você vai até lá. Mapas muito grandes ficam leves assim. Pode mudar quando quiser em Vista > Carregar todos os blocos de uma vez (desligado)."
-
-msgid "Could not open the map"
-msgstr "Não foi possível abrir o mapa"
-
-#: src/app/actions.rs
 msgid "Some files of this map could not be read. Those parts show empty here, and a save leaves the files as they are"
 msgstr "Alguns arquivos deste mapa não puderam ser lidos. Essas partes aparecem vazias aqui, e salvar deixa os arquivos como estão"
 
@@ -477,7 +470,7 @@ msgstr "Linhas, tráfego e o resto do mapa…"
 msgid "of"
 msgstr "de"
 
-#: src/app/opening.rs src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
+#: src/app/opening.rs src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui/tile_mode.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
 msgid "tiles"
 msgstr "blocos"
 
@@ -1504,10 +1497,6 @@ msgstr "Isso fica longe demais do mapa para esta sessão: sua edição foi desfe
 #: src/collab/mod.rs
 msgid "The host lets you look on, not edit: your edit was put back"
 msgstr "O anfitrião deixa você olhar, não editar: sua edição foi desfeita"
-
-#: src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui/tile_mode.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
-msgid "tiles"
-msgstr "blocos"
 
 #: src/collab/mod.rs
 msgid "Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in"

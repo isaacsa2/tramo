@@ -63,13 +63,6 @@ msgid "Opened Tramo's copy of this map in the content folder (the OMSI 2 folder'
 msgstr "Открыта копия этой карты Tramo в папке контента (карта в папке OMSI 2 не изменяется)"
 
 #: src/app/actions.rs
-msgid "Load a big map 100 tiles at a time, as OMSI 2's own editor does?\n\nOnly the 100 tiles round the camera are kept in graphics memory; the others load as you go there. It keeps very big maps light. You can change it any time in View > Load all tiles at once (off)."
-msgstr "Загружать большую карту по 100 тайлов, как в редакторе OMSI 2?\n\nВ графической памяти остаются только 100 тайлов вокруг камеры, остальные загружаются, когда вы туда доходите. Это сильно облегчает очень большие карты. Можно изменить в любой момент: Вид > Загружать все тайлы сразу (выключено)."
-
-msgid "Could not open the map"
-msgstr "Не удалось открыть карту"
-
-#: src/app/actions.rs
 msgid "Some files of this map could not be read. Those parts show empty here, and a save leaves the files as they are"
 msgstr "Некоторые файлы этой карты не удалось прочитать. Эти части показаны здесь пустыми, а при сохранении файлы останутся как есть"
 
@@ -477,7 +470,7 @@ msgstr "Линии, движение и остальное на карте…"
 msgid "of"
 msgstr "из"
 
-#: src/app/opening.rs src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
+#: src/app/opening.rs src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui/tile_mode.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
 msgid "tiles"
 msgstr "тайлов"
 
@@ -1504,10 +1497,6 @@ msgstr "Это слишком далеко от карты для этой се�
 #: src/collab/mod.rs
 msgid "The host lets you look on, not edit: your edit was put back"
 msgstr "Хост разрешает вам только смотреть: ваша правка отменена"
-
-#: src/collab/mod.rs src/heightmap.rs src/ui/editor_view.rs src/ui/right_panel.rs src/ui/tile_mode.rs src/ui_chrono.rs src/ui_geo.rs src/ui_lidar.rs src/ui_merge.rs src/ui_newmap.rs
-msgid "tiles"
-msgstr "тайлов"
 
 #: src/collab/mod.rs
 msgid "Where somebody shaped or painted the same ground, theirs stayed; the rest of your edit is in"
