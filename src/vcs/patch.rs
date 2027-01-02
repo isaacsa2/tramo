@@ -83,6 +83,13 @@ pub fn read_manifest(path: &Path) -> anyhow::Result<Manifest> {
 pub fn import(repo: &Repo, path: &Path) -> anyhow::Result<Imported> {
     let mut z = zip::ZipArchive::new(std::fs::File::open(path)?)?;
     let manifest = read_manifest(path)?;
+    // (its names become paths: of the map's files, and of the version it is against)
+    if let Some(bad) = manifest.files.keys().chain(manifest.base_files.keys()).chain(manifest.case.values()).find(|f| !crate::doc::safe::stays_inside(f)) {
+        anyhow::bail!("{}: {bad}", tr("a file of the proposal is damaged"));
+    }
+    if !manifest.base.chars().all(|c| c.is_ascii_hexdigit()) {
+        anyhow::bail!("{}: {}", tr("No such version"), manifest.base);
+    }
     let wanted: std::collections::BTreeSet<&String> = manifest.files.values().chain(manifest.base_files.values()).flatten().collect();
     for h in wanted {
         let mut b = Vec::new();

@@ -86,6 +86,12 @@ pub fn own_path(dir: &Path, rel: &str) -> PathBuf {
     cur
 }
 
+/// Whether a path a file names (a map's tile, a proposal's file) stays in the folder it is joined
+/// to: no `..`, no drive, not from the root. Windows leaves out dots and spaces at a name's end.
+pub fn stays_inside(rel: &str) -> bool {
+    rel.split(['\\', '/']).all(|c| !c.contains(':') && !c.trim_end_matches(['.', ' ']).is_empty())
+}
+
 /// A save's time as a folder name (UTC, sorts by time).
 pub fn stamp() -> String {
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
@@ -273,6 +279,16 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn a_name_that_leaves_its_folder_is_told() {
+        for ok in ["tile_0_0.map", "Tile 1,2 (ä)..map", "ttdata/lines/1.ttl", "sub\\tile.map"] {
+            assert!(stays_inside(ok), "{ok}");
+        }
+        for bad in ["", "..", "../a.map", "a\\..\\..\\b", ".. /a", "/etc/a", "\\\\host\\share\\a", "C:\\a.map", "C:a.map", "a.map:b"] {
+            assert!(!stays_inside(bad), "{bad}");
+        }
+    }
 
     fn scratch(name: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("tramo-test-{name}-{}", std::process::id()));
