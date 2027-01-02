@@ -2272,6 +2272,38 @@ fn a_layer_painted_finer_keeps_its_paint_and_undoes() {
     assert_eq!(d.tiles[&(0, 0)].masks[1].as_ref(), Some(&m));
 }
 
+/// A stop no road is near is put where it was clicked, but said to be out of the buses' reach.
+#[test]
+fn a_stop_far_from_a_road_is_warned_of() {
+    use crate::assets::{Slot, SplineModel};
+    let mut doc = flat_map(1);
+    add_spline(&mut doc, (0, 0), 3, 100.0, 20.0, 0.0, 200.0, 0, 0);
+    let mut assets = Assets::new(std::path::PathBuf::new(), std::path::PathBuf::new());
+    let def = omsi_scenery::Spline { paths: vec![omsi_scenery::PathDef { width: 3.5, ..Default::default() }], ..Default::default() };
+    assets.splines.insert("splines\\road.sli".into(), Slot::Ready(std::sync::Arc::new(SplineModel { def, materials: Vec::new(), half_width: 3.0 })));
+    let mut lib = crate::library::roads_for_tests(&[("stop.sco", 0.0)]);
+    lib.assets[0].is_bus_stop = true;
+    let mut ed = Editor::default();
+    ed.open(doc);
+    ed.set_tool(Tool::Logic);
+    ed.set_logic(LogicMode::Stops);
+    ed.object_type = Some("stop.sco".into());
+    for (x, far) in [(105.0, false), (160.0, true)] {
+        ed.toasts.clear();
+        ed.hover_point(&mut assets, &lib, DVec3::new(x, 120.0, 0.0));
+        ed.left_press(&mut assets, &lib, false);
+        assert_eq!(ed.toasts.iter().any(|t| t.error), far, "{x}");
+    }
+    // (and the one selected)
+    let ids: Vec<i64> = ed.doc.as_ref().unwrap().tiles[&(0, 0)].tile.objects.iter().map(|o| o.id).collect();
+    ed.set_tool(Tool::Select);
+    for (id, far) in [(ids[0], false), (*ids.last().unwrap(), true)] {
+        ed.select(Some(Sel::Object((0, 0), id)));
+        ed.tick(&mut assets, 0.0, false);
+        assert_eq!(ed.stop_far, far);
+    }
+}
+
 #[test]
 fn a_signal_head_put_by_a_crossing_takes_its_light_from_it() {
     let Some(root) = crate::install::find_omsi_root(&crate::install::Prefs::default()) else { return };
@@ -4112,6 +4144,9 @@ fn rail_lanes_are_drawn_and_a_rail_path_stays_one() {
     let without = ed.extras(&cam, &mut assets).overlay.len();
     ed.show_lanes = true;
     assert!(ed.extras(&cam, &mut assets).overlay.len() > without);
+    // (the legend's tick takes them, and their loose ends, off the view)
+    ed.hide_lanes[crate::lanes::LaneUse::Trains as usize] = true;
+    assert_eq!(ed.extras(&cam, &mut assets).overlay.len(), without);
     ed.path_type = Some("Splines\\road.sli".into());
     ed.follow_lane_kind(&mut assets, DVec2::new(100.0, 100.0));
     assert_eq!(ed.path_type.as_deref(), Some("Splines\\road.sli"));

@@ -133,3 +133,12 @@ pub fn watchdog() {
         }
     });
 }
+
+/// What `make` makes or, where it panics on an odd file, `instead`, the file named in the log:
+/// what was asked for is always answered, so nobody waits for it for ever.
+pub(crate) fn or_else<T>(what: &str, make: impl FnOnce() -> T, instead: impl FnOnce() -> T) -> T {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(make)).unwrap_or_else(|_| {
+        log::warn!("{what} could not be made and is left out");
+        instead()
+    })
+}

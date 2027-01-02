@@ -56,18 +56,14 @@ impl Editor {
         self.city_extras(&mut x, cam, assets, w);
         // (the crossing being edited draws its own paths below, not the file's)
         let draft = self.crossing_draft.as_ref().map(|d| (d.0, d.1));
-        // the AI's lanes: arrows the way traffic goes, ends green where joined, red where not
+        // the AI's lanes: arrows the way traffic goes, ends green where joined, a big red dot where not
         // (thin and small: a lane is a line on the road, not a road of its own)
         if self.tool == Tool::Logic || self.show_lanes {
             let r = (cam.distance * 2.5).clamp(100.0, 3500.0);
             let (lanes, ends) = crate::lanes::near(doc, assets, cam.target.truncate(), r);
             let lw = (cam.distance * 0.00048).clamp(0.012, 0.42) as f32;
-            for l in lanes.iter().filter(|l| !(draft.is_some() && l.object == draft)) {
-                let color = match l.kind {
-                    0 => [1.0, 0.78, 0.2, 0.9],
-                    2 => [0.85, 0.5, 1.0, 0.9],
-                    _ => [0.35, 0.8, 1.0, 0.9],
-                };
+            for l in lanes.iter().filter(|l| !self.hide_lanes[l.used_by as usize] && !(draft.is_some() && l.object == draft)) {
+                let color = l.used_by.colour();
                 let lift = DVec3::Z * 0.15;
                 let lifted: Vec<DVec3> = l.pts.iter().map(|q| *q + lift).collect();
                 for s in lifted.windows(2) {
@@ -77,8 +73,15 @@ impl Editor {
                 let (along, against) = crate::ui_crossing::path_ways(l.direction);
                 chevrons(&mut x.overlay, cam, &lifted, lw, (lw as f64 * 5.0).clamp(0.16, 0.55), (cam.distance * 0.08).clamp(8.0, 48.0), along, against, color);
             }
-            for e in &ends {
-                disc(&mut x.overlay, cam, e.pos + DVec3::Z * 0.2, (lw * 0.85).max(0.03), if e.linked { [0.35, 0.85, 0.45, 0.95] } else { [0.95, 0.25, 0.2, 0.95] });
+            for e in ends.iter().filter(|e| !self.hide_lanes[e.used_by as usize]) {
+                let at = e.pos + DVec3::Z * 0.2;
+                if e.linked {
+                    disc(&mut x.overlay, cam, at, (lw * 0.85).max(0.03), crate::lanes::JOINED_END);
+                } else if (e.pos.truncate() - cam.target.truncate()).length() <= r {
+                    // (further out the lane it joins may not have been gathered)
+                    disc(&mut x.overlay, cam, at, w, [1.0, 1.0, 1.0, 0.95]);
+                    disc(&mut x.overlay, cam, at + DVec3::Z * 0.03, w * 0.75, crate::lanes::LOOSE_END);
+                }
             }
         }
         // the crossing being edited: its paths as the window has them, on the map itself
@@ -526,6 +529,8 @@ impl Editor {
                         x.ghosts.push(Ghost { rel: rel.clone(), world: p, rot: [h, 0.0, 0.0], tint: if ok { [0.35, 0.85, 0.45, 0.35] } else { [1.0, 0.3, 0.3, 0.5] } });
                         if let Some((p2, h2)) = self.stop_twin {
                             x.ghosts.push(Ghost { rel: rel.clone(), world: p2, rot: [h2, 0.0, 0.0], tint: [0.35, 0.85, 0.45, 0.25] });
+                            let d = roads::dir(h2);
+                            line(&mut x.overlay, cam, p2 + DVec3::Z * 0.3, p2 + DVec3::new(d.x * 6.0, d.y * 6.0, 0.3), w, GREEN);
                         }
                         // an arrow for the front
                         let d = roads::dir(h);

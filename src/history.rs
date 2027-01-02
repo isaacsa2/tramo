@@ -19,10 +19,14 @@ struct Step {
     descriptions: Option<crate::descriptions::Descriptions>,
     groups: Option<Vec<crate::mapgroups::MapGroup>>,
     generated: Option<crate::mapgen::again::Generated>,
+    /// The map's `ai_back_out.cfg`, kept by the window that edits it, and what it was.
+    back_out: Option<(crate::back_out::Shared, crate::back_out::BackOut)>,
     /// When it was made (edits of one kind in quick succession are one step).
     at: std::time::Instant,
     /// The tiles it did not change are dropped from it (see `History::settle`).
     settled: bool,
+    /// The memory it holds, about (0: not weighed yet).
+    bytes: usize,
 }
 
 /// What a window's edit changed, as it was before (see `History::push_snapshot`).
@@ -91,11 +95,15 @@ pub struct History {
 
 const LIMIT: usize = 100;
 
+/// The memory the steps may hold together: past it the oldest go, as past `LIMIT`. (A step on a
+/// whole map of a thousand tiles takes a good part of it by itself.)
+const MEMORY: usize = if cfg!(target_os = "android") { 128 << 20 } else { 512 << 20 };
+
 impl History {
     /// Start an edit (ends one still open).
     pub fn begin(&mut self, label: &str) {
         self.commit();
-        self.open = Some(Step { label: label.to_string(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, generated: None, at: std::time::Instant::now(), settled: false });
+        self.open = Some(Step { label: label.to_string(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, generated: None, back_out: None, at: std::time::Instant::now(), settled: false, bytes: 0 });
     }
 
     pub fn is_open(&self) -> bool {
@@ -148,6 +156,30 @@ impl History {
         }
     }
 
+    /// `settle`, and forget the oldest steps while all of them hold more than `MEMORY`; the last
+    /// one always stays. Not for the middle of a run of edits that are to be one step
+    /// (`merge_since`): what was there before the run is in its first steps.
+    pub fn trim(&mut self, doc: &Document) {
+        self.trim_to(doc, MEMORY);
+    }
+
+    fn trim_to(&mut self, doc: &Document, most: usize) {
+        self.settle(doc);
+        for s in self.undo.iter_mut().chain(&mut self.redo).filter(|s| s.bytes == 0) {
+            s.bytes = weigh(s);
+        }
+        let mut held: usize = self.undo.iter().chain(&self.redo).map(|s| s.bytes).sum();
+        let mut gone = 0;
+        while held > most && gone + 1 < self.undo.len() {
+            held -= self.undo[gone].bytes;
+            gone += 1;
+        }
+        if gone > 0 {
+            self.undo.drain(..gone);
+            log::info!("undo: the {gone} oldest step(s) forgotten, {} left hold about {} MB", self.undo.len(), held >> 20);
+        }
+    }
+
     /// Drop the open edit unkept (it changed nothing).
     pub fn cancel(&mut self) {
         self.open = None;
@@ -165,7 +197,7 @@ impl History {
     /// Close the open edit (nothing kept: it is dropped).
     pub fn commit(&mut self) {
         if let Some(s) = self.open.take() {
-            if s.tiles.is_empty() && s.global.is_none() && s.timetable.is_none() && s.traffic.is_none() && s.descriptions.is_none() && s.groups.is_none() && s.generated.is_none() {
+            if s.tiles.is_empty() && s.global.is_none() && s.timetable.is_none() && s.traffic.is_none() && s.descriptions.is_none() && s.groups.is_none() && s.generated.is_none() && s.back_out.is_none() {
                 return;
             }
             self.changed.add(&s);
@@ -203,7 +235,7 @@ impl History {
             return;
         }
         let steps: Vec<Step> = self.undo.split_off(self.undo.len() - n);
-        let mut merged = Step { label: label.to_string(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, generated: None, at: std::time::Instant::now(), settled: false };
+        let mut merged = Step { label: label.to_string(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, generated: None, back_out: None, at: std::time::Instant::now(), settled: false, bytes: 0 };
         for s in steps {
             for (k, t) in s.tiles {
                 merged.tiles.entry(k).or_insert(t);
@@ -214,6 +246,7 @@ impl History {
             merged.descriptions = merged.descriptions.or(s.descriptions);
             merged.groups = merged.groups.or(s.groups);
             merged.generated = merged.generated.or(s.generated);
+            merged.back_out = merged.back_out.or(s.back_out);
         }
         self.undo.push(merged);
         // (they count as one step now: a mark taken before them, for a merge round this one,
@@ -240,12 +273,28 @@ impl History {
         if before.global.is_none() && before.timetable.is_none() && before.traffic.is_none() && before.descriptions.is_none() && before.groups.is_none() {
             return;
         }
-        self.undo.push(Step { label: label.to_string(), tiles: BTreeMap::new(), global: before.global, timetable: before.timetable, traffic: before.traffic, descriptions: before.descriptions, groups: before.groups, generated: None, at: std::time::Instant::now(), settled: true });
+        self.undo.push(Step { label: label.to_string(), tiles: BTreeMap::new(), global: before.global, timetable: before.timetable, traffic: before.traffic, descriptions: before.descriptions, groups: before.groups, generated: None, back_out: None, at: std::time::Instant::now(), settled: true, bytes: 0 });
         self.kept += 1;
         if self.undo.len() > LIMIT {
             self.undo.remove(0);
         }
         self.redo.clear();
+    }
+
+    /// The same for the map's `ai_back_out.cfg`.
+    pub fn push_back_out(&mut self, label: &str, shared: &crate::back_out::Shared, before: crate::back_out::BackOut) {
+        self.commit();
+        if let Some(last) = self.undo.last_mut().filter(|s| s.back_out.is_some() && s.at.elapsed() < MERGE) {
+            if self.redo.is_empty() {
+                last.at = std::time::Instant::now();
+                return;
+            }
+        }
+        self.begin(label);
+        if let Some(s) = &mut self.open {
+            s.back_out = Some((shared.clone(), before));
+        }
+        self.commit();
     }
 
     pub fn can_undo(&self) -> bool {
@@ -377,6 +426,34 @@ impl History {
     }
 }
 
+/// The memory a step holds, about: its tiles' ground, paint and things; the rest by the length
+/// of it written out (the generator's record is shared, not copied).
+fn weigh(s: &Step) -> usize {
+    use std::fmt::Write;
+    struct Written(usize);
+    impl Write for Written {
+        fn write_str(&mut self, t: &str) -> std::fmt::Result {
+            self.0 += t.len();
+            Ok(())
+        }
+    }
+    let mut w = Written(s.tiles.values().flatten().map(tile_bytes).sum());
+    let _ = write!(w, "{:?}{:?}{:?}{:?}{:?}", s.global, s.timetable, s.traffic, s.descriptions, s.groups);
+    w.0
+}
+
+fn tile_bytes(t: &TileDoc) -> usize {
+    use std::mem::size_of;
+    let texts = |v: &[String]| v.iter().map(|s| size_of::<String>() + s.len()).sum::<usize>();
+    let things = |t: &omsi_map::Tile| {
+        let objects: usize = t.objects.iter().chain(&t.attach_objects).map(|o| size_of::<omsi_map::MapObject>() + o.file.len() + texts(&o.extra)).sum();
+        let rows: usize = t.spline_attachments.iter().map(|a| size_of::<omsi_map::SplineAttachment>() + a.file.len() + texts(&a.strings)).sum();
+        objects + rows + t.splines.iter().map(|s| size_of::<omsi_map::MapSpline>() + s.file.len()).sum::<usize>()
+    };
+    let ground = t.terrain.heights.len() * size_of::<f32>() + t.masks.iter().flatten().map(Vec::len).sum::<usize>();
+    size_of::<TileDoc>() + ground + things(&t.tile) + t.chrono.iter().map(things).sum::<usize>()
+}
+
 /// Whether a tile is still as it was kept: nothing has given it a new revision since, and its
 /// contents are the same (an edit that forgot to give it one still counts as a change).
 fn unchanged(old: Option<&TileDoc>, now: Option<&TileDoc>) -> bool {
@@ -386,7 +463,7 @@ fn unchanged(old: Option<&TileDoc>, now: Option<&TileDoc>) -> bool {
 
 /// Put a step's state into the document; returns the state it replaced (the opposite step).
 fn apply(doc: &mut Document, s: Step) -> Step {
-    let mut back = Step { label: s.label.clone(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, generated: None, at: s.at, settled: true };
+    let mut back = Step { label: s.label.clone(), tiles: BTreeMap::new(), global: None, timetable: None, traffic: None, descriptions: None, groups: None, generated: None, back_out: None, at: s.at, settled: true, bytes: 0 };
     for (k, t) in s.tiles {
         // (a tile the step kept but did not change stays as it is: marked changed, it would
         // be written again on the next save and lose its light map)
@@ -434,6 +511,10 @@ fn apply(doc: &mut Document, s: Step) -> Step {
         back.generated = Some(std::mem::replace(&mut doc.generated, g));
         doc.generated.dirty = true;
     }
+    if let Some((shared, was)) = s.back_out {
+        let now = std::mem::replace(&mut *crate::back_out::lock(&shared), was);
+        back.back_out = Some((shared, now));
+    }
     doc.global_dirty = true;
     back
 }
@@ -459,6 +540,36 @@ mod tests {
         assert!(doc.new_id() > first + 1);
     }
 
+    /// Steps past the memory allowed go from the oldest on; the last one stays however big it is.
+    #[test]
+    fn the_oldest_steps_go_when_they_hold_too_much() {
+        let mut doc = crate::selection::tests::flat_map(1);
+        let mut h = History::default();
+        for v in 1..=5 {
+            h.begin("e");
+            h.touch_tile(&doc, (0, 0));
+            let t = doc.tiles.get_mut(&(0, 0)).unwrap();
+            t.terrain.heights[0] = v as f32;
+            t.touch_terrain();
+            h.commit();
+        }
+        h.trim_to(&doc, usize::MAX);
+        assert_eq!(h.undo.len(), 5);
+        let one = h.undo[0].bytes;
+        assert!(one > doc.tiles[&(0, 0)].terrain.heights.len() * 4, "the ground at least");
+        h.trim_to(&doc, one * 3 + one / 2);
+        assert_eq!(h.undo.len(), 3);
+        // (undone, a step counts on: it can be done again)
+        h.undo(&mut doc);
+        h.trim_to(&doc, one * 2 + one / 2);
+        assert_eq!((h.undo.len(), h.redo.len()), (1, 1));
+        h.redo(&mut doc);
+        h.trim_to(&doc, 1);
+        assert_eq!(h.undo.len(), 1);
+        h.undo(&mut doc);
+        assert_eq!(doc.tiles[&(0, 0)].terrain.heights[0], 4.0, "the last edit alone is taken back");
+    }
+
     #[test]
     fn what_changed_is_told_once() {
         let mut doc = crate::selection::tests::flat_map(2);
@@ -476,6 +587,24 @@ mod tests {
         assert_eq!(h.take_changed(&doc).tiles.len(), 1);
         h.push_snapshot("g", Snapshot { groups: Some(Vec::new()), ..Default::default() });
         assert!(h.take_changed(&doc).groups);
+    }
+
+    /// The back-out file of the window comes back with an undo, and again with a redo.
+    #[test]
+    fn the_back_out_file_is_undone() {
+        use crate::back_out::{lock, BackOut, Shared};
+        let mut doc = crate::selection::tests::flat_map(1);
+        let shared = Shared::default();
+        let mut h = History::default();
+        let before = lock(&shared).clone();
+        lock(&shared).turn(true);
+        h.push_back_out("b", &shared, before);
+        doc.global_dirty = false;
+        h.undo(&mut doc);
+        assert_eq!(*lock(&shared), BackOut::default());
+        assert!(doc.global_dirty);
+        h.redo(&mut doc);
+        assert!(lock(&shared).on);
     }
 
     /// An edit that keeps every tile (it cannot tell beforehand which it will reach) holds and

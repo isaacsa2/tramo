@@ -73,6 +73,9 @@ pub struct TileDoc {
     pub content_rev: u64,
     /// Changed since it was loaded or saved.
     pub dirty: bool,
+    /// Its ground, water and paint files that are there but could not be read, by their
+    /// names: shown flat or bare here, and not written over by that (see `save::plan_known`).
+    pub unread: Vec<String>,
 }
 
 impl TileDoc {
@@ -106,6 +109,7 @@ impl TileDoc {
             mask_rev: next_rev(),
             content_rev: next_rev(),
             dirty: true,
+            unread: Vec::new(),
         }
     }
 
@@ -279,8 +283,8 @@ impl Document {
     }
 
     /// Read a map. One of the installation is saved to the content folder (the original
-    /// stays as it is).
-    pub fn load(roots: &crate::install::Roots, cfg: &Path, mut progress: impl FnMut(f32)) -> anyhow::Result<Document> {
+    /// stays as it is). `progress`: the tiles read, of how many.
+    pub fn load(roots: &crate::install::Roots, cfg: &Path, mut progress: impl FnMut((usize, usize))) -> anyhow::Result<Document> {
         let started = std::time::Instant::now();
         let file = omsi_cfg::CfgFile::read(cfg).map_err(|e| anyhow::anyhow!("{e}"))?;
         let mut global = crate::doc::global::parse(&file);
@@ -322,11 +326,12 @@ impl Document {
                 .collect();
             // (the caller's progress, from this thread)
             while workers.iter().any(|w| !w.is_finished()) {
-                progress(done.load(Ordering::Relaxed) as f32 / n.max(1) as f32);
+                progress((done.load(Ordering::Relaxed) as usize, n));
                 std::thread::sleep(std::time::Duration::from_millis(5));
             }
             workers.into_iter().flat_map(|w| w.join().unwrap_or_default()).collect()
         });
+        progress((n, n));
         let mut tiles = BTreeMap::new();
         let mut missing = 0;
         let mut read = read;
@@ -351,7 +356,6 @@ impl Document {
         let traffic = crate::traffic::Traffic::load(&src_dir);
         let descriptions = crate::descriptions::Descriptions::load(&src_dir);
         let generated = crate::mapgen::again::Generated::load(&src_dir);
-        progress(1.0);
         crate::render::profile::log_time(&format!("read {} tiles", tiles.len()), started);
         let mut doc = Document {
             global,
@@ -388,7 +392,17 @@ impl Document {
             crate::editor::sync_entry_points(&mut doc);
             doc.global_dirty = !in_content;
         }
+        for f in doc.unread_files() {
+            log::warn!("{f}: is there but could not be read, left as it is");
+        }
         Ok(doc)
+    }
+
+    /// The map's tile, ground, water and paint files that are there but could not be read.
+    pub fn unread_files(&self) -> Vec<String> {
+        let dir = self.source.as_ref().unwrap_or(&self.dir);
+        let tiles = self.global.tiles.iter().filter(|t| !self.tiles.contains_key(&(t.x, t.y)) && omsi_cfg::vfs::is_file(&dir.join(&t.file))).map(|t| t.file.clone());
+        tiles.chain(self.tiles.values().flat_map(|t| t.unread.iter().cloned())).collect()
     }
 
     /// The folder its chrono scenarios are in (the saved copy's, else the one it was read from).
@@ -428,7 +442,7 @@ impl Document {
     pub fn for_reading(&self) -> Document {
         Document {
             global: self.global.clone(),
-            tiles: self.tiles.iter().map(|(k, t)| (*k, TileDoc { tile: t.tile.clone(), terrain: t.terrain.clone(), masks: Vec::new(), chrono: Vec::new(), water: t.water, terrain_rev: t.terrain_rev, mask_rev: t.mask_rev, content_rev: t.content_rev, dirty: t.dirty })).collect(),
+            tiles: self.tiles.iter().map(|(k, t)| (*k, TileDoc { tile: t.tile.clone(), terrain: t.terrain.clone(), masks: Vec::new(), chrono: Vec::new(), water: t.water, terrain_rev: t.terrain_rev, mask_rev: t.mask_rev, content_rev: t.content_rev, dirty: t.dirty, unread: t.unread.clone() })).collect(),
             order: self.order.clone(),
             dir: self.dir.clone(),
             source: self.source.clone(),
@@ -1013,24 +1027,43 @@ pub(crate) fn load_tile(src_dir: &Path, global: &GlobalCfg, chrono_dirs: &[PathB
     // scaled back when saved)
     tile.fit_to_world_grid(t.y);
     let chrono = chrono_patches(chrono_dirs, &t.file);
-    let terrain_path = src_dir.join(format!("{}.terrain", t.file));
-    let terrain = Terrain::load(&terrain_path).ok().filter(|t| t.samples() == TERRAIN_SAMPLES).unwrap_or_else(Terrain::flat);
+    let mut unread = Vec::new();
+    let name = format!("{}.terrain", t.file);
+    let terrain = match Terrain::load(&src_dir.join(&name)) {
+        Ok(t) if t.samples() == TERRAIN_SAMPLES => t,
+        // (no ground file: flat)
+        Err(omsi_map::terrain::TerrainError::Io(e)) if e.kind() == std::io::ErrorKind::NotFound => Terrain::flat(),
+        _ => {
+            unread.push(name);
+            Terrain::flat()
+        }
+    };
     let mut masks = Vec::new();
     for (li, g) in global.ground_textures.iter().enumerate() {
         if li == 0 {
             masks.push(None);
             continue;
         }
-        let p = src_dir.join("texture").join("map").join(format!("{}.{}.dds", t.file, li));
-        masks.push(load_mask(&p, mask_size(g)));
+        let name = format!("{}.{}.dds", t.file, li);
+        let p = src_dir.join("texture").join("map").join(&name);
+        let mask = load_mask(&p, mask_size(g));
+        if mask.is_none() && p.is_file() {
+            unread.push(name);
+        }
+        masks.push(mask);
     }
     // the water, as the game reads it: only a `[water]` tile has one; its corners start at
     // -5 m and take the file's heights when it says it has one surface (openOMSI's stage)
-    let water = tile.has_water.then(|| match omsi_cfg::vfs::read(&src_dir.join(format!("{}.water", t.file))).ok().map(|b| omsi_map::terrain::Water::parse(&b)) {
-        Some(w) if w.count == 1 && w.values.len() >= 4 => [w.values[0], w.values[1], w.values[2], w.values[3]],
-        _ => [-5.0; 4],
+    let water = tile.has_water.then(|| {
+        let name = format!("{}.water", t.file);
+        match omsi_cfg::vfs::read(&src_dir.join(&name)).map(|b| omsi_map::terrain::Water::parse(&b)) {
+            Ok(w) if w.count == 1 && w.values.len() >= 4 => return [w.values[0], w.values[1], w.values[2], w.values[3]],
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => unread.push(name),
+            _ => {}
+        }
+        [-5.0; 4]
     });
-    Some(TileDoc { tile, chrono, water, terrain, masks, terrain_rev: next_rev(), mask_rev: next_rev(), content_rev: next_rev(), dirty: false })
+    Some(TileDoc { tile, chrono, water, terrain, masks, terrain_rev: next_rev(), mask_rev: next_rev(), content_rev: next_rev(), dirty: false, unread })
 }
 
 /// A painting mask from its `.dds` (or any picture), as alpha texels of `size` × `size`.

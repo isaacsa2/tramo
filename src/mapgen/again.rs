@@ -332,7 +332,7 @@ fn again(ed: &mut Editor, assets: &mut Assets, mut kept: BTreeMap<TileKey, Kept>
     let mut base = Tiles::new();
     for (k, t) in &now {
         let mut b = match kept.get(k) {
-            Some(e) => TileDoc { chrono: t.chrono.clone(), ..e.before.clone() },
+            Some(e) => TileDoc { chrono: t.chrono.clone(), unread: t.unread.clone(), ..e.before.clone() },
             None => {
                 let mut b = t.clone();
                 strip(&mut b.tile, &recorded);
@@ -377,7 +377,7 @@ fn again(ed: &mut Editor, assets: &mut Assets, mut kept: BTreeMap<TileKey, Kept>
             continue;
         }
         let mut j = j.clone();
-        j.chrono = t.chrono;
+        (j.chrono, j.unread) = (t.chrono, t.unread);
         (j.tile.path, j.tile.terrain_from, j.tile.water_from) = (t.tile.path, t.tile.terrain_from, t.tile.water_from);
         doc.tiles.insert(k, j);
     }

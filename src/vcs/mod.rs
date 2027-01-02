@@ -372,6 +372,7 @@ impl Repo {
             let same = matches!((old.files.get(rel), now.files.get(rel)), (Some((s, t, oh)), Some((ns, nt))) if s == ns && t == nt && oh == h);
             if !same {
                 let name = case.get(rel).unwrap_or(rel);
+                anyhow::ensure!(safe::stays_inside(name), "{name}: outside the map's folder");
                 ops.push(Op::Write(safe::own_path(&self.map_dir, name), self.get(h)?));
             }
         }

@@ -144,6 +144,8 @@ pub enum Action {
     RailPathType,
     /// The relief of the whole map taken away, roads and paths laid on the flat ground.
     FlattenTerrain,
+    /// All the map's lakes and rivers go.
+    TakeAllWater,
     /// The PBR window on a picture chosen from disk.
     PbrMaker,
     /// Content files changed (maps made, imported): read the catalogue and models again,
@@ -163,7 +165,9 @@ pub enum Action {
     SetOmsiControls(bool),
     /// The set of keys to start from (Tramo's, OMSI 2's editor's or Blender's).
     SetKeySet(crate::controls::Preset),
-    SetTileStreaming(bool),
+    /// How much of the map is shown (`tile_mode`), and whether that is asked at each opening.
+    SetTileMode(tile_mode::TileMode),
+    AskTiles(bool),
     /// How many tiles the streaming window holds (it is switched on too).
     SetStreamTiles(u32),
     /// Degrees a rotation field turns by for each pixel it is dragged (#166).
@@ -189,6 +193,8 @@ pub enum Action {
     MapSettings,
     /// What openOMSI reads beside a map (depot, radio, climate, weather, careers).
     MapExtras,
+    /// The same window at its page for buses backing out of terminal bays.
+    MapBackOut,
     /// The calendar and place window (holidays, time zone, summer time, number plates).
     Calendar,
     /// The signal routes window (railway signals and the track they protect).
@@ -199,6 +205,8 @@ pub enum Action {
     Chrono,
     /// The Lines window opened.
     OpenLines,
+    /// A new bus line made step by step.
+    NewLine,
     /// The Traffic and AI window opened.
     OpenTraffic,
     /// The Traffic and AI window opened on the depot files.
@@ -212,8 +220,12 @@ pub enum Action {
     SelectAll,
     /// Build the road drawn so far.
     BuildRoad,
+    /// The sides of the selected roads covered down to the ground (or no longer).
+    CoverRoads(bool),
     /// Tilt selected objects to match the nearest object or spline surface underneath.
     LeanToSurface,
+    /// The ground brought to the edges of the selected roads.
+    CloseGaps,
     /// The selected objects turned into ground (the Terrain tool's Objects to ground).
     ObjectsToGround,
     /// Move the camera over this point (the overview map).
@@ -318,6 +330,8 @@ pub struct UiState {
     pub maps: Vec<MapEntry>,
     /// Waiting for an answer about unsaved changes before doing this.
     pub confirm: Option<Action>,
+    /// How much of the map just opened to show is being asked; its tick "ask every time".
+    pub ask_tiles: Option<bool>,
     /// Help for what the mouse is over, shown in the status bar.
     pub status_help: Option<String>,
     pub welcome_pick: Option<PathBuf>,
@@ -415,6 +429,7 @@ impl Default for UiState {
             texture_pick_for: None,
             maps: Vec::new(),
             confirm: None,
+            ask_tiles: None,
             status_help: None,
             welcome_pick: None,
             minimap: crate::ui_minimap::Minimap::new(),
@@ -733,6 +748,7 @@ mod quick_dialog;
 mod right_panel;
 mod scatter_panel;
 mod terrain_more;
+pub(crate) mod tile_mode;
 mod welcome;
 pub use dialogs::*;
 pub use editor_view::*;

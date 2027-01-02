@@ -697,13 +697,18 @@ pub(super) fn terrain_panel(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor
     let water_by_hand = ed.terrain_mode == TerrainMode::Water && ed.water_shape != WaterShape::Brush;
     if ed.terrain_mode == TerrainMode::Water {
         ui.horizontal(|ui| {
-            for (shape, label) in [(WaterShape::Lake, tr("Lake")), (WaterShape::River, tr("River")), (WaterShape::Brush, tr("Brush"))] {
-                if ui.selectable_label(ed.water_shape == shape, label).clicked() {
+            for shape in WaterShape::ALL {
+                if ui.selectable_label(ed.water_shape == shape, shape.label()).clicked() {
                     ed.water_shape = shape;
                     ed.water_pts.clear();
                 }
             }
         });
+        if ed.water_shape == WaterShape::Remove {
+            take_water(ui, ed, actions);
+            ui.label(RichText::new(tr("Click a lake or a river: it goes as far as its water reaches, over all its tiles.")).small().color(pal().text_dim));
+            return st.heightmap.panel(ui, ed);
+        }
         ui.horizontal(|ui| {
             ui.label(tr("Depth"));
             ui.add(egui::DragValue::new(&mut ed.water_depth).speed(0.05).range(0.2..=20.0).fixed_decimals(1).suffix(" m"));
@@ -749,6 +754,15 @@ pub(super) fn terrain_panel(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor
     }
     st.heightmap.panel(ui, ed);
     st.lidar.panel(ui, ed);
+}
+
+/// How water is taken away, and the button that takes all of it.
+pub(super) fn take_water(ui: &mut egui::Ui, ed: &mut Editor, actions: &mut Vec<Action>) {
+    check(ui, &mut ed.water_fill, tr("Fill the hole with ground")).on_hover_text(tr("Off: the ground stays dug out and dry. OMSI's water covers a whole tile, so any other water on the same tiles goes too"));
+    let any = ed.doc.as_ref().is_some_and(|d| d.tiles.values().any(|t| t.water.is_some()));
+    if ui.add_enabled(any, egui::Button::new(icons::labelled(Icon::Delete, tr("All the map's water")))).on_hover_text(tr("Every lake and river at once. One undo brings them back")).clicked() {
+        actions.push(Action::TakeAllWater);
+    }
 }
 
 pub(super) fn paint_panel(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, swatches: &HashMap<String, egui::TextureHandle>, wanted: &mut Vec<String>, actions: &mut Vec<Action>) {

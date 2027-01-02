@@ -377,7 +377,7 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                         }
                         let stops = crate::stops::all(doc);
                         let at = crate::doc::tile_origin(k) + glam::DVec2::new(o.pos[0], o.pos[1]);
-                        match crate::ui_stops::pair(ui, &stops, id) {
+                        match crate::ui_stops::pair(ui, &stops, id, ed.stop_far) {
                             Some(crate::ui_stops::PairAction::Split) => {
                                 labels[0] = crate::stops::unique_name(&stops, Some(id), &format!("{} 2", labels[0].trim()), at);
                                 skip_twins = true;
@@ -505,6 +505,12 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                             spline_change = Some((None, Some(m)));
                         }
                     });
+                    prop_row(ui, tr("Covered sides"), |ui| {
+                        let mut on = crate::road_cover::base_of(&s.file).is_some();
+                        if check(ui, &mut on, "").on_hover_text(crate::ui_edit::cover_help()).changed() {
+                            actions.push(Action::CoverRoads(on));
+                        }
+                    });
                     let mut skew = (s.skew_start, s.skew_end);
                     let mut mode = s.terrain_align.map(|v| v as u8).unwrap_or(s.terrain_align_flag as u8);
                     prop_row(ui, tr("Skew"), |ui| {
@@ -557,6 +563,9 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                 ui.horizontal_wrapped(|ui| {
                     if ui.small_button(icons::labelled(Icon::Ground, tr("Lay on the ground"))).on_hover_text(crate::ui_edit::lay_help()).clicked() {
                         lay = true;
+                    }
+                    if ui.small_button(icons::labelled(Icon::Terrain, tr("Close gaps"))).on_hover_text(crate::ui_edit::gaps_help()).clicked() {
+                        actions.push(Action::CloseGaps);
                     }
                     if ui.small_button(icons::labelled(Icon::Reverse, tr("Reverse direction"))).on_hover_text(crate::ui_edit::reverse_help()).clicked() {
                         reverse = true;
@@ -762,21 +771,7 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                 }
                 // its twin across the road (a stop of the same name within 40 m) follows
                 if let Some((was, now, at)) = renamed.filter(|r| r.0 != r.1 && !skip_twins) {
-                    let was = &was;
-                    let twins: Vec<(crate::doc::TileKey, i64)> = doc
-                        .tiles
-                        .iter()
-                        .flat_map(|(tk, t)| t.tile.objects.iter().filter(move |o| o.id != id && o.flag == 7 && o.extra.first() == Some(was) && (crate::doc::tile_origin(*tk) + glam::DVec2::new(o.pos[0], o.pos[1]) - at).length() < 40.0).map(move |o| (*tk, o.id)))
-                        .collect();
-                    for (tk, tid) in twins {
-                        ed.history.touch_tile(doc, tk);
-                        if let Some(t) = doc.tiles.get_mut(&tk) {
-                            if let Some(o) = t.tile.objects.iter_mut().find(|o| o.id == tid) {
-                                o.extra[0] = now.clone();
-                            }
-                            t.touch_content();
-                        }
-                    }
+                    crate::stops::twins_follow(doc, &mut ed.history, id, &was, &now, at);
                 }
                 if let Some(n) = new_name {
                     if let Some(e) = doc.global.entry_points.iter_mut().find(|e| e.object_id == id) {
@@ -932,6 +927,8 @@ pub(super) fn properties(ui: &mut egui::Ui, st: &mut UiState, ed: &mut Editor, l
                 if let Some(t) = doc.tiles.get_mut(&k) {
                     t.touch_content();
                 }
+                let ids = crate::road_cover::with_linked(doc, &[id]);
+                crate::road_cover::recap(doc, &mut ed.history, &ids);
                 ed.history.commit();
             }
             Frame::new().inner_margin(Margin::same(8)).show(ui, |ui| crate::ui_mesh::spline_panel(ui, actions));

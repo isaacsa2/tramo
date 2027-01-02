@@ -455,6 +455,12 @@ pub(crate) fn norm_asset_key(rel: &str) -> String {
     rel.replace('\\', "/").to_lowercase()
 }
 
+/// A file read on a loader thread. A reader that panics on an odd file counts as one that cannot
+/// be read: it ended the thread, and with the last of them nothing more of the map came in.
+fn read<T>(path: &Path, load: impl FnOnce() -> Option<T>) -> Option<Arc<T>> {
+    crate::logging::or_else(&path.to_string_lossy(), load, || None).map(Arc::new)
+}
+
 impl Assets {
     pub fn new(omsi: PathBuf, content: PathBuf) -> Assets {
         let (tx, wrx) = mpsc::channel::<Req>();
@@ -469,10 +475,10 @@ impl Assets {
                 let req = { wrx.lock().unwrap_or_else(|e| e.into_inner()).recv() };
                 let Ok(req) = req else { break };
                 let resp = match req {
-                    Req::Object(k, p, n) => Resp::Object(k, load_object(&p, &omsi, &content).map(Arc::new), n),
-                    Req::Spline(k, p, n) => Resp::Spline(k, load_spline(&p, &omsi, &content).map(Arc::new), n),
+                    Req::Object(k, p, n) => Resp::Object(k, read(&p, || load_object(&p, &omsi, &content)), n),
+                    Req::Spline(k, p, n) => Resp::Spline(k, read(&p, || load_spline(&p, &omsi, &content)), n),
                     Req::Texture(p, n) => {
-                        let t = load_texture(&p, &omsi, &content).map(Arc::new);
+                        let t = read(&p, || load_texture(&p, &omsi, &content));
                         Resp::Texture(p, t, n)
                     }
                 };
@@ -829,6 +835,13 @@ impl Assets {
     pub fn spline_failed(&self, rel: &str) -> bool {
         let lower = rel.to_lowercase();
         matches!(self.splines.get(&norm_asset_key(rel)).or_else(|| self.splines.get(&lower)).or_else(|| self.splines.get(rel)), Some(Slot::Failed))
+    }
+
+    /// Whether an object asked for is still without a model: being read, or not to be read.
+    /// (Not one never asked for, or forgotten since: asking again may bring it.)
+    pub fn object_missing(&self, rel: &str) -> bool {
+        let lower = rel.to_lowercase();
+        matches!(self.objects.get(&norm_asset_key(rel)).or_else(|| self.objects.get(&lower)).or_else(|| self.objects.get(rel)), Some(Slot::Loading | Slot::Failed))
     }
 
     pub fn object_failed(&self, rel: &str) -> bool {
@@ -1329,6 +1342,19 @@ fn gate_of(visible: Option<&(String, f32)>) -> Gate {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_object_is_missing_until_it_is_read_or_forgotten() {
+        let none = std::env::temp_dir().join("tramo-no-such-folder");
+        let mut a = Assets::new(none.clone(), none);
+        let rel = "Sceneryobjects\\x\\none.sco";
+        assert!(!a.object_missing(rel), "never asked for");
+        assert!(a.object(rel).is_none() && a.object_missing(rel));
+        assert!(a.object_wait(rel, 20_000).is_none() && a.object_failed(rel));
+        assert!(a.object_missing(rel), "a file that is not there keeps nothing waiting for news");
+        a.forget_failed();
+        assert!(!a.object_missing(rel));
+    }
 
     /// A mesh gated by a script variable: a season's prop stays, a shop's sign is left out,
     /// and a signal's lens is kept (dark) for the crossing's program.

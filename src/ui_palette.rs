@@ -259,6 +259,7 @@ fn menus() -> Vec<Command> {
         cmd!(Icon::Shapes, "Custom shape from the selected splines", "custom shape edges kerbs between road fill произвольная форма края бордюры между дорога заливка", "", |_, _, a| a.push(Action::Shape(crate::ui_shape::ShapeAction::FromEdges))),
         // Map
         cmd!(Icon::Bus, "For openOMSI…", "depot parking radio climate weather career events депо радио климат погода карьера", "", |_, _, a| a.push(Action::MapExtras)),
+        cmd!(Icon::Bus, "Reversing at terminals…", "back out bay dead end reverse ré baia задний ход тупик конечная", "", |_, _, a| a.push(Action::MapBackOut)),
         cmd!(Icon::Verified, "Check a map package…", "zip approve share moderation пакет одобрить", "", |_, _, a| a.push(Action::CheckPackage)),
         cmd!(Icon::Tune, "Map settings…", "money tickets depot years seasons деньги билеты депо годы", "", |_, _, a| a.push(Action::MapSettings)),
         cmd!(Icon::Code, "Scripts…", "lua osc script code plugin скрипт код плагин программа", "", |_, _, a| a.push(Action::Scripts)),
@@ -302,6 +303,11 @@ fn menus() -> Vec<Command> {
             st.geo.requests.push(crate::ui_geo::Request::Overlay(on));
         }),
         cmd!(Icon::Flatten, "Flatten the terrain (roads follow)", "level flat ровно плоский", "", |_, _, a| a.push(Action::FlattenTerrain)),
+        cmd!(Icon::Drop, "Remove water (click it)", "lake river delete remove take água lago rio tirar remover вода озеро река удалить", "", |_, ed, _| {
+            ed.set_tool(Tool::Terrain);
+            ed.terrain_mode = crate::editor::TerrainMode::Water;
+            ed.water_shape = crate::editor::WaterShape::Remove;
+        }),
         cmd!(Icon::Texture, "Ground textures…", "paint layers покраска слои", "", |_, ed, _| ed.set_tool(Tool::Paint)),
         cmd!(Icon::Tree, "Hide trees", "trees foliage bushes show hide деревья кусты скрыть показать", "", |_, ed, _| ed.hide[0] = !ed.hide[0]),
         cmd!(Icon::Fit, "Draw a cordon box", "cordon clip region box hammer кордон рамка область", "", |_, ed, _| ed.draw_cordon()),

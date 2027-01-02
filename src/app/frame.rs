@@ -9,7 +9,7 @@ impl App {
     pub(super) fn what_goes_on(&mut self) -> crate::pace::Now {
         let k = &self.keys;
         let held = k.w || k.a || k.s || k.d || k.q || k.e || k.arrows.iter().chain(&k.tilt).chain(&k.near).any(|a| *a) || (self.ed.doc.is_some() && self.edge_push() != (0.0, 0.0)) || self.mouse.left || self.mouse.right || self.mouse.middle || self.fingers.touch.on_map() || !self.fingers.clicks.is_empty();
-        let moving = held || self.save_flight.is_some() || self.cam.is_moving();
+        let moving = held || self.save_flight.is_some() || self.opening.is_some() || self.cam.is_moving();
         let loading = self.lib.scanning || self.assets.as_ref().is_some_and(|a| a.pending > 0) || self.gfx.as_ref().is_some_and(|g| g.renderer.building()) || self.geo.busy() || self.ui.check.running();
         if moving || loading {
             self.last_work = Instant::now();
@@ -33,6 +33,7 @@ impl App {
 
     pub(super) fn frame(&mut self, el: &ActiveEventLoop) {
         self.poll_save();
+        self.poll_opening();
         let imported = self.importer.take_finished();
         if !imported.is_empty() {
             self.imported(imported);
@@ -63,7 +64,10 @@ impl App {
         // (what a press on the selection does: OMSI 2's and Blender's key sets move it with G
         // alone, so a press there only picks, as it does in those editors)
         self.ed.press_drags = Preset::of(&self.prefs.keys_set, self.prefs.omsi_controls) == Preset::Mapper || self.city();
-        self.collab.tick(&mut self.ed, self.roots.as_ref());
+        // (a session waits while the map is read: to it the map would be closed)
+        if self.opening.is_none() {
+            self.collab.tick(&mut self.ed, self.roots.as_ref());
+        }
         let written = self.collab.take_written();
         if !written.is_empty() {
             crate::hot::own_change();
@@ -257,9 +261,10 @@ impl App {
             self.ed.rules_to_built(&mut |rel| crate::road_rules::paths_of(lib, assets, rel));
         }
         // (an edit that kept every tile lets go of the copies it did not need at once, not with
-        // the next edit: on a city that is a copy of the whole map held meanwhile)
+        // the next edit: on a city that is a copy of the whole map held meanwhile; and the
+        // oldest edits go when all of them hold too much memory)
         if let Some(doc) = self.ed.doc.as_ref() {
-            self.ed.history.settle(doc);
+            self.ed.history.trim(doc);
         }
         if let Some(assets) = self.assets.as_mut() {
             self.ed.tick(assets, dt, self.mouse.left && !self.mouse.over_ui);
@@ -382,7 +387,9 @@ impl App {
         let full = g.egui_ctx.run_ui(raw, |ui| {
             let ctx = ui.ctx().clone();
             crate::theme::sync(&ctx);
-            if self.ed.doc.is_none() {
+            if let Some(o) = &self.opening {
+                o.window(&ctx);
+            } else if self.ed.doc.is_none() {
                 ui::welcome(ui, &mut self.ui, &self.prefs, self.roots.as_ref().map(|r| r.omsi.as_path()), &mut actions);
             } else {
                 let can_undo = self.ed.history.can_undo();
@@ -410,6 +417,7 @@ impl App {
             }
             // (the pictures taken of the view are clean of them)
             if !self.snapshot {
+                crate::ui_edit::lane_legend(&ctx, &mut self.ed, self.view);
                 if !self.crossing.open {
                     self.cj.paint_nodes(&ctx, &self.ed, &self.cam, self.view, self.mouse.pos);
                 }
@@ -522,8 +530,11 @@ impl App {
             crate::ui_collab::window(&ctx, &mut self.collab, &mut self.ed);
             self.importer.window(&ctx, self.roots.as_ref());
             crate::ui_newmap::dialog(&ctx, &mut self.ui.new_map, self.roots.as_ref(), &self.texture_files, &self.swatches, &mut wanted_swatches, &mut actions);
+            if let (Some(doc), None) = (&self.ed.doc, &self.recover) {
+                ui::tile_mode::ask(&ctx, &mut self.ui, &self.prefs, doc.tiles.len(), &mut actions);
+            }
             ui::confirm_unsaved(&ctx, &mut self.ui, &mut actions);
-            if let Some(m) = &self.recover {
+            if let (Some(m), None) = (&self.recover, &self.opening) {
                 recover_answer = crate::doc::autosave::offer(&ctx, m);
             }
             sync_answer = crate::ui_sync::window(&ctx, &self.sync);
@@ -688,7 +699,9 @@ impl App {
                 self.geo.feed(&mut g.renderer.imagery, &g.gpu, &self.ed, super::camera_on_map(&self.cam));
                 g.renderer.profile.add("geo.feed", crate::render::profile::ms(t_geo));
                 g.renderer.daytime = self.ui.daytime.map(|h| crate::render::daylight::at_map(h, &doc.traffic.timezone));
-                if let Some((set, stamp)) = stream_window(doc, self.prefs.tile_streaming == Some(true), stream_count(self.prefs.stream_tiles), &mut self.stream_at, &self.cam, self.stream_set.as_ref().map(|s| s.1)) {
+                // (one tile while it is asked how much of the map to show)
+                let (on, count) = if self.ui.ask_tiles.is_some() { (true, 1) } else { stream_mode(&self.prefs) };
+                if let Some((set, stamp)) = stream_window(doc, on, count, &mut self.stream_at, &self.cam, self.stream_set.as_ref().map(|s| s.1)) {
                     g.renderer.set_live(set.clone());
                     self.stream_set = Some((set, stamp));
                 }
@@ -762,9 +775,13 @@ impl App {
             g.renderer.profile.add("submit", crate::render::profile::ms(t_submit));
 
             g.renderer.profile.add("frame cpu", crate::render::profile::ms(now));
-            g.renderer.profile.add("frame interval", dt as f32 * 1000.0);
+            // (as long as it was: a wait is what is looked for)
+            g.renderer.profile.add("frame interval", gap as f32 * 1000.0);
             g.renderer.profile.end_frame();
-            self.frames += 1;
+            // (the checks below count the frames with the map there)
+            if self.opening.is_none() {
+                self.frames += 1;
+            }
             crate::logging::beat();
             // (the start is behind: a wait now is not "first frames")
             if self.frames == 3 {
@@ -917,7 +934,7 @@ impl App {
             }
             if let Some((path, at)) = &self.shot {
                 // (a running imagery load is waited for: it ends by itself)
-                let ready = !self.geo.busy() && (self.frames >= *at && self.assets.as_ref().map(|a| a.pending == 0).unwrap_or(true) || self.frames >= at * 6);
+                let ready = !self.geo.busy() && self.opening.is_none() && (self.frames >= *at && self.assets.as_ref().map(|a| a.pending == 0).unwrap_or(true) || self.frames >= at * 6);
                 // TRAMO_SNAPSHOT=1: View > Save a picture of the view taken first (checks)
                 if ready && std::env::var_os("TRAMO_SNAPSHOT").is_some() && !self.snapshot_done {
                     self.snapshot_done = true;

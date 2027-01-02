@@ -612,7 +612,7 @@ impl Builder {
             ui.add_space(8.0);
             ui.label(RichText::new(text).strong().color(pal().text_strong));
         };
-        title(ui, tr("Start from"));
+        title(ui, trc("a template", "Start from"));
         ui.horizontal(|ui| {
             if ui.button(icons::labelled(Icon::Bus, tr("Simple shelter"))).on_hover_text(tr("A shelter ready to use, to change as you like")).clicked() {
                 self.note = None;

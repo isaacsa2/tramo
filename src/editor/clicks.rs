@@ -229,6 +229,10 @@ impl Editor {
             }
             Tool::Terrain if self.tool == Tool::Terrain && self.terrain_mode == TerrainMode::Water && self.water_shape != WaterShape::Brush => {
                 let Some(c) = self.cursor else { return };
+                if self.water_shape == WaterShape::Remove {
+                    self.take_water(assets, Some(c.truncate()));
+                    return;
+                }
                 let near = |p: Option<&DVec3>| p.map(|p| (p.truncate() - c.truncate()).length() < self.close_radius()).unwrap_or(false);
                 let done = match self.water_shape {
                     WaterShape::Lake => self.water_pts.len() >= 3 && near(self.water_pts.first()),
@@ -285,7 +289,10 @@ impl Editor {
                 self.begin_plant_stroke();
             }
             Tool::Objects => {
-                self.place_object(lib, shift);
+                let far = self.stop_far_from_road(assets);
+                if self.place_object(lib, shift).is_some() && far {
+                    self.error(tr("This stop is too far from a road: no bus can stop there. Move it beside one"));
+                }
             }
             Tool::Tiles => self.tile_click(shift),
             // (its clicks are taken further up)
@@ -901,7 +908,11 @@ impl Editor {
         // the junctions that lose an arm are made again with the rest (two left: a joint)
         let hit = self.junctions_at_ends(&sels);
         let Some(doc) = self.doc.as_mut() else { return };
+        let roads: Vec<i64> = sels.iter().filter_map(|s| if let Sel::Spline(_, id) = s { Some(*id) } else { None }).collect();
+        let linked = crate::road_cover::with_linked(doc, &roads);
         selection::delete(doc, &mut self.history, &sels);
+        // (a covered road left with an open end)
+        crate::road_cover::recap(doc, &mut self.history, &linked);
         self.pending_rebuild.extend(hit);
         self.finish_step();
         self.select(None);

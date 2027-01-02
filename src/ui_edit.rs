@@ -84,6 +84,36 @@ pub fn paint_names(ctx: &egui::Context, ed: &Editor, lib: &Library, cam: &crate:
     }
 }
 
+/// What the colours of the AI's lanes mean, in a corner of the view: a tick leaves a kind out.
+pub fn lane_legend(ctx: &egui::Context, ed: &mut Editor, view: egui::Rect) {
+    if !(ed.show_lanes || ed.tool == crate::editor::Tool::Logic) || ed.doc.is_none() || !view.is_positive() {
+        return;
+    }
+    let of = |c: [f32; 4]| Color32::from_rgb((c[0] * 255.0) as u8, (c[1] * 255.0) as u8, (c[2] * 255.0) as u8);
+    egui::Area::new(egui::Id::new("lane legend")).order(egui::Order::Middle).fixed_pos(view.left_top() + Vec2::new(12.0, 44.0)).show(ctx, |ui| {
+        egui::Frame::new().fill(pal().window.gamma_multiply(0.92)).stroke(Stroke::new(1.0, pal().border)).corner_radius(4.0).inner_margin(6.0).show(ui, |ui| {
+            ui.label(RichText::new(tr("AI lanes")).small().strong());
+            for u in crate::lanes::LaneUse::EVERY {
+                ui.horizontal(|ui| {
+                    let (r, _) = ui.allocate_exact_size(Vec2::new(18.0, 10.0), egui::Sense::hover());
+                    ui.painter().line_segment([r.left_center(), r.right_center()], Stroke::new(3.0, of(u.colour())));
+                    let mut on = !ed.hide_lanes[u as usize];
+                    if check(ui, &mut on, u.name()).changed() {
+                        ed.hide_lanes[u as usize] = !on;
+                    }
+                });
+            }
+            for (c, size, text) in [(crate::lanes::JOINED_END, 2.5, tr("Joined end")), (crate::lanes::LOOSE_END, 4.5, tr("Loose end: joins no other lane"))] {
+                ui.horizontal(|ui| {
+                    let (r, _) = ui.allocate_exact_size(Vec2::new(18.0, 10.0), egui::Sense::hover());
+                    ui.painter().circle_filled(r.center(), size, of(c));
+                    ui.label(RichText::new(text).small());
+                });
+            }
+        });
+    });
+}
+
 /// The number of each path (lane) of a road or object over the view, as its path rules name
 /// them: at the lane's middle, with the way traffic goes.
 pub fn paint_path_numbers(ctx: &egui::Context, lanes: &[crate::lanes::Lane], cam: &crate::camera::Camera, view: egui::Rect) {
@@ -588,8 +618,15 @@ pub fn group_properties(ui: &mut egui::Ui, ed: &mut Editor, lib: &Library, paren
         }
         if splines > 0 {
             ui.add_space(4.0);
+            let mut covered = ed.doc.as_ref().is_some_and(|doc| ed.selection().iter().filter_map(|s| if let Sel::Spline(k, id) = s { doc.spline(*k, *id) } else { None }).all(|s| crate::road_cover::base_of(&s.file).is_some()));
+            if crate::ui::check(ui, &mut covered, tr("Covered sides")).on_hover_text(cover_help()).changed() {
+                actions.push(crate::ui::Action::CoverRoads(covered));
+            }
             if ui.button(icons::labelled(Icon::Ground, tr("Lay them on the ground"))).on_hover_text(lay_help()).clicked() {
                 ed.lay_selected_on_ground();
+            }
+            if ui.button(icons::labelled(Icon::Terrain, tr("Close gaps"))).on_hover_text(gaps_help()).clicked() {
+                actions.push(crate::ui::Action::CloseGaps);
             }
             if ui.button(icons::labelled(Icon::Reverse, tr("Reverse their direction"))).on_hover_text(reverse_help()).clicked() {
                 ed.reverse_selected();
@@ -916,8 +953,16 @@ pub(crate) fn lean_surface_help() -> &'static str {
     tr("Tilted to the nearest object or spline surface underneath (adjusts X, Y and Z rotation to match a sloped road, bridge or deck)")
 }
 
+pub(crate) fn cover_help() -> &'static str {
+    tr("A face from both edges of the road down into the ground, and a wall across its open ends, so that the void under it is never seen. The road type itself is not changed; bridges, tunnels and tracks get none")
+}
+
 pub(crate) fn lay_help() -> &'static str {
     tr("Heights along the ground again, smoothed so it climbs a hill rather than every bump (after shaping the ground or laying a height map over it); where a road not selected joins, its height is kept")
+}
+
+pub(crate) fn gaps_help() -> &'static str {
+    tr("The ground brought to just under both edges of the selected roads: no gap beside them, no ground over them. Bridges, tunnels, tracks and roads not selected stay as they are")
 }
 
 pub(crate) fn reverse_help() -> &'static str {

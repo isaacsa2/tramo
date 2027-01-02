@@ -11,7 +11,7 @@ use super::network::{Lane, Network};
 use crate::doc::TileKey;
 
 /// How far from a lane a stop may stand to be served from it (m).
-const REACH: f64 = 15.0;
+pub const REACH: f64 = 15.0;
 /// What a lane with the stop on its left (the other side of the road) costs more (m).
 const WRONG_SIDE: f64 = 25.0;
 /// Lanes a stop is tried on.
@@ -195,6 +195,26 @@ pub fn stale_trips(tt: &super::Timetable, net: &Network, order: &[TileKey], on_m
         }
     }
     out
+}
+
+/// The links of a new trip `trip` without those another trip drives already and that still fit
+/// the roads: the new trip runs over them as they are, so the other's way is not changed.
+pub fn keep_shared(doc: &crate::doc::Document, net: &Network, trip: &str, mut links: Vec<StnLink>) -> Vec<StnLink> {
+    let tt = &doc.timetable;
+    let fits = |e: &StnLinkEntry| {
+        let [id, path, tile, len, ..] = e.values;
+        let Some(key) = doc.order.get(tile as usize) else { return false };
+        match net.by_key.get(&super::network::PathKey { tile: *key, id: id as i64, path: path as usize }).and_then(|l| l.first()) {
+            // (the same measure as `stale_trips`)
+            Some(&l) => len == 0.0 || (net.lanes[l].file_length - len).abs() <= (len.abs() * 0.02).max(0.11) || doc.tiles.get(key).is_some_and(|t| !t.dirty),
+            None => doc.tiles.get(key).is_some_and(|t| t.tile.objects.iter().any(|o| o.id == id as i64) || t.tile.splines.iter().any(|s| !s.deleted && s.id == id as i64)),
+        }
+    };
+    links.retain(|new| {
+        let driven = tt.trips.iter().any(|t| !t.name.eq_ignore_ascii_case(trip) && t.stations.windows(2).any(|w| w == [new.from_id, new.to_id]));
+        !(driven && tt.links.iter().any(|l| l.from_id == new.from_id && l.to_id == new.to_id && !l.entries.is_empty() && l.entries.iter().all(fits)))
+    });
+    links
 }
 
 /// Three significant digits, as OMSI writes the lengths of tracks and links (19.853 m: 19.9).

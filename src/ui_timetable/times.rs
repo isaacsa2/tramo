@@ -54,7 +54,7 @@ impl TimetableUi {
                 profile::set_total(&mut p, n, m);
             }
             if let Some(len) = route_len {
-                let guess = ((len / 1000.0 / BUS_SPEED * 60.0) + 0.4 * n as f64).ceil().max(1.0) as f32;
+                let guess = guess_minutes(len, n) as f32;
                 if ui.button(format!("{} {guess:.0}", tr("Guess:"))).on_hover_text(tr("From the route's length at the pace of a town bus")).clicked() {
                     profile::set_total(&mut p, n, guess);
                 }
