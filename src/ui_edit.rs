@@ -1391,16 +1391,8 @@ pub fn junction_section(ui: &mut egui::Ui, ed: &mut Editor, k: TileKey, id: i64)
     if !crate::editor::is_own_junction(&o.file) {
         return;
     }
-    let file = o.file.clone();
     let arms = ed.junction_arms(k, id);
-    let opts = match ed.junction_options.get(&id) {
-        Some(o) => o.clone(),
-        None => {
-            let o = ed.content_dir.as_ref().map(|c| crate::junction::Options::read(&omsi_cfg::resolve_path(c, &file))).unwrap_or_default();
-            ed.junction_options.insert(id, o.clone());
-            o
-        }
-    };
+    let Some(opts) = ed.options_of_junction(k, id) else { return };
     section(ui, Icon::Junction, tr("Junction"));
     let mut new = opts.clone();
     let mut apply = false;
